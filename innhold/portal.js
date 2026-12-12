@@ -82,6 +82,7 @@ function tegn(){
   $('rankdato').textContent=m.ranking&&m.ranking.dato?'Rankingliste per '+lang(m.ranking.dato):'Rankinglisten er ikke hentet ennå.';
   $('rank-liste').innerHTML=((m.ranking||{}).spillere||[]).map((s,i)=>`<tr><th scope="row">${i+1}. <a href="https://data2.bowling.no/ranking/spiller/${encodeURIComponent(s.id)}">${e(s.navn)}</a></th><td>${e(s.rang||'–')}</td><td>${endring(s.endring)}</td><td>${e(s.poeng)}</td></tr>`).join('');
   $('topp10').innerHTML=a.slice(0,10).join('');$('resten').innerHTML=a.slice(10).join('');
+  tegnStatistikk(m);
   $('dok-liste').innerHTML=m.dokumenter.length?m.dokumenter.map(d=>`<li><button type="button" class="lenke" data-dok="${e(d.id)}">${e(d.navn)}</button></li>`).join(''):'<li>Ingen dokumenter er lagt ut ennå.</li>';
 }
 // Medlemskoden huskes i denne fanen, så man slipper å logge inn på nytt etter en tur innom andre sider.

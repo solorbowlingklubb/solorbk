@@ -298,6 +298,90 @@ def tolk_ligatabell(html):
         elif hode and ut: break
     return ut
 
+# ---------- Automatisk nyhet etter hver ligarunde ----------
+AUTO_FRA = "2026-12-07"   # tidligere runder er skrevet for hånd
+def tolk_kamp(html):
+    """Spillerne på en kampside: to tabeller (hjemmelag først). En rad er [id] navn serie1..serieN sum, der summen stemmer."""
+    html = re.sub(r"<!--.*?-->|<script.*?</script>", "", html, flags=re.S)
+    ut = {"hjemme": [], "borte": [], "dato": None, "tid": None}
+    if m := re.search(r"Tidspunkt.{0,200}?(\d{4}-\d\d-\d\d).{0,30}?(\d\d:\d\d)", html, re.S): ut["dato"], ut["tid"] = m[1], m[2]
+    lag = []
+    for tabell in re.findall(r"<table.*?</table>", html, re.S):
+        spillere = []
+        for rad in re.findall(r"<tr.*?</tr>", tabell, re.S):
+            c = [" ".join(unescape(re.sub(r"<[^>]+>", " ", x)).replace("\xa0", " ").split()) for x in re.findall(r"<t[dh][^>]*>.*?</t[dh]>", rad, re.S)]
+            n = len(c)
+            if n < 4 or not c[-1].isdigit(): continue
+            for k in range(min(8, n - 2), 1, -1):
+                spill = c[n - 1 - k:n - 1]
+                if not all(re.fullmatch(r"\d{1,3}", x) and int(x) <= 300 for x in spill) or sum(map(int, spill)) != int(c[-1]): continue
+                navn = c[n - 2 - k]
+                if not navn or navn.isdigit() or navn.lower().startswith("tot"): continue
+                spillere.append({"navn": navn, "spill": list(map(int, spill)), "sum": int(c[-1])}); break
+        if len(spillere) >= 3: lag.append(spillere)
+    ut["hjemme"], ut["borte"] = (lag + [[], []])[:2]
+    return ut
+
+def _poeng(k):
+    a, b = (float(x.replace(",", ".")) for x in k["poeng"].split("–"))
+    return (a, b) if LAG.match(k["hjemme"]) else (b, a)
+
+def lag_autonyheter(kamper, tabeller, hent_side=None):
+    """En nyhet per liga og runde der alle Solør-kampene er spilt. hent_side(kamp) gir kampsiden (eller None)."""
+    ut = []
+    grupper = {}
+    for k in kamper:
+        if k.get("runde"): grupper.setdefault((k["liga"], k["runde"]), []).append(k)
+    ferdige = [(l, r, ks) for (l, r), ks in grupper.items() if all(k["poeng"] for k in ks if not k["strøket"]) and any(k["poeng"] for k in ks)]
+    siste = {}
+    for l, r, ks in sorted(ferdige, key=lambda x: x[1]): siste.setdefault(l, []).append((l, r, ks))
+    for l, lst in siste.items():
+        for l, r, ks in lst[-2:]:
+            spilt = [k for k in ks if k["poeng"]]
+            sider, beste_serie, avsnitt, seiere, datoer = [], None, [], 0, []
+            for k in spilt:
+                mine, deres = _poeng(k)
+                seiere += mine > deres
+                hjem = bool(LAG.match(k["hjemme"])); mot = k["borte"] if hjem else k["hjemme"]
+                p, b = (int(x) for x in k["pinner"].split("–")); pm, pd = (p, b) if hjem else (b, p)
+                res = "Seier" if mine > deres else "Tap" if mine < deres else "Uavgjort"
+                fm = lambda x: f"{x:g}".replace(".", ",")
+                tekst = f"{res} {fm(mine)}–{fm(deres)} poeng mot {mot} ({'hjemme' if hjem else 'borte'}). Solør felte {pm} pinner mot {pd}."
+                side = None
+                try: side = hent_side(k) if hent_side else None
+                except Exception as feil: print(f"ADVARSEL: kampside {k['id']}: {feil}")
+                if side:
+                    if side["dato"]: datoer.append(side["dato"])
+                    lagets = side["hjemme" if hjem else "borte"]
+                    if lagets:
+                        b1 = max(lagets, key=lambda x: x["sum"]); tekst += f" Beste spiller var {b1['navn']} med {b1['sum']} over {len(b1['spill'])} serier."
+                        h = max(((x["navn"], g) for x in lagets for g in x["spill"]), key=lambda t: t[1])
+                        if not beste_serie or h[1] > beste_serie[1]: beste_serie = h
+                avsnitt.append(tekst); sider.append((k, mine, deres, mot, res, pm, pd))
+            dato = max(datoer or [k["dato"] for k in spilt if k["dato"]] or [dt.date.today().isoformat()])
+            if dato < AUTO_FRA: continue
+            n = len(spilt)
+            tittel = f"{l} runde {r}: {seiere} {'seier' if seiere == 1 else 'seiere'} på {n} {'kamp' if n == 1 else 'kamper'}"
+            ingress = f"Solør BK spilte {n} {'kamp' if n == 1 else 'kamper'} i runde {r} i {l} og vant {seiere}."
+            if beste_serie: ingress += f" Høyeste serie sto {beste_serie[0]} for med {beste_serie[1]}."
+            ekstra = []
+            if t := next((x for x in tabeller.get(l, []) if LAG.match(x["lag"])), None):
+                ekstra.append(f"Etter runden ligger Solør på {t['pl']}. plass av {len(tabeller[l])} lag.")
+            if kommende := sorted((k for k in kamper if k["liga"] == l and not k["poeng"] and not k["strøket"] and k.get("runde", 0) > r), key=lambda k: k["runde"]):
+                nk = kommende[0]; hjem = bool(LAG.match(nk["hjemme"]))
+                ekstra.append(f"Neste kamp: {'hjemme' if hjem else 'borte'} mot {nk['borte'] if hjem else nk['hjemme']}" + (f" {nk['dato']}." if nk["dato"] else "."))
+            ut.append({"id": f"auto-{re.sub(r'[^a-z0-9]+', '-', l.lower()).strip('-')}-runde-{r}", "dato": dato, "tittel": tittel, "tekst": [ingress] + avsnitt + ekstra +
+                       ["Nyheten er laget automatisk fra resultatene hos Norges Bowlingforbund."],
+                       "kamper": [{"mot": m_, "res": res_, "solor": pm_, "mot_pinner": pd_, "hjemme": bool(LAG.match(k_["hjemme"])), "poeng": "–".join(f"{x:g}".replace(".", ",") for x in _poeng(k_))} for k_, _, _, m_, res_, pm_, pd_ in sider],
+                       "liga": l, "runde": r})
+    return ut
+
+def hent_autonyheter(kamper, tabeller):
+    def side(k):
+        return tolk_kamp(hent(f"https://data2.bowling.no/liga/sesong/{SESONG}/{AVDELING[next(i for i, n in LIGAER.items() if n == k['liga'])]}/{next(i for i, n in LIGAER.items() if n == k['liga'])}/kamp/{k['id']}"))
+    lagre("site/autonyheter.json", {"nyheter": lag_autonyheter(kamper, tabeller, side)})
+
+
 def main():
     try:
         with open("site/kamper.json", encoding="utf-8") as f: gamle = {k["id"]: k for k in json.load(f)["kamper"]}
@@ -328,6 +412,8 @@ def main():
     else:
         lagre("site/tabeller.json", {"tabeller": tabeller})
         lagre("site/kamper.json", {"kamper": alle})
+        try: hent_autonyheter(alle, tabeller)
+        except Exception as feil: print(f"ADVARSEL: kunne ikke lage automatiske nyheter: {feil}")
 
     try:  # tilleggsinfo: skal ikke stoppe resten av oppdateringen
         antall = tolk_pameldte(hent(PAMELDTE_URL))

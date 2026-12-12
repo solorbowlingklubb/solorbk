@@ -52,3 +52,11 @@ Drift
     Google (slett skriptegenskapene ARKID og MAPPEID, oppdater STARTRUNDER, kjør oppsett,
     og slett den gamle utløseren under "Utløsere").
   - Hentingen er testet på etterlignede sider, ikke mot de ekte tjenestene.
+
+NYTT: STATISTIKK OG MERKER (bare for medlemmer)
+- Lim inn ny google-skjema.gs i Apps Script og lag ny distribusjon (Administrer distribusjoner, Ny versjon).
+- Kjør funksjonen oppsett én gang til (legger til arket «Serier» og en nattlig henting kl. 07), eller kjør oppdaterSerier direkte.
+  Den henter spillernes serier fra kampsidene på data2.bowling.no, maks 40 kamper per kjøring. Kjør den flere ganger første gang.
+- Seriene lagres bare i Google-arket og vises etter innlogging på medlemssiden under Statistikk og Merker.
+- Last opp ny hent_kamper.py, bygg.py og .github/workflows/kamper.yml (installerer Pillow til resultatbildene).
+- Automatiske nyheter: etter hver ferdigspilt ligarunde lages en nyhet med resultatgrafikk. Runder før 7. desember 2026 hoppes over.

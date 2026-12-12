@@ -116,3 +116,9 @@ ul.punkt li{display:list-item;list-style:disc;margin-left:20px}table.egenandel{m
 .lysbilde button{position:absolute;background:rgba(255,255,255,.12);color:#fff;border:0;cursor:pointer;font-size:2rem;line-height:1;width:48px;height:48px;border-radius:50%}.lysbilde button:hover,.lysbilde button:focus-visible{background:rgba(255,255,255,.28);outline:2px solid #5bc0eb}
 .lb-x{top:10px;right:10px}.lb-v{left:6px;top:50%;transform:translateY(-50%)}.lb-h{right:6px;top:50%;transform:translateY(-50%)}
 @media(max-width:560px){.lysbilde{padding:56px 8px}.lb-p{top:auto!important;bottom:8px;transform:none!important;width:44px;height:44px}}
+.stort{font:700 2rem/1.1 'League Spartan',sans-serif;margin:0}.merker{list-style:none;padding:0;margin:0}.merker>li{border-top:1px solid var(--linje,#d3dde6);padding:6px 0}.merker summary{cursor:pointer}.merke h4{margin:.1rem 0}
+#stat-spiller{max-width:320px}
+.toppliste{min-width:0}.toppliste ol{list-style:none;margin:0;padding:0}.toppliste li{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:7px 0;border-top:1px solid var(--linje,#d3dde6)}
+.toppliste .tn{min-width:0}.toppliste .tn small{display:block;color:#5a6b7b;font-size:.82rem}.toppliste .nr{display:inline-block;min-width:1.6em;color:#5a6b7b}.toppliste strong{white-space:nowrap}
+#stat-hode,#stat-lister{margin-bottom:8px}#stat-innhold h2{margin-top:1.8em}#stat-spiller{display:block;margin:6px 0 16px;padding:8px;font:inherit}
+.toppliste .lenke{font:inherit}

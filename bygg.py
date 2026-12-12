@@ -10,7 +10,7 @@ SIDER = [("index","Forside"),("nyheter","Nyheter"),("turneringer","Turneringer")
          ("medlem","Medlemsside"),("admin","Admin")]
 # Underpunktene på medlemsside og adminside
 MEDLEMSDELER = [("laguttak","Laguttak","Hvem som spiller neste runde"),("lagleder","Lagleder og egenandeler","Info til lagledere"),("kalender","Kalender","Turneringer og aktivitet i kretsen"),("forfall","Meld forfall","Si fra hvis du ikke kan spille"),
-                ("snitt","Snittliste","Topp 10 og resten av klubben"),("ranking","Ranking","Klubbens spillere på landsrankingen"),("manedskort","Månedskort","Betal med Vipps"),
+                ("snitt","Snittliste","Topp 10 og resten av klubben"),("ranking","Ranking","Klubbens spillere på landsrankingen"),("statistikk","Statistikk","Topplister og spillerprofiler"),("merker","Merker","Alle merkene og hvem som har dem"),("manedskort","Månedskort","Betal med Vipps"),
                 ("skjema","Skjema","Kjøregodtgjørelse, utlegg og andre skjema"),("dokumenter","Dokumenter","Filer fra styret")]
 STYREDELER = [("melding","Melding fra styret","Skriv til medlemmene på oversikten"),("manedskort","Månedskort","Hvem har kort, og når går det ut"),("lisens","Lisens","Betalt og ikke betalt til NBF"),
               ("klubbinfo","Klubbinfo og styre","Kontakt og styresammensetning"),("priser","Kontingent og priser","Kontingent og treningspriser"),
@@ -49,8 +49,50 @@ def nyheter(utkast=False):
         topp = f'<p class="when">{merke}<span class="kat">{e(kategori)}</span> · {d.day}. {MND[d.month-1]} {d.year}{av}</p><h3>{e(tittel)}</h3>{bilde}'
         full = f'<article class="card">{topp}{"".join(map(blokk, blokker))}</article>'
         kort = f'<article class="card">{topp}{blokk(blokker[0]) if blokker else ""}<p><a href="nyheter.html">Les hele saken</a></p></article>'
-        ut.append((bool(merke), full, kort))
-    return ut
+        ut.append((os.path.basename(f), bool(merke), full, kort))
+    for a in autonyheter():
+        topp = (f'<p class="when"><span class="kat">Resultater</span> · {int(a["dato"][8:])}. {MND[int(a["dato"][5:7])-1]} {a["dato"][:4]}</p><h3>{e(a["tittel"])}</h3>'
+                + (f'<img class="saksbilde" src="bilder/{a["id"]}.png" alt="Resultatgrafikk for {e(a["tittel"])}">' if a.get("bilde") else ""))
+        avs = [f"<p>{e(t)}</p>" for t in a["tekst"][:-1]] + [f'<p class="when">{e(a["tekst"][-1])}</p>']
+        ut.append((a["dato"] + "-" + a["id"], False, f'<article class="card">{topp}{"".join(avs)}</article>',
+                   f'<article class="card">{topp}{avs[0]}<p><a href="nyheter.html">Les hele saken</a></p></article>'))
+    ut.sort(key=lambda x: x[0], reverse=True)
+    return [x[1:] for x in ut]
+
+def autonyheter():
+    """Nyheter laget av hent_kamper.py etter hver ligarunde (site/autonyheter.json), med resultatgrafikk når Pillow finnes."""
+    try: liste = json.loads(les("site/autonyheter.json"))["nyheter"]
+    except (OSError, ValueError, KeyError): return []
+    for a in liste:
+        a["bilde"] = lag_resultatbilde(a)
+    return liste
+
+def lag_resultatbilde(a):
+    try: from PIL import Image, ImageDraw, ImageFont
+    except ImportError: return False
+    def skrift(str_):
+        for f in ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf"):
+            if os.path.exists(f): return ImageFont.truetype(f, str_)
+        return ImageFont.load_default(str_)
+    B, H = 1200, 630
+    bg = Image.new("RGB", (B, H), "#111418"); d = ImageDraw.Draw(bg)
+    d.rectangle([0, 0, B, 14], fill="#5bc2e7")
+    try:
+        logo = Image.open("site/bilder/logo.png").convert("RGBA"); logo.thumbnail((260, 90)); bg.paste(logo, (60, 46), logo)
+    except OSError: pass
+    d.text((B - 60, 70), f"{a['liga']}  ·  runde {a['runde']}".upper(), font=skrift(30), fill="#5bc2e7", anchor="rm")
+    d.text((60, 190), a["tittel"].split(": ", 1)[-1], font=skrift(64), fill="#ffffff", anchor="lm")
+    y = 270
+    for k in a["kamper"][:6]:
+        farge = {"Seier": "#5bc2e7", "Uavgjort": "#c9d3db", "Tap": "#ff7a7a"}[k["res"]]
+        d.rounded_rectangle([60, y, 1140, y + 62], 10, fill="#1c232b")
+        d.rounded_rectangle([60, y, 74, y + 62], 4, fill=farge)
+        d.text((100, y + 31), f"Solør  {k['solor']} – {k['mot_pinner']}  {k['mot']}", font=skrift(32), fill="#ffffff", anchor="lm")
+        d.text((1110, y + 31), k["res"] + "  " + k["poeng"], font=skrift(30), fill=farge, anchor="rm")
+        y += 76
+    d.text((60, H - 36), "solorbk.no", font=skrift(26), fill="#8a99a6", anchor="lm")
+    os.makedirs("site/bilder", exist_ok=True); bg.save(f"site/bilder/{a['id']}.png", optimize=True)
+    return True
 
 # Full adresse trengs for delingsbilde og 404-siden. Sett inn eget domene her når det kobles til.
 NETTADRESSE = ""
@@ -121,6 +163,10 @@ def portalsider():
              '<details><summary>Vis resten av klubben</summary><table class="snitt"><tbody id="resten"></tbody></table></details>')
     ranking = ('<p class="when" id="rankdato"></p><p>Plassering på landsrankingen til Norges Bowlingforbund. Pilen viser hvor mange plasser spilleren har klatret (▲) eller falt (▼) siden forrige liste.</p>'
                '<div class="rull"><table class="snitt"><thead><tr><th>Spiller</th><td>Plass</td><td>Endring</td><td>Poeng</td></tr></thead><tbody id="rank-liste"></tbody></table></div>')
+    statistikk = ('<div id="stat-hode" class="grid"></div><div id="stat-innhold" hidden><h2>Visste du at</h2><ul id="stat-visste" class="punkt"></ul><h2>Siste merker</h2><ul id="stat-siste" class="punkt"></ul>'
+                  '<h2>Topplister</h2><div class="grid" id="stat-lister"></div><h2>Spillerprofil</h2><label for="stat-spiller">Velg spiller</label><select id="stat-spiller"></select><div id="stat-profil"></div></div>'
+                  '<p class="when">Tall fra ligakampene til Solør, hentet fra data2.bowling.no. Bare synlig for medlemmer.</p>')
+    merker = '<div id="merke-liste"></div>'
     kalender = ('<p class="when" id="kal-oppdatert"></p><fieldset class="kal-filter"><legend>Vis aktivitet for</legend><div id="kal-filter"></div></fieldset>'
                 '<p><label><input type="checkbox" id="kal-gamle"> Vis avsluttede</label></p><div id="kal-liste"></div>')
     kvittering = ('<div class="card skjema"><h4>Slik får du månedskort</h4><ol class="steg"><li>Betal med Vipps til <strong>509233</strong>. Skriv «Månedskort» og navnet ditt i meldingen.</li>'
@@ -135,7 +181,7 @@ def portalsider():
     medlem = (f'<section class="portal"><h2>Medlemsside</h2>{av}<p>Logg inn med medlemskoden du har fått fra klubben.</p>' + innlogging("medlem-inn", "Medlemskode")
       + '<div id="medlem-innhold" hidden>'
       + del_("", '<div id="melding-boks" class="melding" hidden></div>' + fliser([("medlem/"+i,t,f) for i,t,f in MEDLEMSDELER]))
-      + del_("laguttak", '<div id="uttak-side"></div>' + fliser([("medlem/lagleder","Lagleder og egenandeler","Info til lagledere"),("medlem/skjema/egenandel","Egenandel, ligaspill","Meld inn innbetalingen")])) + del_("lagleder", les("innhold/lagleder.html") + fliser([("medlem/skjema/egenandel","Egenandel, ligaspill","Meld inn innbetalingen"),("medlem/skjema/kjoring_liga","Kjøregodtgjørelse, ligaspill","Kilometer, bom og parkering")])) + del_("kalender", kalender) + del_("forfall", forfall) + del_("snitt", snitt) + del_("ranking", ranking) + del_("manedskort", les("innhold/vipps.html") + kvittering)
+      + del_("laguttak", '<div id="uttak-side"></div>' + fliser([("medlem/lagleder","Lagleder og egenandeler","Info til lagledere"),("medlem/skjema/egenandel","Egenandel, ligaspill","Meld inn innbetalingen")])) + del_("lagleder", les("innhold/lagleder.html") + fliser([("medlem/skjema/egenandel","Egenandel, ligaspill","Meld inn innbetalingen"),("medlem/skjema/kjoring_liga","Kjøregodtgjørelse, ligaspill","Kilometer, bom og parkering")])) + del_("kalender", kalender) + del_("forfall", forfall) + del_("snitt", snitt) + del_("ranking", ranking) + del_("statistikk", statistikk) + del_("merker", merker) + del_("manedskort", les("innhold/vipps.html") + kvittering)
       + del_("skjema", "<p>Velg skjema. Det sendes til klubbens e-post gjennom en tjeneste hos Google.</p>" + fliser([("medlem/skjema/"+i,t,"") for i,t,_ in skjemaer]))
       + "".join(del_("skjema/"+i, f) for i,_,f in skjemaer)
       + del_("dokumenter", dok) + '<p><button type="button" class="lenke" id="medlem-ut">Logg ut</button></p></div></section>')
@@ -353,7 +399,7 @@ def innhold(utkast):
     return sider
 
 def portal_js(url):
-    return f"const SKJEMA_URL={json.dumps(url)};\n" + SKJEMAJS + "\n" + les("innhold/portal.js")
+    return f"const SKJEMA_URL={json.dumps(url)};\n" + SKJEMAJS + "\n" + les("innhold/stat.js") + "\n" + les("innhold/portal.js")
 
 # Vipps-knappen er en vanlig lenke til klubbens Vipps-QR-adresse, så den trenger ikke skript
 VIPPSJS = ""
@@ -412,6 +458,20 @@ def forhåndsvis():
         snitt = json.loads(les("privat/snitt.json"))
         ranking = json.loads(les("privat/ranking.json")) if os.path.exists("privat/ranking.json") else {"dato": "", "spillere": []}
         frø = {"Ranking": [[s["id"], s["navn"], s["rang"], s["endring"], s["poeng"], ranking["dato"]] for s in ranking["spillere"]], "Medlemmer": medl, "Snitt": [[s["id"], s["navn"], s["serier"], s["snitt"], snitt["oppdatert"]] for s in snitt["spillere"]]}
+        import random
+        rnd = random.Random(7); sp = [s for s in snitt["spillere"] if s["serier"] >= 20][:9]
+        serier = []
+        for i in range(1, 13):
+            dato = f"2026-{10 + (i > 8):02d}-{(i * 2) % 27 + 1:02d}"; tid = "11:00" if i % 5 else "20:30"; vink = rnd.choice("SSTU")
+            lag = rnd.sample(sp, 6); sums = []
+            rader = []
+            for s in lag:
+                mu = float(s["snitt"].replace(",", ".")); g = [max(120, min(300, int(rnd.gauss(mu, 22)))) for _ in range(3)]
+                rader.append([str(1000 + i), dato, tid, "Eliteserien herrer", i, "Drammen Tigers" if i % 2 else "Trondheim", vink, 0, s["id"], s["navn"], ",".join(map(str, g)), sum(g), "h" if i % 2 else "b"])
+            mb = max(sum(r[10] if False else int(x) for x in r[10].split(",")) for r in rader) - 15
+            for r in rader: r[7] = mb
+            serier += rader
+        frø["Serier"] = serier
         demo = (les("demo.js").replace("__SKRIPT__", json.dumps(les("google-skjema.gs")))
                 .replace("__FRO__", json.dumps(frø, ensure_ascii=False)).replace("<", chr(92)+"u003c"))
         # "<" er byttet ut over bare inne i tekststrenger i demo.js

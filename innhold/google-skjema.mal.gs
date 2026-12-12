@@ -7,6 +7,9 @@ const KORT_MANEDER = 1;                            // så lenge varer et måneds
 const VIPPSNUMMER = '509233';
 const KLUBB_URL = 'https://data2.bowling.no/bowlingklubber/122';
 const SNITT_URL = 'https://data2.bowling.no/snitt?klubb=122';
+const SIDE_URL = 'https://solorbowlingklubb.github.io/solorbk/';   // nettsiden, der kamper.json ligger
+const SESONG = 2026;
+const LIGASTI = { 'Eliteserien herrer': '2/1672', '2. div. avd. B': '2/1677', '3. div. Øst 1 avd. B': '2/1684', '1. div. ungdom': '18/1704', '2. div. veteran': '4/1689', '3. div. veteran': '4/1690' };
 const RANKING_URL = 'https://data2.bowling.no/ranking/';   // + dato (mandag) + /liste?klubb=122
 const DATA = __DATA__;
 const ARK = {
@@ -15,7 +18,8 @@ const ARK = {
   Dokumenter: ['id', 'navn', 'synlig', 'opplastet'],
   Kort: ['navn', 'epost', 'kjopt', 'utloper', 'varslet'],
   Sponsorer: ['id', 'navn', 'nettside', 'hoved', 'bilde'], Meldinger: ['id', 'tittel', 'tekst', 'dato'],
-  Turneringer: ['id', 'data']
+  Turneringer: ['id', 'data'],
+  Serier: ['kamp', 'dato', 'tid', 'liga', 'runde', 'motstander', 'resultat', 'motbeste', 'id', 'navn', 'spill', 'sum', 'hjemme']
 };
 const STARTRUNDER = [[5, '2026-12-05'], [7, '2027-01-30'], [8, '2027-02-06'], [9, '2027-02-27'], [10, '2027-03-13']];
 const FILTYPER = { pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg',
@@ -45,10 +49,12 @@ function oppsett() {
   utløser('oppdaterMedlemmer', 4);
   utløser('oppdaterSnitt', 5);
   utløser('oppdaterRanking', 6);
+  utløser('oppdaterSerier', 7);
   utløser('sendVarsler', 9);
   oppdaterSnitt();
   oppdaterRanking();
   oppdaterMedlemmer();
+  try { oppdaterSerier(); } catch (feil) { console.log('Serier: ' + feil); }
 }
 function utløser(funksjon, time) {
   if (ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === funksjon)) return;
@@ -111,6 +117,59 @@ function tolkRanking(html) {
     const navn = lenke[2].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
     if (poeng && navn) ut.push({ id: lenke[1], navn: navn, rang: /^\d+$/.test(deler[0]) ? deler[0] : '', endring: /^[+-]\d+$/.test(deler[1] || '') ? deler[1] : '', poeng: poeng });
   });
+  return ut;
+}
+
+// Serier per spiller fra kampsidene. Hentes bare for kamper som ikke er lagret fra før, og lagres kun i regnearket (aldri på nettsiden).
+function oppdaterSerier() {
+  const kamper = JSON.parse(UrlFetchApp.fetch(SIDE_URL + 'kamper.json').getContentText()).kamper || [];
+  const har = {};
+  rader('Serier').forEach(r => har[String(r[0])] = true);
+  const a = ark('Serier');
+  let hentet = 0;
+  kamper.filter(k => k.poeng && !k['strøket'] && !har[String(k.id)] && LIGASTI[k.liga]).slice(0, 40).forEach(k => {
+    try {
+      const url = 'https://data2.bowling.no/liga/sesong/' + SESONG + '/' + LIGASTI[k.liga] + '/kamp/' + k.id;
+      const kamp = tolkKamp(UrlFetchApp.fetch(url).getContentText());
+      const hjemme = /^Solør/.test(k.hjemme), p = String(k.poeng).split('–').map(x => Number(String(x).replace(',', '.')));
+      const mine = hjemme ? p[0] : p[1], deres = hjemme ? p[1] : p[0];
+      const sol = hjemme ? kamp.hjemme : kamp.borte, mot = hjemme ? kamp.borte : kamp.hjemme;
+      if (!sol.length) { console.log('Fant ingen spillere i kamp ' + k.id); return; }
+      const motbeste = mot.reduce((m, x) => Math.max(m, x.sum), 0);
+      sol.forEach(x => a.appendRow([String(k.id), "'" + (kamp.dato || k.dato || ''), "'" + (kamp.tid || k.tid || ''), k.liga, k.runde || '', hjemme ? k.borte : k.hjemme,
+        mine > deres ? 'S' : mine < deres ? 'T' : 'U', motbeste, x.id, ren(x.navn, 80), "'" + x.spill.join(','), x.sum, hjemme ? 'h' : 'b']));
+      hentet++;
+    } catch (feil) { console.log('Kamp ' + k.id + ': ' + feil); }
+  });
+  return hentet;
+}
+function tolkKamp(html) {   // to spillertabeller: hjemmelaget først. En rad er [id] navn serie1 .. serieN sum, der summen stemmer
+  html = html.replace(/<!--[\s\S]*?-->/g, '').replace(/<script[\s\S]*?<\/script>/g, '');
+  const ut = { hjemme: [], borte: [], dato: '', tid: '' };
+  const t = html.match(/Tidspunkt[\s\S]{0,200}?(\d{4}-\d\d-\d\d)[\s\S]{0,30}?(\d\d:\d\d)/);
+  if (t) { ut.dato = t[1]; ut.tid = t[2]; }
+  const lag = [];
+  (html.match(/<table[\s\S]*?<\/table>/g) || []).forEach(tabell => {
+    const spillere = [];
+    (tabell.match(/<tr[\s\S]*?<\/tr>/g) || []).forEach(rad => {
+      const c = (rad.match(/<t[dh][^>]*>[\s\S]*?<\/t[dh]>/g) || []).map(x => x.replace(/<[^>]+>/g, ' ').replace(/&nbsp;|\u00a0/g, ' ').replace(/\s+/g, ' ').trim());
+      const n = c.length;
+      if (n < 4 || !/^\d+$/.test(c[n - 1])) return;
+      for (let k = Math.min(8, n - 2); k >= 2; k--) {
+        const spill = c.slice(n - 1 - k, n - 1);
+        if (!spill.every(x => /^\d{1,3}$/.test(x) && Number(x) <= 300)) continue;
+        const nums = spill.map(Number);
+        if (nums.reduce((a, b) => a + b, 0) !== Number(c[n - 1])) continue;
+        const navn = c[n - 2 - k];
+        if (!navn || /^\d+$/.test(navn) || /^tot/i.test(navn)) continue;
+        const id = n - 3 - k >= 0 && /^\d{3,7}$/.test(c[n - 3 - k]) ? c[n - 3 - k] : '';
+        spillere.push({ id: id, navn: navn, spill: nums, sum: Number(c[n - 1]) });
+        break;
+      }
+    });
+    if (spillere.length >= 3) lag.push(spillere);
+  });
+  ut.hjemme = lag[0] || []; ut.borte = lag[1] || [];
   return ut;
 }
 
@@ -224,7 +283,8 @@ function medlemsdata() {   // aldri utkast, forfall eller styredokumenter
     medlemmer: medlemmer().map(m => m.navn), runder: runder(),
     uttak: rader('Uttak').filter(r => r[2]).map(r => JSON.parse(r[2])).sort((a, b) => a.runde - b.runde),
     snitt: { oppdatert: s.length ? dag(s[0][4]) : '', spillere: s.map(r => ({ id: String(r[0]), navn: String(r[1]), serier: r[2], snitt: String(r[3]).replace(/^'/, '') })) },
-    dokumenter: dokumenter().filter(d => d.synlig === 'medlem')
+    dokumenter: dokumenter().filter(d => d.synlig === 'medlem'),
+    serier: rader('Serier').map(r => [String(r[0]), dag(r[1]), String(r[2]).replace(/^'/, ''), String(r[3]), Number(r[4]) || 0, String(r[5]), String(r[6]), Number(r[7]), String(r[8]), String(r[9]), String(r[10]).replace(/^'/, ''), Number(r[11]), String(r[12])])
   };
 }
 
