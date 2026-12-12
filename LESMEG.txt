@@ -1,0 +1,54 @@
+SOLØR BK - HJEMMESIDE
+
+Innhold
+  site/               selve nettsiden (lages av bygg.py, ikke rediger .html her)
+  innhold/            tekster og kode
+  nyheter/            én tekstfil per sak
+  hent_kamper.py      henter kamper, tabeller og påmeldte
+  google-skjema.gs    skal limes inn hos Google, ikke på nettsiden
+  .github/workflows/  oppdaterer og publiserer hver tredje time
+
+VIKTIG: Repoet er offentlig. Legg aldri medlemslister, koder, dokumenter eller
+forhåndsvisningsfilen der. Medlemsdata hører hjemme i Google.
+
+1. Publisere på GitHub Pages
+  - Lag et offentlig repo, last opp alt i pakken (også den skjulte mappen .github).
+  - Settings > Pages > Source: "GitHub Actions".
+  - Actions > "Oppdater kamper og publiser" > Run workflow.
+
+2. Google: skjemaer, medlemsside og admin
+  a. Logg inn med klubbens Google-konto, gå til script.google.com, "Nytt prosjekt".
+  b. Lim inn hele google-skjema.gs og lagre.
+  c. Kjør funksjonen oppsett (godta tillatelsene; Google varsler om at appen ikke er
+     verifisert, det er deres eget skript). Den lager regnearket "Solør BK medlemsdata",
+     en dokumentmappe og henter snittlisten, deretter hver natt.
+  d. Åpne regnearket, fanen Medlemmer, og importer medlemmer.csv (Fil > Importer >
+     "Erstatt gjeldende ark"). medlemmer.csv har lisensstatus per 5.12.2026. Endres siden på Admin-siden.
+     Støttemedlemmer legges til som nye rader.
+  e. Prosjektinnstillinger > Skriptegenskaper: MEDLEMSKODE, UKKODE og STYREKODE.
+     Tre ulike, lange koder.
+  f. Kjør prøveSending og sjekk at e-posten med PDF kommer.
+  g. Distribuer > Ny distribusjon > Nettapp. Kjør som: Meg. Tilgang: Alle.
+  h. Sett adressen (slutter på /exec) inn i SKJEMA_URL i bygg.py.
+  Bare noen få bør ha tilgang til Google-kontoen: den har alle data og kontonumre.
+
+Drift
+  - Månedskort: styret registrerer kjøpet på Admin-siden når betalingen er sett i Vipps.
+    Påminnelse sendes ca. kl. 9 dagen før kortet går ut, hvis det er lagt inn e-post.
+    Varighet og Vippsnummer står øverst i google-skjema.gs.
+  - Kontaktinfo, styre, kontingent, priser, ungdom, turneringer og sponsorer endres
+    på Admin-siden. Deltakertallet på forsiden følger PAMELDTE_URL i hent_kamper.py og vises
+    bare for den turneringen (PAMELDING i bygg.py).
+  - Fra data2.bowling.no hentes: verv, turneringer, stiftet og medlemstall (hver tredje time,
+    hent_kamper.py), snittliste og nye medlemmer (hver natt, Google-skriptet). Åpningstider
+    står i innhold/nyiklubben.html.
+    innhold/klubbinfo.json, turneringer.json og sponsorer.json er bare utgangsverdiene. E-posten skjemaene sendes til
+    (MOTTAKER i google-skjema.gs) endres ikke derfra.
+  - Bytt medlemskoden ved hver sesongstart, og ellers ved behov.
+  - Nyheter: nyheter/ÅÅÅÅ-MM-DD-navn.txt. Første linje "[Kategori] Tittel", så eventuelt
+    "Bilde: fil.jpg" (legges i site/bilder/) og "Av: Navn". Mellomtitler med ## eller ###.
+  - Fjern juleteksten i åpningstidene etter 2. januar 2027 (innhold/nyiklubben.html).
+  - Hver høst: SESONG og liga-ID-er i hent_kamper.py, lenker i bygg.py, og ny sesong hos
+    Google (slett skriptegenskapene ARKID og MAPPEID, oppdater STARTRUNDER, kjør oppsett,
+    og slett den gamle utløseren under "Utløsere").
+  - Hentingen er testet på etterlignede sider, ikke mot de ekte tjenestene.

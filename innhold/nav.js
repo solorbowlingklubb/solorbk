@@ -1,0 +1,43 @@
+// Meny, stien øverst på undersidene og visning av underpunkter. STI, FIL og FORHÅNDSVISNING settes av bygg.py.
+(()=>{
+const meny=document.querySelector('.meny'), sti=document.querySelector('.sti');
+const lenke=k=>{const [side,...u]=k.split('/'), under=u.join('/');
+  return FORHÅNDSVISNING?'#'+k:side+'.html'+(under?'#'+under:'')};
+const nåværende=()=>{const h=location.hash.slice(1);
+  if(!FORHÅNDSVISNING)return [FIL,h];
+  const [side,...u]=(h||'index').split('/');return [side,u.join('/')]};
+function vis(){
+  let [side,under]=nåværende();
+  const rot=FORHÅNDSVISNING?document.querySelector(`[data-side="${side}"]`):document.querySelector('main');
+  if(FORHÅNDSVISNING){
+    document.querySelectorAll('[data-side]').forEach(d=>d.hidden=d!==rot);
+    document.querySelector('.hero').hidden=side!=='index';
+  }
+  // underpunktene på medlemsside og adminside: bare ett vises om gangen
+  const deler=rot?[...rot.querySelectorAll('[data-vis]')].filter(d=>!d.closest('[hidden]:not([data-vis]):not([data-side]):not([id$="-innhold"]):not([id$="-verktoy"])')):[];
+  if(deler.length){
+    if(!deler.some(d=>d.dataset.vis===under))under='';
+    deler.forEach(d=>d.hidden=d.dataset.vis!==under);
+  }
+  let k=under?side+'/'+under:side;
+  while(k&&!STI[k])k=k.includes('/')?k.slice(0,k.lastIndexOf('/')):'';
+  const vei=[];for(let x=k;x&&STI[x];x=STI[x][1])vei.unshift(x);
+  sti.hidden=vei.length<2;
+  sti.innerHTML='<ol>'+vei.map((x,i)=>i===vei.length-1?`<li aria-current="page">${STI[x][0]}</li>`:`<li><a href="${lenke(x)}">${STI[x][0]}</a></li>`).join('')+'</ol>';
+  const overskrift=rot&&rot.querySelector('.portal>h2');
+  if(overskrift){const inne=rot.querySelector('[id$="-innhold"]:not([hidden])');overskrift.textContent=inne&&under&&STI[k]?STI[k][0]:STI[side][0]==='Medlem'?'Medlemsside':STI[side][0]}
+  // marker nærmeste punkt i menyen og åpne gruppen det ligger i
+  const lenker=[...meny.querySelectorAll('a')];
+  lenker.forEach(a=>a.removeAttribute('aria-current'));
+  const hele=under?side+'/'+under:side;
+  let treff=null;
+  for(let x=hele;x&&!treff;x=x.includes('/')?x.slice(0,x.lastIndexOf('/')):'')treff=lenker.find(a=>a.getAttribute('href')===lenke(x));
+  if(treff)treff.setAttribute('aria-current','page');
+  meny.querySelectorAll('.gruppe').forEach(g=>g.open=!!treff&&g.contains(treff));
+  const mål=under&&!deler.length&&rot&&rot.querySelector('#'+CSS.escape(under));
+  if(mål)mål.scrollIntoView();else scrollTo(0,0);
+}
+addEventListener('hashchange',vis);vis();
+document.addEventListener('click',ev=>{if(!meny.contains(ev.target)||ev.target.closest('a'))meny.open=false});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&meny.open){meny.open=false;meny.querySelector('summary').focus()}});
+})();

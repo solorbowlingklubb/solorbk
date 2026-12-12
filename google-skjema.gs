@@ -1,0 +1,962 @@
+// Solør Bowlingklubb: skjemaer, medlemsside, laguttak og dokumenter.
+// Lim inn på script.google.com, innlogget med klubbens Google-konto. Se LESMEG.txt.
+const MOTTAKER = 'solorbowlingklubb@gmail.com';   // fast mottaker, kan ikke styres av innsender
+const MAKS_PER_TIME = 30;                          // bremser søppelpost
+const MAKS_FEIL_PER_TIME = 50;                     // bremser gjetting av koder
+const KORT_MANEDER = 1;                            // så lenge varer et månedskort
+const VIPPSNUMMER = '509233';
+const KLUBB_URL = 'https://data2.bowling.no/bowlingklubber/122';
+const SNITT_URL = 'https://data2.bowling.no/snitt?klubb=122';
+const RANKING_URL = 'https://data2.bowling.no/ranking/';   // + dato (mandag) + /liste?klubb=122
+const DATA = {
+ "sats": 3.5,
+ "skjema": [
+  {
+   "id": "kontakt",
+   "tittel": "Kontakt oss",
+   "felt": [
+    [
+     "navn",
+     "Navn",
+     "text",
+     true,
+     null
+    ],
+    [
+     "epost",
+     "E-post",
+     "email",
+     true,
+     null
+    ],
+    [
+     "emne",
+     "Emne",
+     "text",
+     true,
+     null
+    ],
+    [
+     "melding",
+     "Melding",
+     "textarea",
+     true,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "kjoring_liga",
+   "tittel": "Kjøregodtgjørelse, ligaspill",
+   "felt": [
+    [
+     "fornavn",
+     "Fornavn",
+     "text",
+     true,
+     null
+    ],
+    [
+     "etternavn",
+     "Etternavn",
+     "text",
+     true,
+     null
+    ],
+    [
+     "lag",
+     "Lag",
+     "select",
+     true,
+     [
+      "Solør (Eliteserien)",
+      "Solør 2",
+      "Solør 3",
+      "Solør 4",
+      "Ungdom",
+      "Veteran"
+     ]
+    ],
+    [
+     "runde",
+     "Runde",
+     "number",
+     true,
+     null
+    ],
+    [
+     "dato",
+     "Dato",
+     "date",
+     true,
+     null
+    ],
+    [
+     "km",
+     "Totale km (tur/retur samlet)",
+     "number",
+     true,
+     null
+    ],
+    [
+     "bom",
+     "Bompenger og parkering, kr",
+     "number",
+     false,
+     null
+    ],
+    [
+     "konto",
+     "Betales til kontonummer",
+     "text",
+     true,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "kjoring_annet",
+   "tittel": "Kjøregodtgjørelse, annet",
+   "felt": [
+    [
+     "fornavn",
+     "Fornavn",
+     "text",
+     true,
+     null
+    ],
+    [
+     "etternavn",
+     "Etternavn",
+     "text",
+     true,
+     null
+    ],
+    [
+     "dato",
+     "Dato",
+     "date",
+     true,
+     null
+    ],
+    [
+     "aktivitet",
+     "Aktivitet",
+     "text",
+     true,
+     null
+    ],
+    [
+     "annet",
+     "Annet",
+     "text",
+     false,
+     null
+    ],
+    [
+     "km",
+     "Totale km (tur/retur samlet)",
+     "number",
+     true,
+     null
+    ],
+    [
+     "bom",
+     "Bompenger og parkering, kr",
+     "number",
+     false,
+     null
+    ],
+    [
+     "konto",
+     "Betales til kontonummer",
+     "text",
+     true,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "femmercup",
+   "tittel": "5'er Cup, rapportering",
+   "felt": [
+    [
+     "sesong",
+     "Sesong",
+     "text",
+     true,
+     null
+    ],
+    [
+     "nr",
+     "Nr.",
+     "text",
+     true,
+     null
+    ],
+    [
+     "datostart",
+     "Dato start",
+     "date",
+     true,
+     null
+    ],
+    [
+     "datoslutt",
+     "Dato slutt",
+     "date",
+     true,
+     null
+    ],
+    [
+     "totaltinn",
+     "Totalt inn, kr",
+     "number",
+     true,
+     null
+    ],
+    [
+     "tilkretsen",
+     "Totalt til kretsen, kr",
+     "number",
+     true,
+     null
+    ],
+    [
+     "sign",
+     "Sign.",
+     "text",
+     true,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "egenandel",
+   "tittel": "Egenandel, ligaspill",
+   "felt": [
+    [
+     "fornavn",
+     "Fornavn",
+     "text",
+     true,
+     null
+    ],
+    [
+     "etternavn",
+     "Etternavn",
+     "text",
+     true,
+     null
+    ],
+    [
+     "lag",
+     "Lag",
+     "select",
+     true,
+     [
+      "Solør (Eliteserien)",
+      "Solør 2",
+      "Solør 3",
+      "Solør 4",
+      "Ungdom",
+      "Veteran"
+     ]
+    ],
+    [
+     "runde",
+     "Runde",
+     "number",
+     true,
+     null
+    ],
+    [
+     "dato",
+     "Dato betalt inn til 1822 17 13571",
+     "date",
+     true,
+     null
+    ],
+    [
+     "sum",
+     "Totalsum, kr",
+     "number",
+     true,
+     null
+    ]
+   ]
+  }
+ ],
+ "klubb": {
+  "adresse": "Industrivegen 13, 2270 Flisa",
+  "epost": "solorbowlingklubb@gmail.com",
+  "kontakt_navn": "Gjermund Mathiesen",
+  "kontakt_tlf": "986 36 801",
+  "styret": "Jonas Dammen, fungerende leder\nElin Mathiesen, kasserer\nKenneth Lager Bøhler-Hansen, sekretær\nGjermund Mathiesen\nGeir Beck",
+  "sesong": "2026/2027",
+  "kontingent": "Senior uten lisens: 1 800 kr\nSenior uten lisens, halvt år: 900 kr\nJunior 12–18 år med lisens: 1 400 kr\nU13 med lisens: 800 kr\nU11 med lisens: 800 kr\nPara: 800 kr\nMedlem uten lisens: 600 kr",
+  "treningspriser": "Junior under 18 år: 30 kr\nVoksen: 40 kr\nMaks 6 serier, under 26 år: 130 kr\nMaks 6 serier: 160 kr\nSBN Elite-spillere: Gratis",
+  "manedskort_pris": "",
+  "ungdom_nar": "Tirsdag og torsdag 17–18",
+  "ungdom_hvor": "Bowlinghallen Solør",
+  "ungdom_pris": "450 kr per halvår",
+  "spond": "https://group.spond.com/RIOUD",
+  "styret_kilde": "manuell"
+ },
+ "sponsorer": [
+  {
+   "id": "start0",
+   "navn": "Hovedsponsor",
+   "nettside": "",
+   "hoved": "ja",
+   "bilde": "https://static.wixstatic.com/media/88839a_ec2141cbe55a4e33a507e1be0b369721~mv2.png"
+  },
+  {
+   "id": "start1",
+   "navn": "Sponsorlogo",
+   "nettside": "",
+   "hoved": "nei",
+   "bilde": "https://static.wixstatic.com/media/88839a_214e46da688149e18682f0685d5c73ce~mv2.png"
+  },
+  {
+   "id": "start2",
+   "navn": "Sponsorlogo",
+   "nettside": "",
+   "hoved": "nei",
+   "bilde": "https://static.wixstatic.com/media/88839a_036d476710134f30ad3461bf85cbad7e~mv2.png"
+  },
+  {
+   "id": "start3",
+   "navn": "Sponsorlogo",
+   "nettside": "",
+   "hoved": "nei",
+   "bilde": "https://static.wixstatic.com/media/88839a_318f747cca4c440197c496ef341c7656~mv2.png"
+  },
+  {
+   "id": "start4",
+   "navn": "Sponsorlogo",
+   "nettside": "",
+   "hoved": "nei",
+   "bilde": "https://static.wixstatic.com/media/88839a_9de90c54d62d468695a876fc2464709b~mv2.png"
+  },
+  {
+   "id": "start5",
+   "navn": "Sponsorlogo",
+   "nettside": "",
+   "hoved": "nei",
+   "bilde": "https://static.wixstatic.com/media/88839a_2f14e4bdb8414d1cb7143039eed2ba99~mv2.png"
+  },
+  {
+   "id": "start6",
+   "navn": "Sponsorlogo",
+   "nettside": "",
+   "hoved": "nei",
+   "bilde": "https://static.wixstatic.com/media/88839a_d306d841ca744dc78c887abb3fa96e5c~mv2.png"
+  },
+  {
+   "id": "start7",
+   "navn": "Sponsorlogo",
+   "nettside": "",
+   "hoved": "nei",
+   "bilde": "https://static.wixstatic.com/media/88839a_d4c870c2643b41ada9de1d3aee1bcdf9~mv2.png"
+  },
+  {
+   "id": "start8",
+   "navn": "Sponsorlogo",
+   "nettside": "",
+   "hoved": "nei",
+   "bilde": "https://static.wixstatic.com/media/88839a_bcce8599e99f4789adc214f53c770bb5~mv2.png"
+  },
+  {
+   "id": "start9",
+   "navn": "Sponsorlogo",
+   "nettside": "",
+   "hoved": "nei",
+   "bilde": "https://static.wixstatic.com/media/88839a_8574cd02624343a6957dbdf49396b507~mv2.png"
+  },
+  {
+   "id": "start10",
+   "navn": "Sponsorlogo",
+   "nettside": "",
+   "hoved": "nei",
+   "bilde": "https://static.wixstatic.com/media/88839a_f44c47fe1a264f06b9450b5da2be15c6~mv2.png"
+  },
+  {
+   "id": "start11",
+   "navn": "Sponsorlogo",
+   "nettside": "",
+   "hoved": "nei",
+   "bilde": "https://static.wixstatic.com/media/88839a_351a195b61224339a678279110731308~mv2.png"
+  },
+  {
+   "id": "start12",
+   "navn": "Sponsorlogo",
+   "nettside": "",
+   "hoved": "nei",
+   "bilde": "https://static.wixstatic.com/media/88839a_38b171b9c3614f198da81a513ae387ca~mv2.png"
+  },
+  {
+   "id": "start13",
+   "navn": "Sponsorlogo",
+   "nettside": "",
+   "hoved": "nei",
+   "bilde": "https://static.wixstatic.com/media/88839a_d178a60a798e4db49b3a0f14ed104726~mv2.png"
+  },
+  {
+   "id": "start14",
+   "navn": "Sponsorlogo",
+   "nettside": "",
+   "hoved": "nei",
+   "bilde": "https://static.wixstatic.com/media/88839a_d58912004fa943979ee9c2fe7d92cc24~mv2.png"
+  },
+  {
+   "id": "start15",
+   "navn": "Sponsorlogo",
+   "nettside": "",
+   "hoved": "nei",
+   "bilde": "https://static.wixstatic.com/media/88839a_bf207768739c44c4b018f43065be47ad~mv2.png"
+  },
+  {
+   "id": "start16",
+   "navn": "Sponsorlogo",
+   "nettside": "",
+   "hoved": "nei",
+   "bilde": "https://static.wixstatic.com/media/88839a_3f74cdad252443feb314deeeb79d93e5~mv2.png"
+  },
+  {
+   "id": "start17",
+   "navn": "Sponsorlogo",
+   "nettside": "",
+   "hoved": "nei",
+   "bilde": "https://static.wixstatic.com/media/88839a_a0d1bcffe5c444668c5695b4317b54be~mv2.png"
+  },
+  {
+   "id": "start18",
+   "navn": "Sponsorlogo",
+   "nettside": "",
+   "hoved": "nei",
+   "bilde": "https://static.wixstatic.com/media/88839a_69599ef914ff4a56b517d07f9cdf01ac~mv2.png"
+  }
+ ],
+ "turneringer": [
+  {
+   "id": "start",
+   "vis": "ja",
+   "navn": "Solør Open 2026 by WB Bowling",
+   "fra": "2026-12-10",
+   "til": "2026-12-20",
+   "dato_tekst": "10.–20. desember 2026",
+   "sted": "Bowlinghallen Solør",
+   "tekst": "Puljer 10., 11., 12., 13., 15., 17., 18. og 19. desember. Desperado lørdag 19. og Early Bird-finaler søndag 20. desember.",
+   "priser": "Senior: 800 kr\nSenior Early Bird og re-entry: 650 kr\nJunior: 500 kr\nJunior Early Bird og re-entry: 400 kr",
+   "pamelding": "https://www.bowlingres.no/turneringer/2026/solropen2026mcnr6/deltagere",
+   "plakat": "https://www.solorbk.no/_files/ugd/88839a_f6d685c7be2a45db9558d7fa6a44e661.pdf",
+   "kontakt": "Jonas Dammen",
+   "tlf": "958 66 993"
+  }
+ ]
+};
+const ARK = {
+  Medlemmer: ['id', 'navn', 'lisens'], Snitt: ['id', 'navn', 'serier', 'snitt', 'oppdatert'], Ranking: ['id', 'navn', 'rang', 'endring', 'poeng', 'dato'],
+  Runder: ['runde', 'dato'], Uttak: ['runde', 'utkast', 'publisert'], Forfall: ['runde', 'navn', 'kan', 'tid'],
+  Dokumenter: ['id', 'navn', 'synlig', 'opplastet'],
+  Kort: ['navn', 'epost', 'kjopt', 'utloper', 'varslet'],
+  Sponsorer: ['id', 'navn', 'nettside', 'hoved', 'bilde'], Meldinger: ['id', 'tittel', 'tekst', 'dato'],
+  Turneringer: ['id', 'data']
+};
+const STARTRUNDER = [[5, '2026-12-05'], [7, '2027-01-30'], [8, '2027-02-06'], [9, '2027-02-27'], [10, '2027-03-13']];
+const FILTYPER = { pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' };
+
+// ---------- Oppsett (kjøres av dere) ----------
+function oppsett() {
+  const egenskaper = PropertiesService.getScriptProperties();
+  if (!egenskaper.getProperty('ARKID')) {
+    const bok = SpreadsheetApp.create('Solør BK medlemsdata');
+    Object.keys(ARK).forEach(n => bok.insertSheet(n).appendRow(ARK[n]));
+    STARTRUNDER.forEach(r => bok.getSheetByName('Runder').appendRow([r[0], "'" + r[1]]));
+    egenskaper.setProperty('ARKID', bok.getId());
+    egenskaper.setProperty('MAPPEID', DriveApp.createFolder('Solør BK dokumenter (nettsiden)').getId());
+  }
+  const bok = SpreadsheetApp.openById(egenskaper.getProperty('ARKID'));
+  Object.keys(ARK).forEach(n => { if (!bok.getSheetByName(n)) bok.insertSheet(n).appendRow(ARK[n]); });
+  if (!egenskaper.getProperty('SPONSORER_LAGT_INN')) {
+    DATA.sponsorer.forEach(x => ark('Sponsorer').appendRow([x.id, x.navn, x.nettside, x.hoved, x.bilde]));
+    egenskaper.setProperty('SPONSORER_LAGT_INN', 'ja');
+  }
+  if (!egenskaper.getProperty('TURNERINGER_LAGT_INN')) {
+    DATA.turneringer.forEach(t => ark('Turneringer').appendRow([t.id, JSON.stringify(t)]));
+    egenskaper.setProperty('TURNERINGER_LAGT_INN', 'ja');
+  }
+  utløser('oppdaterMedlemmer', 4);
+  utløser('oppdaterSnitt', 5);
+  utløser('oppdaterRanking', 6);
+  utløser('sendVarsler', 9);
+  oppdaterSnitt();
+  oppdaterRanking();
+  oppdaterMedlemmer();
+}
+function utløser(funksjon, time) {
+  if (ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === funksjon)) return;
+  ScriptApp.newTrigger(funksjon).timeBased().everyDays(1).atHour(time).inTimezone('Europe/Oslo').create();
+}
+
+// Kjøres hver natt. Feiler den, beholdes forrige liste og Google varsler på e-post.
+function oppdaterSnitt() {
+  const spillere = tolkSnitt(UrlFetchApp.fetch(SNITT_URL).getContentText());
+  if (!spillere.length) throw new Error('Fant ingen spillere i snittlisten');
+  const idag = Utilities.formatDate(new Date(), 'Europe/Oslo', 'yyyy-MM-dd');
+  const a = ark('Snitt');
+  if (a.getLastRow() > 1) a.deleteRows(2, a.getLastRow() - 1);
+  spillere.forEach(s => a.appendRow([s.id, ren(s.navn, 80), s.serier, "'" + s.snitt, "'" + idag]));
+}
+
+function tolkSnitt(html) {
+  const ut = [];
+  (html.match(/<tr[\s\S]*?<\/tr>/g) || []).forEach(rad => {
+    const id = rad.match(/\/snitt\/spiller\/(\d+)/);
+    if (!id) return;
+    const celler = (rad.match(/<t[dh][^>]*>[\s\S]*?<\/t[dh]>/g) || [])
+      .map(c => c.replace(/<[^>]+>/g, '\n').split('\n').map(x => x.trim()).filter(String)).filter(c => c.length);
+    const navn = (celler.find(c => /[A-Za-zÆØÅæøå]{2}/.test(c[0])) || [])[0];
+    const snitt = celler.map(c => c[0]).reverse().find(x => /^\d{1,3},\d{1,2}$/.test(x));
+    const tallene = celler.map(c => c[0]).filter(x => /^\d+$/.test(x));
+    if (navn && snitt && tallene.length) ut.push({ id: id[1], navn: navn, serier: Number(tallene[tallene.length - 1]), snitt: snitt });
+  });
+  return ut;
+}
+
+// Rankinglisten kommer hver mandag. Prøver kommende mandag, så de to forrige, og bruker den første som finnes.
+function oppdaterRanking() {
+  const [å, m, d] = idag().split('-').map(Number);
+  const dow = new Date(Date.UTC(å, m - 1, d)).getUTCDay();
+  const nesteMandag = (8 - dow) % 7;
+  let spillere = [], dato = '';
+  for (const tilbake of [0, 7, 14]) {
+    dato = new Date(Date.UTC(å, m - 1, d + nesteMandag - tilbake)).toISOString().slice(0, 10);
+    const svar = UrlFetchApp.fetch(RANKING_URL + dato + '/liste?klubb=122', { muteHttpExceptions: true });
+    spillere = svar.getResponseCode() === 200 ? tolkRanking(svar.getContentText()) : [];
+    if (spillere.length) break;
+  }
+  if (!spillere.length) throw new Error('Fant ingen rankingliste');
+  const a = ark('Ranking');
+  if (a.getLastRow() > 1) a.deleteRows(2, a.getLastRow() - 1);
+  spillere.forEach(s => a.appendRow([s.id, ren(s.navn, 80), "'" + s.rang, "'" + s.endring, "'" + s.poeng, "'" + dato]));
+}
+function tolkRanking(html) {
+  const ut = [];
+  (html.match(/<tr[\s\S]*?<\/tr>/g) || []).forEach(rad => {
+    const lenke = rad.match(/<a\b[^>]*\/ranking\/spiller\/(\d+)[^>]*>([\s\S]*?)<\/a>/);
+    if (!lenke) return;
+    const celler = (rad.match(/<t[dh][^>]*>[\s\S]*?<\/t[dh]>/g) || [])
+      .map(c => c.replace(/<[^>]+>/g, ' ').replace(/&nbsp;|\u00a0/g, ' ').replace(/\s+/g, ' ').trim());
+    const poeng = celler.slice().reverse().find(c => /^\d[\d ]*,\d$/.test(c));
+    const deler = (celler[0] || '').split(' ');   // for eksempel «42 -2», «42» eller «- -»
+    const navn = lenke[2].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    if (poeng && navn) ut.push({ id: lenke[1], navn: navn, rang: /^\d+$/.test(deler[0]) ? deler[0] : '', endring: /^[+-]\d+$/.test(deler[1] || '') ? deler[1] : '', poeng: poeng });
+  });
+  return ut;
+}
+
+// Legger til nye medlemmer fra klubbsiden hos forbundet. Sletter aldri, og rører ikke lisensstatus.
+function oppdaterMedlemmer() {
+  const funnet = tolkMedlemmer(UrlFetchApp.fetch(KLUBB_URL).getContentText());
+  if (!funnet.length) throw new Error('Fant ingen medlemmer på klubbsiden');
+  const rad = rader('Medlemmer');
+  funnet.filter(m => !rad.some(r => String(r[0]) === m.id || String(r[1]) === m.navn))
+    .forEach(m => ark('Medlemmer').appendRow([m.id, ren(m.navn, 80), '']));
+}
+function tolkMedlemmer(html) {   // bare delen etter medlemsoverskriften, så styre og kontaktpersoner ikke telles
+  const start = html.search(/har totalt/);
+  if (start < 0) return [];
+  const ut = {};
+  const lenke = /<a\b[^>]*href="[^"]*\/spillere\/(\d+)"[^>]*>([\s\S]*?)<\/a>/g;
+  let m;
+  while ((m = lenke.exec(html.slice(start)))) {
+    const navn = m[2].replace(/<[^>]+>/g, ' ').replace(/\d+/g, ' ').replace(/\s+/g, ' ').trim();
+    if (navn) ut[m[1]] = { id: m[1], navn: navn };
+  }
+  return Object.keys(ut).map(k => ut[k]);
+}
+
+// ---------- Inngang ----------
+function doGet(e) {   // bare det som uansett står åpent på nettsiden
+  return json((e && e.parameter && e.parameter.del) === 'sponsorer' ? { ok: true, sponsorer: sponsorer() } : { ok: true, klubb: klubbinfo(), turneringer: turneringer() });
+}
+
+function doPost(e) {
+  const lås = LockService.getScriptLock();
+  try {
+    const p = (e && e.parameter) || {};
+    if (p.nettside) return json({ ok: true });      // skjult felt som bare roboter fyller ut
+    lås.waitLock(10000);
+    return json(Object.assign({ ok: true }, p.handling ? handling(p) : skjemaInn(p)));
+  } catch (feil) {
+    console.error(feil);
+    return json({ ok: false, melding: String(feil.message || feil) });
+  } finally {
+    lås.releaseLock();
+  }
+}
+
+function handling(p) {
+  switch (p.handling) {
+    case 'medlem_hent': krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); return medlemsdata();
+    case 'kvittering': krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); return kvittering(p);
+    case 'forfall': krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); return forfall(p);
+    case 'dok_hent': return dokHent(p, krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']));
+    case 'admin_hent': {
+      const rolle = krev(p.kode, ['UKKODE', 'STYREKODE']);
+      return rolle === 'UKKODE' ? { rolle: 'uk', uk: ukData() } : Object.assign({ rolle: 'styre', dokumenter: dokumenter(), klubb: klubbinfo(), sponsorer: sponsorer(), turneringer: turneringer(), meldinger: meldinger() }, styreData());
+    }
+    case 'uk_lagre': krev(p.kode, ['UKKODE']); lagre(JSON.parse(p.data), p.publiser === 'ja'); return { uk: ukData() };
+    case 'dok_last_opp': krev(p.kode, ['STYREKODE']); lastOpp(p); return { dokumenter: dokumenter() };
+    case 'kort_lagre': krev(p.kode, ['STYREKODE']); lagreKort(p); return styreData();
+    case 'kort_slett': krev(p.kode, ['STYREKODE']); ark('Kort').deleteRow(finnKort(p.navn).nr); return styreData();
+    case 'kort_varsle': krev(p.kode, ['STYREKODE']); varsle(finnKort(p.navn)); return styreData();
+    case 'lisens_sett': krev(p.kode, ['STYREKODE']); settLisens(p); return styreData();
+    case 'klubb_lagre': krev(p.kode, ['STYREKODE']); return { klubb: lagreKlubb(p) };
+    case 'sponsor_ny': krev(p.kode, ['STYREKODE']); nySponsor(p); return { sponsorer: sponsorer() };
+    case 'sponsor_slett': krev(p.kode, ['STYREKODE']); slettSponsor(p.id); return { sponsorer: sponsorer() };
+    case 'melding_ny': krev(p.kode, ['STYREKODE']); nyMelding(p); return { meldinger: meldinger() };
+    case 'melding_slett': krev(p.kode, ['STYREKODE']); slettMelding(p.id); return { meldinger: meldinger() };
+    case 'turnering_lagre': krev(p.kode, ['STYREKODE']); lagreTurnering(p); return { turneringer: turneringer() };
+    case 'turnering_slett': krev(p.kode, ['STYREKODE']); ark('Turneringer').deleteRow(turneringsrad(p.id)); return { turneringer: turneringer() };
+    case 'dok_slett': krev(p.kode, ['STYREKODE']); slett(p.id); return { dokumenter: dokumenter() };
+  }
+  throw new Error('Ukjent handling');
+}
+
+function krev(gitt, roller) {
+  const cache = CacheService.getScriptCache();
+  const feil = Number(cache.get('feil') || 0);
+  if (feil >= MAKS_FEIL_PER_TIME) throw new Error('For mange feil forsøk. Vent en time.');
+  const egenskaper = PropertiesService.getScriptProperties();
+  const rolle = roller.find(r => gitt && egenskaper.getProperty(r) === gitt);
+  if (rolle) return rolle;
+  cache.put('feil', String(feil + 1), 3600);
+  throw new Error('Feil kode');
+}
+
+// ---------- Regneark ----------
+function ark(navn) {   // lager arket selv hvis det mangler (nye funksjoner trenger da ikke nytt oppsett)
+  const bok = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('ARKID'));
+  return bok.getSheetByName(navn) || (ARK[navn] ? (bok.insertSheet(navn), bok.getSheetByName(navn).appendRow(ARK[navn]), bok.getSheetByName(navn)) : null);
+}
+function rader(navn) { return ark(navn).getDataRange().getValues().slice(1); }
+function dag(v) {
+  return v instanceof Date ? Utilities.formatDate(v, 'Europe/Oslo', 'yyyy-MM-dd') : String(v).replace(/^'/, '');
+}
+function ren(v, maks) {  // tekst uten formler, til regnearket
+  return String(v || '').replace(/[\r\n\t]+/g, ' ').trim().replace(/^[=+\-@']+/, '').slice(0, maks);
+}
+function medlemmer() {
+  return rader('Medlemmer').filter(r => r[1]).map(r => ({ navn: String(r[1]), lisens: String(r[2]).trim().toLowerCase() }))
+    .sort((a, b) => a.navn.localeCompare(b.navn, 'nb'));
+}
+function runder() {
+  return rader('Runder').map(r => ({ runde: Number(r[0]), dato: dag(r[1]) })).sort((a, b) => a.runde - b.runde);
+}
+function dokumenter() {
+  return rader('Dokumenter').map(r => ({ id: String(r[0]), navn: String(r[1]), synlig: String(r[2]), opplastet: dag(r[3]) }));
+}
+function medlemsdata() {   // aldri utkast, forfall eller styredokumenter
+  const s = rader('Snitt'), rk = rader('Ranking');
+  return {
+    meldinger: meldinger(),
+    ranking: { dato: rk.length ? dag(rk[0][5]) : '', spillere: rk.map(r => ({ id: String(r[0]), navn: String(r[1]), rang: String(r[2]).replace(/^'/, ''), endring: String(r[3]).replace(/^'/, ''), poeng: String(r[4]).replace(/^'/, '') })) },
+    medlemmer: medlemmer().map(m => m.navn), runder: runder(),
+    uttak: rader('Uttak').filter(r => r[2]).map(r => JSON.parse(r[2])).sort((a, b) => a.runde - b.runde),
+    snitt: { oppdatert: s.length ? dag(s[0][4]) : '', spillere: s.map(r => ({ id: String(r[0]), navn: String(r[1]), serier: r[2], snitt: String(r[3]).replace(/^'/, '') })) },
+    dokumenter: dokumenter().filter(d => d.synlig === 'medlem')
+  };
+}
+
+// ---------- Forfall og laguttak ----------
+function forfall(p) {
+  const navn = ren(p.navn, 80), runde = Number(p.runde);
+  if (!medlemmer().some(m => m.navn === navn) || !runder().some(r => r.runde === runde)) throw new Error('Velg navn og runde');
+  ark('Forfall').appendRow([runde, navn, p.kan === 'ja' ? 'ja' : 'nei', new Date().toISOString()]);
+  return {};
+}
+function ukData() {
+  const siste = {};   // siste melding fra hver spiller per runde gjelder
+  rader('Forfall').forEach(r => siste[r[0] + '|' + r[1]] = { runde: Number(r[0]), navn: r[1], kan: r[2], tid: r[3] instanceof Date ? r[3].toISOString() : String(r[3]) });
+  const uttak = {};
+  rader('Uttak').forEach(r => uttak[r[0]] = { utkast: r[1] ? JSON.parse(r[1]) : null, publisert: r[2] ? JSON.parse(r[2]) : null });
+  return { runder: runder(), uttak: uttak, forfall: Object.keys(siste).map(k => siste[k]), medlemmer: medlemmer() };
+}
+function lagre(d, publiser) {
+  const runde = Number(d.runde);
+  if (!(runde >= 1 && runde <= 30) || !/^\d{4}-\d\d-\d\d$/.test(d.dato)) throw new Error('Runde eller dato mangler');
+  const rent = { runde: runde, dato: d.dato, lag: (d.lag || []).slice(0, 16).map(l => ({
+    lag: ren(l.lag, 40), kamp: ren(l.kamp, 80), spillere: (l.spillere || []).slice(0, 12).map(s => ren(s, 80)).filter(String),
+    lagleder: ren(l.lagleder, 80), info: ren(l.info, 300) })).filter(l => l.spillere.length) };
+  const radnr = navn => rader(navn).findIndex(r => Number(r[0]) === runde) + 2;
+  const r = radnr('Runder');
+  if (r > 1) ark('Runder').getRange(r, 2).setValue("'" + rent.dato); else ark('Runder').appendRow([runde, "'" + rent.dato]);
+  const tekst = JSON.stringify(rent), u = radnr('Uttak');
+  if (u > 1) {
+    ark('Uttak').getRange(u, 2).setValue(tekst);
+    if (publiser) ark('Uttak').getRange(u, 3).setValue(tekst);
+  } else ark('Uttak').appendRow([runde, tekst, publiser ? tekst : '']);
+}
+
+// ---------- Kvittering for månedskort: sendes til styret på e-post, lagres ikke ----------
+function kvittering(p) {
+  const navn = ren(p.navn, 80), epost = String(p.epost || '').trim(), merknad = ren(p.merknad, 300);
+  const filnavn = ren(p.filnavn, 80), type = FILTYPER[filnavn.split('.').pop().toLowerCase()];
+  if (!navn) throw new Error('Skriv navnet ditt');
+  if (epost && !/^[^\s@,;=+'][^\s@,;]*@[^\s@,;]+\.[^\s@,;]+$/.test(epost)) throw new Error('Ugyldig e-postadresse');
+  if (!type || !/^(pdf|png|jpe?g)$/i.test(filnavn.split('.').pop())) throw new Error('Last opp kvitteringen som bilde (JPG eller PNG) eller PDF');
+  if (!p.data || p.data.length > 4500000) throw new Error('Filen er tom eller over 3 MB');
+  const cache = CacheService.getScriptCache(), antall = Number(cache.get('antall') || 0);
+  if (antall >= MAKS_PER_TIME) throw new Error('For mange innsendinger akkurat nå. Prøv igjen senere.');
+  cache.put('antall', String(antall + 1), 3600);
+  const tid = Utilities.formatDate(new Date(), 'Europe/Oslo', 'dd.MM.yyyy HH:mm');
+  const post = { to: MOTTAKER, subject: 'Månedskort betalt: ' + navn,
+    htmlBody: '<p><b>' + trygg(navn) + '</b> har betalt månedskort med Vipps til ' + VIPPSNUMMER + ' og sendt inn kvittering.</p>'
+      + '<p>Mottatt ' + tid + '<br>E-post til påminnelse: ' + (epost ? trygg(epost) : 'ikke oppgitt') + (merknad ? '<br>Merknad: ' + trygg(merknad) : '') + '</p>'
+      + '<p>Kontroller betalingen i Vipps og registrer kortet på Admin-siden (Månedskort).</p>',
+    attachments: [Utilities.newBlob(Utilities.base64Decode(p.data), type, 'kvittering-' + navn.replace(/[^A-Za-zÆØÅæøå0-9]+/g, '-') + '.' + filnavn.split('.').pop().toLowerCase())] };
+  if (epost) post.replyTo = epost;
+  MailApp.sendEmail(post);
+  return {};
+}
+
+// ---------- Dokumenter (filene deles aldri offentlig i Drive) ----------
+function lastOpp(p) {
+  const navn = ren(p.navn, 120), type = FILTYPER[navn.split('.').pop().toLowerCase()];
+  if (!type) throw new Error('Bare PDF, Word, Excel og bilder');
+  if (!p.data || p.data.length > 7000000) throw new Error('Filen er tom eller over 5 MB');
+  const mappe = DriveApp.getFolderById(PropertiesService.getScriptProperties().getProperty('MAPPEID'));
+  const fil = mappe.createFile(Utilities.newBlob(Utilities.base64Decode(p.data), type, navn));
+  ark('Dokumenter').appendRow([fil.getId(), navn, p.synlig === 'medlem' ? 'medlem' : 'styre',
+    "'" + Utilities.formatDate(new Date(), 'Europe/Oslo', 'yyyy-MM-dd')]);
+}
+function finnDok(id) {   // bare filer som står i listen kan hentes eller slettes
+  const nr = dokumenter().findIndex(d => d.id === id);
+  if (nr < 0) throw new Error('Fant ikke dokumentet');
+  return { nr: nr + 2, dok: dokumenter()[nr] };
+}
+function dokHent(p, rolle) {
+  const d = finnDok(p.id).dok;
+  if (d.synlig !== 'medlem' && rolle !== 'STYREKODE') throw new Error('Ikke tilgang');
+  const blob = DriveApp.getFileById(d.id).getBlob();
+  return { navn: d.navn, type: blob.getContentType(), data: Utilities.base64Encode(blob.getBytes()) };
+}
+function slett(id) {
+  const f = finnDok(id);
+  DriveApp.getFileById(id).setTrashed(true);
+  ark('Dokumenter').deleteRow(f.nr);
+}
+
+// ---------- Månedskort og lisens (bare styret) ----------
+function idag() { return Utilities.formatDate(new Date(), 'Europe/Oslo', 'yyyy-MM-dd'); }
+function utløpsdato(kjøpt) {   // samme dato neste måned, 31. januar gir siste dag i februar
+  const [å, m, d] = kjøpt.split('-').map(Number);
+  const sisteDag = new Date(Date.UTC(å, m - 1 + KORT_MANEDER + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(å, m - 1 + KORT_MANEDER, Math.min(d, sisteDag))).toISOString().slice(0, 10);
+}
+function dagerTil(dato) { return Math.round((Date.parse(dato) - Date.parse(idag())) / 864e5); }
+function kortliste() {
+  return rader('Kort').map((r, i) => ({ nr: i + 2, navn: String(r[0]), epost: String(r[1]), kjopt: dag(r[2]),
+    utloper: dag(r[3]), varslet: dag(r[4]), dager: dagerTil(dag(r[3])) }));
+}
+function styreData() { return { kort: kortliste().sort((a, b) => a.dager - b.dager), medlemmer: medlemmer() }; }
+function finnKort(navn) {
+  const k = kortliste().find(x => x.navn === navn);
+  if (!k) throw new Error('Fant ikke kortet');
+  return k;
+}
+function lagreKort(p) {   // nytt kjøp for samme navn erstatter det gamle
+  const navn = ren(p.navn, 80), epost = String(p.epost || '').trim(), kjøpt = String(p.kjopt || '');
+  if (!navn) throw new Error('Skriv navnet');
+  if (!/^\d{4}-\d\d-\d\d$/.test(kjøpt) || kjøpt > idag()) throw new Error('Velg kjøpsdato, ikke fram i tid');
+  if (epost && !/^[^\s@,;=+'][^\s@,;]*@[^\s@,;]+\.[^\s@,;]+$/.test(epost)) throw new Error('Ugyldig e-postadresse');
+  const gammel = kortliste().find(x => x.navn === navn);
+  const rad = [navn, epost || (gammel ? gammel.epost : ''), "'" + kjøpt, "'" + utløpsdato(kjøpt), ''];
+  if (gammel) rad.forEach((v, i) => ark('Kort').getRange(gammel.nr, i + 1).setValue(v));
+  else ark('Kort').appendRow(rad);
+}
+function varsle(k) {
+  if (!k.epost) throw new Error('Mangler e-post for ' + k.navn);
+  const dato = k.utloper.split('-').reverse().join('.');
+  const når = k.dager < 0 ? 'gikk ut ' + dato : k.dager === 0 ? 'går ut i dag' : k.dager === 1 ? 'går ut i morgen, ' + dato : 'går ut ' + dato;
+  MailApp.sendEmail({ to: k.epost, name: 'Solør Bowlingklubb', replyTo: MOTTAKER,
+    subject: 'Månedskortet ditt ' + (k.dager < 0 ? 'har gått ut' : 'går snart ut'),
+    body: 'Hei ' + k.navn + '!\n\nMånedskortet ditt hos Solør Bowlingklubb ' + når + '.\n\n'
+      + 'Vil du fornye, betal med Vipps til ' + VIPPSNUMMER + ' og skriv «Månedskort» og navnet ditt i meldingen.\n\n'
+      + 'Hilsen Solør Bowlingklubb' });
+  ark('Kort').getRange(k.nr, 5).setValue("'" + idag());
+}
+// Kjøres hver morgen. Varsler dagen før utløp (og på utløpsdagen hvis gårsdagen ble hoppet over).
+function sendVarsler() {
+  const lås = LockService.getScriptLock();
+  lås.waitLock(30000);
+  const feil = [];
+  try {
+    kortliste().filter(k => k.epost && !k.varslet && (k.dager === 0 || k.dager === 1))
+      .forEach(k => { try { varsle(k); } catch (f) { feil.push(k.navn + ': ' + f.message); } });
+  } finally {
+    lås.releaseLock();
+  }
+  if (feil.length) throw new Error('Varsel ikke sendt til ' + feil.join('; '));   // Google melder fra på e-post
+}
+function settLisens(p) {
+  const nr = rader('Medlemmer').findIndex(r => String(r[1]) === p.navn);
+  if (nr < 0) throw new Error('Fant ikke medlemmet');
+  ark('Medlemmer').getRange(nr + 2, 3).setValue(p.lisens === 'ja' || p.lisens === 'nei' ? p.lisens : '');
+}
+
+// ---------- Klubbinfo (åpen informasjon som styret kan endre) ----------
+// Mottakeren av skjemaene (MOTTAKER øverst) kan med vilje ikke endres herfra.
+function klubbinfo() {
+  const lagret = PropertiesService.getScriptProperties().getProperty('KLUBBINFO');
+  return Object.assign({}, DATA.klubb, lagret ? JSON.parse(lagret) : {});
+}
+// Hvert felt har en type. Et skjema på styresiden sender bare sine egne felt.
+const FELT = {
+  adresse: 'tekst', epost: 'epost', kontakt_navn: 'tekst', kontakt_tlf: 'tlf', styret: ['linjer', 15, 80], styret_kilde: 'kilde',
+  sesong: 'tekst', kontingent: ['tabell', 15, 90], treningspriser: ['tabell', 15, 90], manedskort_pris: 'valgfri',
+  ungdom_nar: 'tekst', ungdom_hvor: 'tekst', ungdom_pris: 'tekst', spond: 'lenke'
+};
+const TURNERINGSFELT = {
+  vis: 'janei', navn: 'tekst', fra: 'dato', til: 'dato', dato_tekst: 'valgfri', sted: 'tekst', tekst: ['valgfrie_linjer', 6, 300],
+  priser: ['valgfri_tabell', 12, 90], pamelding: 'valgfri_lenke', plakat: 'valgfri_lenke', kontakt: 'valgfri', tlf: 'valgfri_tlf'
+};
+function sjekkFelt(navn, verdi, regler) {
+  const [type, antall, lengde] = [].concat((regler || FELT)[navn]);
+  const feil = m => { throw new Error(m + ' (' + navn.replace(/_/g, ' ') + ')'); };
+  const v = String(verdi || '').trim();
+  if (type.indexOf('linjer') >= 0 || type.indexOf('tabell') >= 0) {
+    const linjer = v.split('\n').map(x => ren(x, lengde)).filter(String);
+    if (!linjer.length && type.indexOf('valgfri') < 0) feil('Feltet må fylles ut');
+    if (linjer.length > antall) feil('Høyst ' + antall + ' linjer');
+    if (type.indexOf('tabell') >= 0 && !linjer.every(x => /^[^:].*:\s*\S/.test(x))) feil('Skriv hver linje som «Tekst: pris»');
+    return linjer.join('\n');
+  }
+  if (type === 'valgfri') return ren(v, 120);
+  if (type === 'valgfri_tlf' && !v) return '';
+  if (type === 'valgfri_tlf') return /^\+?[\d ]{8,18}$/.test(v) ? v : feil('Ugyldig telefonnummer');
+  if (type === 'kilde') return v === 'data2' ? 'data2' : 'manuell';
+  if (type === 'valgfri_lenke' && !v) return '';
+  if (type === 'lenke' || type === 'valgfri_lenke') return sjekkLenke(v) || feil('Lenken må begynne med https://');
+  if (type === 'epost') return /^[^\s@,;<>"?&]+@[^\s@,;<>"?&]+\.[a-zA-Z]{2,}$/.test(v) ? v : feil('Ugyldig e-postadresse');
+  if (type === 'tlf') return /^\+?[\d ]{8,18}$/.test(v) ? v : feil('Ugyldig telefonnummer');
+  if (type === 'dato') return /^\d{4}-\d\d-\d\d$/.test(v) ? v : feil('Velg en dato');
+  if (type === 'janei') return v === 'nei' ? 'nei' : 'ja';
+  return ren(v, 120) || feil('Feltet må fylles ut');
+}
+function sjekkLenke(v) { return v.length <= 300 && /^https:\/\/[^\s"'<>\\]+$/.test(v) ? v : ''; }
+function lagreKlubb(p) {
+  const k = klubbinfo();
+  Object.keys(FELT).filter(n => p[n] !== undefined).forEach(n => k[n] = sjekkFelt(n, p[n]));
+  const tekst = JSON.stringify(k);
+  if (tekst.length > 8000) throw new Error('For mye tekst til sammen. Kort ned noen av feltene.');
+  PropertiesService.getScriptProperties().setProperty('KLUBBINFO', tekst);
+  return k;
+}
+
+// ---------- Turneringer (egne; terminlisten fra data2 kommer i tillegg) ----------
+function turneringer() { return rader('Turneringer').filter(r => r[1]).map(r => JSON.parse(r[1])); }
+function turneringsrad(id) {
+  const nr = rader('Turneringer').findIndex(r => String(r[0]) === id);
+  if (nr < 0) throw new Error('Fant ikke turneringen');
+  return nr + 2;
+}
+function lagreTurnering(p) {
+  const t = { id: p.id || 't' + Date.now() };
+  Object.keys(TURNERINGSFELT).forEach(n => t[n] = sjekkFelt(n, p[n], TURNERINGSFELT));
+  if (t.til < t.fra) throw new Error('Siste dag er før første dag');
+  if (p.id) ark('Turneringer').getRange(turneringsrad(p.id), 2).setValue(JSON.stringify(t));
+  else {
+    if (turneringer().length >= 40) throw new Error('Slett gamle turneringer først');
+    ark('Turneringer').appendRow([t.id, JSON.stringify(t)]);
+  }
+}
+
+// ---------- Meldinger fra styret (nyeste først; eldre blir stående som arkiv) ----------
+function meldinger() {
+  return rader('Meldinger').filter(r => r[0]).map(r => ({ id: String(r[0]), tittel: String(r[1]).replace(/^'/, ''), tekst: String(r[2]).replace(/^'/, ''), dato: dag(r[3]) })).reverse();
+}
+function nyMelding(p) {
+  const tittel = ren(p.tittel, 100), tekst = String(p.tekst || '').replace(/\r/g, '').trim().slice(0, 3000);
+  if (!tittel || !tekst) throw new Error('Skriv både overskrift og melding');
+  if (meldinger().length >= 200) throw new Error('Slett gamle meldinger først');
+  ark('Meldinger').appendRow(['m' + Date.now(), "'" + tittel, "'" + tekst, "'" + idag()]);
+}
+function slettMelding(id) {
+  const nr = rader('Meldinger').findIndex(r => String(r[0]) === String(id));
+  if (nr < 0) throw new Error('Fant ikke meldingen');
+  ark('Meldinger').deleteRow(nr + 2);
+}
+
+// ---------- Sponsorer (logoen lagres i regnearket, nedskalert i nettleseren) ----------
+function sponsorer() {
+  return rader('Sponsorer').filter(r => r[4]).map(r => ({ id: String(r[0]), navn: String(r[1]), nettside: String(r[2]), hoved: String(r[3]), bilde: String(r[4]) }));
+}
+function nySponsor(p) {
+  const navn = ren(p.navn, 80), nettside = String(p.nettside_url || '').trim(), bilde = String(p.bilde || '');
+  if (!navn) throw new Error('Skriv navnet på sponsoren');
+  if (nettside && !sjekkLenke(nettside)) throw new Error('Nettadressen må begynne med https://');
+  if (bilde.length > 49000 || !/^data:image\/(jpeg|png);base64,[A-Za-z0-9+\/=]+$/.test(bilde)) throw new Error('Ugyldig eller for stort bilde');
+  if (sponsorer().length >= 40) throw new Error('Høyst 40 sponsorer');
+  ark('Sponsorer').appendRow(['s' + Date.now(), navn, nettside, p.hoved === 'ja' ? 'ja' : 'nei', bilde]);
+}
+function slettSponsor(id) {
+  const nr = rader('Sponsorer').findIndex(r => String(r[0]) === id);
+  if (nr < 0) throw new Error('Fant ikke sponsoren');
+  ark('Sponsorer').deleteRow(nr + 2);
+}
+
+// ---------- Skjemaer ----------
+function skjemaInn(p) {
+  const skjema = DATA.skjema.find(s => s.id === p.skjema);
+  if (!skjema) throw new Error('Ukjent skjema');
+  if (skjema.id !== 'kontakt') krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']);
+  const felter = [];
+  for (const [navn, etikett, type, påkrevd] of skjema.felt) {
+    const verdi = String(p[navn] || '').trim().slice(0, 3000);
+    if (påkrevd && !verdi) throw new Error('Mangler: ' + etikett);
+    if (type === 'number' && verdi && !(tall(verdi) >= 0)) throw new Error('Ugyldig tall: ' + etikett);
+    felter.push([etikett, verdi]);
+  }
+  if (skjema.id.indexOf('kjoring') === 0) {         // beløpet regnes ut her, ikke i nettleseren
+    const km = tall(p.km) * DATA.sats;
+    felter.push(['Km x ' + kr(DATA.sats), kr(km)], ['Totalsum', kr(km + tall(p.bom || '0'))]);
+  }
+  const cache = CacheService.getScriptCache();
+  const antall = Number(cache.get('antall') || 0);
+  if (antall >= MAKS_PER_TIME) throw new Error('For mange innsendinger akkurat nå. Prøv igjen senere.');
+  cache.put('antall', String(antall + 1), 3600);
+  send(skjema, felter, p);
+  return {};
+}
+
+function send(skjema, felter, p) {
+  const tid = Utilities.formatDate(new Date(), 'Europe/Oslo', 'dd.MM.yyyy HH:mm');
+  const hvem = String(p.navn || [p.fornavn, p.etternavn].filter(String).join(' ') || p.sign || '')
+    .replace(/[\r\n]+/g, ' ').replace(/undefined/g, '').trim().slice(0, 80);
+  const html = '<html><head><meta charset="utf-8"></head><body style="font-family:Arial">'
+    + '<h2>Solør Bowlingklubb: ' + trygg(skjema.tittel) + '</h2><p>Mottatt ' + tid + '</p>'
+    + '<table border="1" cellpadding="6" style="border-collapse:collapse">'
+    + felter.map(r => '<tr><td><b>' + trygg(r[0]) + '</b></td><td>' + trygg(r[1]).replace(/\n/g, '<br>') + '</td></tr>').join('')
+    + '</table></body></html>';
+  const pdf = Utilities.newBlob(html, 'text/html', 'skjema.html').getAs('application/pdf')
+    .setName(skjema.id + ' ' + tid.replace(/[.: ]/g, '-') + '.pdf');
+  const post = { to: MOTTAKER, subject: skjema.tittel + (hvem ? ' - ' + hvem : ''), htmlBody: html, attachments: [pdf] };
+  if (/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(p.epost || '')) post.replyTo = p.epost;
+  MailApp.sendEmail(post);
+}
+
+function tall(v) { return Number(String(v).replace(/\s/g, '').replace(',', '.')); }
+function kr(n) { return n.toFixed(2).replace('.', ',') + ' kr'; }
+function trygg(t) { return String(t).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';'); }
+function json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
+// Kjør denne én gang i editoren for å gi tillatelse til e-post og få en prøve.
+function prøveSending() {
+  send(DATA.skjema[0], [['Melding', 'Dette er en prøve æøå.']], { navn: 'Test' });
+}

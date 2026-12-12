@@ -1,0 +1,40 @@
+{
+ "turnering": "Solør Open 2026",
+ "vis_til": "2026-12-31",
+ "rapporter": [
+  {
+   "tittel": "Singel",
+   "url": "https://www.bowlingres.no/turneringer/2026/solropen2026mcnr6/report/segment/17821/standard"
+  },
+  {
+   "tittel": "Double",
+   "url": "https://www.bowlingres.no/turneringer/2026/solropen2026mcnr6/report/segment/17821/double"
+  }
+ ],
+ "lenke": "https://www.bowlingres.no/turneringer/2026/solropen2026mcnr6",
+ "merknad": "",
+ "cut": {
+  "Menn": {
+   "direkte": 2,
+   "topp": 14,
+   "gateway": 2
+  },
+  "Kvinner": {
+   "topp": 7,
+   "gateway": 1
+  }
+ },
+ "turbo": {
+  "Menn": [
+   2,
+   5
+  ],
+  "Kvinner": [
+   5
+  ]
+ },
+ "early_bird": {
+  "fra": "2026-12-10",
+  "til": "2026-12-13"
+ }
+}

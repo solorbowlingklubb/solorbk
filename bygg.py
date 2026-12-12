@@ -1,0 +1,425 @@
+#!/usr/bin/env python3
+"""Lager nettsidene i site/ fra innhold/, nyheter/*.txt og JSON-filene.
+Nyheter: nyheter/ÅÅÅÅ-MM-DD-navn.txt. Første linje er tittel, tom linje mellom avsnitt.
+Filer i nyheter/utkast/ publiseres ikke."""
+import glob, os, sys, json, base64, re, urllib.parse, datetime as dt
+from html import escape as e
+
+SIDER = [("index","Forside"),("nyheter","Nyheter"),("turneringer","Turneringer"),("bli-med","Bli med"),("ny-i-klubben","Ny i klubben"),("ungdom","Ungdom"),
+         ("medlemskap","Medlemskap og priser"),("klubben","Om klubben"),("sponsorer","Sponsorer"),("kontakt","Kontakt"),("trygghet","Trygghet og personvern"),
+         ("medlem","Medlemsside"),("admin","Admin")]
+# Underpunktene på medlemsside og adminside
+MEDLEMSDELER = [("laguttak","Laguttak","Hvem som spiller neste runde"),("lagleder","Lagleder og egenandeler","Info til lagledere"),("kalender","Kalender","Turneringer og aktivitet i kretsen"),("forfall","Meld forfall","Si fra hvis du ikke kan spille"),
+                ("snitt","Snittliste","Topp 10 og resten av klubben"),("ranking","Ranking","Klubbens spillere på landsrankingen"),("manedskort","Månedskort","Betal med Vipps"),
+                ("skjema","Skjema","Kjøregodtgjørelse, utlegg og andre skjema"),("dokumenter","Dokumenter","Filer fra styret")]
+STYREDELER = [("melding","Melding fra styret","Skriv til medlemmene på oversikten"),("manedskort","Månedskort","Hvem har kort, og når går det ut"),("lisens","Lisens","Betalt og ikke betalt til NBF"),
+              ("klubbinfo","Klubbinfo og styre","Kontakt og styresammensetning"),("priser","Kontingent og priser","Kontingent og treningspriser"),
+              ("ungdom","Ungdom","Tider, sted og pris"),("turneringer","Turneringer","Legg til og rediger"),
+              ("sponsorer","Sponsorer","Logoer og lenker"),("dokumenter","Dokumenter","Last opp og del")]
+# Menyen: (nøkkel, tekst) er en lenke, (tekst, [..]) er en gruppe. "side/del" peker på en del av en side.
+MENY = [("index","Forside"),("nyheter","Nyheter"),("index/kamper","Kamper og tabeller"),("turneringer","Turneringer"),
+        ("Bli med",[("bli-med","Oversikt"),("ny-i-klubben","Ny i klubben"),("ungdom","Ungdom"),("medlemskap","Medlemskap og priser")]),
+        ("Klubben",[("klubben","Om klubben"),("sponsorer","Sponsorer"),("kontakt","Kontakt"),("trygghet","Trygghet og personvern")]),
+        ("Medlem",[("medlem","Oversikt")]+[("medlem/"+i,t) for i,t,_ in MEDLEMSDELER]),
+        ("https://supporter.no/solorbowlingklubb","Nettbutikk"),("admin","Admin")]
+FORELDER = {"nyheter":"index","turneringer":"index","bli-med":"index","ny-i-klubben":"bli-med","ungdom":"bli-med","medlemskap":"bli-med",
+            "klubben":"index","sponsorer":"klubben","kontakt":"klubben","trygghet":"klubben","medlem":"index","admin":"index"}
+MND = "januar februar mars april mai juni juli august september oktober november desember".split()
+les = lambda f: open(f, encoding="utf-8").read()
+
+def nyheter(utkast=False):
+    filer = glob.glob("nyheter/*.txt") + (glob.glob("nyheter/utkast/*.txt") if utkast else [])
+    ut = []
+    for f in sorted(filer, key=os.path.basename, reverse=True):
+        tittel, *resten = les(f).strip().split("\n")
+        kategori = "Klubbnytt"
+        if m := re.match(r"\[(.+?)\]\s*(.+)", tittel): kategori, tittel = m[1], m[2]
+        d = dt.date.fromisoformat(os.path.basename(f)[:10])
+        meta = {}
+        while resten and (m := re.match(r"(Bilde|Av):\s*(.+)", resten[0])): meta[m[1]] = m[2].strip(); resten.pop(0)
+        blokker = [a.strip() for a in "\n".join(resten).split("\n\n") if a.strip()]
+        def blokk(a):
+            if a.startswith("### "): return f"<h4>{e(a[4:])}</h4>"
+            if a.startswith("## "): return f'<h3 class="mellom">{e(a[3:])}</h3>'
+            return "<p>" + e(a).replace("\n", "<br>") + "</p>"
+        merke = "Utkast · " if "utkast" in f else ""
+        av = f' · {e(meta["Av"])}' if "Av" in meta else ""
+        bilde = f'<img class="saksbilde" src="bilder/{e(meta["Bilde"])}" alt="">' if "Bilde" in meta else ""
+        topp = f'<p class="when">{merke}<span class="kat">{e(kategori)}</span> · {d.day}. {MND[d.month-1]} {d.year}{av}</p><h3>{e(tittel)}</h3>{bilde}'
+        full = f'<article class="card">{topp}{"".join(map(blokk, blokker))}</article>'
+        kort = f'<article class="card">{topp}{blokk(blokker[0]) if blokker else ""}<p><a href="nyheter.html">Les hele saken</a></p></article>'
+        ut.append((bool(merke), full, kort))
+    return ut
+
+# Full adresse trengs for delingsbilde og 404-siden. Sett inn eget domene her når det kobles til.
+NETTADRESSE = ""
+if not NETTADRESSE and os.environ.get("GITHUB_REPOSITORY"):
+    eier, repo = os.environ["GITHUB_REPOSITORY"].split("/")
+    NETTADRESSE = f"https://{eier.lower()}.github.io/{repo}/"
+BESKRIVELSE = "Bowlingklubb på Flisa. Kamper, tabeller, snitt, ungdomsidrett og turneringer."
+
+# Adressen til Google-tjenesten (slutter på /exec). Tom = skjemaene kan ikke sendes.
+SKJEMA_URL = ""
+
+def skjema_html(kontakt):
+    """kontakt=True gir det åpne kontaktskjemaet, ellers medlemsskjemaene."""
+    d = json.loads(les("innhold/skjema.json"))
+    def felt(sid, n, etikett, type, påkrevd, valg):
+        i = f"{sid}-{n}"; a = f'id="{i}" name="{n}"{" required" if påkrevd else ""}'
+        if type == "textarea": inn = f'<textarea {a} rows="5" maxlength="3000"></textarea>'
+        elif type == "select": inn = f'<select {a}><option value="">Velg</option>' + "".join(f"<option>{e(v)}</option>" for v in valg) + "</select>"
+        elif type == "number": inn = f'<input {a} type="number" min="0" step="any" inputmode="decimal">'
+        else: inn = f'<input {a} type="{type}" maxlength="200">'
+        return f'<label for="{i}">{e(etikett)}{"" if påkrevd else " (valgfritt)"}</label>{inn}'
+    ut = []
+    for s in d["skjema"]:
+        if (s["id"] == "kontakt") != kontakt: continue
+        sats = f'<p class="when">Sats: {d["sats"]:.2f} kr per km.</p><p class="sum" aria-live="polite"></p>' if s["id"].startswith("kjoring") else ""
+        form = (f'<form data-skjema="{s["id"]}" data-sats="{d["sats"]}"><input type="hidden" name="skjema" value="{s["id"]}">'
+                '<input class="felle" name="nettside" tabindex="-1" autocomplete="off" aria-hidden="true">'
+                + "".join(felt(s["id"], *x) for x in s["felt"]) + sats +
+                '<button class="btn" type="submit">Send inn</button><p class="status" role="status"></p></form>')
+        ut.append((s["id"], s["tittel"], f'<div class="card skjema">{form}</div>'))
+    return "".join(f for _,_,f in ut) if kontakt else ut
+
+IKKE_KOBLET = "<p><strong>Ikke koblet til ennå.</strong></p>"
+
+def innlogging(sid, tekst):
+    return (f'<form id="{sid}" class="card skjema innlogging"><label for="{sid}-kode">{tekst}</label><input id="{sid}-kode" name="kode" type="password" autocomplete="current-password" required>'
+            '<button class="btn">Logg inn</button><p class="status" role="status"></p></form>')
+
+def fliser(valg):
+    """Knapper til underpunktene: [(nøkkel, tittel, forklaring)]."""
+    return '<ul class="fliser">' + "".join(f'<li><a href="{adresse(k)}"><strong>{e(t)}</strong>' + (f"<span>{e(f)}</span>" if f else "") + "</a></li>" for k,t,f in valg) + "</ul>"
+
+def adresse(k):
+    side_, _, under = k.partition("/")
+    return f"{side_}.html" + (f"#{under}" if under else "")
+
+def del_(vis, innhold):
+    return f'<div data-vis="{vis}"{" hidden" if vis else ""}>{innhold}</div>'
+
+def stikart():
+    """{nøkkel: [navn i stien, nøkkelen over]}"""
+    navn = {**dict(SIDER), "medlem": "Medlem"}
+    kart = {"index": ["Forside", ""], **{k: [navn[k], f] for k, f in FORELDER.items()}}
+    kart["index/kamper"] = ["Kamper og tabeller", "index"]
+    for i,t,_ in MEDLEMSDELER: kart["medlem/"+i] = [t, "medlem"]
+    for i,t,_ in STYREDELER: kart["admin/"+i] = [t, "admin"]
+    for i,t,_ in skjema_html(False): kart["medlem/skjema/"+i] = [t, "medlem/skjema"]
+    return kart
+
+def portalsider():
+    av = "" if SKJEMA_URL else IKKE_KOBLET
+    forfall = ('<p>Kan du ikke spille en runde, melder du fra her. Du trenger ikke oppgi grunn. Gjelder Eliteserien og Solør 2–4, ikke ungdom og veteran.</p>'
+      '<form id="forfall-form" class="skjema"><label for="forfall-navn">Navn</label><select id="forfall-navn" name="navn" required></select>'
+      '<label for="forfall-runde">Runde</label><select id="forfall-runde" name="runde" required></select><p class="when" id="forfall-frist"></p>'
+      '<button class="btn" value="nei">Jeg kan ikke spille</button> <button class="btn" value="ja">Jeg kan likevel</button><p class="status" role="status"></p></form>')
+    skjemaer = skjema_html(False)
+    snitt = ('<p class="when" id="snittdato"></p><div class="rull"><table class="snitt topp"><thead><tr><th>Topp 10</th><td>Serier</td><td>Snitt</td></tr></thead><tbody id="topp10"></tbody></table></div>'
+             '<details><summary>Vis resten av klubben</summary><table class="snitt"><tbody id="resten"></tbody></table></details>')
+    ranking = ('<p class="when" id="rankdato"></p><p>Plassering på landsrankingen til Norges Bowlingforbund. Pilen viser hvor mange plasser spilleren har klatret (▲) eller falt (▼) siden forrige liste.</p>'
+               '<div class="rull"><table class="snitt"><thead><tr><th>Spiller</th><td>Plass</td><td>Endring</td><td>Poeng</td></tr></thead><tbody id="rank-liste"></tbody></table></div>')
+    kalender = ('<p class="when" id="kal-oppdatert"></p><fieldset class="kal-filter"><legend>Vis aktivitet for</legend><div id="kal-filter"></div></fieldset>'
+                '<p><label><input type="checkbox" id="kal-gamle"> Vis avsluttede</label></p><div id="kal-liste"></div>')
+    kvittering = ('<div class="card skjema"><h4>Slik får du månedskort</h4><ol class="steg"><li>Betal med Vipps til <strong>509233</strong>. Skriv «Månedskort» og navnet ditt i meldingen.</li>'
+                  '<li>Last opp bilde av kvitteringen under og send den til styret.</li><li>Styret sjekker betalingen og registrerer kortet. Kortet gjelder fra det er registrert.</li></ol>'
+                  '<form id="kvit-form"><label for="kvit-navn">Navn</label><input id="kvit-navn" name="navn" list="kvit-navnliste" maxlength="80" autocomplete="off" required><datalist id="kvit-navnliste"></datalist>'
+                  '<label for="kvit-epost">E-post til påminnelse dagen før kortet går ut (valgfritt)</label><input id="kvit-epost" name="epost" type="email" maxlength="120" autocomplete="email">'
+                  '<label for="kvit-fil">Kvittering (bilde eller PDF)</label><input id="kvit-fil" name="fil" type="file" accept="image/*,.pdf" required>'
+                  '<label for="kvit-merknad">Merknad (valgfritt)</label><input id="kvit-merknad" name="merknad" maxlength="300">'
+                  '<button class="btn">Send kvittering til styret</button><p class="status" role="status"></p></form></div>')
+    dok = ('<ul id="dok-liste"></ul><p id="dok-status" role="status"></p>'
+           )
+    medlem = (f'<section class="portal"><h2>Medlemsside</h2>{av}<p>Logg inn med medlemskoden du har fått fra klubben.</p>' + innlogging("medlem-inn", "Medlemskode")
+      + '<div id="medlem-innhold" hidden>'
+      + del_("", '<div id="melding-boks" class="melding" hidden></div>' + fliser([("medlem/"+i,t,f) for i,t,f in MEDLEMSDELER]))
+      + del_("laguttak", '<div id="uttak-side"></div>' + fliser([("medlem/lagleder","Lagleder og egenandeler","Info til lagledere"),("medlem/skjema/egenandel","Egenandel, ligaspill","Meld inn innbetalingen")])) + del_("lagleder", les("innhold/lagleder.html") + fliser([("medlem/skjema/egenandel","Egenandel, ligaspill","Meld inn innbetalingen"),("medlem/skjema/kjoring_liga","Kjøregodtgjørelse, ligaspill","Kilometer, bom og parkering")])) + del_("kalender", kalender) + del_("forfall", forfall) + del_("snitt", snitt) + del_("ranking", ranking) + del_("manedskort", les("innhold/vipps.html") + kvittering)
+      + del_("skjema", "<p>Velg skjema. Det sendes til klubbens e-post gjennom en tjeneste hos Google.</p>" + fliser([("medlem/skjema/"+i,t,"") for i,t,_ in skjemaer]))
+      + "".join(del_("skjema/"+i, f) for i,_,f in skjemaer)
+      + del_("dokumenter", dok) + '<p><button type="button" class="lenke" id="medlem-ut">Logg ut</button></p></div></section>')
+    uk = ('<div id="uk-verktoy" hidden><h3>Laguttak</h3><div class="skjema"><label for="uk-runde">Runde</label><select id="uk-runde"></select>'
+      '<label for="uk-dato">Første spilledag</label><input id="uk-dato" type="date">'
+      '<details><summary>Legg til en runde som mangler</summary><input id="uk-nyrunde" type="number" min="1" max="30" aria-label="Rundenummer"><button type="button" class="btn" id="uk-ny">Legg til</button></details></div>'
+      '<div id="uk-info"></div><p class="when">Merk av i sirkelen for lagleder.</p><div class="grid" id="uk-lag"></div>'
+      '<div class="skjema"><button type="button" class="btn" data-lagre="nei">Lagre utkast</button> <button type="button" class="btn" data-lagre="ja">Publiser laget</button><p id="uk-status" role="status"></p></div>'
+      '<h3>Uttak gjennom sesongen</h3><p class="when">Antall publiserte runder hver spiller er tatt ut på hvert lag.</p><div id="uk-oversikt"></div></div>')
+    tabell = lambda i, hoder: f'<div class="rull"><table class="stilling register"><thead><tr>{"".join(f"<th>{h}</th>" for h in hoder)}</tr></thead><tbody id="{i}"></tbody></table></div>'
+    kort = ('<p id="kort-sum"></p><form id="kort-form" class="skjema"><label for="kort-navn">Navn</label><input id="kort-navn" name="navn" list="kort-navnliste" maxlength="80" autocomplete="off" required><datalist id="kort-navnliste"></datalist>'
+      '<label for="kort-epost">E-post til påminnelse (egen eller foresattes)</label><input id="kort-epost" name="epost" type="email" maxlength="120" autocomplete="off">'
+      '<label for="kort-dato">Dato kjøpt</label><input id="kort-dato" name="kjopt" type="date" required><button class="btn">Registrer</button></form><p id="kort-status" role="status"></p>'
+      '<p class="when">Kortet varer én måned. Påminnelse sendes på e-post dagen før det går ut.</p>'
+      + tabell("kort-liste", ["Navn", "Kjøpt", "Utløper", "Dager igjen", "Påminnelse", "Valg"]))
+    lisens = '<p id="lisens-sum"></p><p id="lisens-status" role="status"></p>' + tabell("lisens-liste", ["Navn", "Lisens til NBF"])
+    dokstyre = ('<form id="dok-last" class="card skjema"><label for="dok-fil">Fil (PDF, Word, Excel eller bilde, høyst 5 MB)</label>'
+      '<input id="dok-fil" name="fil" type="file" accept=".pdf,.docx,.xlsx,.png,.jpg,.jpeg" required><label for="dok-synlig">Hvem kan se den?</label>'
+      '<select id="dok-synlig" name="synlig"><option value="styre">Bare styret</option><option value="medlem">Alle medlemmer</option></select>'
+      '<button class="btn">Last opp</button><p class="status" role="status"></p></form><ul id="styre-liste"></ul><p id="styre-status" role="status"></p>')
+    def felt(n, t, type="text", valgfri=False, rader=0):
+        a = f'id="klubb-{n}" name="{n}"' + ("" if valgfri else " required")
+        inn = f'<textarea {a} rows="{rader}"></textarea>' if rader else f'<input {a} type="{type}">'
+        return f'<label for="klubb-{n}">{t}</label>{inn}'
+    def skjemaet(*deler):
+        return '<form class="skjema klubbskjema">' + "".join(deler) + '<button class="btn">Lagre</button><p class="status" role="status"></p></form>'
+    merk = '<p>Endringer vises på de åpne sidene med en gang.</p>'
+    prishjelp = ", én per linje: Tekst: pris"
+    klubb = merk + skjemaet("<h4>Kontakt</h4>", felt("adresse", "Adresse"), felt("epost", "Klubbens e-post, slik den vises", "email"),
+        felt("kontakt_navn", "Kontaktperson for nye"), felt("kontakt_tlf", "Telefon til kontaktpersonen", "tel"),
+        "<h4>Styret</h4>", '<label for="klubb-styret_kilde">Styret som vises hentes fra</label><select id="klubb-styret_kilde" name="styret_kilde"><option value="manuell">Listen under</option><option value="data2">data2.bowling.no</option></select>',
+        felt("styret", "Én person per linje: Navn, rolle", rader=7))
+    priser = merk + skjemaet(felt("sesong", "Sesong"), felt("kontingent", "Kontingent" + prishjelp, rader=8),
+        felt("treningspriser", "Treningspriser" + prishjelp, rader=6), felt("manedskort_pris", "Pris på månedskort, som tekst", valgfri=True),
+        '<p class="when">Vippsnummeret kan ikke endres her.</p>')
+    ungdom = merk + skjemaet(felt("ungdom_nar", "Når"), felt("ungdom_hvor", "Hvor"), felt("ungdom_pris", "Pris"), felt("spond", "Lenke til Spond-gruppa", "url"))
+    tf = lambda n, t, type="text", valgfri=True, rader=0: (f'<label for="turn-{n}">{t}</label>' + (f'<textarea id="turn-{n}" name="{n}" rows="{rader}"></textarea>' if rader
+        else f'<input id="turn-{n}" name="{n}" type="{type}"{"" if valgfri else " required"}>'))
+    turnering = ('<p>Turneringene i terminlisten på data2.bowling.no vises av seg selv. Her kan dere legge til egne, fylle ut detaljer eller skjule en.</p>'
+        '<ul id="turn-admin"></ul><p id="turn-status" role="status"></p><form id="turn-form" class="skjema"><h4 id="turn-tittel">Ny turnering</h4><input type="hidden" name="id">'
+        + tf("navn", "Navn", valgfri=False) + tf("fra", "Første dag", "date", False) + tf("til", "Siste dag (skjules etter denne)", "date", False)
+        + tf("dato_tekst", "Datoer slik de skal stå (valgfritt)") + tf("sted", "Sted", valgfri=False) + tf("tekst", "Puljer og annen informasjon", rader=4)
+        + tf("priser", "Startkontingent, én per linje: Tekst: pris", rader=4) + tf("pamelding", "Lenke til påmelding", "url") + tf("plakat", "Lenke til plakat", "url")
+        + tf("kontakt", "Kontaktperson") + tf("tlf", "Telefon", "tel")
+        + '<label for="turn-vis">Vis turneringen</label><select id="turn-vis" name="vis"><option value="ja">Ja</option><option value="nei">Nei</option></select>'
+        '<button class="btn">Lagre turneringen</button> <button type="button" class="lenke" id="turn-ny">Tøm skjemaet</button><p class="status" role="status"></p></form>')
+    sponsor = (merk + '<form id="sponsor-form" class="skjema"><label for="sponsor-navn">Navn på sponsor</label><input id="sponsor-navn" name="navn" maxlength="80" required>'
+        '<label for="sponsor-url">Nettside (valgfritt)</label><input id="sponsor-url" name="nettside_url" type="url" placeholder="https://">'
+        '<label for="sponsor-logo">Logo (PNG eller JPG)</label><input id="sponsor-logo" name="logo" type="file" accept="image/png,image/jpeg,image/webp" required>'
+        '<label for="sponsor-hoved">Plassering</label><select id="sponsor-hoved" name="hoved"><option value="nei">Sponsor</option><option value="ja">Hovedsponsor</option></select>'
+        '<button class="btn">Legg til</button><p class="status" role="status"></p></form><ul id="sponsor-liste"></ul><p id="sponsor-status" role="status"></p>')
+    melding = ('<p>Meldingen vises øverst på oversikten til medlemmene. Når dere publiserer en ny melding, flyttes den forrige til arkivet.</p>'
+               '<form id="melding-form" class="skjema"><label for="melding-tittel">Overskrift</label><input id="melding-tittel" name="tittel" maxlength="100" required>'
+               '<label for="melding-tekst">Melding</label><textarea id="melding-tekst" name="tekst" rows="8" maxlength="3000" required></textarea>'
+               '<button class="btn">Publiser melding</button><p class="status" role="status"></p></form>'
+               '<h4>Tidligere meldinger</h4><ul id="melding-liste"></ul><p id="melding-status" role="status"></p>')
+    deler = {"melding": melding, "manedskort": kort, "lisens": lisens, "klubbinfo": klubb, "priser": priser, "ungdom": ungdom, "turneringer": turnering, "sponsorer": sponsor, "dokumenter": dokstyre}
+    styre = ('<div id="styre-verktoy" hidden>' + del_("", fliser([("admin/"+i,t,f) for i,t,f in STYREDELER]))
+             + "".join(del_(i, deler[i]) for i,_,_ in STYREDELER) + '</div>')
+    admin = (f'<section class="portal"><h2>Admin</h2>{av}<p>UK og styret har hver sin kode.</p>' + innlogging("admin-inn", "UK-kode eller styrekode")
+      + f'<div id="admin-innhold" hidden>{uk}{styre}<p><button type="button" class="lenke" id="admin-ut">Logg ut</button></p></div></section>')
+    return medlem, admin
+
+TABELLER_I_INFO = ("kontingent", "treningspriser")
+
+def telefon(t):
+    n = re.sub(r"[^0-9+]", "", t)
+    return ("+47" if len(n) == 8 else "") + n
+
+def fyll_klubbinfo(h):
+    """Setter inn verdiene fra klubbinfo.json i elementer merket data-klubb og data-lenke."""
+    k = json.loads(les("innhold/klubbinfo.json"))
+    def fyll(m):
+        tag, attr, n = m[1], m[2], m[3]
+        if n == "epost": attr += f' href="mailto:{e(k[n])}"'
+        if n.endswith("_tlf"): attr += f' href="tel:{telefon(k[n])}"'
+        if n == "styret": inn = "".join(f'<tr><th scope="row">{e(r)}</th><td>{e(navn)}</td></tr>' for r, navn in styrerader())
+        elif n in TABELLER_I_INFO:
+            inn = "".join(f'<tr><th scope="row">{e(a.strip())}</th><td>{e(b.strip())}</td></tr>' for a, _, b in (x.rpartition(":") for x in k[n].split("\n")))
+        else: inn = "<br>".join(e(x) for x in k[n].split("\n"))
+        return f"<{tag}{attr}>{inn}</{tag}>"
+    h = re.sub(r'<(\w+)((?: [\w-]+="[^"]*")*? data-klubb="(\w+)")></\1>', fyll, h)
+    kart = "https://www.google.com/maps/search/?api=1&query=" + urllib.parse.quote_plus(k["adresse"])
+    h = re.sub(r'data-lenke="(\w+)"', lambda m: f'{m[0]} href="{e(kart if m[1] == "kart" else k[m[1]])}"', h)
+    return h
+
+def google_skript():
+    data = {**json.loads(les("innhold/skjema.json")), "klubb": json.loads(les("innhold/klubbinfo.json")),
+            "sponsorer": json.loads(les("innhold/sponsorer.json")),
+            "turneringer": json.loads(les("innhold/turneringer.json"))}
+    open("google-skjema.gs", "w", encoding="utf-8").write(les("innhold/google-skjema.mal.gs").replace("__DATA__", json.dumps(data, ensure_ascii=False, indent=1)))
+
+SKJEMAJS = r"""document.querySelectorAll('form[data-skjema]').forEach(f=>{
+ const ut=f.querySelector('.status'), knapp=f.querySelector('button[type=submit]'), sum=f.querySelector('.sum');
+ if(!SKJEMA_URL)knapp.disabled=true;
+ if(sum)f.addEventListener('input',()=>{const t=(+f.km.value||0)*f.dataset.sats+(+f.bom.value||0);sum.textContent='Totalsum: '+t.toFixed(2).replace('.',',')+' kr'});
+ f.addEventListener('submit',async ev=>{ev.preventDefault();if(!SKJEMA_URL)return;
+  knapp.disabled=true;ut.textContent='Sender ...';
+  try{const svar=await(await fetch(SKJEMA_URL,{method:'POST',body:new URLSearchParams([...new FormData(f),["kode",typeof medlemskode==="string"?medlemskode:""]])})).json();
+   if(!svar.ok)throw new Error(svar.melding);
+   f.reset();if(sum)sum.textContent='';ut.textContent='Takk, skjemaet er sendt til klubben.';}
+  catch(feil){ut.textContent='Vi fikk ikke bekreftet at skjemaet ble sendt. '+(feil.message||'')+' Ta kontakt på solorbowlingklubb@gmail.com før du sender på nytt.';}
+  knapp.disabled=false;});
+});"""
+
+FELLES = r"""const e=t=>String(t??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const lang=d=>new Date(d+'T12:00').toLocaleDateString('nb-NO',{day:'numeric',month:'long',year:'numeric'});
+"""
+KAMPJS = r"""(()=>{
+const nå=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Oslo'});
+const tid=k=>(k.dato||'')+(k.tid||'')+k.id;
+const rad=k=>{const n=e(k.hjemme)+' – '+e(k.borte);
+ const topp=(k.dato?new Date(k.dato+'T12:00').toLocaleDateString('nb-NO',{weekday:'short',day:'numeric',month:'short'})+' kl. '+k.tid:'Spilt')+' · '+(/^Solør/.test(k.hjemme)?'Hjemme':'Borte');
+ return `<li><span class="when">${e(topp)}</span><strong>${/^\d+$/.test(k.id)?`<a href="https://data.bowling.no/ligaspill/resultater/VisKampRes.php?kamp=${k.id}">${n}</a>`:n}</strong>${k.pinner?`<div class="res">${e(k.pinner)} pinner${k.poeng?', poeng '+e(k.poeng):''}</div>`:''}</li>`};
+const liste=l=>`<ul class="matches">${l.map(rad).join('')}</ul>`;
+const tabell=n=>{const t=TABELLER.tabeller[n];if(!t)return '<p>Tabellen er ikke hentet ennå.</p>';
+ return `<div class="rull"><table class="stilling"><thead><tr><th>#</th><th>Lag</th><th>K</th><th>Snitt</th><th>Banep.</th><th>Kampp.</th></tr></thead><tbody>${t.map(r=>`<tr${/^Solør/.test(r.lag)?' class="oss"':''}>${['pl','lag','k','snitt','banep','kampp'].map(f=>`<td>${e(r[f])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`};
+document.getElementById('ligaer').innerHTML=LIGAER.map(([id,navn])=>{
+ const alle=KAMPER.kamper.filter(k=>k.liga===navn&&!k['strøket']);
+ const kom=alle.filter(k=>!k.pinner&&k.dato>=nå).sort((a,b)=>tid(a).localeCompare(tid(b)));
+ const snart=kom.filter(k=>Date.parse(k.dato)-Date.parse(kom[0].dato)<=2*864e5), senere=kom.slice(snart.length);
+ const spilt=alle.filter(k=>k.pinner).sort((a,b)=>tid(b).localeCompare(tid(a))).slice(0,3);
+ return `<div class="card liga"><h3>${e(navn)}</h3><div class="to"><div>`
+  +(snart.length?'<h4>Neste kamper</h4>'+liste(snart):'<p>Ingen kamper hentet ennå.</p>')
+  +(senere.length?`<details><summary>${senere.length} senere kamper</summary>${liste(senere)}</details>`:'')
+  +`</div><div><h4>Tabell</h4>${tabell(navn)}<p><a href="https://data2.bowling.no/liga/sesong/2026/${id}">Full tabell og resultater</a></p></div></div></div>`}).join('');
+const lag=Object.entries(TABELLER.tabeller).flatMap(([n,t])=>t.filter(r=>/^Solør/.test(r.lag)).map(r=>({n,...r})));
+document.getElementById('status').innerHTML=lag.map(r=>`<div class="card brikke"><span class="when">${e(r.n)}</span><b>${e(r.pl)}. plass</b>${e(r.lag)} · ${e(r.kampp)} kamppoeng</div>`).join('');
+const spilte=KAMPER.kamper.filter(k=>k.pinner).sort((a,b)=>tid(b).localeCompare(tid(a)));
+const antall={};
+document.getElementById('siste').innerHTML=spilte.filter(k=>(antall[k.liga]=(antall[k.liga]||0)+1)<=3).map(k=>`<div class="card"><span class="when">${e(k.liga)}</span><ul>${rad(k)}</ul></div>`).join('')||'<p>Ingen resultater ennå.</p>';
+const fakta=[], tusen=n=>n.toLocaleString('nb-NO');
+const lagsum=spilte.flatMap(k=>{const p=k.pinner.split('–').map(Number);return [[k.hjemme,k.borte,p[0],k.liga],[k.borte,k.hjemme,p[1],k.liga]]}).filter(x=>/^Solør/.test(x[0])).sort((a,b)=>b[2]-a[2])[0];
+if(lagsum)fakta.push([tusen(lagsum[2]),'pinner er høyeste lagresultat vi har hentet, '+lagsum[0]+' mot '+lagsum[1]]);
+const medPoeng=spilte.filter(k=>k.poeng).map(k=>{const p=k.poeng.split('–').map(x=>parseFloat(x.replace(',','.')));return /^Solør/.test(k.hjemme)?p[0]-p[1]:p[1]-p[0]});
+if(medPoeng.length)fakta.push([medPoeng.filter(d=>d>0).length+' av '+medPoeng.length,'registrerte kamper med poeng har Solør vunnet']);
+document.getElementById('visste').innerHTML=fakta.map(([t,x])=>`<div class="card brikke"><b>${e(t)}</b>${e(x)}</div>`).join('');
+document.getElementById('pameldte').innerHTML=`<strong>${e(PAMELDTE.spillere)} spillere fra Solør</strong> er påmeldt, med ${e(PAMELDTE.starter)} starter (per ${e(lang(PAMELDTE.oppdatert))}).`;
+document.getElementById('oppdatert').textContent='Hentet fra data.bowling.no '+lang(KAMPER.oppdatert);
+})();"""
+def data(navn, fil):
+    return f"const {navn}={les(fil).replace('<', chr(92)+'u003c')};\n"
+
+# Deltakertallet gjelder bare denne turneringen (se PAMELDTE_URL i hent_kamper.py)
+PAMELDING = "https://www.bowlingres.no/turneringer/2026/solropen2026mcnr6/deltagere"
+
+def sponsorer_html():
+    s = json.loads(les("innhold/sponsorer.json"))
+    ut = lambda h: "".join(f'<img src="{e(x["bilde"])}" alt="{e(x["navn"])}" loading="lazy">' for x in s if x["hoved"] == h)
+    return les("innhold/sponsorer.html").replace("__HOVED__", ut("ja")).replace("__ANDRE__", ut("nei"))
+
+def klubbside():
+    d = json.loads(les("site/klubbdata.json"))
+    lag = sorted({(k[side], k["liga"]) for k in json.loads(les("site/kamper.json"))["kamper"] for side in ("hjemme", "borte")
+                  if re.match(r"^Solør( BK)?( \d)?$", k[side])})
+    tall = [("Stiftet", d.get("stiftet", "")[:4]), ("Medlemmer", d.get("medlemmer")), ("Med gyldig lisens", d.get("gyldige")), ("Lag i ligaen", len(lag))]
+    brikker = "".join(f'<div class="card brikke"><span class="when">{n}</span><b>{e(str(v))}</b></div>' for n, v in tall if v)
+    enheter = {}
+    for v in d.get("verv", []):
+        if v["enhet"] != "Styret" and v["rolle"] != "Spiller": enheter.setdefault(v["enhet"], []).append(v)
+    verv = "".join(f'<h4>{e(n)}</h4><ul class="verv">' + "".join(f'<li>{e(x["navn"])}' + (f', {e(x["rolle"].lower())}' if x["rolle"] != "Medlem" else "") + '</li>' for x in l) + "</ul>"
+                   for n, l in enheter.items())
+    lagliste = "<table style='max-width:560px'>" + "".join(f'<tr><th scope="row">{e(n)}</th><td>{e(l)}</td></tr>' for n, l in lag) + "</table>"
+    return (les("innhold/klubben.html").replace("__NOKKELTALL__", brikker).replace("__VERV__", verv or "<p>Ingen verv hentet.</p>")
+            .replace("__LAG__", lagliste if lag else "<p>Ingen lag hentet ennå.</p>"))
+
+def styrerader():
+    """Styret som [(rolle, navn)], skrevet inn for hånd eller hentet fra data2."""
+    k = json.loads(les("innhold/klubbinfo.json"))
+    if k["styret_kilde"] == "data2":
+        l = [(v["rolle"], v["navn"]) for v in json.loads(les("site/klubbdata.json")).get("verv", []) if v["enhet"] == "Styret"]
+        if l: return l
+    deler = (x.partition(",") for x in k["styret"].split("\n"))
+    return [((r.strip() or "medlem").capitalize(), n.strip()) for n, _, r in deler]
+
+def innhold(utkast):
+    saker = nyheter(utkast)
+    ligaer = [[1672,"Eliteserien herrer"],[1677,"2. div. avd. B"],[1684,"3. div. Øst 1 avd. B"],
+              [1704,"1. div. ungdom"],[1689,"2. div. veteran"],[1690,"3. div. veteran"]]
+    # forsiden viser nyeste publiserte sak, utkast bare hvis ingenting er publisert
+    publisert = [s for s in saker if not s[0]]
+    nyeste = (publisert or saker)[0][2] if saker else "<p>Ingen nyheter er publisert ennå.</p>"
+    turnering = ('<section id="kommende" hidden><h2>Kommende turnering</h2><div class="card"><h3 id="k-navn"></h3><p id="k-info"></p>'
+                 f'<p id="pameldte" data-adresse="{PAMELDING}"></p><p><a class="btn" id="k-pamelding">Meld deg på</a></p>'
+                 '<p><a href="turneringer.html" id="k-alle">Priser og puljer</a></p></div></section>')
+    prøv = ('<section><h2>Prøv selv</h2><p>Barn og unge fra 6 til 18 år kan komme på ungdomsidrett: <strong data-klubb="ungdom_nar"></strong>, <span data-klubb="ungdom_hvor"></span>.</p>'
+            '<p>Første gang på arrangert trening er gratis. Kontakt <span data-klubb="kontakt_navn"></span> på telefon <a data-klubb="kontakt_tlf"></a>.</p>'
+            '<p><a href="ny-i-klubben.html">Les mer for deg som er ny</a></p>'
+            '<p><a class="btn" href="https://medlemskap.nif.no/493534">Bli medlem</a></p></section>')
+    forside = (f'<section><h2>Siste nytt</h2>{nyeste}<p><a href="nyheter.html">Alle nyheter</a></p></section>'
+               '<section><h2>Slik ligger vi an</h2><div class="grid" id="status"></div></section>'
+               '<section><h2>Siste resultater</h2><div class="grid" id="siste"></div></section>'
+               '<section><h2>Visste du at</h2><div class="grid" id="visste"></div></section>'
+               '<section id="kamper"><h2>Kamper og tabeller</h2><p class="when" id="oppdatert"></p><div id="ligaer"></div>'
+               '</section>'
+               + turnering + prøv)
+    gamle = re.search(r"<div><h3>Tidligere nyheter</h3>.*?</div>", les("innhold/klubben.html"), re.S)
+    klubbhele = klubbside().replace(gamle[0] if gamle else "\0", "")
+    skille = klubbhele.index('<section id="trygghet">')
+    klubb_uten, trygghet = klubbhele[:skille], klubbhele[skille:].replace(' id="trygghet"', "")
+    sider = {
+      "index": (forside, data("KAMPER","site/kamper.json") + data("PAMELDTE","site/turnering.json") + data("TABELLER","site/tabeller.json") + f"const LIGAER={json.dumps(ligaer,ensure_ascii=False)};\n" + KAMPJS),
+      "nyheter": (f'<section><h2>Nyheter</h2><div class="saker">{"".join(s[1] for s in saker) or "<p>Ingen nyheter er publisert ennå.</p>"}</div>{gamle[0] if gamle else ""}</section>', ""),
+      "ny-i-klubben": (les("innhold/nyiklubben.html"), ""),
+      "kontakt": (f'<section><h2>Kontakt oss</h2>{"" if SKJEMA_URL else IKKE_KOBLET}{skjema_html(True)}</section>', ""),
+      "turneringer": (les("innhold/turnering.html"), data("RESULTATER","site/resultater.json") + data("RESULTATKONFIG","innhold/resultater.json") + les("innhold/resultater.js")), "ungdom": (les("innhold/ungdom.html"), ""),
+      "medlemskap": (les("innhold/medlem.html").replace("__VIPPS__", les("innhold/vipps.html")), ""), "sponsorer": (sponsorer_html(), ""),
+      "klubben": (klubb_uten, ""),
+      "trygghet": (trygghet, ""),
+      "bli-med": ('<section><h2>Bli med</h2><p>Velg det som passer deg.</p>' + fliser([("ny-i-klubben","Ny i klubben","Første gang, utstyr og åpningstider"),
+                  ("ungdom","Ungdom","Ungdomsidrett fra 6 til 18 år"),("medlemskap","Medlemskap og priser","Kontingent, månedskort og innmelding")]) + "</section>", ""),
+    }
+    sider["medlem"], sider["admin"] = ((k, "") for k in portalsider())
+    return sider
+
+def portal_js(url):
+    return f"const SKJEMA_URL={json.dumps(url)};\n" + SKJEMAJS + "\n" + les("innhold/portal.js")
+
+# Vipps-knappen er en vanlig lenke til klubbens Vipps-QR-adresse, så den trenger ikke skript
+VIPPSJS = ""
+
+def meny_html():
+    def lenke(k, t):
+        href = k if k.startswith("http") else adresse(k)
+        return f'<a href="{href}"{" class=\"admin\"" if k=="admin" else ""}>{t}</a>'
+    return "".join(f'<details class="gruppe"><summary>{a}</summary>{"".join(lenke(*x) for x in b)}</details>' if isinstance(b, list) else lenke(a, b) for a,b in MENY)
+
+def navjs(fil, forhånd=False):
+    return f"const STI={json.dumps(stikart(),ensure_ascii=False)};\nconst FIL={json.dumps(fil)};\nconst FORHÅNDSVISNING={json.dumps(forhånd)};\n" + les("innhold/nav.js")
+
+def hode(navn):
+    h = (f'<meta name="description" content="{BESKRIVELSE}"><link rel="icon" href="bilder/ikon.png"><link rel="apple-touch-icon" href="bilder/ikon.png">'
+         f'<meta property="og:title" content="Solør Bowlingklubb"><meta property="og:description" content="{BESKRIVELSE}"><meta property="og:type" content="website">')
+    if NETTADRESSE: h += f'<meta property="og:image" content="{NETTADRESSE}bilder/hall.jpg">'
+    # 404 kan vises på en hvilken som helst adresse, så lenkene må ha et fast utgangspunkt
+    if navn == "404": h = f'<base href="{NETTADRESSE or "/"}">' + h
+    return h
+
+def side(navn, kropp, hero, script, klubb_url=None, forhånd=False):
+    klubbjs = data("KLUBB", "innhold/klubbinfo.json") + data("KLUBBDATA", "site/klubbdata.json") + data("TURNERINGER", "innhold/turneringer.json") + f"const PAMELDING={json.dumps(PAMELDING)};\n" + f"const KLUBB_URL={json.dumps(SKJEMA_URL if klubb_url is None else klubb_url)};\n" + les("innhold/klubbinfo.js")
+    return fyll_klubbinfo(f'''<!doctype html><html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{dict(SIDER).get(navn,"Fant ikke siden")} | Solør Bowlingklubb</title>{hode(navn)}<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@600;800&family=Merriweather:wght@400;700&display=swap">
+<style>{les("innhold/stil.css")}</style></head><body>
+<header><div class="wrap"><nav aria-label="Hovedmeny"><a class="brand" href="index.html"><img src="bilder/logo.png" alt="Solør Bowlingklubb"></a><details class="meny"><summary>Meny</summary><div>{meny_html()}</div></details></nav>{hero}</div><div class="stripe"></div></header>
+<main class="wrap"><nav class="sti" aria-label="Du er her" hidden></nav>{kropp}</main>{les("innhold/bunn.html")}
+<script>{VIPPSJS}{FELLES}{script}\n{klubbjs}\n{navjs(navn, forhånd)}</script></body></html>''')
+
+def bygg():
+    google_skript()
+    hero = les("innhold/hero.html").replace('href="#ungdom"','href="ungdom.html"')
+    sider = innhold(False)
+    for navn,(kropp,js) in sider.items():
+        if navn == "kontakt": js = f"const SKJEMA_URL={json.dumps(SKJEMA_URL)};\n" + SKJEMAJS
+        if navn in ("medlem","admin"):
+            # skriptet forventer begge sidene; den andre ligger skjult og uten innhold
+            annen = sider["admin" if navn == "medlem" else "medlem"][0]
+            kropp, js = kropp + f"<div hidden>{annen}</div>", data("TERMINLISTE","site/terminliste.json") + (data("KAMPER","site/kamper.json") if navn in ("admin","medlem") else "") + portal_js(SKJEMA_URL)
+        open(f"site/{navn}.html","w",encoding="utf-8").write(side(navn, kropp, hero if navn=="index" else "", js))
+    ikke = '<section><h2>Fant ikke siden</h2><p>Siden finnes ikke eller er flyttet.</p><p><a class="btn" href="index.html">Til forsiden</a></p></section>'
+    open("site/404.html","w",encoding="utf-8").write(side("404", ikke, "", ""))
+
+def forhåndsvis():
+    """Alle sider i én fil, med utkast, for å se på uten å publisere."""
+    sider = innhold(True); hero = les("innhold/hero.html").replace('href="#ungdom"','href="ungdom.html"')
+    kropp = "".join(f'<div data-side="{n}">{k}</div>' for n,(k,_) in sider.items())
+    url = SKJEMA_URL or "demo:"
+    js = "".join(s for n,(_,s) in sider.items()) + data("TERMINLISTE","site/terminliste.json") + portal_js(url)
+    if not SKJEMA_URL:
+        # demo med oppdiktede dokumenter og lokale data fra mappen privat/ (publiseres aldri)
+        medl = [l.split(",") for l in les("privat/medlemmer.csv").strip().split("\n")[1:]]
+        snitt = json.loads(les("privat/snitt.json"))
+        ranking = json.loads(les("privat/ranking.json")) if os.path.exists("privat/ranking.json") else {"dato": "", "spillere": []}
+        frø = {"Ranking": [[s["id"], s["navn"], s["rang"], s["endring"], s["poeng"], ranking["dato"]] for s in ranking["spillere"]], "Medlemmer": medl, "Snitt": [[s["id"], s["navn"], s["serier"], s["snitt"], snitt["oppdatert"]] for s in snitt["spillere"]]}
+        demo = (les("demo.js").replace("__SKRIPT__", json.dumps(les("google-skjema.gs")))
+                .replace("__FRO__", json.dumps(frø, ensure_ascii=False)).replace("<", chr(92)+"u003c"))
+        # "<" er byttet ut over bare inne i tekststrenger i demo.js
+        js = demo + js
+        kropp = kropp.replace(IKKE_KOBLET, "<p><strong>Demo:</strong> medlemskode «medlem», UK-kode «uk», styrekode «styre». Ingenting lagres.</p>")
+    h = side("index", kropp, hero, js, url, True).replace('.hero{', '.hero[hidden]{display:none}.hero{',1)
+    navnene = "|".join(n for n,_ in SIDER)
+    h = re.sub(rf'href="({navnene})\.html(?:#([\w/-]+))?"', lambda m: f'href="#{m[1]}' + (f'/{m[2]}' if m[2] else "") + '"', h)
+    for fil,t in [(os.path.basename(x), "png" if x.endswith(".png") else "jpeg") for x in glob.glob("site/bilder/*")]:
+        h = h.replace("bilder/"+fil, f"data:image/{t};base64," + base64.b64encode(open("site/bilder/"+fil,"rb").read()).decode())
+    open("Solor BK forhandsvisning.html","w",encoding="utf-8").write(h)
+
+if __name__ == "__main__":
+    bygg()
+    if "--forhandsvis" in sys.argv: forhåndsvis()

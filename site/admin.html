@@ -1,0 +1,1336 @@
+<!doctype html><html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin | Solør Bowlingklubb</title><meta name="description" content="Bowlingklubb på Flisa. Kamper, tabeller, snitt, ungdomsidrett og turneringer."><link rel="icon" href="bilder/ikon.png"><link rel="apple-touch-icon" href="bilder/ikon.png"><meta property="og:title" content="Solør Bowlingklubb"><meta property="og:description" content="Bowlingklubb på Flisa. Kamper, tabeller, snitt, ungdomsidrett og turneringer."><meta property="og:type" content="website"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@600;800&family=Merriweather:wght@400;700&display=swap">
+<style>:root{--bg:#f4f7f9;--card:#fff;--ink:#111418;--muted:#52606b;--line:#d3dee5;--navy:#111418;--red:#5bc2e7;--wood:#5bc2e7;--link:#0a678f}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Merriweather,Georgia,serif}
+a{color:var(--link);text-underline-offset:3px}
+a:focus-visible{outline:3px solid var(--wood);outline-offset:2px}
+.wrap{max-width:1040px;margin:auto;padding-inline:20px}
+h1,h2,h3,h4{font-family:"League Spartan",system-ui,sans-serif;line-height:1.05;margin:0 0 .5em;text-wrap:balance}
+h1{font-size:clamp(3rem,9vw,5.5rem);font-weight:800;text-transform:uppercase}
+h2{font-size:2.4rem;font-weight:800} h3{font-size:1.5rem}
+header{background:var(--navy);color:#fff}
+nav{display:flex;flex-wrap:wrap;gap:8px 15px;align-items:center;padding-block:16px;border-bottom:1px solid #ffffff26}
+nav a{color:#fff;text-decoration:none} nav a:hover{text-decoration:underline}
+nav .brand{font:800 1.35rem "League Spartan",system-ui,sans-serif;text-transform:uppercase;margin-right:auto}
+.hero{display:grid;grid-template-columns:1fr 1.5fr;gap:32px;align-items:center;padding-block:56px}
+.hero svg{width:100%;fill:var(--wood)}
+.hero p{font-size:1.2rem;max-width:34ch}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-block;background:var(--red);color:#111418;padding:12px 22px;border-radius:4px;text-decoration:none;font-weight:700}
+.btn.alt{background:transparent;color:#fff;border:2px solid #fff}
+.stripe{height:14px;background:linear-gradient(var(--red) 0 8px,#fff 8px 11px,var(--red) 11px)}
+section{padding-block:52px;border-bottom:1px solid var(--line);scroll-margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:28px}
+.grid>*{min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:22px}
+ul{padding:0;margin:0;list-style:none} li{padding:7px 0}
+.matches li{border-top:1px solid var(--line)}
+.when{display:block;color:var(--muted);font-size:.92rem}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:9px 0;border-top:1px solid var(--line);text-align:left;font-weight:400}
+td{text-align:right;font-weight:700;white-space:nowrap;padding-left:12px}
+footer{background:var(--navy);color:#fff;padding-block:40px} footer a{color:#fff}
+@media(max-width:700px){.hero{grid-template-columns:1fr;padding-block:36px}}
+.brand img{display:block;height:40px}
+.hero img{width:100%;height:auto;border-radius:6px;display:block}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.sponsorer{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.sponsorer img{width:100%;height:90px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px}
+.sponsorer.hoved img{max-width:440px;height:130px}.sponsorer.hoved{display:block;margin-bottom:12px}
+.res{font-variant-numeric:tabular-nums} summary{cursor:pointer;color:var(--link);margin-top:12px}
+.snitt{max-width:640px}.snitt td{width:5.5em}.snitt th a{color:inherit}
+.topp tbody tr{background:#e3f4fb}.topp th,.topp td{padding-inline:10px}.topp tbody tr:nth-child(-n+3){background:#5bc2e7;color:#111418;font-weight:700}
+
+nav a[aria-current]{color:#5bc2e7;text-decoration:underline} h4{margin:12px 0 4px} .grid{align-items:start} .valgt{display:flex;justify-content:space-between;align-items:center;gap:8px} .skjema .valgt label{margin:0;font-weight:400}
+.skjema input[type=radio]{width:auto} .valgt button{width:auto;margin:0;font:inherit;font-size:.85rem;border:1px solid #8fa1ad;background:#fff;color:#111418;border-radius:4px}
+.varsel{color:#a81b28;font-weight:700} #uk-lag input{margin-top:8px} .saksbilde{display:block;width:100%;height:auto;border-radius:4px;margin:0 0 14px} article .mellom{margin-top:28px} article h4{font-size:1.15rem;margin-top:20px} .skjema{max-width:560px;margin-bottom:14px} .skjema summary{margin:0;font-weight:600;font-size:1.15rem}
+.skjema label{display:block;margin:14px 0 4px;font-weight:600} .skjema input,.skjema select,.skjema textarea{width:100%;font:inherit;padding:9px;border:1px solid #8fa1ad;border-radius:4px;background:#fff;color:#111418}
+.skjema .felle{position:absolute;left:-9999px;width:1px} .skjema button{border:0;font:inherit;font-weight:600;margin-top:16px;cursor:pointer} .skjema button:disabled{opacity:.5;cursor:default} .meny{position:relative}
+.meny>summary{list-style:none;margin:0;color:#fff;border:2px solid #fff;border-radius:4px;padding:8px 16px;font-weight:600}
+.meny>summary::-webkit-details-marker{display:none} .meny>summary::after{content:" ▾"} .meny[open]>summary::after{content:" ▴"}
+.meny>summary:focus-visible{outline:3px solid #5bc2e7;outline-offset:2px}
+.meny>div{position:absolute;right:0;top:calc(100% + 8px);z-index:20;min-width:220px;background:#111418;border:1px solid #ffffff40;border-radius:6px;padding:6px 0;box-shadow:0 10px 28px #0008}
+.meny>div a{display:block;padding:10px 20px} .kat{background:#5bc2e7;color:#111418;border-radius:3px;padding:1px 8px;font-weight:600} .liga{margin-bottom:20px} .to{display:grid;grid-template-columns:1fr 1.4fr;gap:28px} .to>div{min-width:0}
+.rull{overflow-x:auto} .stilling{font-size:.9rem} .stilling th,.stilling td{text-align:right;padding:6px;font-weight:400;white-space:nowrap}
+.stilling th{font-weight:600} .stilling th:nth-child(2),.stilling td:nth-child(2){text-align:left} .stilling .oss td{background:#5bc2e7;color:#111418;font-weight:600}
+.brikke b{display:block;font:800 2.6rem "League Spartan",system-ui,sans-serif} .brikke ol{margin:6px 0;padding-left:20px} .brikke li{display:list-item;padding:2px 0}
+@media(max-width:700px){.to{grid-template-columns:1fr} .stilling{font-size:.8rem} .stilling th,.stilling td{padding:5px 3px}} article{margin-bottom:18px;max-width:720px}
+.lenke{background:none;border:0;padding:4px 0;font:inherit;color:var(--link);text-decoration:underline;cursor:pointer;text-align:left}
+.skjema .valgt button.lenke{border:0;background:none;color:var(--link)}
+
+#styre-liste{list-style:none;padding:0;max-width:30rem} #styre-liste li{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)} #styre-liste button[data-slett]{font:inherit;padding:6px 12px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);cursor:pointer}
+.register td,.register th{text-align:left!important;vertical-align:top;font-weight:400}
+.register tr.rod td,.stilling tr.rod td{background:#b3202e;color:#fff} .register tr.rod .when{color:#fff}
+.register button{font:inherit;font-size:.85rem;padding:4px 10px;margin:2px 0;border:1px solid #8fa1ad;border-radius:4px;background:#fff;color:#111418;cursor:pointer} .register button:disabled{opacity:.5;cursor:default}
+.register select{font:inherit;padding:4px;border-radius:4px;background:#fff;color:#111418}
+#sponsor-liste{list-style:none;padding:0;max-width:34rem} #sponsor-liste li{border-bottom:1px solid var(--line)} #sponsor-liste img{width:90px;height:44px;object-fit:contain;background:#fff;flex:none} #sponsor-liste span{flex:1}
+#sponsor-liste button{font:inherit;font-size:.85rem;padding:4px 10px;border:1px solid #8fa1ad;border-radius:4px;background:#fff;color:#111418;cursor:pointer}
+.sponsorer a{display:block} .sponsorer.hoved a{display:inline-block}
+#turn-admin{list-style:none;padding:0;max-width:40rem} #turn-admin li{border-bottom:1px solid var(--line)} #turn-admin li>span{flex:1}
+#turn-admin button{font:inherit;font-size:.85rem;padding:4px 10px;border:1px solid #8fa1ad;border-radius:4px;background:#fff;color:#111418;cursor:pointer}
+.verv li{padding:1px 0}
+
+.meny>div{max-height:78vh;overflow-y:auto;min-width:260px}
+.gruppe summary{list-style:none;margin:0;padding:10px 20px;color:#fff;font-weight:700}
+.gruppe summary::-webkit-details-marker{display:none} .gruppe summary::after{content:" ▾"} .gruppe[open] summary::after{content:" ▴"}
+.gruppe summary:focus-visible{outline:3px solid #5bc2e7;outline-offset:-3px}
+.meny .gruppe a{padding:8px 20px 8px 38px} .gruppe[open]{background:#ffffff12}
+.meny a.admin{border-top:1px solid #ffffff40;margin-top:6px}
+.sti{display:block;padding:14px 0 0;border:0;font-size:.9rem} .sti[hidden]{display:none}
+.sti ol{display:flex;flex-wrap:wrap;list-style:none;margin:0;padding:0;gap:2px 0}
+.sti li+li::before{content:"/";margin:0 9px;opacity:.5} .sti a{color:var(--link);display:inline-block;padding-block:4px;text-decoration:underline}
+.sti li[aria-current]{font-weight:700;padding-block:4px}
+.fliser{list-style:none;margin:16px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.fliser a{display:block;height:100%;box-sizing:border-box;background:var(--card);border:1px solid var(--line);border-left:4px solid #5bc2e7;border-radius:6px;padding:16px;text-decoration:none;color:inherit}
+.fliser a:hover,.fliser a:focus-visible{border-color:#5bc2e7} .fliser strong{display:block;font:800 1.2rem "League Spartan",system-ui,sans-serif} .fliser span{font-size:.9rem}
+
+.snarveier{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.snarveier a{display:block;border:2px solid #5bc2e7;border-radius:6px;padding:16px 20px;color:#fff;text-decoration:none;background:#ffffff12}
+.snarveier a:hover,.snarveier a:focus-visible{background:#5bc2e7;color:#111418}
+.snarveier strong{display:block;font:800 1.5rem "League Spartan",system-ui,sans-serif;text-transform:uppercase}
+.snarveier span{font-size:.95rem}
+@media(max-width:700px){.snarveier{grid-template-columns:1fr}}
+.opp{color:#1b6b2f;font-weight:700}.ned{color:#a81b28;font-weight:700}
+.kal-filter{border:0;padding:0;margin:12px 0} .kal-filter legend{font-weight:700;padding:0;margin-bottom:6px}
+.kal-filter label{display:inline-flex;gap:6px;align-items:center;margin:0 14px 6px 0;font-weight:400} .kal-filter input,#kal-gamle{width:auto}
+ul.kal{margin:0 0 20px;max-width:720px} .kal-rad{display:grid;grid-template-columns:8.5em 1fr;gap:12px;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--card)}
+.kal-rad.solor{border-left:5px solid #5bc2e7;background:#e3f4fb} .kal-dato{font-variant-numeric:tabular-nums;font-weight:700} .kal-rad>div{min-width:0}
+@media(max-width:560px){.kal-rad{grid-template-columns:1fr;gap:2px}}
+.steg{margin:8px 0 18px;padding-left:22px;list-style:decimal} .steg li{display:list-item;padding:3px 0}
+.melding{margin:0 0 20px;max-width:720px} .melding p{white-space:pre-line} .melding details{margin-top:14px}
+#resultater{margin:0 0 28px}.faner{display:flex;gap:8px;margin:14px 0}.faner button{min-height:44px;padding:0 18px;border:2px solid var(--navy);background:transparent;color:inherit;font:inherit;font-weight:700;border-radius:6px;cursor:pointer}
+.faner button[aria-selected=true]{background:var(--navy);color:#fff}.rtab{overflow-x:auto}.rtab table{min-width:520px}.rtab th{padding:8px 10px 8px 0;font-weight:700;font-size:.9rem}.rtab td{padding:8px 10px 8px 0;font-weight:400;border-top:1px solid var(--line);text-align:left}
+.rtab .t{text-align:right}.rtab td.t{font-weight:700}.rtab tr.gate{background:rgba(0,120,60,.12)}.rtab tr.skille td{padding:4px 0;font-size:.82rem;font-weight:700;border-top:2px solid var(--navy);text-align:left;color:var(--muted)}.turbo{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}.gateinfo{margin:4px 0 8px;background:rgba(0,120,60,.12);padding:8px 12px;border-radius:6px}.rtab tr.del td{font-size:.88rem;color:var(--muted);border-top-style:dotted}.merknad{border-left:4px solid var(--navy);padding:4px 14px;margin:12px 0;background:rgba(0,0,0,.04)}.merknad p{white-space:pre-line;margin:4px 0}
+.gateinfo ol{margin:6px 0 0 20px;padding:0;list-style:decimal}.gateinfo li{display:list-item;padding:2px 0}.gateinfo li.inne{font-weight:700}
+ul.punkt li{display:list-item;list-style:disc;margin-left:20px}table.egenandel{max-width:360px;margin:8px 0 16px}table.egenandel th[scope=row]{font-weight:700}
+</style></head><body>
+<header><div class="wrap"><nav aria-label="Hovedmeny"><a class="brand" href="index.html"><img src="bilder/logo.png" alt="Solør Bowlingklubb"></a><details class="meny"><summary>Meny</summary><div><a href="index.html">Forside</a><a href="nyheter.html">Nyheter</a><a href="index.html#kamper">Kamper og tabeller</a><a href="turneringer.html">Turneringer</a><details class="gruppe"><summary>Bli med</summary><a href="bli-med.html">Oversikt</a><a href="ny-i-klubben.html">Ny i klubben</a><a href="ungdom.html">Ungdom</a><a href="medlemskap.html">Medlemskap og priser</a></details><details class="gruppe"><summary>Klubben</summary><a href="klubben.html">Om klubben</a><a href="sponsorer.html">Sponsorer</a><a href="kontakt.html">Kontakt</a><a href="trygghet.html">Trygghet og personvern</a></details><details class="gruppe"><summary>Medlem</summary><a href="medlem.html">Oversikt</a><a href="medlem.html#laguttak">Laguttak</a><a href="medlem.html#lagleder">Lagleder og egenandeler</a><a href="medlem.html#kalender">Kalender</a><a href="medlem.html#forfall">Meld forfall</a><a href="medlem.html#snitt">Snittliste</a><a href="medlem.html#ranking">Ranking</a><a href="medlem.html#manedskort">Månedskort</a><a href="medlem.html#skjema">Skjema</a><a href="medlem.html#dokumenter">Dokumenter</a></details><a href="https://supporter.no/solorbowlingklubb">Nettbutikk</a><a href="admin.html" class="admin">Admin</a></div></details></nav></div><div class="stripe"></div></header>
+<main class="wrap"><nav class="sti" aria-label="Du er her" hidden></nav><section class="portal"><h2>Admin</h2><p><strong>Ikke koblet til ennå.</strong></p><p>UK og styret har hver sin kode.</p><form id="admin-inn" class="card skjema innlogging"><label for="admin-inn-kode">UK-kode eller styrekode</label><input id="admin-inn-kode" name="kode" type="password" autocomplete="current-password" required><button class="btn">Logg inn</button><p class="status" role="status"></p></form><div id="admin-innhold" hidden><div id="uk-verktoy" hidden><h3>Laguttak</h3><div class="skjema"><label for="uk-runde">Runde</label><select id="uk-runde"></select><label for="uk-dato">Første spilledag</label><input id="uk-dato" type="date"><details><summary>Legg til en runde som mangler</summary><input id="uk-nyrunde" type="number" min="1" max="30" aria-label="Rundenummer"><button type="button" class="btn" id="uk-ny">Legg til</button></details></div><div id="uk-info"></div><p class="when">Merk av i sirkelen for lagleder.</p><div class="grid" id="uk-lag"></div><div class="skjema"><button type="button" class="btn" data-lagre="nei">Lagre utkast</button> <button type="button" class="btn" data-lagre="ja">Publiser laget</button><p id="uk-status" role="status"></p></div><h3>Uttak gjennom sesongen</h3><p class="when">Antall publiserte runder hver spiller er tatt ut på hvert lag.</p><div id="uk-oversikt"></div></div><div id="styre-verktoy" hidden><div data-vis=""><ul class="fliser"><li><a href="admin.html#melding"><strong>Melding fra styret</strong><span>Skriv til medlemmene på oversikten</span></a></li><li><a href="admin.html#manedskort"><strong>Månedskort</strong><span>Hvem har kort, og når går det ut</span></a></li><li><a href="admin.html#lisens"><strong>Lisens</strong><span>Betalt og ikke betalt til NBF</span></a></li><li><a href="admin.html#klubbinfo"><strong>Klubbinfo og styre</strong><span>Kontakt og styresammensetning</span></a></li><li><a href="admin.html#priser"><strong>Kontingent og priser</strong><span>Kontingent og treningspriser</span></a></li><li><a href="admin.html#ungdom"><strong>Ungdom</strong><span>Tider, sted og pris</span></a></li><li><a href="admin.html#turneringer"><strong>Turneringer</strong><span>Legg til og rediger</span></a></li><li><a href="admin.html#sponsorer"><strong>Sponsorer</strong><span>Logoer og lenker</span></a></li><li><a href="admin.html#dokumenter"><strong>Dokumenter</strong><span>Last opp og del</span></a></li></ul></div><div data-vis="melding" hidden><p>Meldingen vises øverst på oversikten til medlemmene. Når dere publiserer en ny melding, flyttes den forrige til arkivet.</p><form id="melding-form" class="skjema"><label for="melding-tittel">Overskrift</label><input id="melding-tittel" name="tittel" maxlength="100" required><label for="melding-tekst">Melding</label><textarea id="melding-tekst" name="tekst" rows="8" maxlength="3000" required></textarea><button class="btn">Publiser melding</button><p class="status" role="status"></p></form><h4>Tidligere meldinger</h4><ul id="melding-liste"></ul><p id="melding-status" role="status"></p></div><div data-vis="manedskort" hidden><p id="kort-sum"></p><form id="kort-form" class="skjema"><label for="kort-navn">Navn</label><input id="kort-navn" name="navn" list="kort-navnliste" maxlength="80" autocomplete="off" required><datalist id="kort-navnliste"></datalist><label for="kort-epost">E-post til påminnelse (egen eller foresattes)</label><input id="kort-epost" name="epost" type="email" maxlength="120" autocomplete="off"><label for="kort-dato">Dato kjøpt</label><input id="kort-dato" name="kjopt" type="date" required><button class="btn">Registrer</button></form><p id="kort-status" role="status"></p><p class="when">Kortet varer én måned. Påminnelse sendes på e-post dagen før det går ut.</p><div class="rull"><table class="stilling register"><thead><tr><th>Navn</th><th>Kjøpt</th><th>Utløper</th><th>Dager igjen</th><th>Påminnelse</th><th>Valg</th></tr></thead><tbody id="kort-liste"></tbody></table></div></div><div data-vis="lisens" hidden><p id="lisens-sum"></p><p id="lisens-status" role="status"></p><div class="rull"><table class="stilling register"><thead><tr><th>Navn</th><th>Lisens til NBF</th></tr></thead><tbody id="lisens-liste"></tbody></table></div></div><div data-vis="klubbinfo" hidden><p>Endringer vises på de åpne sidene med en gang.</p><form class="skjema klubbskjema"><h4>Kontakt</h4><label for="klubb-adresse">Adresse</label><input id="klubb-adresse" name="adresse" required type="text"><label for="klubb-epost">Klubbens e-post, slik den vises</label><input id="klubb-epost" name="epost" required type="email"><label for="klubb-kontakt_navn">Kontaktperson for nye</label><input id="klubb-kontakt_navn" name="kontakt_navn" required type="text"><label for="klubb-kontakt_tlf">Telefon til kontaktpersonen</label><input id="klubb-kontakt_tlf" name="kontakt_tlf" required type="tel"><h4>Styret</h4><label for="klubb-styret_kilde">Styret som vises hentes fra</label><select id="klubb-styret_kilde" name="styret_kilde"><option value="manuell">Listen under</option><option value="data2">data2.bowling.no</option></select><label for="klubb-styret">Én person per linje: Navn, rolle</label><textarea id="klubb-styret" name="styret" required rows="7"></textarea><button class="btn">Lagre</button><p class="status" role="status"></p></form></div><div data-vis="priser" hidden><p>Endringer vises på de åpne sidene med en gang.</p><form class="skjema klubbskjema"><label for="klubb-sesong">Sesong</label><input id="klubb-sesong" name="sesong" required type="text"><label for="klubb-kontingent">Kontingent, én per linje: Tekst: pris</label><textarea id="klubb-kontingent" name="kontingent" required rows="8"></textarea><label for="klubb-treningspriser">Treningspriser, én per linje: Tekst: pris</label><textarea id="klubb-treningspriser" name="treningspriser" required rows="6"></textarea><label for="klubb-manedskort_pris">Pris på månedskort, som tekst</label><input id="klubb-manedskort_pris" name="manedskort_pris" type="text"><p class="when">Vippsnummeret kan ikke endres her.</p><button class="btn">Lagre</button><p class="status" role="status"></p></form></div><div data-vis="ungdom" hidden><p>Endringer vises på de åpne sidene med en gang.</p><form class="skjema klubbskjema"><label for="klubb-ungdom_nar">Når</label><input id="klubb-ungdom_nar" name="ungdom_nar" required type="text"><label for="klubb-ungdom_hvor">Hvor</label><input id="klubb-ungdom_hvor" name="ungdom_hvor" required type="text"><label for="klubb-ungdom_pris">Pris</label><input id="klubb-ungdom_pris" name="ungdom_pris" required type="text"><label for="klubb-spond">Lenke til Spond-gruppa</label><input id="klubb-spond" name="spond" required type="url"><button class="btn">Lagre</button><p class="status" role="status"></p></form></div><div data-vis="turneringer" hidden><p>Turneringene i terminlisten på data2.bowling.no vises av seg selv. Her kan dere legge til egne, fylle ut detaljer eller skjule en.</p><ul id="turn-admin"></ul><p id="turn-status" role="status"></p><form id="turn-form" class="skjema"><h4 id="turn-tittel">Ny turnering</h4><input type="hidden" name="id"><label for="turn-navn">Navn</label><input id="turn-navn" name="navn" type="text" required><label for="turn-fra">Første dag</label><input id="turn-fra" name="fra" type="date" required><label for="turn-til">Siste dag (skjules etter denne)</label><input id="turn-til" name="til" type="date" required><label for="turn-dato_tekst">Datoer slik de skal stå (valgfritt)</label><input id="turn-dato_tekst" name="dato_tekst" type="text"><label for="turn-sted">Sted</label><input id="turn-sted" name="sted" type="text" required><label for="turn-tekst">Puljer og annen informasjon</label><textarea id="turn-tekst" name="tekst" rows="4"></textarea><label for="turn-priser">Startkontingent, én per linje: Tekst: pris</label><textarea id="turn-priser" name="priser" rows="4"></textarea><label for="turn-pamelding">Lenke til påmelding</label><input id="turn-pamelding" name="pamelding" type="url"><label for="turn-plakat">Lenke til plakat</label><input id="turn-plakat" name="plakat" type="url"><label for="turn-kontakt">Kontaktperson</label><input id="turn-kontakt" name="kontakt" type="text"><label for="turn-tlf">Telefon</label><input id="turn-tlf" name="tlf" type="tel"><label for="turn-vis">Vis turneringen</label><select id="turn-vis" name="vis"><option value="ja">Ja</option><option value="nei">Nei</option></select><button class="btn">Lagre turneringen</button> <button type="button" class="lenke" id="turn-ny">Tøm skjemaet</button><p class="status" role="status"></p></form></div><div data-vis="sponsorer" hidden><p>Endringer vises på de åpne sidene med en gang.</p><form id="sponsor-form" class="skjema"><label for="sponsor-navn">Navn på sponsor</label><input id="sponsor-navn" name="navn" maxlength="80" required><label for="sponsor-url">Nettside (valgfritt)</label><input id="sponsor-url" name="nettside_url" type="url" placeholder="https://"><label for="sponsor-logo">Logo (PNG eller JPG)</label><input id="sponsor-logo" name="logo" type="file" accept="image/png,image/jpeg,image/webp" required><label for="sponsor-hoved">Plassering</label><select id="sponsor-hoved" name="hoved"><option value="nei">Sponsor</option><option value="ja">Hovedsponsor</option></select><button class="btn">Legg til</button><p class="status" role="status"></p></form><ul id="sponsor-liste"></ul><p id="sponsor-status" role="status"></p></div><div data-vis="dokumenter" hidden><form id="dok-last" class="card skjema"><label for="dok-fil">Fil (PDF, Word, Excel eller bilde, høyst 5 MB)</label><input id="dok-fil" name="fil" type="file" accept=".pdf,.docx,.xlsx,.png,.jpg,.jpeg" required><label for="dok-synlig">Hvem kan se den?</label><select id="dok-synlig" name="synlig"><option value="styre">Bare styret</option><option value="medlem">Alle medlemmer</option></select><button class="btn">Last opp</button><p class="status" role="status"></p></form><ul id="styre-liste"></ul><p id="styre-status" role="status"></p></div></div><p><button type="button" class="lenke" id="admin-ut">Logg ut</button></p></div></section><div hidden><section class="portal"><h2>Medlemsside</h2><p><strong>Ikke koblet til ennå.</strong></p><p>Logg inn med medlemskoden du har fått fra klubben.</p><form id="medlem-inn" class="card skjema innlogging"><label for="medlem-inn-kode">Medlemskode</label><input id="medlem-inn-kode" name="kode" type="password" autocomplete="current-password" required><button class="btn">Logg inn</button><p class="status" role="status"></p></form><div id="medlem-innhold" hidden><div data-vis=""><div id="melding-boks" class="melding" hidden></div><ul class="fliser"><li><a href="medlem.html#laguttak"><strong>Laguttak</strong><span>Hvem som spiller neste runde</span></a></li><li><a href="medlem.html#lagleder"><strong>Lagleder og egenandeler</strong><span>Info til lagledere</span></a></li><li><a href="medlem.html#kalender"><strong>Kalender</strong><span>Turneringer og aktivitet i kretsen</span></a></li><li><a href="medlem.html#forfall"><strong>Meld forfall</strong><span>Si fra hvis du ikke kan spille</span></a></li><li><a href="medlem.html#snitt"><strong>Snittliste</strong><span>Topp 10 og resten av klubben</span></a></li><li><a href="medlem.html#ranking"><strong>Ranking</strong><span>Klubbens spillere på landsrankingen</span></a></li><li><a href="medlem.html#manedskort"><strong>Månedskort</strong><span>Betal med Vipps</span></a></li><li><a href="medlem.html#skjema"><strong>Skjema</strong><span>Kjøregodtgjørelse, utlegg og andre skjema</span></a></li><li><a href="medlem.html#dokumenter"><strong>Dokumenter</strong><span>Filer fra styret</span></a></li></ul></div><div data-vis="laguttak" hidden><div id="uttak-side"></div><ul class="fliser"><li><a href="medlem.html#lagleder"><strong>Lagleder og egenandeler</strong><span>Info til lagledere</span></a></li><li><a href="medlem.html#skjema/egenandel"><strong>Egenandel, ligaspill</strong><span>Meld inn innbetalingen</span></a></li></ul></div><div data-vis="lagleder" hidden><p>Informasjon til lagledere i seriespillet. Spørsmål om uttaket går til UK.</p>
+<h3>Før kamp</h3>
+<ul class="punkt"><li>Sørg for at laget er klart og at spillerne er spilleberettiget.</li>
+<li>Hjemmelaget fyller ut baneskjema, nominerer spillere og gir hallen spillernavnene.</li>
+<li>Bortelaget kontrollerer at samleskjemaet er riktig utfylt.</li></ul>
+<h3>Under kamp</h3>
+<ul class="punkt"><li>Laglederen er til stede hele kampen og passer på at reglene følges.</li>
+<li>Laglederen er kontaktperson ved uenighet. Er du usikker, kontakt Seriekomiteen.</li></ul>
+<h3>Etter kamp</h3>
+<ul class="punkt"><li>Begge lagledere kontrollerer og signerer skjemaene.</li>
+<li>Hjemmelaget rapporterer resultatet elektronisk til Norges Bowlingforbund.</li></ul>
+<h3>Skjema</h3>
+<p>Skriv ut og ta med til kamp. Samleskjemaene fylles ut av hjemmelaget og signeres av begge lagledere.</p>
+<ul class="punkt"><li><a href="filer/Samleskjema-4-manns-lag.pdf">Samleskjema, 4-manns lag (PDF)</a></li>
+<li><a href="filer/Samleskjema-6-manns-lag.pdf">Samleskjema, 6-manns lag (PDF)</a></li>
+<li><a href="filer/Samleskjema-veteran.pdf">Samleskjema, veterankamp (PDF)</a></li>
+</ul>
+<h3>Egenandeler</h3>
+<p>Laglederen samler inn egenandel fra spillerne og betaler samlet beløp til klubbens bankkonto. Betalingen skal skje <strong>innen én uke</strong> etter kampen eller serierunden, og meldes inn i skjemaet «Egenandel, ligaspill».</p>
+<table class="egenandel"><thead><tr><th scope="col">Liga</th><th scope="col">Per serie</th></tr></thead>
+<tbody><tr><th scope="row">Eliteserien</th><td>50 kr</td></tr><tr><th scope="row">2. divisjon</th><td>40 kr</td></tr><tr><th scope="row">3. divisjon</th><td>30 kr</td></tr></tbody></table>
+<h3>Kjøring og overnatting</h3>
+<ul class="punkt"><li>Klubben dekker kjøring med 3,50 kr per km, faktiske bompenger og parkering, og drivstoff ved behov.</li>
+<li>I 2. og 3. divisjon dekkes normalt én bil per lag. I Eliteserien normalt to biler, eller leiebil.</li>
+<li>Overnatting og leiebil dekkes når klubben vurderer det som nødvendig.</li>
+<li>Fyll ut skjemaet for kjøregodtgjørelse. Utbetaling skjer normalt innen en uke.</li></ul>
+<ul class="fliser"><li><a href="medlem.html#skjema/egenandel"><strong>Egenandel, ligaspill</strong><span>Meld inn innbetalingen</span></a></li><li><a href="medlem.html#skjema/kjoring_liga"><strong>Kjøregodtgjørelse, ligaspill</strong><span>Kilometer, bom og parkering</span></a></li></ul></div><div data-vis="kalender" hidden><p class="when" id="kal-oppdatert"></p><fieldset class="kal-filter"><legend>Vis aktivitet for</legend><div id="kal-filter"></div></fieldset><p><label><input type="checkbox" id="kal-gamle"> Vis avsluttede</label></p><div id="kal-liste"></div></div><div data-vis="forfall" hidden><p>Kan du ikke spille en runde, melder du fra her. Du trenger ikke oppgi grunn. Gjelder Eliteserien og Solør 2–4, ikke ungdom og veteran.</p><form id="forfall-form" class="skjema"><label for="forfall-navn">Navn</label><select id="forfall-navn" name="navn" required></select><label for="forfall-runde">Runde</label><select id="forfall-runde" name="runde" required></select><p class="when" id="forfall-frist"></p><button class="btn" value="nei">Jeg kan ikke spille</button> <button class="btn" value="ja">Jeg kan likevel</button><p class="status" role="status"></p></form></div><div data-vis="snitt" hidden><p class="when" id="snittdato"></p><div class="rull"><table class="snitt topp"><thead><tr><th>Topp 10</th><td>Serier</td><td>Snitt</td></tr></thead><tbody id="topp10"></tbody></table></div><details><summary>Vis resten av klubben</summary><table class="snitt"><tbody id="resten"></tbody></table></details></div><div data-vis="ranking" hidden><p class="when" id="rankdato"></p><p>Plassering på landsrankingen til Norges Bowlingforbund. Pilen viser hvor mange plasser spilleren har klatret (▲) eller falt (▼) siden forrige liste.</p><div class="rull"><table class="snitt"><thead><tr><th>Spiller</th><td>Plass</td><td>Endring</td><td>Poeng</td></tr></thead><tbody id="rank-liste"></tbody></table></div></div><div data-vis="manedskort" hidden><div class="vippsboks"><p data-klubb="manedskort_pris"></p><p>Betales med Vipps til <strong>509233</strong>. Skriv «Månedskort» og navnet ditt i meldingen. Kortet gjelder når styret har registrert betalingen.</p>
+<p><a class="btn vipps" href="https://qr.vipps.no/vp/Mq6l1fEjM">Betal med Vipps</a></p><p class="status" role="status">Knappen åpner Vipps på mobilen. Husk å skrive «Månedskort» og navnet ditt i meldingen.</p></div>
+<div class="card skjema"><h4>Slik får du månedskort</h4><ol class="steg"><li>Betal med Vipps til <strong>509233</strong>. Skriv «Månedskort» og navnet ditt i meldingen.</li><li>Last opp bilde av kvitteringen under og send den til styret.</li><li>Styret sjekker betalingen og registrerer kortet. Kortet gjelder fra det er registrert.</li></ol><form id="kvit-form"><label for="kvit-navn">Navn</label><input id="kvit-navn" name="navn" list="kvit-navnliste" maxlength="80" autocomplete="off" required><datalist id="kvit-navnliste"></datalist><label for="kvit-epost">E-post til påminnelse dagen før kortet går ut (valgfritt)</label><input id="kvit-epost" name="epost" type="email" maxlength="120" autocomplete="email"><label for="kvit-fil">Kvittering (bilde eller PDF)</label><input id="kvit-fil" name="fil" type="file" accept="image/*,.pdf" required><label for="kvit-merknad">Merknad (valgfritt)</label><input id="kvit-merknad" name="merknad" maxlength="300"><button class="btn">Send kvittering til styret</button><p class="status" role="status"></p></form></div></div><div data-vis="skjema" hidden><p>Velg skjema. Det sendes til klubbens e-post gjennom en tjeneste hos Google.</p><ul class="fliser"><li><a href="medlem.html#skjema/kjoring_liga"><strong>Kjøregodtgjørelse, ligaspill</strong></a></li><li><a href="medlem.html#skjema/kjoring_annet"><strong>Kjøregodtgjørelse, annet</strong></a></li><li><a href="medlem.html#skjema/femmercup"><strong>5&#x27;er Cup, rapportering</strong></a></li><li><a href="medlem.html#skjema/egenandel"><strong>Egenandel, ligaspill</strong></a></li></ul></div><div data-vis="skjema/kjoring_liga" hidden><div class="card skjema"><form data-skjema="kjoring_liga" data-sats="3.5"><input type="hidden" name="skjema" value="kjoring_liga"><input class="felle" name="nettside" tabindex="-1" autocomplete="off" aria-hidden="true"><label for="kjoring_liga-fornavn">Fornavn</label><input id="kjoring_liga-fornavn" name="fornavn" required type="text" maxlength="200"><label for="kjoring_liga-etternavn">Etternavn</label><input id="kjoring_liga-etternavn" name="etternavn" required type="text" maxlength="200"><label for="kjoring_liga-lag">Lag</label><select id="kjoring_liga-lag" name="lag" required><option value="">Velg</option><option>Solør (Eliteserien)</option><option>Solør 2</option><option>Solør 3</option><option>Solør 4</option><option>Ungdom</option><option>Veteran</option></select><label for="kjoring_liga-runde">Runde</label><input id="kjoring_liga-runde" name="runde" required type="number" min="0" step="any" inputmode="decimal"><label for="kjoring_liga-dato">Dato</label><input id="kjoring_liga-dato" name="dato" required type="date" maxlength="200"><label for="kjoring_liga-km">Totale km (tur/retur samlet)</label><input id="kjoring_liga-km" name="km" required type="number" min="0" step="any" inputmode="decimal"><label for="kjoring_liga-bom">Bompenger og parkering, kr (valgfritt)</label><input id="kjoring_liga-bom" name="bom" type="number" min="0" step="any" inputmode="decimal"><label for="kjoring_liga-konto">Betales til kontonummer</label><input id="kjoring_liga-konto" name="konto" required type="text" maxlength="200"><p class="when">Sats: 3.50 kr per km.</p><p class="sum" aria-live="polite"></p><button class="btn" type="submit">Send inn</button><p class="status" role="status"></p></form></div></div><div data-vis="skjema/kjoring_annet" hidden><div class="card skjema"><form data-skjema="kjoring_annet" data-sats="3.5"><input type="hidden" name="skjema" value="kjoring_annet"><input class="felle" name="nettside" tabindex="-1" autocomplete="off" aria-hidden="true"><label for="kjoring_annet-fornavn">Fornavn</label><input id="kjoring_annet-fornavn" name="fornavn" required type="text" maxlength="200"><label for="kjoring_annet-etternavn">Etternavn</label><input id="kjoring_annet-etternavn" name="etternavn" required type="text" maxlength="200"><label for="kjoring_annet-dato">Dato</label><input id="kjoring_annet-dato" name="dato" required type="date" maxlength="200"><label for="kjoring_annet-aktivitet">Aktivitet</label><input id="kjoring_annet-aktivitet" name="aktivitet" required type="text" maxlength="200"><label for="kjoring_annet-annet">Annet (valgfritt)</label><input id="kjoring_annet-annet" name="annet" type="text" maxlength="200"><label for="kjoring_annet-km">Totale km (tur/retur samlet)</label><input id="kjoring_annet-km" name="km" required type="number" min="0" step="any" inputmode="decimal"><label for="kjoring_annet-bom">Bompenger og parkering, kr (valgfritt)</label><input id="kjoring_annet-bom" name="bom" type="number" min="0" step="any" inputmode="decimal"><label for="kjoring_annet-konto">Betales til kontonummer</label><input id="kjoring_annet-konto" name="konto" required type="text" maxlength="200"><p class="when">Sats: 3.50 kr per km.</p><p class="sum" aria-live="polite"></p><button class="btn" type="submit">Send inn</button><p class="status" role="status"></p></form></div></div><div data-vis="skjema/femmercup" hidden><div class="card skjema"><form data-skjema="femmercup" data-sats="3.5"><input type="hidden" name="skjema" value="femmercup"><input class="felle" name="nettside" tabindex="-1" autocomplete="off" aria-hidden="true"><label for="femmercup-sesong">Sesong</label><input id="femmercup-sesong" name="sesong" required type="text" maxlength="200"><label for="femmercup-nr">Nr.</label><input id="femmercup-nr" name="nr" required type="text" maxlength="200"><label for="femmercup-datostart">Dato start</label><input id="femmercup-datostart" name="datostart" required type="date" maxlength="200"><label for="femmercup-datoslutt">Dato slutt</label><input id="femmercup-datoslutt" name="datoslutt" required type="date" maxlength="200"><label for="femmercup-totaltinn">Totalt inn, kr</label><input id="femmercup-totaltinn" name="totaltinn" required type="number" min="0" step="any" inputmode="decimal"><label for="femmercup-tilkretsen">Totalt til kretsen, kr</label><input id="femmercup-tilkretsen" name="tilkretsen" required type="number" min="0" step="any" inputmode="decimal"><label for="femmercup-sign">Sign.</label><input id="femmercup-sign" name="sign" required type="text" maxlength="200"><button class="btn" type="submit">Send inn</button><p class="status" role="status"></p></form></div></div><div data-vis="skjema/egenandel" hidden><div class="card skjema"><form data-skjema="egenandel" data-sats="3.5"><input type="hidden" name="skjema" value="egenandel"><input class="felle" name="nettside" tabindex="-1" autocomplete="off" aria-hidden="true"><label for="egenandel-fornavn">Fornavn</label><input id="egenandel-fornavn" name="fornavn" required type="text" maxlength="200"><label for="egenandel-etternavn">Etternavn</label><input id="egenandel-etternavn" name="etternavn" required type="text" maxlength="200"><label for="egenandel-lag">Lag</label><select id="egenandel-lag" name="lag" required><option value="">Velg</option><option>Solør (Eliteserien)</option><option>Solør 2</option><option>Solør 3</option><option>Solør 4</option><option>Ungdom</option><option>Veteran</option></select><label for="egenandel-runde">Runde</label><input id="egenandel-runde" name="runde" required type="number" min="0" step="any" inputmode="decimal"><label for="egenandel-dato">Dato betalt inn til 1822 17 13571</label><input id="egenandel-dato" name="dato" required type="date" maxlength="200"><label for="egenandel-sum">Totalsum, kr</label><input id="egenandel-sum" name="sum" required type="number" min="0" step="any" inputmode="decimal"><button class="btn" type="submit">Send inn</button><p class="status" role="status"></p></form></div></div><div data-vis="dokumenter" hidden><ul id="dok-liste"></ul><p id="dok-status" role="status"></p></div><p><button type="button" class="lenke" id="medlem-ut">Logg ut</button></p></div></section></div></main><footer><div class="wrap">
+<h2>Kontakt oss</h2>
+<p>Bowlinghallen Solør, <span data-klubb="adresse">Industrivegen 13, 2270 Flisa</span></p>
+<p><a data-klubb="epost" href="mailto:solorbowlingklubb@gmail.com">solorbowlingklubb@gmail.com</a></p>
+<p><a href="https://www.facebook.com/Solorbk">Facebook</a> · <a href="https://www.instagram.com/solorbowlingklubb/">Instagram</a> · <a href="https://www.tiktok.com/@solorbowlingklubb">TikTok</a></p>
+</div></footer>
+<script>const e=t=>String(t??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const lang=d=>new Date(d+'T12:00').toLocaleDateString('nb-NO',{day:'numeric',month:'long',year:'numeric'});
+const TERMINLISTE={
+ "oppdatert": "2026-12-06",
+ "aktiviteter": [
+  {
+   "navn": "Sesongstarten 2026 (MC nr. 2)",
+   "fra": "2026-07-31",
+   "til": "2026-08-23",
+   "arrangor": "Solør",
+   "sted": "Bowlinghallen Solør"
+  },
+  {
+   "navn": "Glåmdal Trippel`n (MC nr. 1)",
+   "fra": "2026-08-01",
+   "til": "2026-08-16",
+   "arrangor": "Glåmdal",
+   "sted": "Bowlingsenteret Kongsving"
+  },
+  {
+   "navn": "5'er cup nr.1 - Elverum",
+   "fra": "2026-08-24",
+   "til": "2026-08-30",
+   "arrangor": "Innlandet",
+   "sted": "Bowling 1 Elverum"
+  },
+  {
+   "navn": "5'er cup nr.1 - Flisa",
+   "fra": "2026-08-24",
+   "til": "2026-08-30",
+   "arrangor": "Innlandet",
+   "sted": "Bowlinghallen Solør"
+  },
+  {
+   "navn": "5'er cup nr.1 - Gjøvik",
+   "fra": "2026-08-24",
+   "til": "2026-08-30",
+   "arrangor": "Innlandet",
+   "sted": "Bowling 1 Gjøvik"
+  },
+  {
+   "navn": "5'er cup nr.1 - Hamar",
+   "fra": "2026-08-24",
+   "til": "2026-08-30",
+   "arrangor": "Innlandet",
+   "sted": "Lucky Bowl Hamar"
+  },
+  {
+   "navn": "5'er cup nr.1 - Kongsvinger",
+   "fra": "2026-08-24",
+   "til": "2026-08-30",
+   "arrangor": "Innlandet",
+   "sted": "Bowlingsenteret Kongsving"
+  },
+  {
+   "navn": "5'er cup nr.2 - Elverum",
+   "fra": "2026-09-07",
+   "til": "2026-09-13",
+   "arrangor": "Innlandet",
+   "sted": "Bowling 1 Elverum"
+  },
+  {
+   "navn": "5'er cup nr.2 - Flisa",
+   "fra": "2026-09-07",
+   "til": "2026-09-13",
+   "arrangor": "Innlandet",
+   "sted": "Bowlinghallen Solør"
+  },
+  {
+   "navn": "5'er cup nr.2 - Gjøvik",
+   "fra": "2026-09-07",
+   "til": "2026-09-13",
+   "arrangor": "Innlandet",
+   "sted": "Bowling 1 Gjøvik"
+  },
+  {
+   "navn": "5'er cup nr.2 - Hamar",
+   "fra": "2026-09-07",
+   "til": "2026-09-13",
+   "arrangor": "Innlandet",
+   "sted": "Lucky Bowl Hamar"
+  },
+  {
+   "navn": "5'er cup nr.2 - Kongsvinger",
+   "fra": "2026-09-07",
+   "til": "2026-09-13",
+   "arrangor": "Innlandet",
+   "sted": "Bowlingsenteret Kongsving"
+  },
+  {
+   "navn": "Ungbowling Cup Solør 2026",
+   "fra": "2026-09-08",
+   "til": "2026-09-13",
+   "arrangor": "Solør",
+   "sted": "Bowlinghallen Solør"
+  },
+  {
+   "navn": "Gjøvik Open 2026 (MC nr. 3)",
+   "fra": "2026-09-17",
+   "til": "2026-09-27",
+   "arrangor": "Gjøvik",
+   "sted": "Bowling 1 Gjøvik"
+  },
+  {
+   "navn": "Elverum 50+",
+   "fra": "2026-09-21",
+   "til": "2026-09-27",
+   "arrangor": "Elverum",
+   "sted": "Bowling 1 Elverum"
+  },
+  {
+   "navn": "5'er cup nr.3 - Elverum",
+   "fra": "2026-10-05",
+   "til": "2026-10-11",
+   "arrangor": "Innlandet",
+   "sted": "Bowling 1 Elverum"
+  },
+  {
+   "navn": "5'er cup nr.3 - Flisa",
+   "fra": "2026-10-05",
+   "til": "2026-10-11",
+   "arrangor": "Innlandet",
+   "sted": "Bowlinghallen Solør"
+  },
+  {
+   "navn": "5'er cup nr.3 - Gjøvik",
+   "fra": "2026-10-05",
+   "til": "2026-10-11",
+   "arrangor": "Innlandet",
+   "sted": "Bowling 1 Gjøvik"
+  },
+  {
+   "navn": "5'er cup nr.3 - Hamar",
+   "fra": "2026-10-05",
+   "til": "2026-10-11",
+   "arrangor": "Innlandet",
+   "sted": "Lucky Bowl Hamar"
+  },
+  {
+   "navn": "5'er cup nr.3 - Kongsvinger",
+   "fra": "2026-10-05",
+   "til": "2026-10-11",
+   "arrangor": "Innlandet",
+   "sted": "Bowlingsenteret Kongsving"
+  },
+  {
+   "navn": "NM Veteran Lag",
+   "fra": "2026-10-15",
+   "til": "2026-10-18",
+   "arrangor": "Glåmdal",
+   "sted": "Bowlingsenteret Kongsving"
+  },
+  {
+   "navn": "Hamar Open 2026 (MC nr. 4)",
+   "fra": "2026-10-19",
+   "til": "2026-11-01",
+   "arrangor": "Briskebyen",
+   "sted": "Lucky Bowl Hamar"
+  },
+  {
+   "navn": "5'er cup nr.4 - Elverum",
+   "fra": "2026-11-02",
+   "til": "2026-11-08",
+   "arrangor": "Innlandet",
+   "sted": "Bowling 1 Elverum"
+  },
+  {
+   "navn": "5'er cup nr.4 - Flisa",
+   "fra": "2026-11-02",
+   "til": "2026-11-08",
+   "arrangor": "Innlandet",
+   "sted": "Bowlinghallen Solør"
+  },
+  {
+   "navn": "5'er cup nr.4 - Gjøvik",
+   "fra": "2026-11-02",
+   "til": "2026-11-08",
+   "arrangor": "Innlandet",
+   "sted": "Bowling 1 Gjøvik"
+  },
+  {
+   "navn": "5'er cup nr.4 - Hamar",
+   "fra": "2026-11-02",
+   "til": "2026-11-08",
+   "arrangor": "Innlandet",
+   "sted": "Lucky Bowl Hamar"
+  },
+  {
+   "navn": "5'er cup nr.4 - Kongsvinger",
+   "fra": "2026-11-02",
+   "til": "2026-11-08",
+   "arrangor": "Innlandet",
+   "sted": "Bowlingsenteret Kongsving"
+  },
+  {
+   "navn": "Høstsplitten (MC nr. 5)",
+   "fra": "2026-11-11",
+   "til": "2026-11-15",
+   "arrangor": "Glåmdal",
+   "sted": "Bowlingsenteret Kongsving"
+  },
+  {
+   "navn": "5'er cup nr.5 - Elverum",
+   "fra": "2026-12-07",
+   "til": "2026-12-13",
+   "arrangor": "Innlandet",
+   "sted": "Bowling 1 Elverum"
+  },
+  {
+   "navn": "5'er cup nr.5 - Flisa",
+   "fra": "2026-12-07",
+   "til": "2026-12-13",
+   "arrangor": "Innlandet",
+   "sted": "Bowlinghallen Solør"
+  },
+  {
+   "navn": "5'er cup nr.5 - Gjøvik",
+   "fra": "2026-12-07",
+   "til": "2026-12-13",
+   "arrangor": "Innlandet",
+   "sted": "Bowling 1 Gjøvik"
+  },
+  {
+   "navn": "5'er cup nr.5 - Hamar",
+   "fra": "2026-12-07",
+   "til": "2026-12-13",
+   "arrangor": "Innlandet",
+   "sted": "Lucky Bowl Hamar"
+  },
+  {
+   "navn": "5'er cup nr.5 - Kongsvinger",
+   "fra": "2026-12-07",
+   "til": "2026-12-13",
+   "arrangor": "Innlandet",
+   "sted": "Bowlingsenteret Kongsving"
+  },
+  {
+   "navn": "Solør Open 2026 (MC nr. 6)",
+   "fra": "2026-12-10",
+   "til": "2026-12-20",
+   "arrangor": "Solør",
+   "sted": "Bowlinghallen Solør"
+  },
+  {
+   "navn": "Kongsvinger Open 2027 (MC nr. 7)",
+   "fra": "2026-12-19",
+   "til": "2027-01-17",
+   "arrangor": "Glåmdal",
+   "sted": "Bowlingsenteret Kongsving"
+  },
+  {
+   "navn": "5'er cup nr.6 - Elverum",
+   "fra": "2027-01-04",
+   "til": "2027-01-10",
+   "arrangor": "Innlandet",
+   "sted": "Bowling 1 Elverum"
+  },
+  {
+   "navn": "5'er cup nr.6 - Flisa",
+   "fra": "2027-01-04",
+   "til": "2027-01-10",
+   "arrangor": "Innlandet",
+   "sted": "Bowlinghallen Solør"
+  },
+  {
+   "navn": "5'er cup nr.6 - Gjøvik",
+   "fra": "2027-01-04",
+   "til": "2027-01-10",
+   "arrangor": "Innlandet",
+   "sted": "Bowling 1 Gjøvik"
+  },
+  {
+   "navn": "5'er cup nr.6 - Hamar",
+   "fra": "2027-01-04",
+   "til": "2027-01-10",
+   "arrangor": "Innlandet",
+   "sted": "Lucky Bowl Hamar"
+  },
+  {
+   "navn": "5'er cup nr.6 - Kongsvinger",
+   "fra": "2027-01-04",
+   "til": "2027-01-10",
+   "arrangor": "Innlandet",
+   "sted": "Bowlingsenteret Kongsving"
+  },
+  {
+   "navn": "Briskebyen 50+",
+   "fra": "2027-01-16",
+   "til": "2027-01-24",
+   "arrangor": "Briskebyen",
+   "sted": "Lucky Bowl Hamar"
+  },
+  {
+   "navn": "5'er cup nr.7 - Elverum",
+   "fra": "2027-02-01",
+   "til": "2027-02-07",
+   "arrangor": "Innlandet",
+   "sted": "Bowling 1 Elverum"
+  },
+  {
+   "navn": "5'er cup nr.7 - Flisa",
+   "fra": "2027-02-01",
+   "til": "2027-02-07",
+   "arrangor": "Innlandet",
+   "sted": "Bowlinghallen Solør"
+  },
+  {
+   "navn": "5'er cup nr.7 - Gjøvik",
+   "fra": "2027-02-01",
+   "til": "2027-02-07",
+   "arrangor": "Innlandet",
+   "sted": "Bowling 1 Gjøvik"
+  },
+  {
+   "navn": "5'er cup nr.7 - Hamar",
+   "fra": "2027-02-01",
+   "til": "2027-02-07",
+   "arrangor": "Innlandet",
+   "sted": "Lucky Bowl Hamar"
+  },
+  {
+   "navn": "5'er cup nr.7 - Kongsvinger",
+   "fra": "2027-02-01",
+   "til": "2027-02-07",
+   "arrangor": "Innlandet",
+   "sted": "Bowlingsenteret Kongsving"
+  },
+  {
+   "navn": "NM Veteran Sgl/Dbl",
+   "fra": "2027-02-12",
+   "til": "2027-02-14",
+   "arrangor": "Bekkelaget/Briskebyen",
+   "sted": "Lucky Bowl Hamar"
+  },
+  {
+   "navn": "Elverum Open 2027 (MC nr. 8)",
+   "fra": "2027-02-13",
+   "til": "2027-03-21",
+   "arrangor": "Elverum",
+   "sted": "Bowling 1 Elverum"
+  },
+  {
+   "navn": "Glåmdal Senior Turnering",
+   "fra": "2027-02-20",
+   "til": "2027-03-07",
+   "arrangor": "Glåmdal",
+   "sted": "Bowlingsenteret Kongsving"
+  },
+  {
+   "navn": "5'er cup nr.8 - Elverum",
+   "fra": "2027-03-01",
+   "til": "2027-03-07",
+   "arrangor": "Innlandet",
+   "sted": "Bowling 1 Elverum"
+  },
+  {
+   "navn": "5'er cup nr.8 - Flisa",
+   "fra": "2027-03-01",
+   "til": "2027-03-07",
+   "arrangor": "Innlandet",
+   "sted": "Bowlinghallen Solør"
+  },
+  {
+   "navn": "5'er cup nr.8 - Gjøvik",
+   "fra": "2027-03-01",
+   "til": "2027-03-07",
+   "arrangor": "Innlandet",
+   "sted": "Bowling 1 Gjøvik"
+  },
+  {
+   "navn": "5'er cup nr.8 - Hamar",
+   "fra": "2027-03-01",
+   "til": "2027-03-07",
+   "arrangor": "Innlandet",
+   "sted": "Lucky Bowl Hamar"
+  },
+  {
+   "navn": "5'er cup nr.8 - Kongsvinger",
+   "fra": "2027-03-01",
+   "til": "2027-03-07",
+   "arrangor": "Innlandet",
+   "sted": "Bowlingsenteret Kongsving"
+  },
+  {
+   "navn": "5'er cup nr.9 - Elverum",
+   "fra": "2027-04-05",
+   "til": "2027-04-11",
+   "arrangor": "Innlandet",
+   "sted": "Bowling 1 Elverum"
+  },
+  {
+   "navn": "5'er cup nr.9 - Flisa",
+   "fra": "2027-04-05",
+   "til": "2027-04-11",
+   "arrangor": "Innlandet",
+   "sted": "Bowlinghallen Solør"
+  },
+  {
+   "navn": "5'er cup nr.9 - Gjøvik",
+   "fra": "2027-04-05",
+   "til": "2027-04-11",
+   "arrangor": "Innlandet",
+   "sted": "Bowling 1 Gjøvik"
+  },
+  {
+   "navn": "5'er cup nr.9 - Hamar",
+   "fra": "2027-04-05",
+   "til": "2027-04-11",
+   "arrangor": "Innlandet",
+   "sted": "Lucky Bowl Hamar"
+  },
+  {
+   "navn": "5'er cup nr.9 - Kongsvinger",
+   "fra": "2027-04-05",
+   "til": "2027-04-11",
+   "arrangor": "Innlandet",
+   "sted": "Bowlingsenteret Kongsving"
+  }
+ ]
+};
+const KAMPER={
+ "oppdatert": "2026-12-06",
+ "kamper": [
+  {
+   "id": "123108",
+   "liga": "Eliteserien herrer",
+   "hjemme": "Munken",
+   "borte": "Solør",
+   "dato": null,
+   "tid": null,
+   "pinner": "3312–3781",
+   "poeng": "3,0–9,0",
+   "strøket": false
+  },
+  {
+   "id": "123109",
+   "liga": "Eliteserien herrer",
+   "hjemme": "Trondheim",
+   "borte": "Solør",
+   "dato": null,
+   "tid": null,
+   "pinner": "3780–3245",
+   "poeng": "12,0–0,0",
+   "strøket": false
+  },
+  {
+   "id": "123110",
+   "liga": "Eliteserien herrer",
+   "hjemme": "Orkla",
+   "borte": "Solør",
+   "dato": null,
+   "tid": null,
+   "pinner": "3142–3617",
+   "poeng": "0,0–12,0",
+   "strøket": false
+  },
+  {
+   "id": "123118",
+   "liga": "Eliteserien herrer",
+   "hjemme": "Solør",
+   "borte": "Drammen Tigers",
+   "dato": null,
+   "tid": null,
+   "pinner": "3894–3425",
+   "poeng": "11,0–1,0",
+   "strøket": false
+  },
+  {
+   "id": "123116",
+   "liga": "Eliteserien herrer",
+   "hjemme": "Solør",
+   "borte": "Frogner",
+   "dato": null,
+   "tid": null,
+   "pinner": "3871–3603",
+   "poeng": "8,0–4,0",
+   "strøket": false
+  },
+  {
+   "id": "123128",
+   "liga": "Eliteserien herrer",
+   "hjemme": "Molde",
+   "borte": "Solør",
+   "dato": null,
+   "tid": null,
+   "pinner": "3729–3720",
+   "poeng": "7,0–5,0",
+   "strøket": false
+  },
+  {
+   "id": "123133",
+   "liga": "Eliteserien herrer",
+   "hjemme": "Solør",
+   "borte": "Sarpsborg",
+   "dato": null,
+   "tid": null,
+   "pinner": "3797–3524",
+   "poeng": "11,0–1,0",
+   "strøket": false
+  },
+  {
+   "id": "123143",
+   "liga": "Eliteserien herrer",
+   "hjemme": "Briskebyen",
+   "borte": "Solør",
+   "dato": null,
+   "tid": null,
+   "pinner": "3718–3792",
+   "poeng": "6,0–6,0",
+   "strøket": false
+  },
+  {
+   "id": "123153",
+   "liga": "Eliteserien herrer",
+   "hjemme": "Solør",
+   "borte": "Trondheim",
+   "dato": "2027-01-30",
+   "tid": "11:00",
+   "pinner": null,
+   "poeng": null,
+   "strøket": false
+  },
+  {
+   "id": "123151",
+   "liga": "Eliteserien herrer",
+   "hjemme": "Solør",
+   "borte": "Munken",
+   "dato": "2027-01-30",
+   "tid": "14:00",
+   "pinner": null,
+   "poeng": null,
+   "strøket": false
+  },
+  {
+   "id": "123155",
+   "liga": "Eliteserien herrer",
+   "hjemme": "Solør",
+   "borte": "Molde",
+   "dato": "2027-01-31",
+   "tid": "13:00",
+   "pinner": null,
+   "poeng": null,
+   "strøket": false
+  },
+  {
+   "id": "123160",
+   "liga": "Eliteserien herrer",
+   "hjemme": "Solør",
+   "borte": "Orkla",
+   "dato": "2027-02-06",
+   "tid": "14:00",
+   "pinner": null,
+   "poeng": null,
+   "strøket": false
+  },
+  {
+   "id": "123162",
+   "liga": "Eliteserien herrer",
+   "hjemme": "Solør",
+   "borte": "Briskebyen",
+   "dato": "2027-02-07",
+   "tid": "11:00",
+   "pinner": null,
+   "poeng": null,
+   "strøket": false
+  },
+  {
+   "id": "123175",
+   "liga": "Eliteserien herrer",
+   "hjemme": "Frogner",
+   "borte": "Solør",
+   "dato": "2027-02-27",
+   "tid": "10:00",
+   "pinner": null,
+   "poeng": null,
+   "strøket": false
+  },
+  {
+   "id": "123173",
+   "liga": "Eliteserien herrer",
+   "hjemme": "Drammen Tigers",
+   "borte": "Solør",
+   "dato": "2027-02-27",
+   "tid": "13:00",
+   "pinner": null,
+   "poeng": null,
+   "strøket": false
+  },
+  {
+   "id": "123187",
+   "liga": "Eliteserien herrer",
+   "hjemme": "Sarpsborg",
+   "borte": "Solør",
+   "dato": "2027-03-13",
+   "tid": "11:00",
+   "pinner": null,
+   "poeng": null,
+   "strøket": false
+  },
+  {
+   "id": "122411",
+   "liga": "2. div. avd. B",
+   "hjemme": "Verdal",
+   "borte": "Solør 2",
+   "dato": null,
+   "tid": null,
+   "pinner": "3406–2911",
+   "poeng": "11,0–1,0",
+   "strøket": false
+  },
+  {
+   "id": "122412",
+   "liga": "2. div. avd. B",
+   "hjemme": "Verdal 2",
+   "borte": "Solør 2",
+   "dato": null,
+   "tid": null,
+   "pinner": "3038–3314",
+   "poeng": "2,0–10,0",
+   "strøket": false
+  },
+  {
+   "id": "122813",
+   "liga": "3. div. Øst 1 avd. B",
+   "hjemme": "Solør 3",
+   "borte": "Elverum 2",
+   "dato": null,
+   "tid": null,
+   "pinner": "2760–2885",
+   "poeng": "6,0–6,0",
+   "strøket": false
+  },
+  {
+   "id": "122814",
+   "liga": "3. div. Øst 1 avd. B",
+   "hjemme": "Solør 4",
+   "borte": "Elverum 3",
+   "dato": null,
+   "tid": null,
+   "pinner": "2540–2479",
+   "poeng": "8,0–4,0",
+   "strøket": false
+  },
+  {
+   "id": "122812",
+   "liga": "3. div. Øst 1 avd. B",
+   "hjemme": "Solør 3",
+   "borte": "Elverum 3",
+   "dato": null,
+   "tid": null,
+   "pinner": "2859–2559",
+   "poeng": "11,0–1,0",
+   "strøket": false
+  },
+  {
+   "id": "122815",
+   "liga": "3. div. Øst 1 avd. B",
+   "hjemme": "Solør 4",
+   "borte": "Elverum 2",
+   "dato": null,
+   "tid": null,
+   "pinner": "2289–2859",
+   "poeng": "0,0–12,0",
+   "strøket": false
+  }
+ ]
+};
+const SKJEMA_URL="";
+document.querySelectorAll('form[data-skjema]').forEach(f=>{
+ const ut=f.querySelector('.status'), knapp=f.querySelector('button[type=submit]'), sum=f.querySelector('.sum');
+ if(!SKJEMA_URL)knapp.disabled=true;
+ if(sum)f.addEventListener('input',()=>{const t=(+f.km.value||0)*f.dataset.sats+(+f.bom.value||0);sum.textContent='Totalsum: '+t.toFixed(2).replace('.',',')+' kr'});
+ f.addEventListener('submit',async ev=>{ev.preventDefault();if(!SKJEMA_URL)return;
+  knapp.disabled=true;ut.textContent='Sender ...';
+  try{const svar=await(await fetch(SKJEMA_URL,{method:'POST',body:new URLSearchParams([...new FormData(f),["kode",typeof medlemskode==="string"?medlemskode:""]])})).json();
+   if(!svar.ok)throw new Error(svar.melding);
+   f.reset();if(sum)sum.textContent='';ut.textContent='Takk, skjemaet er sendt til klubben.';}
+  catch(feil){ut.textContent='Vi fikk ikke bekreftet at skjemaet ble sendt. '+(feil.message||'')+' Ta kontakt på solorbowlingklubb@gmail.com før du sender på nytt.';}
+  knapp.disabled=false;});
+});
+// Felles for medlemsside og adminside. Alt innhold hentes fra Google etter innlogging.
+const $=id=>document.getElementById(id);
+const api=async data=>{const s=await(await fetch(SKJEMA_URL,{method:'POST',body:new URLSearchParams(data)})).json();if(!s.ok)throw new Error(s.melding);return s};
+const idag=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Oslo'});
+const kort=d=>new Date(d+'T12:00').toLocaleDateString('nb-NO',{weekday:'long',day:'numeric',month:'long'});
+const frist=d=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()-(x.getDay()+5)%7);return x.toLocaleDateString('sv-SE')};
+const valg=(r,velg)=>r.map(x=>`<option value="${x.runde}"${x.runde===velg?' selected':''}>Runde ${x.runde}, ${e(kort(x.dato))}</option>`).join('');
+// Tirsdag klokka 18.00 (norsk tid) i uken runden spilles er fristen for forfall og uttak
+const fristTid=d=>{const g=Date.parse(d+'T18:00:00Z'),o=new Date(g).toLocaleString('sv-SE',{timeZone:'Europe/Oslo'});return g-(Date.parse(o.replace(' ','T')+'Z')-g)};
+// +5 = klatret fem plasser, -2 = falt to plasser
+const endring=v=>{const n=/^([+-])(\d+)$/.exec(v||'');return n?`<span class="${n[1]==='+'?'opp':'ned'}">${n[1]==='+'?'▲':'▼'} ${n[2]}<span class="sr"> plasser ${n[1]==='+'?'opp':'ned'}</span></span>`:'–'};
+const neste=r=>(r.find(x=>x.dato>=idag())||r[r.length-1]||{}).runde;
+const lastNed=async(kode,id,ut)=>{ut.textContent='Henter ...';try{const d=await api({handling:'dok_hent',kode,id});
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([Uint8Array.from(atob(d.data),c=>c.charCodeAt(0))],{type:d.type}));a.download=d.navn;document.body.append(a);a.click();a.remove();ut.textContent=''}catch(f){ut.textContent=f.message}};
+if(!SKJEMA_URL)document.querySelectorAll('.innlogging button').forEach(k=>k.disabled=true);
+
+// ---------- Medlemsside ----------
+let medlemskode='';
+(()=>{
+let m=null;
+const visning=u=>`<h3>Runde ${e(u.runde)}, ${e(kort(u.dato))}</h3><div class="grid">${u.lag.map(l=>`<div class="card"><h4>${e(l.lag)}</h4>${l.kamp?`<span class="when">${e(l.kamp)}</span>`:''}<ul>${l.spillere.map(s=>`<li>${e(s)}${s===l.lagleder?' (lagleder)':''}</li>`).join('')}</ul>${l.info?`<p>${e(l.info)}</p>`:''}</div>`).join('')}</div>`;
+const fristtekst=()=>{const r=m.runder.find(x=>x.runde===+$('forfall-runde').value);const f=r&&frist(r.dato);$('forfall-frist').textContent=r?'Frist for å melde forfall: '+kort(f)+' kl. 18.00.'+(Date.now()>fristTid(f)?' Fristen er ute. Meldingen registreres likevel, men ta også kontakt med UK.':''):''};
+// ---- Kalender: turneringer i kretsen (terminlisten) og Solørs ligakamper
+const KLUBBER=[['solor','Solør'],['glamdal','Glåmdal'],['elverum','Elverum'],['briskebyen','Briskebyen'],['bekkelaget','Bekkelaget'],['gjovik','Gjøvik']];
+// Hamar har to klubber, Briskebyen og Bekkelaget. 5'er cup spilles bare i egen klubb, så andre klubbers runder er ikke med.
+const klubberAv=a=>{const t=(a.arrangor+' '+a.sted+' '+a.navn).toLowerCase();
+  if(/5'er cup/.test(t))return /solør|flisa/.test(t)?['solor']:[];
+  const l=[];[['solor',/solør|flisa/],['glamdal',/glåmdal|kongsving/],['elverum',/elverum/],['briskebyen',/briskebyen/],['bekkelaget',/bekkelaget/],['gjovik',/gjøvik/]].forEach(([k,r])=>{if(r.test(t))l.push(k)});
+  return l.length?l:['andre']};
+const MND_KORT=['jan.','feb.','mars','apr.','mai','juni','juli','aug.','sep.','okt.','nov.','des.'], MND_LANG='januar februar mars april mai juni juli august september oktober november desember'.split(' ');
+const dagmnd=d=>{const [,m,dd]=d.split('-').map(Number);return dd+'. '+MND_KORT[m-1]};
+const periode=(a,b)=>{if(a===b)return dagmnd(a);const [x,y]=[a,b].map(d=>d.split('-').map(Number));return x[1]===y[1]?x[2]+'.–'+dagmnd(b):dagmnd(a)+'–'+dagmnd(b)};
+const valgteKlubber=new Set(KLUBBER.map(k=>k[0]));
+function kalender(){
+  if(!$('kal-liste')||typeof TERMINLISTE==='undefined')return;
+  const navnPå=Object.fromEntries(KLUBBER);
+  if(!$('kal-filter').children.length)$('kal-filter').innerHTML=KLUBBER.map(([k,n])=>`<label><input type="checkbox" data-klubb-valg="${k}" checked> ${e(n)}</label>`).join(' ');
+  const idag_=idag();
+  const poster=TERMINLISTE.aktiviteter.map(a=>({fra:a.fra,til:a.til,navn:a.navn,klubber:klubberAv(a),sted:(a.sted||'').replace(/Kongsving$/,'Kongsvinger'),type:'Turnering'})).filter(p=>p.klubber.length);
+  if(typeof KAMPER!=='undefined')KAMPER.kamper.filter(k=>k.dato&&!k['strøket']&&(/^Solør/.test(k.hjemme)||/^Solør/.test(k.borte))).forEach(k=>poster.push({fra:k.dato,til:k.dato,navn:k.hjemme+' – '+k.borte,klubber:['solor'],sted:k.liga+(k.tid?' kl. '+k.tid:''),type:'Liga'}));
+  const p2=p=>+p.klubber.includes('solor'), gamle=$('kal-gamle').checked;
+  const vis=poster.filter(p=>p.klubber.some(k=>valgteKlubber.has(k))&&(gamle||p.til>=idag_))
+    .sort((a,b)=>a.fra.localeCompare(b.fra)||p2(b)-p2(a)||a.navn.localeCompare(b.navn,'nb'));
+  const rad=p=>`<li class="kal-rad${p.klubber.includes('solor')?' solor':''}"><span class="kal-dato">${e(periode(p.fra,p.til))}</span><div><strong>${e(p.navn)}</strong><span class="when">${e(p.type==='Liga'?'Ligakamp':p.klubber.map(k=>navnPå[k]||'Kretsen').join(' og '))} · ${e(p.sted)}</span></div></li>`;
+  const grupper=[], pågår=gamle?[]:vis.filter(p=>p.fra<=idag_);
+  if(pågår.length)grupper.push(['Pågår nå',pågår]);
+  vis.filter(p=>gamle||p.fra>idag_).forEach(p=>{const [å,m]=p.fra.split('-').map(Number),n=MND_LANG[m-1][0].toUpperCase()+MND_LANG[m-1].slice(1)+' '+å;
+    const g=grupper.find(x=>x[0]===n);g?g[1].push(p):grupper.push([n,[p]])});
+  $('kal-liste').innerHTML=grupper.map(([n,l])=>`<h3>${e(n)}</h3><ul class="kal">${l.map(rad).join('')}</ul>`).join('')||'<p>Ingen aktivitet å vise.</p>';
+  $('kal-oppdatert').innerHTML='Hentet fra <a href="https://data2.bowling.no/terminliste">terminlisten på data2.bowling.no</a> '+e(lang(TERMINLISTE.oppdatert))+' (Innlandet Bowlingkrets). Nye turneringer kommer med automatisk.';
+}
+$('kal-filter').addEventListener('change',ev=>{const k=ev.target.dataset.klubbValg;if(!k)return;ev.target.checked?valgteKlubber.add(k):valgteKlubber.delete(k);kalender()});
+$('kal-gamle').addEventListener('change',kalender);
+// bilder skaleres ned i nettleseren, PDF sendes som den er
+const komprimer=fil=>new Promise((ok,nei)=>{
+  if(fil.type==='application/pdf'||/\.pdf$/i.test(fil.name)){if(fil.size>3e6)return nei(new Error('PDF-en er over 3 MB'));const r=new FileReader();r.onload=()=>ok({navn:'kvittering.pdf',data:r.result.split(',')[1]});r.onerror=()=>nei(new Error('Kunne ikke lese filen'));return r.readAsDataURL(fil)}
+  const u=URL.createObjectURL(fil),b=new Image();b.onerror=()=>nei(new Error('Kunne ikke lese bildet. Prøv å ta et skjermbilde av kvitteringen.'));
+  b.onload=()=>{const s=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*s);c.height=Math.round(b.height*s);
+    const t=c.getContext('2d');t.fillStyle='#fff';t.fillRect(0,0,c.width,c.height);t.drawImage(b,0,0,c.width,c.height);URL.revokeObjectURL(u);
+    const d=c.toDataURL('image/jpeg',.8).split(',')[1];d.length>4e6?nei(new Error('Bildet ble for stort')):ok({navn:'kvittering.jpg',data:d})};
+  b.src=u});
+$('kvit-form').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,ut=f.querySelector('.status'),knapp=f.querySelector('button');
+  knapp.disabled=true;ut.textContent='Sender ...';
+  try{const k=await komprimer(f.fil.files[0]);await api({handling:'kvittering',kode:medlemskode,navn:f.navn.value,epost:f.epost.value,merknad:f.merknad.value,filnavn:k.navn,data:k.data});
+    f.reset();ut.textContent='Takk! Kvitteringen er sendt til styret. De registrerer kortet så snart de har sett betalingen.'}
+  catch(feil){ut.textContent='Ikke sendt. '+feil.message}
+  knapp.disabled=false});
+function tegn(){
+  kalender();
+  $('kvit-navnliste').innerHTML=m.medlemmer.map(s=>`<option value="${e(s)}">`).join('');
+  const ml=m.meldinger||[], mb=$('melding-boks'), vis=x=>`<h4>${e(x.tittel)}</h4><span class="when">${e(lang(x.dato))}</span><p>${e(x.tekst)}</p>`;
+  mb.hidden=!ml.length;
+  mb.innerHTML=ml.length?`<div class="card"><h3>Melding fra styret</h3>${vis(ml[0])}${ml.length>1?`<details><summary>Tidligere meldinger (${ml.length-1})</summary>${ml.slice(1).map(vis).join('')}</details>`:''}</div>`:'';
+  const grense=new Date(Date.now()-2*864e5).toLocaleDateString('sv-SE');
+  const aktuell=m.uttak.find(u=>u.dato>=grense), eldre=m.uttak.filter(u=>u!==aktuell&&u.dato<idag()).reverse();
+  $('uttak-side').innerHTML=(aktuell?visning(aktuell):'<p>Laget til neste runde er ikke publisert ennå.</p>')+(eldre.length?`<details><summary>Tidligere runder</summary>${eldre.map(visning).join('')}</details>`:'');
+  const kommende=m.runder.filter(x=>x.dato>=idag());
+  $('forfall-runde').innerHTML=valg(kommende,neste(kommende));fristtekst();
+  $('forfall-navn').innerHTML='<option value="">Velg navnet ditt</option>'+m.medlemmer.map(s=>`<option>${e(s)}</option>`).join('');
+  const rad=(s,i)=>`<tr><th scope="row">${i+1}. <a href="https://data2.bowling.no/snitt/spiller/${encodeURIComponent(s.id)}/2026">${e(s.navn)}</a></th><td>${e(s.serier)}</td><td>${e(s.snitt)}</td></tr>`, a=m.snitt.spillere.map(rad);
+  $('snittdato').textContent=m.snitt.oppdatert?'Hentet fra data2.bowling.no '+lang(m.snitt.oppdatert):'Snittlisten er ikke hentet ennå.';
+  $('rankdato').textContent=m.ranking&&m.ranking.dato?'Rankingliste per '+lang(m.ranking.dato):'Rankinglisten er ikke hentet ennå.';
+  $('rank-liste').innerHTML=((m.ranking||{}).spillere||[]).map((s,i)=>`<tr><th scope="row">${i+1}. <a href="https://data2.bowling.no/ranking/spiller/${encodeURIComponent(s.id)}">${e(s.navn)}</a></th><td>${e(s.rang||'–')}</td><td>${endring(s.endring)}</td><td>${e(s.poeng)}</td></tr>`).join('');
+  $('topp10').innerHTML=a.slice(0,10).join('');$('resten').innerHTML=a.slice(10).join('');
+  $('dok-liste').innerHTML=m.dokumenter.length?m.dokumenter.map(d=>`<li><button type="button" class="lenke" data-dok="${e(d.id)}">${e(d.navn)}</button></li>`).join(''):'<li>Ingen dokumenter er lagt ut ennå.</li>';
+}
+// Medlemskoden huskes i denne fanen, så man slipper å logge inn på nytt etter en tur innom andre sider.
+const husk=k=>{try{k===null?sessionStorage.removeItem('medlemskode'):sessionStorage.setItem('medlemskode',k)}catch{}};
+async function loggInn(kode){
+  const f=$('medlem-inn'),ut=f.querySelector('.status');ut.textContent='Logger inn ...';
+  try{m=await api({handling:'medlem_hent',kode});medlemskode=kode;husk(kode);f.reset();ut.textContent='';f.hidden=true;f.closest('.portal').querySelectorAll(':scope>p').forEach(p=>p.hidden=true);$('medlem-innhold').hidden=false;tegn()}
+  catch(feil){ut.textContent=feil.message;if(/kode/i.test(feil.message))husk(null)}
+}
+$('medlem-inn').addEventListener('submit',ev=>{ev.preventDefault();loggInn(ev.target.kode.value)});
+$('medlem-ut').addEventListener('click',()=>{husk(null);location.reload()});
+// bare på selve medlemssiden, ikke der den ligger skjult
+try{const k=sessionStorage.getItem('medlemskode');if(k&&SKJEMA_URL&&!$('medlem-inn').closest('div[hidden]:not([data-side])'))loggInn(k)}catch{}
+$('forfall-runde').addEventListener('change',fristtekst);
+$('forfall-form').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,ut=f.querySelector('.status');
+  const kan=ev.submitter&&ev.submitter.value==='ja'?'ja':'nei';ut.textContent='Sender ...';
+  try{await api({handling:'forfall',kode:medlemskode,navn:f.navn.value,runde:f.runde.value,kan});
+    ut.textContent=kan==='ja'?'Registrert: du kan spille likevel.':'Registrert: du kan ikke spille runden.'}
+  catch(feil){ut.textContent='Ikke registrert. '+feil.message}});
+$('dok-liste').addEventListener('click',ev=>{if(ev.target.dataset.dok)lastNed(medlemskode,ev.target.dataset.dok,$('dok-status'))});
+})();
+
+// ---------- Adminside: UK og styret ----------
+(()=>{
+const LAG=['Eliteserien','Solør 2','Solør 3','Solør 4'];   // ungdom og veteran tas ikke ut av UK
+let uk=null, kode='', valgt, utkast;
+function velgRunde(r){
+  valgt=r;const u=uk.uttak[r]||{}, info=uk.runder.find(x=>x.runde===r)||{runde:r,dato:''};
+  const kilde=u.utkast||u.publisert||{lag:[]};
+  utkast={runde:r,dato:kilde.dato||info.dato,lag:LAG.flatMap(n=>{const ls=kilde.lag.filter(x=>x.lag===n).map(l=>({kamp:'',...l,spillere:[...l.spillere]}));return ls.length?ls:[{lag:n,kamp:'',spillere:[],lagleder:'',info:''}]})};
+  tegn();
+}
+// Solør 3 og Solør 4 kan dele spillere i samme runde. Samme lag i flere kamper kan også gjøre det.
+const SAMME=['Solør 3','Solør 4'], kan=(a,b)=>a===b||(SAMME.includes(a)&&SAMME.includes(b));
+const konf=(s,lag)=>utkast.lag.some(x=>!kan(x.lag,lag)&&x.spillere.includes(s));
+function kampforslag(lag){
+  if(typeof KAMPER==='undefined'||!utkast.dato)return [];
+  const slutt=new Date(utkast.dato+'T12:00');slutt.setDate(slutt.getDate()+1);const til=slutt.toLocaleDateString('sv-SE');
+  const mitt=n=>lag==='Eliteserien'?/^Solør( BK)?$/.test(n):n===lag;
+  return KAMPER.kamper.filter(k=>!k['strøket']&&k.dato>=utkast.dato&&k.dato<=til&&(mitt(k.hjemme)||mitt(k.borte)))
+    .map(k=>k.hjemme+' – '+k.borte+', '+new Date(k.dato+'T12:00').toLocaleDateString('nb-NO',{weekday:'short',day:'numeric',month:'short'})+' kl. '+k.tid);
+}
+function tegn(){
+  const nei=uk.forfall.filter(x=>x.runde===valgt&&x.kan==='nei'), navnNei=nei.map(x=>x.navn), brukt=utkast.lag.flatMap(l=>l.spillere);
+  const utenLisens=uk.medlemmer.filter(x=>x.lisens==='nei').map(x=>x.navn);
+  const dobbel=[...new Set(brukt)].filter(s=>{const l=[...new Set(utkast.lag.filter(x=>x.spillere.includes(s)).map(x=>x.lag))];return l.some(a=>l.some(b=>!kan(a,b)))}), feilvalg=brukt.filter(s=>navnNei.includes(s)||utenLisens.includes(s));
+  const ukjent=[...new Set(brukt.filter(s=>!uk.medlemmer.some(m=>m.navn===s)))];
+  const f=utkast.dato?frist(utkast.dato):'';
+  $('uk-dato').value=utkast.dato;
+  $('uk-info').innerHTML=(f?`<p>Frist for forfall: <strong>${e(kort(f))} kl. 18.00</strong></p>`:'')
+    +`<p><strong>Kan ikke spille:</strong> ${nei.length?nei.map(x=>e(x.navn)+(f&&Date.parse(x.tid)>fristTid(f)?' (meldt etter fristen)':'')).join(', '):'ingen meldt'}</p>`
+    +(utenLisens.length?`<p class="varsel">Ikke betalt lisens: ${utenLisens.map(e).join(', ')}</p>`:'')
+    +(ukjent.length?`<p class="when">Ikke i medlemslisten: ${ukjent.map(e).join(', ')}</p>`:'')
+    +(dobbel.length?`<p class="varsel">Står på flere lag: ${dobbel.map(e).join(', ')}</p>`:'')
+    +(feilvalg.length?`<p class="varsel">Uttatt, men har forfall eller mangler lisens: ${[...new Set(feilvalg)].map(e).join(', ')}</p>`:'')
+    +`<p class="when">${uk.uttak[valgt]&&uk.uttak[valgt].publisert?'Runden er publisert.':'Runden er ikke publisert.'}</p>`;
+  $('uk-lag').innerHTML=utkast.lag.map((l,i)=>`<div class="card skjema"><h4>${e(l.lag)}</h4><label for="kamp${i}">Kamp</label><input id="kamp${i}" data-kamp="${i}" list="kamper${i}" maxlength="80" placeholder="Velg eller skriv kampen" value="${e(l.kamp||'')}"><datalist id="kamper${i}">${kampforslag(l.lag).map(k=>`<option value="${e(k)}">`).join('')}</datalist><ul>${l.spillere.map((s,j)=>`<li class="valgt"><label><input type="radio" name="leder${i}" data-leder="${i}" value="${e(s)}"${s===l.lagleder?' checked':''}> ${e(s)}</label><button type="button" data-fjern="${i}:${j}" aria-label="Fjern ${e(s)}">Fjern</button></li>`).join('')}</ul>
+    <select data-legg="${i}" aria-label="Legg til spiller på ${e(l.lag)}"><option value="">Legg til spiller</option>${uk.medlemmer.map(x=>x.navn).filter(s=>!l.spillere.includes(s)).map(s=>{const hvorfor=navnNei.includes(s)?'kan ikke':utenLisens.includes(s)?'ikke betalt lisens':'';return `<option value="${e(s)}"${hvorfor?' disabled':''}>${e(s)}${hvorfor?' ('+hvorfor+')':konf(s,l.lag)?' (står på et annet lag)':''}</option>`}).join('')}</select>
+    <div class="valgt"><input data-annen="${i}" maxlength="80" placeholder="Spiller som ikke står på lista" aria-label="Annen spiller på ${e(l.lag)}"><button type="button" data-annen-legg="${i}">Legg til</button></div>
+    <input data-info="${i}" maxlength="300" placeholder="Oppmøte, avreise o.l." aria-label="Merknad for ${e(l.lag)}" value="${e(l.info)}"><p><button type="button" class="lenke" data-ny-kamp="${i}">Legg til kamp for ${e(l.lag)}</button>${utkast.lag.filter(x=>x.lag===l.lag).length>1?` <button type="button" class="lenke" data-fjern-kamp="${i}">Fjern denne kampen</button>`:''}</p></div>`).join('');
+  const t={};
+  Object.values(uk.uttak).forEach(u=>{const sett=new Set();(u.publisert?u.publisert.lag:[]).forEach(l=>l.spillere.forEach(s=>{const k=s+'|'+l.lag;if(sett.has(k))return;sett.add(k);(t[s]??={})[l.lag]=(t[s][l.lag]||0)+1}))});
+  const sum=s=>Object.values(t[s]).reduce((a,b)=>a+b,0), navn=Object.keys(t).sort((a,b)=>sum(b)-sum(a)||a.localeCompare(b,'nb'));
+  $('uk-oversikt').innerHTML=navn.length?`<div class="rull"><table class="stilling"><thead><tr><th>#</th><th>Spiller</th>${LAG.map(l=>`<th>${e(l)}</th>`).join('')}<th>Sum</th></tr></thead><tbody>${navn.map((s,i)=>`<tr${utenLisens.includes(s)?' class="rod"':''}><td>${i+1}</td><td>${e(s)}${utenLisens.includes(s)?' (ikke betalt lisens)':''}</td>${LAG.map(l=>`<td>${t[s][l]||''}</td>`).join('')}<td>${sum(s)}</td></tr>`).join('')}</tbody></table></div>`:'<p>Ingen publiserte runder ennå.</p>';
+}
+const nodato=d=>d?d.split('-').reverse().join('.'):'';
+function styreTegn(d){
+  const utløpt=d.kort.filter(k=>k.dager<0).length;
+  $('kort-sum').textContent=d.kort.length?`${d.kort.length-utløpt} gyldige, ${utløpt} utløpt`:'Ingen månedskort er registrert ennå.';
+  $('kort-sum').className=utløpt?'varsel':'when';
+  $('kort-liste').innerHTML=d.kort.map(k=>`<tr class="${k.dager<0?'rod':''}"><td>${e(k.navn)}<span class="when">${e(k.epost||'Mangler e-post')}</span></td><td>${nodato(k.kjopt)}</td><td>${nodato(k.utloper)}</td>
+    <td>${k.dager<0?'Utløpt for '+-k.dager+(k.dager===-1?' dag':' dager')+' siden':k.dager===0?'Går ut i dag':k.dager}</td><td>${k.varslet?'Sendt '+nodato(k.varslet):'Ikke sendt'}</td>
+    <td><button type="button" data-forny="${e(k.navn)}">Forny</button> <button type="button" data-varsle="${e(k.navn)}"${k.epost?'':' disabled'}>Send påminnelse</button> <button type="button" data-fjern-kort="${e(k.navn)}">Slett</button></td></tr>`).join('');
+  $('kort-navnliste').innerHTML=d.medlemmer.map(m=>`<option value="${e(m.navn)}">`).join('');
+  const rekke={nei:0,'':1,ja:2}, m=[...d.medlemmer].sort((a,b)=>(rekke[a.lisens]??1)-(rekke[b.lisens]??1)||a.navn.localeCompare(b.navn,'nb'));
+  const ant=v=>m.filter(x=>x.lisens===v).length;
+  $('lisens-sum').textContent=`${ant('nei')} ikke betalt, ${ant('ja')} betalt, ${m.length-ant('ja')-ant('nei')} ikke registrert`;
+  $('lisens-sum').className=ant('nei')?'varsel':'when';
+  $('lisens-liste').innerHTML=m.map(x=>`<tr class="${x.lisens==='nei'?'rod':''}"><td>${e(x.navn)}</td><td><select data-lisens="${e(x.navn)}" aria-label="Lisens for ${e(x.navn)}">${[['','Ikke registrert'],['ja','Betalt'],['nei','Ikke betalt']].map(([v,t])=>`<option value="${v}"${v===x.lisens?' selected':''}>${t}</option>`).join('')}</select></td></tr>`).join('');
+  styre=d;
+}
+let styre=null;
+const styreKall=async(data,melding)=>{const ut=$('kort-status');ut.textContent='Lagrer ...';
+  try{styreTegn(await api({...data,kode}));ut.textContent=melding;return true}catch(f){ut.textContent=f.message;return false}};
+$('kort-form').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target;
+  if(await styreKall({handling:'kort_lagre',navn:f.navn.value,epost:f.epost.value,kjopt:f.kjopt.value},'Registrert.')){f.reset();f.kjopt.value=idag()}});
+$('kort-liste').addEventListener('click',ev=>{const k=ev.target,d=k.dataset;
+  if(d.forny){const f=$('kort-form'),x=styre.kort.find(y=>y.navn===d.forny);f.navn.value=x.navn;f.epost.value=x.epost;f.kjopt.value=idag();f.scrollIntoView({block:'center'});$('kort-status').textContent='Sjekk kjøpsdatoen og trykk Registrer.'}
+  if(d.varsle)styreKall({handling:'kort_varsle',navn:d.varsle},'Påminnelsen er sendt til '+d.varsle+'.');
+  if(d.fjernKort){if(k.textContent!=='Bekreft sletting'){k.textContent='Bekreft sletting';return}styreKall({handling:'kort_slett',navn:d.fjernKort},'Slettet.')}});
+$('lisens-liste').addEventListener('change',async ev=>{const n=ev.target.dataset.lisens;if(n===undefined)return;const ut=$('lisens-status');ut.textContent='Lagrer ...';
+  try{styreTegn(await api({handling:'lisens_sett',kode,navn:n,lisens:ev.target.value}));ut.textContent='Lagret.'}catch(f){ut.textContent=f.message}});
+document.querySelectorAll('.klubbskjema').forEach(f=>f.addEventListener('submit',async ev=>{ev.preventDefault();const ut=f.querySelector('.status');ut.textContent='Lagrer ...';
+  try{const d=await api({...Object.fromEntries(new FormData(f)),handling:'klubb_lagre',kode});visKlubb(d.klubb);ut.textContent='Lagret.'}catch(feil){ut.textContent=feil.message}}));
+const klubbFyll=k=>document.querySelectorAll('.klubbskjema [name]').forEach(x=>x.value=k[x.name]??'');
+const sponsorListe=s=>{$('sponsor-liste').innerHTML=s.map(x=>`<li class="valgt">${trygtBilde(x.bilde)?`<img src="${e(x.bilde)}" alt="">`:''}<span>${e(x.navn)}${x.hoved==='ja'?' (hovedsponsor)':''}</span><button type="button" data-sponsor="${e(x.id)}">Slett</button></li>`).join('');visSponsorer(s)};
+// logoen skaleres ned i nettleseren så den får plass i regnearket
+const krymp=fil=>new Promise((ok,nei)=>{const u=URL.createObjectURL(fil),b=new Image();
+  b.onerror=()=>nei(new Error('Kunne ikke lese bildet'));
+  b.onload=()=>{for(let maks=440;maks>=110;maks=Math.round(maks*.8)){const s=Math.min(1,maks/b.width,maks/2/b.height),c=document.createElement('canvas');
+      c.width=Math.max(1,Math.round(b.width*s));c.height=Math.max(1,Math.round(b.height*s));const t=c.getContext('2d');t.fillStyle='#fff';t.fillRect(0,0,c.width,c.height);t.drawImage(b,0,0,c.width,c.height);
+      const d=c.toDataURL('image/jpeg',.85);if(d.length<=45000){URL.revokeObjectURL(u);return ok(d)}}
+    nei(new Error('Bildet ble for stort'))};
+  b.src=u});
+$('sponsor-form').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,ut=f.querySelector('.status');ut.textContent='Laster opp ...';
+  try{const bilde=await krymp(f.logo.files[0]);sponsorListe((await api({handling:'sponsor_ny',kode,navn:f.navn.value,nettside_url:f.nettside_url.value,hoved:f.hoved.value,bilde})).sponsorer);f.reset();ut.textContent='Lagt til.'}
+  catch(feil){ut.textContent=feil.message}});
+$('sponsor-liste').addEventListener('click',async ev=>{const id=ev.target.dataset.sponsor;if(!id)return;if(ev.target.textContent!=='Bekreft sletting'){ev.target.textContent='Bekreft sletting';return}
+  try{sponsorListe((await api({handling:'sponsor_slett',kode,id})).sponsorer);$('sponsor-status').textContent='Slettet.'}catch(f){$('sponsor-status').textContent=f.message}});
+let egne=[];
+function turnListe(liste){
+  egne=liste;visTurneringer(liste);
+  const auto=(KLUBBDATA.turneringer||[]).filter(a=>a.til>=idag()&&!liste.some(m=>m.fra===a.fra&&m.til===a.til));
+  $('turn-admin').innerHTML=liste.map(t=>`<li class="valgt"><span>${e(t.navn)} <span class="when">${e(datoer(t))}${t.vis==='nei'?' · skjult':t.til<idag()?' · ferdig':''}</span></span><button type="button" data-rediger="${e(t.id)}">Rediger</button><button type="button" data-turnslett="${e(t.id)}">Slett</button></li>`).join('')
+    +auto.map(a=>`<li class="valgt"><span>${e(a.navn)} <span class="when">${e(datoer(a))} · fra data2.bowling.no</span></span><button type="button" data-fraauto="${e(a.id)}">Legg til detaljer</button></li>`).join('');
+}
+function turnSkjema(t,tittel){const f=$('turn-form');f.reset();Object.entries(t).forEach(([n,v])=>{const x=f.elements[n];if(x)x.value=v});if(!t.id)f.elements.id.value='';$('turn-tittel').textContent=tittel;f.querySelector('.status').textContent=''}
+$('turn-admin').addEventListener('click',async ev=>{const k=ev.target,d=k.dataset;
+  if(d.rediger){turnSkjema(egne.find(t=>t.id===d.rediger),'Rediger turnering');$('turn-form').scrollIntoView()}
+  if(d.fraauto){const a=KLUBBDATA.turneringer.find(x=>x.id===d.fraauto);turnSkjema({navn:a.navn,fra:a.fra,til:a.til,sted:a.hall,kontakt:a.kontakt,vis:'ja'},'Detaljer til turnering fra data2');$('turn-form').scrollIntoView()}
+  if(d.turnslett){if(k.textContent!=='Bekreft sletting'){k.textContent='Bekreft sletting';return}
+    try{turnListe((await api({handling:'turnering_slett',kode,id:d.turnslett})).turneringer);turnSkjema({},'Ny turnering');$('turn-status').textContent='Slettet.'}catch(f){$('turn-status').textContent=f.message}}});
+$('turn-ny').addEventListener('click',()=>turnSkjema({},'Ny turnering'));
+$('turn-form').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,ut=f.querySelector('.status');ut.textContent='Lagrer ...';
+  try{const d=await api({...Object.fromEntries(new FormData(f)),handling:'turnering_lagre',kode});turnListe(d.turneringer);turnSkjema({},'Ny turnering');ut.textContent='Lagret.'}catch(feil){ut.textContent=feil.message}});
+const meldingListe=l=>{$('melding-liste').innerHTML=l.length?l.map(x=>`<li class="valgt"><span><strong>${e(x.tittel)}</strong> <span class="when">${e(lang(x.dato))}</span></span><button type="button" data-melding-slett="${e(x.id)}">Slett</button></li>`).join(''):'<li>Ingen meldinger ennå.</li>'};
+$('melding-form').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,ut=f.querySelector('.status');ut.textContent='Publiserer ...';
+  try{meldingListe((await api({handling:'melding_ny',kode,tittel:f.tittel.value,tekst:f.tekst.value})).meldinger);f.reset();ut.textContent='Publisert. Meldingen vises nå øverst på medlemssidens oversikt.'}catch(feil){ut.textContent='Ikke publisert. '+feil.message}});
+$('melding-liste').addEventListener('click',async ev=>{const id=ev.target.dataset.meldingSlett;if(!id)return;if(ev.target.textContent!=='Bekreft sletting'){ev.target.textContent='Bekreft sletting';return}
+  try{meldingListe((await api({handling:'melding_slett',kode,id})).meldinger);$('melding-status').textContent='Slettet.'}catch(feil){$('melding-status').textContent=feil.message}});
+const dokListe=d=>$('styre-liste').innerHTML=d.length?d.map(x=>`<li class="valgt"><span><button type="button" class="lenke" data-dok="${e(x.id)}">${e(x.navn)}</button> <span class="when">${x.synlig==='medlem'?'Alle medlemmer':'Bare styret'}</span></span><button type="button" data-slett="${e(x.id)}">Slett</button></li>`).join(''):'<li>Ingen dokumenter ennå.</li>';
+$('admin-inn').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,ut=f.querySelector('.status');ut.textContent='Logger inn ...';
+  try{const k=f.kode.value,d=await api({handling:'admin_hent',kode:k});kode=k;f.reset();ut.textContent='';f.hidden=true;f.closest('.portal').querySelectorAll(':scope>p').forEach(p=>p.hidden=true);$('admin-innhold').hidden=false;
+    if(d.rolle==='uk'){uk=d.uk;$('uk-verktoy').hidden=false;$('uk-runde').innerHTML=valg(uk.runder,neste(uk.runder));velgRunde(neste(uk.runder))}
+    else{$('styre-verktoy').hidden=false;meldingListe(d.meldinger||[]);dokListe(d.dokumenter);styreTegn(d);klubbFyll(d.klubb);sponsorListe(d.sponsorer);turnListe(d.turneringer);$('kort-form').kjopt.value=idag();$('kort-form').kjopt.max=idag()}}
+  catch(feil){ut.textContent=feil.message}});
+$('admin-ut').addEventListener('click',()=>location.reload());
+$('uk-runde').addEventListener('change',ev=>velgRunde(+ev.target.value));
+$('uk-ny').addEventListener('click',()=>{const n=+$('uk-nyrunde').value;if(!(n>=1&&n<=30))return;
+  if(!uk.runder.some(x=>x.runde===n)){uk.runder.push({runde:n,dato:idag()});uk.runder.sort((a,b)=>a.runde-b.runde)}
+  $('uk-runde').innerHTML=valg(uk.runder,n);velgRunde(n)});
+$('uk-dato').addEventListener('change',ev=>{utkast.dato=ev.target.value;tegn()});
+$('uk-lag').addEventListener('change',ev=>{const d=ev.target.dataset,v=ev.target.value;
+  if(d.legg!==undefined&&v){utkast.lag[d.legg].spillere.push(v);tegn()}else if(d.leder!==undefined)utkast.lag[d.leder].lagleder=v});
+$('uk-lag').addEventListener('input',ev=>{const d=ev.target.dataset;if(d.info!==undefined)utkast.lag[d.info].info=ev.target.value;if(d.kamp!==undefined)utkast.lag[d.kamp].kamp=ev.target.value});
+$('uk-lag').addEventListener('click',ev=>{const d=ev.target.dataset;
+  if(d.nyKamp!==undefined){const lag=utkast.lag[d.nyKamp].lag;let siste=0;utkast.lag.forEach((x,j)=>{if(x.lag===lag)siste=j});
+    utkast.lag.splice(siste+1,0,{lag,kamp:'',spillere:[],lagleder:'',info:''});tegn()}
+  if(d.fjernKamp!==undefined&&utkast.lag.filter(x=>x.lag===utkast.lag[d.fjernKamp].lag).length>1){utkast.lag.splice(d.fjernKamp,1);tegn()}});
+$('uk-lag').addEventListener('click',ev=>{const i=ev.target.dataset.annenLegg;if(i===undefined)return;
+  const navn=ev.target.parentElement.querySelector('input').value.replace(/\s+/g,' ').trim();
+  if(!navn)return;
+  const fins=uk.medlemmer.find(m=>m.navn.toLowerCase()===navn.toLowerCase());
+  const n=fins?fins.navn:navn;
+  if(utkast.lag.some(l=>l.spillere.includes(n)))return;
+  utkast.lag[i].spillere.push(n);tegn()});
+$('uk-lag').addEventListener('click',ev=>{const f=ev.target.dataset.fjern;if(!f)return;const[i,j]=f.split(':');const[s]=utkast.lag[i].spillere.splice(j,1);if(utkast.lag[i].lagleder===s)utkast.lag[i].lagleder='';tegn()});
+document.querySelectorAll('[data-lagre]').forEach(k=>k.addEventListener('click',async()=>{const ut=$('uk-status'),publiser=k.dataset.lagre;ut.textContent='Lagrer ...';
+  try{uk=(await api({handling:'uk_lagre',kode,publiser,data:JSON.stringify(utkast)})).uk;tegn();ut.textContent=publiser==='ja'?'Publisert. Laget vises nå på medlemssiden.':'Utkastet er lagret. Medlemmene ser det ikke.'}
+  catch(feil){ut.textContent='Ikke lagret. '+feil.message}}));
+$('dok-last').addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target,fil=f.fil.files[0],ut=f.querySelector('.status');
+  if(!fil||fil.size>5e6){ut.textContent='Velg en fil på høyst 5 MB.';return}
+  const r=new FileReader();ut.textContent='Laster opp ...';
+  r.onload=async()=>{try{const d=await api({handling:'dok_last_opp',kode,navn:fil.name,synlig:f.synlig.value,data:r.result.split(',')[1]});dokListe(d.dokumenter);f.reset();ut.textContent='Lastet opp.'}catch(feil){ut.textContent=feil.message}};
+  r.readAsDataURL(fil)});
+$('styre-liste').addEventListener('click',async ev=>{const d=ev.target.dataset;
+  if(d.dok)lastNed(kode,d.dok,$('styre-status'));
+  if(d.slett){if(ev.target.textContent!=='Bekreft sletting'){ev.target.textContent='Bekreft sletting';return}
+    try{dokListe((await api({handling:'dok_slett',kode,id:d.slett})).dokumenter)}catch(feil){$('styre-status').textContent=feil.message}}});
+})();
+
+const KLUBB={
+ "adresse": "Industrivegen 13, 2270 Flisa",
+ "epost": "solorbowlingklubb@gmail.com",
+ "kontakt_navn": "Gjermund Mathiesen",
+ "kontakt_tlf": "986 36 801",
+ "styret": "Jonas Dammen, fungerende leder\nElin Mathiesen, kasserer\nKenneth Lager Bøhler-Hansen, sekretær\nGjermund Mathiesen\nGeir Beck",
+ "sesong": "2026/2027",
+ "kontingent": "Senior uten lisens: 1 800 kr\nSenior uten lisens, halvt år: 900 kr\nJunior 12–18 år med lisens: 1 400 kr\nU13 med lisens: 800 kr\nU11 med lisens: 800 kr\nPara: 800 kr\nMedlem uten lisens: 600 kr",
+ "treningspriser": "Junior under 18 år: 30 kr\nVoksen: 40 kr\nMaks 6 serier, under 26 år: 130 kr\nMaks 6 serier: 160 kr\nSBN Elite-spillere: Gratis",
+ "manedskort_pris": "",
+ "ungdom_nar": "Tirsdag og torsdag 17–18",
+ "ungdom_hvor": "Bowlinghallen Solør",
+ "ungdom_pris": "450 kr per halvår",
+ "spond": "https://group.spond.com/RIOUD",
+ "styret_kilde": "manuell"
+};
+const KLUBBDATA={
+ "oppdatert": "2026-12-05",
+ "stiftet": "2004-03-23",
+ "medlemmer": 59,
+ "gyldige": 43,
+ "verv": [
+  {
+   "navn": "Jonas Dammen",
+   "enhet": "Styret",
+   "rolle": "Nestleder"
+  },
+  {
+   "navn": "Kenneth Lager Bøhler-Hansen",
+   "enhet": "Styret",
+   "rolle": "Sekretær"
+  },
+  {
+   "navn": "Geir Beck",
+   "enhet": "Styret",
+   "rolle": "Medlem"
+  },
+  {
+   "navn": "Gjermund Mathiesen",
+   "enhet": "Styret",
+   "rolle": "Medlem"
+  },
+  {
+   "navn": "Elin Mathiesen",
+   "enhet": "Styret",
+   "rolle": "Kasserer"
+  },
+  {
+   "navn": "Geir Beck",
+   "enhet": "5'er Cup Ansvarlig",
+   "rolle": "Medlem"
+  },
+  {
+   "navn": "Jonas Dammen",
+   "enhet": "5'er Cup Ansvarlig",
+   "rolle": "Medlem"
+  },
+  {
+   "navn": "Erling Skjerpen",
+   "enhet": "Kontrollutvalg",
+   "rolle": "Leder"
+  },
+  {
+   "navn": "Jan Olav Gjedtjernet",
+   "enhet": "Kontrollutvalg",
+   "rolle": "Medlem"
+  },
+  {
+   "navn": "Elin Mathiesen",
+   "enhet": "SportBowlingNorge Akademi",
+   "rolle": "Turneringsleder"
+  },
+  {
+   "navn": "Gjermund Mathiesen",
+   "enhet": "SportBowlingNorge Akademi",
+   "rolle": "Turneringsleder"
+  },
+  {
+   "navn": "Mariann Groven",
+   "enhet": "SportBowlingNorge Akademi",
+   "rolle": "Turneringsleder"
+  },
+  {
+   "navn": "Alexander Beck",
+   "enhet": "UK",
+   "rolle": "Medlem"
+  },
+  {
+   "navn": "Bjørnar Sandberg",
+   "enhet": "UK",
+   "rolle": "Medlem"
+  },
+  {
+   "navn": "Anita Meiningen",
+   "enhet": "Valgkomité",
+   "rolle": "Medlem"
+  },
+  {
+   "navn": "Marit Slaggerud",
+   "enhet": "Valgkomité",
+   "rolle": "Leder"
+  }
+ ],
+ "turneringer": [
+  {
+   "id": "19147",
+   "navn": "Sesongstarten 2026 (MC nr. 2)",
+   "hall": "Bowlinghallen Solør",
+   "fra": "2026-07-31",
+   "til": "2026-08-23",
+   "kontakt": "Jonas Dammen",
+   "url": "https://data2.bowling.no/terminliste/turneringer/19147"
+  },
+  {
+   "id": "19149",
+   "navn": "Ungbowling Cup Solør 2026",
+   "hall": "Bowlinghallen Solør",
+   "fra": "2026-09-08",
+   "til": "2026-09-13",
+   "kontakt": "Jonas Dammen",
+   "url": "https://data2.bowling.no/terminliste/turneringer/19149"
+  },
+  {
+   "id": "19148",
+   "navn": "Solør Open 2026 (MC nr. 6)",
+   "hall": "Bowlinghallen Solør",
+   "fra": "2026-12-10",
+   "til": "2026-12-20",
+   "kontakt": "Jonas Dammen",
+   "url": "https://data2.bowling.no/terminliste/turneringer/19148"
+  }
+ ]
+};
+const TURNERINGER=[
+ {
+  "id": "start",
+  "vis": "ja",
+  "navn": "Solør Open 2026 by WB Bowling",
+  "fra": "2026-12-10",
+  "til": "2026-12-20",
+  "dato_tekst": "10.–20. desember 2026",
+  "sted": "Bowlinghallen Solør",
+  "tekst": "Puljer 10., 11., 12., 13., 15., 17., 18. og 19. desember. Desperado lørdag 19. og Early Bird-finaler søndag 20. desember.",
+  "priser": "Senior: 800 kr\nSenior Early Bird og re-entry: 650 kr\nJunior: 500 kr\nJunior Early Bird og re-entry: 400 kr",
+  "pamelding": "https://www.bowlingres.no/turneringer/2026/solropen2026mcnr6/deltagere",
+  "plakat": "https://www.solorbk.no/_files/ugd/88839a_f6d685c7be2a45db9558d7fa6a44e661.pdf",
+  "kontakt": "Jonas Dammen",
+  "tlf": "958 66 993"
+ }
+];
+const PAMELDING="https://www.bowlingres.no/turneringer/2026/solropen2026mcnr6/deltagere";
+const KLUBB_URL="";
+// Opplysninger styret kan endre: siden har dem innebygd, og henter de siste fra Google.
+const TABELLER_I_INFO=['kontingent','treningspriser'];
+const iDag=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Oslo'});
+const prisrader=v=>v.split('\n').filter(Boolean).map(x=>{const i=x.lastIndexOf(':');return `<tr><th scope="row">${e(x.slice(0,i).trim())}</th><td>${e(x.slice(i+1).trim())}</td></tr>`}).join('');
+function styrerader(k){
+ const auto=(KLUBBDATA.verv||[]).filter(v=>v.enhet==='Styret').map(v=>[v.rolle,v.navn]);
+ if(k.styret_kilde==='data2'&&auto.length)return auto;
+ return k.styret.split('\n').filter(Boolean).map(x=>{const[n,...r]=x.split(',');const rolle=r.join(',').trim()||'medlem';return [rolle[0].toUpperCase()+rolle.slice(1),n.trim()]});
+}
+// Egne turneringer går foran. Samme fra- og tildato som i terminlisten regnes som samme turnering.
+function turneringsliste(egne){
+ const auto=KLUBBDATA.turneringer||[], brukt=new Set();
+ const liste=egne.map(m=>{const a=auto.find(x=>x.fra===m.fra&&x.til===m.til);if(a)brukt.add(a.id);return {...m,url:a?a.url:''}})
+  .concat(auto.filter(a=>!brukt.has(a.id)).map(a=>({vis:'ja',navn:a.navn,fra:a.fra,til:a.til,sted:a.hall,kontakt:a.kontakt,url:a.url})));
+ return liste.filter(t=>t.vis!=='nei'&&t.til>=iDag()).sort((a,b)=>a.fra.localeCompare(b.fra));
+}
+const datoer=t=>{if(t.dato_tekst)return t.dato_tekst;const d=x=>new Date(x+'T12:00').toLocaleDateString('nb-NO',{day:'numeric',month:'long',year:'numeric'});return t.fra===t.til?d(t.fra):d(t.fra)+' – '+d(t.til)};
+const https=u=>/^https:\/\//.test(u||'')?u:'';
+function visTurneringer(egne){
+ const l=turneringsliste(egne), boks=document.getElementById('turn-liste');
+ if(boks)boks.innerHTML=l.map(t=>`<div class="card"><h3>${e(t.navn)}</h3><p><strong>${e(datoer(t))}</strong> · ${e(t.sted)}</p>`
+  +(t.tekst?`<p>${t.tekst.split('\n').map(e).join('<br>')}</p>`:'')+(t.priser?`<table>${prisrader(t.priser)}</table>`:'')
+  +(https(t.pamelding)?`<p><a class="btn" href="${e(t.pamelding)}">Meld deg på</a></p>`:'')
+  +(https(t.plakat)?`<p><a href="${e(t.plakat)}">Plakat med alle detaljer</a></p>`:'')
+  +(t.kontakt?`<p>Kontakt: ${e(t.kontakt)}${t.tlf?`, tlf. <a href="${e(ring(t.tlf))}">${e(t.tlf)}</a>`:''}</p>`:'')
+  +(https(t.url)?`<p><a href="${e(t.url)}">Se i terminlisten</a></p>`:'')+'</div>').join('')||'<p>Ingen turneringer er lagt ut akkurat nå.</p>';
+ const kort=document.getElementById('kommende');if(!kort)return;
+ const t=l[0];kort.hidden=!t;if(!t)return;
+ document.getElementById('k-navn').textContent=t.navn;
+ document.getElementById('k-info').textContent=datoer(t)+' · '+t.sted;
+ const p=document.getElementById('k-pamelding'), adresse=https(t.pamelding)||https(t.url);p.hidden=!adresse;p.href=adresse;p.textContent=https(t.pamelding)?'Meld deg på':'Se i terminlisten';
+ document.getElementById('k-alle').textContent=l.length>1?`Alle ${l.length} turneringer`:'Priser og puljer';
+ const antall=document.getElementById('pameldte');antall.hidden=antall.dataset.adresse!==t.pamelding;
+}
+const ring=t=>{const n=t.replace(/[^\d+]/g,'');return 'tel:'+(n.length===8?'+47':'')+n};
+const trygtBilde=u=>/^(https:\/\/|data:image\/(jpeg|png);base64,)/.test(u);
+function visKlubb(k){
+ document.querySelectorAll('[data-klubb]').forEach(el=>{const n=el.dataset.klubb,v=k[n]??'';
+  if(n==='styret')el.innerHTML=styrerader(k).map(([r,navn])=>`<tr><th scope="row">${e(r)}</th><td>${e(navn)}</td></tr>`).join('');
+  else if(n==='epost'){el.href='mailto:'+v;el.textContent=v}
+  else if(n.endsWith('_tlf')){el.href=ring(v);el.textContent=v}
+  else if(TABELLER_I_INFO.includes(n))el.innerHTML=prisrader(v);
+  else el.innerHTML=v.split('\n').map(e).join('<br>')});
+ document.querySelectorAll('[data-lenke]').forEach(el=>{const n=el.dataset.lenke;
+  el.href=n==='kart'?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(k.adresse):(k[n]||'');el.hidden=n!=='kart'&&!k[n]});
+}
+function visSponsorer(s){
+ const vis=(id,h)=>{const el=document.getElementById(id);if(el)el.innerHTML=s.filter(x=>x.hoved===h&&trygtBilde(x.bilde)).map(x=>{
+  const bilde=`<img src="${e(x.bilde)}" alt="${e(x.navn)}" loading="lazy">`;return x.nettside.startsWith('https://')?`<a href="${e(x.nettside)}">${bilde}</a>`:bilde}).join('')};
+ vis('sp-hoved','ja');vis('sp-andre','nei');
+}
+visKlubb(KLUBB);
+visTurneringer(TURNERINGER);   // turneringer som er over skjules, også uten kontakt med Google
+if(KLUBB_URL){
+ const hent=(u,vis)=>fetch(u).then(r=>r.json()).then(s=>{if(s.ok)vis(s)}).catch(()=>{});
+ hent(KLUBB_URL,s=>{if(s.klubb)visKlubb(s.klubb);if(s.turneringer)visTurneringer(s.turneringer)});
+ if(document.getElementById('sp-andre'))hent(KLUBB_URL+'?del=sponsorer',s=>{if(s.sponsorer)visSponsorer(s.sponsorer)});   // logoene hentes bare der de vises
+}
+
+const STI={"index": ["Forside", ""], "nyheter": ["Nyheter", "index"], "turneringer": ["Turneringer", "index"], "bli-med": ["Bli med", "index"], "ny-i-klubben": ["Ny i klubben", "bli-med"], "ungdom": ["Ungdom", "bli-med"], "medlemskap": ["Medlemskap og priser", "bli-med"], "klubben": ["Om klubben", "index"], "sponsorer": ["Sponsorer", "klubben"], "kontakt": ["Kontakt", "klubben"], "trygghet": ["Trygghet og personvern", "klubben"], "medlem": ["Medlem", "index"], "admin": ["Admin", "index"], "index/kamper": ["Kamper og tabeller", "index"], "medlem/laguttak": ["Laguttak", "medlem"], "medlem/lagleder": ["Lagleder og egenandeler", "medlem"], "medlem/kalender": ["Kalender", "medlem"], "medlem/forfall": ["Meld forfall", "medlem"], "medlem/snitt": ["Snittliste", "medlem"], "medlem/ranking": ["Ranking", "medlem"], "medlem/manedskort": ["Månedskort", "medlem"], "medlem/skjema": ["Skjema", "medlem"], "medlem/dokumenter": ["Dokumenter", "medlem"], "admin/melding": ["Melding fra styret", "admin"], "admin/manedskort": ["Månedskort", "admin"], "admin/lisens": ["Lisens", "admin"], "admin/klubbinfo": ["Klubbinfo og styre", "admin"], "admin/priser": ["Kontingent og priser", "admin"], "admin/ungdom": ["Ungdom", "admin"], "admin/turneringer": ["Turneringer", "admin"], "admin/sponsorer": ["Sponsorer", "admin"], "admin/dokumenter": ["Dokumenter", "admin"], "medlem/skjema/kjoring_liga": ["Kjøregodtgjørelse, ligaspill", "medlem/skjema"], "medlem/skjema/kjoring_annet": ["Kjøregodtgjørelse, annet", "medlem/skjema"], "medlem/skjema/femmercup": ["5'er Cup, rapportering", "medlem/skjema"], "medlem/skjema/egenandel": ["Egenandel, ligaspill", "medlem/skjema"]};
+const FIL="admin";
+const FORHÅNDSVISNING=false;
+// Meny, stien øverst på undersidene og visning av underpunkter. STI, FIL og FORHÅNDSVISNING settes av bygg.py.
+(()=>{
+const meny=document.querySelector('.meny'), sti=document.querySelector('.sti');
+const lenke=k=>{const [side,...u]=k.split('/'), under=u.join('/');
+  return FORHÅNDSVISNING?'#'+k:side+'.html'+(under?'#'+under:'')};
+const nåværende=()=>{const h=location.hash.slice(1);
+  if(!FORHÅNDSVISNING)return [FIL,h];
+  const [side,...u]=(h||'index').split('/');return [side,u.join('/')]};
+function vis(){
+  let [side,under]=nåværende();
+  const rot=FORHÅNDSVISNING?document.querySelector(`[data-side="${side}"]`):document.querySelector('main');
+  if(FORHÅNDSVISNING){
+    document.querySelectorAll('[data-side]').forEach(d=>d.hidden=d!==rot);
+    document.querySelector('.hero').hidden=side!=='index';
+  }
+  // underpunktene på medlemsside og adminside: bare ett vises om gangen
+  const deler=rot?[...rot.querySelectorAll('[data-vis]')].filter(d=>!d.closest('[hidden]:not([data-vis]):not([data-side]):not([id$="-innhold"]):not([id$="-verktoy"])')):[];
+  if(deler.length){
+    if(!deler.some(d=>d.dataset.vis===under))under='';
+    deler.forEach(d=>d.hidden=d.dataset.vis!==under);
+  }
+  let k=under?side+'/'+under:side;
+  while(k&&!STI[k])k=k.includes('/')?k.slice(0,k.lastIndexOf('/')):'';
+  const vei=[];for(let x=k;x&&STI[x];x=STI[x][1])vei.unshift(x);
+  sti.hidden=vei.length<2;
+  sti.innerHTML='<ol>'+vei.map((x,i)=>i===vei.length-1?`<li aria-current="page">${STI[x][0]}</li>`:`<li><a href="${lenke(x)}">${STI[x][0]}</a></li>`).join('')+'</ol>';
+  const overskrift=rot&&rot.querySelector('.portal>h2');
+  if(overskrift){const inne=rot.querySelector('[id$="-innhold"]:not([hidden])');overskrift.textContent=inne&&under&&STI[k]?STI[k][0]:STI[side][0]==='Medlem'?'Medlemsside':STI[side][0]}
+  // marker nærmeste punkt i menyen og åpne gruppen det ligger i
+  const lenker=[...meny.querySelectorAll('a')];
+  lenker.forEach(a=>a.removeAttribute('aria-current'));
+  const hele=under?side+'/'+under:side;
+  let treff=null;
+  for(let x=hele;x&&!treff;x=x.includes('/')?x.slice(0,x.lastIndexOf('/')):'')treff=lenker.find(a=>a.getAttribute('href')===lenke(x));
+  if(treff)treff.setAttribute('aria-current','page');
+  meny.querySelectorAll('.gruppe').forEach(g=>g.open=!!treff&&g.contains(treff));
+  const mål=under&&!deler.length&&rot&&rot.querySelector('#'+CSS.escape(under));
+  if(mål)mål.scrollIntoView();else scrollTo(0,0);
+}
+addEventListener('hashchange',vis);vis();
+document.addEventListener('click',ev=>{if(!meny.contains(ev.target)||ev.target.closest('a'))meny.open=false});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&meny.open){meny.open=false;meny.querySelector('summary').focus()}});
+})();
+</script></body></html>

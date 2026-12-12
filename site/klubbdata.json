@@ -1,0 +1,117 @@
+{
+ "oppdatert": "2026-12-05",
+ "stiftet": "2004-03-23",
+ "medlemmer": 59,
+ "gyldige": 43,
+ "verv": [
+  {
+   "navn": "Jonas Dammen",
+   "enhet": "Styret",
+   "rolle": "Nestleder"
+  },
+  {
+   "navn": "Kenneth Lager Bøhler-Hansen",
+   "enhet": "Styret",
+   "rolle": "Sekretær"
+  },
+  {
+   "navn": "Geir Beck",
+   "enhet": "Styret",
+   "rolle": "Medlem"
+  },
+  {
+   "navn": "Gjermund Mathiesen",
+   "enhet": "Styret",
+   "rolle": "Medlem"
+  },
+  {
+   "navn": "Elin Mathiesen",
+   "enhet": "Styret",
+   "rolle": "Kasserer"
+  },
+  {
+   "navn": "Geir Beck",
+   "enhet": "5'er Cup Ansvarlig",
+   "rolle": "Medlem"
+  },
+  {
+   "navn": "Jonas Dammen",
+   "enhet": "5'er Cup Ansvarlig",
+   "rolle": "Medlem"
+  },
+  {
+   "navn": "Erling Skjerpen",
+   "enhet": "Kontrollutvalg",
+   "rolle": "Leder"
+  },
+  {
+   "navn": "Jan Olav Gjedtjernet",
+   "enhet": "Kontrollutvalg",
+   "rolle": "Medlem"
+  },
+  {
+   "navn": "Elin Mathiesen",
+   "enhet": "SportBowlingNorge Akademi",
+   "rolle": "Turneringsleder"
+  },
+  {
+   "navn": "Gjermund Mathiesen",
+   "enhet": "SportBowlingNorge Akademi",
+   "rolle": "Turneringsleder"
+  },
+  {
+   "navn": "Mariann Groven",
+   "enhet": "SportBowlingNorge Akademi",
+   "rolle": "Turneringsleder"
+  },
+  {
+   "navn": "Alexander Beck",
+   "enhet": "UK",
+   "rolle": "Medlem"
+  },
+  {
+   "navn": "Bjørnar Sandberg",
+   "enhet": "UK",
+   "rolle": "Medlem"
+  },
+  {
+   "navn": "Anita Meiningen",
+   "enhet": "Valgkomité",
+   "rolle": "Medlem"
+  },
+  {
+   "navn": "Marit Slaggerud",
+   "enhet": "Valgkomité",
+   "rolle": "Leder"
+  }
+ ],
+ "turneringer": [
+  {
+   "id": "19147",
+   "navn": "Sesongstarten 2026 (MC nr. 2)",
+   "hall": "Bowlinghallen Solør",
+   "fra": "2026-07-31",
+   "til": "2026-08-23",
+   "kontakt": "Jonas Dammen",
+   "url": "https://data2.bowling.no/terminliste/turneringer/19147"
+  },
+  {
+   "id": "19149",
+   "navn": "Ungbowling Cup Solør 2026",
+   "hall": "Bowlinghallen Solør",
+   "fra": "2026-09-08",
+   "til": "2026-09-13",
+   "kontakt": "Jonas Dammen",
+   "url": "https://data2.bowling.no/terminliste/turneringer/19149"
+  },
+  {
+   "id": "19148",
+   "navn": "Solør Open 2026 (MC nr. 6)",
+   "hall": "Bowlinghallen Solør",
+   "fra": "2026-12-10",
+   "til": "2026-12-20",
+   "kontakt": "Jonas Dammen",
+   "url": "https://data2.bowling.no/terminliste/turneringer/19148"
+  }
+ ]
+}

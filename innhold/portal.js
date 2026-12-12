@@ -1,0 +1,254 @@
+// Felles for medlemsside og adminside. Alt innhold hentes fra Google etter innlogging.
+const $=id=>document.getElementById(id);
+const api=async data=>{const s=await(await fetch(SKJEMA_URL,{method:'POST',body:new URLSearchParams(data)})).json();if(!s.ok)throw new Error(s.melding);return s};
+const idag=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Oslo'});
+const kort=d=>new Date(d+'T12:00').toLocaleDateString('nb-NO',{weekday:'long',day:'numeric',month:'long'});
+const frist=d=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()-(x.getDay()+5)%7);return x.toLocaleDateString('sv-SE')};
+const valg=(r,velg)=>r.map(x=>`<option value="${x.runde}"${x.runde===velg?' selected':''}>Runde ${x.runde}, ${e(kort(x.dato))}</option>`).join('');
+// Tirsdag klokka 18.00 (norsk tid) i uken runden spilles er fristen for forfall og uttak
+const fristTid=d=>{const g=Date.parse(d+'T18:00:00Z'),o=new Date(g).toLocaleString('sv-SE',{timeZone:'Europe/Oslo'});return g-(Date.parse(o.replace(' ','T')+'Z')-g)};
+// +5 = klatret fem plasser, -2 = falt to plasser
+const endring=v=>{const n=/^([+-])(\d+)$/.exec(v||'');return n?`<span class="${n[1]==='+'?'opp':'ned'}">${n[1]==='+'?'▲':'▼'} ${n[2]}<span class="sr"> plasser ${n[1]==='+'?'opp':'ned'}</span></span>`:'–'};
+const neste=r=>(r.find(x=>x.dato>=idag())||r[r.length-1]||{}).runde;
+const lastNed=async(kode,id,ut)=>{ut.textContent='Henter ...';try{const d=await api({handling:'dok_hent',kode,id});
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([Uint8Array.from(atob(d.data),c=>c.charCodeAt(0))],{type:d.type}));a.download=d.navn;document.body.append(a);a.click();a.remove();ut.textContent=''}catch(f){ut.textContent=f.message}};
+if(!SKJEMA_URL)document.querySelectorAll('.innlogging button').forEach(k=>k.disabled=true);
+
+// ---------- Medlemsside ----------
+let medlemskode='';
+(()=>{
+let m=null;
+const visning=u=>`<h3>Runde ${e(u.runde)}, ${e(kort(u.dato))}</h3><div class="grid">${u.lag.map(l=>`<div class="card"><h4>${e(l.lag)}</h4>${l.kamp?`<span class="when">${e(l.kamp)}</span>`:''}<ul>${l.spillere.map(s=>`<li>${e(s)}${s===l.lagleder?' (lagleder)':''}</li>`).join('')}</ul>${l.info?`<p>${e(l.info)}</p>`:''}</div>`).join('')}</div>`;
+const fristtekst=()=>{const r=m.runder.find(x=>x.runde===+$('forfall-runde').value);const f=r&&frist(r.dato);$('forfall-frist').textContent=r?'Frist for å melde forfall: '+kort(f)+' kl. 18.00.'+(Date.now()>fristTid(f)?' Fristen er ute. Meldingen registreres likevel, men ta også kontakt med UK.':''):''};
+// ---- Kalender: turneringer i kretsen (terminlisten) og Solørs ligakamper
+const KLUBBER=[['solor','Solør'],['glamdal','Glåmdal'],['elverum','Elverum'],['briskebyen','Briskebyen'],['bekkelaget','Bekkelaget'],['gjovik','Gjøvik']];
+// Hamar har to klubber, Briskebyen og Bekkelaget. 5'er cup spilles bare i egen klubb, så andre klubbers runder er ikke med.
+const klubberAv=a=>{const t=(a.arrangor+' '+a.sted+' '+a.navn).toLowerCase();
+  if(/5'er cup/.test(t))return /solør|flisa/.test(t)?['solor']:[];
+  const l=[];[['solor',/solør|flisa/],['glamdal',/glåmdal|kongsving/],['elverum',/elverum/],['briskebyen',/briskebyen/],['bekkelaget',/bekkelaget/],['gjovik',/gjøvik/]].forEach(([k,r])=>{if(r.test(t))l.push(k)});
+  return l.length?l:['andre']};
+const MND_KORT=['jan.','feb.','mars','apr.','mai','juni','juli','aug.','sep.','okt.','nov.','des.'], MND_LANG='januar februar mars april mai juni juli august september oktober november desember'.split(' ');
+const dagmnd=d=>{const [,m,dd]=d.split('-').map(Number);return dd+'. '+MND_KORT[m-1]};
+const periode=(a,b)=>{if(a===b)return dagmnd(a);const [x,y]=[a,b].map(d=>d.split('-').map(Number));return x[1]===y[1]?x[2]+'.–'+dagmnd(b):dagmnd(a)+'–'+dagmnd(b)};
+const valgteKlubber=new Set(KLUBBER.map(k=>k[0]));
+function kalender(){
+  if(!$('kal-liste')||typeof TERMINLISTE==='undefined')return;
+  const navnPå=Object.fromEntries(KLUBBER);
+  if(!$('kal-filter').children.length)$('kal-filter').innerHTML=KLUBBER.map(([k,n])=>`<label><input type="checkbox" data-klubb-valg="${k}" checked> ${e(n)}</label>`).join(' ');
+  const idag_=idag();
+  const poster=TERMINLISTE.aktiviteter.map(a=>({fra:a.fra,til:a.til,navn:a.navn,klubber:klubberAv(a),sted:(a.sted||'').replace(/Kongsving$/,'Kongsvinger'),type:'Turnering'})).filter(p=>p.klubber.length);
+  if(typeof KAMPER!=='undefined')KAMPER.kamper.filter(k=>k.dato&&!k['strøket']&&(/^Solør/.test(k.hjemme)||/^Solør/.test(k.borte))).forEach(k=>poster.push({fra:k.dato,til:k.dato,navn:k.hjemme+' – '+k.borte,klubber:['solor'],sted:k.liga+(k.tid?' kl. '+k.tid:''),type:'Liga'}));
+  const p2=p=>+p.klubber.includes('solor'), gamle=$('kal-gamle').checked;
+  const vis=poster.filter(p=>p.klubber.some(k=>valgteKlubber.has(k))&&(gamle||p.til>=idag_))
+    .sort((a,b)=>a.fra.localeCompare(b.fra)||p2(b)-p2(a)||a.navn.localeCompare(b.navn,'nb'));
+  const rad=p=>`<li class="kal-rad${p.klubber.includes('solor')?' solor':''}"><span class="kal-dato">${e(periode(p.fra,p.til))}</span><div><strong>${e(p.navn)}</strong><span class="when">${e(p.type==='Liga'?'Ligakamp':p.klubber.map(k=>navnPå[k]||'Kretsen').join(' og '))} · ${e(p.sted)}</span></div></li>`;
+  const grupper=[], pågår=gamle?[]:vis.filter(p=>p.fra<=idag_);
+  if(pågår.length)grupper.push(['Pågår nå',pågår]);
+  vis.filter(p=>gamle||p.fra>idag_).forEach(p=>{const [å,m]=p.fra.split('-').map(Number),n=MND_LANG[m-1][0].toUpperCase()+MND_LANG[m-1].slice(1)+' '+å;
+    const g=grupper.find(x=>x[0]===n);g?g[1].push(p):grupper.push([n,[p]])});
+  $('kal-liste').innerHTML=grupper.map(([n,l])=>`<h3>${e(n)}</h3><ul class="kal">${l.map(rad).join('')}</ul>`).join('')||'<p>Ingen aktivitet å vise.</p>';
+  $('kal-oppdatert').innerHTML='Hentet fra <a href="https://data2.bowling.no/terminliste">terminlisten på data2.bowling.no</a> '+e(lang(TERMINLISTE.oppdatert))+' (Innlandet Bowlingkrets). Nye turneringer kommer med automatisk.';
+}
+$('kal-filter').addEventListener('change',ev=>{const k=ev.target.dataset.klubbValg;if(!k)return;ev.target.checked?valgteKlubber.add(k):valgteKlubber.delete(k);kalender()});
+$('kal-gamle').addEventListener('change',kalender);
+// bilder skaleres ned i nettleseren, PDF sendes som den er
+const komprimer=fil=>new Promise((ok,nei)=>{
+  if(fil.type==='application/pdf'||/\.pdf$/i.test(fil.name)){if(fil.size>3e6)return nei(new Error('PDF-en er over 3 MB'));const r=new FileReader();r.onload=()=>ok({navn:'kvittering.pdf',data:r.result.split(',')[1]});r.onerror=()=>nei(new Error('Kunne ikke lese filen'));return r.readAsDataURL(fil)}
+  const u=URL.createObjectURL(fil),b=new Image();b.onerror=()=>nei(new Error('Kunne ikke lese bildet. Prøv å ta et skjermbilde av kvitteringen.'));
+  b.onload=()=>{const s=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*s);c.height=Math.round(b.height*s);
+    const t=c.getContext('2d');t.fillStyle='#fff';t.fillRect(0,0,c.width,c.height);t.drawImage(b,0,0,c.width,c.height);URL.revokeObjectURL(u);
+    const d=c.toDataURL('image/jpeg',.8).split(',')[1];d.length>4e6?nei(new Error('Bildet ble for stort')):ok({navn:'kvittering.jpg',data:d})};
+  b.src=u});
+$('kvit-form').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,ut=f.querySelector('.status'),knapp=f.querySelector('button');
+  knapp.disabled=true;ut.textContent='Sender ...';
+  try{const k=await komprimer(f.fil.files[0]);await api({handling:'kvittering',kode:medlemskode,navn:f.navn.value,epost:f.epost.value,merknad:f.merknad.value,filnavn:k.navn,data:k.data});
+    f.reset();ut.textContent='Takk! Kvitteringen er sendt til styret. De registrerer kortet så snart de har sett betalingen.'}
+  catch(feil){ut.textContent='Ikke sendt. '+feil.message}
+  knapp.disabled=false});
+function tegn(){
+  kalender();
+  $('kvit-navnliste').innerHTML=m.medlemmer.map(s=>`<option value="${e(s)}">`).join('');
+  const ml=m.meldinger||[], mb=$('melding-boks'), vis=x=>`<h4>${e(x.tittel)}</h4><span class="when">${e(lang(x.dato))}</span><p>${e(x.tekst)}</p>`;
+  mb.hidden=!ml.length;
+  mb.innerHTML=ml.length?`<div class="card"><h3>Melding fra styret</h3>${vis(ml[0])}${ml.length>1?`<details><summary>Tidligere meldinger (${ml.length-1})</summary>${ml.slice(1).map(vis).join('')}</details>`:''}</div>`:'';
+  const grense=new Date(Date.now()-2*864e5).toLocaleDateString('sv-SE');
+  const aktuell=m.uttak.find(u=>u.dato>=grense), eldre=m.uttak.filter(u=>u!==aktuell&&u.dato<idag()).reverse();
+  $('uttak-side').innerHTML=(aktuell?visning(aktuell):'<p>Laget til neste runde er ikke publisert ennå.</p>')+(eldre.length?`<details><summary>Tidligere runder</summary>${eldre.map(visning).join('')}</details>`:'');
+  const kommende=m.runder.filter(x=>x.dato>=idag());
+  $('forfall-runde').innerHTML=valg(kommende,neste(kommende));fristtekst();
+  $('forfall-navn').innerHTML='<option value="">Velg navnet ditt</option>'+m.medlemmer.map(s=>`<option>${e(s)}</option>`).join('');
+  const rad=(s,i)=>`<tr><th scope="row">${i+1}. <a href="https://data2.bowling.no/snitt/spiller/${encodeURIComponent(s.id)}/2026">${e(s.navn)}</a></th><td>${e(s.serier)}</td><td>${e(s.snitt)}</td></tr>`, a=m.snitt.spillere.map(rad);
+  $('snittdato').textContent=m.snitt.oppdatert?'Hentet fra data2.bowling.no '+lang(m.snitt.oppdatert):'Snittlisten er ikke hentet ennå.';
+  $('rankdato').textContent=m.ranking&&m.ranking.dato?'Rankingliste per '+lang(m.ranking.dato):'Rankinglisten er ikke hentet ennå.';
+  $('rank-liste').innerHTML=((m.ranking||{}).spillere||[]).map((s,i)=>`<tr><th scope="row">${i+1}. <a href="https://data2.bowling.no/ranking/spiller/${encodeURIComponent(s.id)}">${e(s.navn)}</a></th><td>${e(s.rang||'–')}</td><td>${endring(s.endring)}</td><td>${e(s.poeng)}</td></tr>`).join('');
+  $('topp10').innerHTML=a.slice(0,10).join('');$('resten').innerHTML=a.slice(10).join('');
+  $('dok-liste').innerHTML=m.dokumenter.length?m.dokumenter.map(d=>`<li><button type="button" class="lenke" data-dok="${e(d.id)}">${e(d.navn)}</button></li>`).join(''):'<li>Ingen dokumenter er lagt ut ennå.</li>';
+}
+// Medlemskoden huskes i denne fanen, så man slipper å logge inn på nytt etter en tur innom andre sider.
+const husk=k=>{try{k===null?sessionStorage.removeItem('medlemskode'):sessionStorage.setItem('medlemskode',k)}catch{}};
+async function loggInn(kode){
+  const f=$('medlem-inn'),ut=f.querySelector('.status');ut.textContent='Logger inn ...';
+  try{m=await api({handling:'medlem_hent',kode});medlemskode=kode;husk(kode);f.reset();ut.textContent='';f.hidden=true;f.closest('.portal').querySelectorAll(':scope>p').forEach(p=>p.hidden=true);$('medlem-innhold').hidden=false;tegn()}
+  catch(feil){ut.textContent=feil.message;if(/kode/i.test(feil.message))husk(null)}
+}
+$('medlem-inn').addEventListener('submit',ev=>{ev.preventDefault();loggInn(ev.target.kode.value)});
+$('medlem-ut').addEventListener('click',()=>{husk(null);location.reload()});
+// bare på selve medlemssiden, ikke der den ligger skjult
+try{const k=sessionStorage.getItem('medlemskode');if(k&&SKJEMA_URL&&!$('medlem-inn').closest('div[hidden]:not([data-side])'))loggInn(k)}catch{}
+$('forfall-runde').addEventListener('change',fristtekst);
+$('forfall-form').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,ut=f.querySelector('.status');
+  const kan=ev.submitter&&ev.submitter.value==='ja'?'ja':'nei';ut.textContent='Sender ...';
+  try{await api({handling:'forfall',kode:medlemskode,navn:f.navn.value,runde:f.runde.value,kan});
+    ut.textContent=kan==='ja'?'Registrert: du kan spille likevel.':'Registrert: du kan ikke spille runden.'}
+  catch(feil){ut.textContent='Ikke registrert. '+feil.message}});
+$('dok-liste').addEventListener('click',ev=>{if(ev.target.dataset.dok)lastNed(medlemskode,ev.target.dataset.dok,$('dok-status'))});
+})();
+
+// ---------- Adminside: UK og styret ----------
+(()=>{
+const LAG=['Eliteserien','Solør 2','Solør 3','Solør 4'];   // ungdom og veteran tas ikke ut av UK
+let uk=null, kode='', valgt, utkast;
+function velgRunde(r){
+  valgt=r;const u=uk.uttak[r]||{}, info=uk.runder.find(x=>x.runde===r)||{runde:r,dato:''};
+  const kilde=u.utkast||u.publisert||{lag:[]};
+  utkast={runde:r,dato:kilde.dato||info.dato,lag:LAG.flatMap(n=>{const ls=kilde.lag.filter(x=>x.lag===n).map(l=>({kamp:'',...l,spillere:[...l.spillere]}));return ls.length?ls:[{lag:n,kamp:'',spillere:[],lagleder:'',info:''}]})};
+  tegn();
+}
+// Solør 3 og Solør 4 kan dele spillere i samme runde. Samme lag i flere kamper kan også gjøre det.
+const SAMME=['Solør 3','Solør 4'], kan=(a,b)=>a===b||(SAMME.includes(a)&&SAMME.includes(b));
+const konf=(s,lag)=>utkast.lag.some(x=>!kan(x.lag,lag)&&x.spillere.includes(s));
+function kampforslag(lag){
+  if(typeof KAMPER==='undefined'||!utkast.dato)return [];
+  const slutt=new Date(utkast.dato+'T12:00');slutt.setDate(slutt.getDate()+1);const til=slutt.toLocaleDateString('sv-SE');
+  const mitt=n=>lag==='Eliteserien'?/^Solør( BK)?$/.test(n):n===lag;
+  return KAMPER.kamper.filter(k=>!k['strøket']&&k.dato>=utkast.dato&&k.dato<=til&&(mitt(k.hjemme)||mitt(k.borte)))
+    .map(k=>k.hjemme+' – '+k.borte+', '+new Date(k.dato+'T12:00').toLocaleDateString('nb-NO',{weekday:'short',day:'numeric',month:'short'})+' kl. '+k.tid);
+}
+function tegn(){
+  const nei=uk.forfall.filter(x=>x.runde===valgt&&x.kan==='nei'), navnNei=nei.map(x=>x.navn), brukt=utkast.lag.flatMap(l=>l.spillere);
+  const utenLisens=uk.medlemmer.filter(x=>x.lisens==='nei').map(x=>x.navn);
+  const dobbel=[...new Set(brukt)].filter(s=>{const l=[...new Set(utkast.lag.filter(x=>x.spillere.includes(s)).map(x=>x.lag))];return l.some(a=>l.some(b=>!kan(a,b)))}), feilvalg=brukt.filter(s=>navnNei.includes(s)||utenLisens.includes(s));
+  const ukjent=[...new Set(brukt.filter(s=>!uk.medlemmer.some(m=>m.navn===s)))];
+  const f=utkast.dato?frist(utkast.dato):'';
+  $('uk-dato').value=utkast.dato;
+  $('uk-info').innerHTML=(f?`<p>Frist for forfall: <strong>${e(kort(f))} kl. 18.00</strong></p>`:'')
+    +`<p><strong>Kan ikke spille:</strong> ${nei.length?nei.map(x=>e(x.navn)+(f&&Date.parse(x.tid)>fristTid(f)?' (meldt etter fristen)':'')).join(', '):'ingen meldt'}</p>`
+    +(utenLisens.length?`<p class="varsel">Ikke betalt lisens: ${utenLisens.map(e).join(', ')}</p>`:'')
+    +(ukjent.length?`<p class="when">Ikke i medlemslisten: ${ukjent.map(e).join(', ')}</p>`:'')
+    +(dobbel.length?`<p class="varsel">Står på flere lag: ${dobbel.map(e).join(', ')}</p>`:'')
+    +(feilvalg.length?`<p class="varsel">Uttatt, men har forfall eller mangler lisens: ${[...new Set(feilvalg)].map(e).join(', ')}</p>`:'')
+    +`<p class="when">${uk.uttak[valgt]&&uk.uttak[valgt].publisert?'Runden er publisert.':'Runden er ikke publisert.'}</p>`;
+  $('uk-lag').innerHTML=utkast.lag.map((l,i)=>`<div class="card skjema"><h4>${e(l.lag)}</h4><label for="kamp${i}">Kamp</label><input id="kamp${i}" data-kamp="${i}" list="kamper${i}" maxlength="80" placeholder="Velg eller skriv kampen" value="${e(l.kamp||'')}"><datalist id="kamper${i}">${kampforslag(l.lag).map(k=>`<option value="${e(k)}">`).join('')}</datalist><ul>${l.spillere.map((s,j)=>`<li class="valgt"><label><input type="radio" name="leder${i}" data-leder="${i}" value="${e(s)}"${s===l.lagleder?' checked':''}> ${e(s)}</label><button type="button" data-fjern="${i}:${j}" aria-label="Fjern ${e(s)}">Fjern</button></li>`).join('')}</ul>
+    <select data-legg="${i}" aria-label="Legg til spiller på ${e(l.lag)}"><option value="">Legg til spiller</option>${uk.medlemmer.map(x=>x.navn).filter(s=>!l.spillere.includes(s)).map(s=>{const hvorfor=navnNei.includes(s)?'kan ikke':utenLisens.includes(s)?'ikke betalt lisens':'';return `<option value="${e(s)}"${hvorfor?' disabled':''}>${e(s)}${hvorfor?' ('+hvorfor+')':konf(s,l.lag)?' (står på et annet lag)':''}</option>`}).join('')}</select>
+    <div class="valgt"><input data-annen="${i}" maxlength="80" placeholder="Spiller som ikke står på lista" aria-label="Annen spiller på ${e(l.lag)}"><button type="button" data-annen-legg="${i}">Legg til</button></div>
+    <input data-info="${i}" maxlength="300" placeholder="Oppmøte, avreise o.l." aria-label="Merknad for ${e(l.lag)}" value="${e(l.info)}"><p><button type="button" class="lenke" data-ny-kamp="${i}">Legg til kamp for ${e(l.lag)}</button>${utkast.lag.filter(x=>x.lag===l.lag).length>1?` <button type="button" class="lenke" data-fjern-kamp="${i}">Fjern denne kampen</button>`:''}</p></div>`).join('');
+  const t={};
+  Object.values(uk.uttak).forEach(u=>{const sett=new Set();(u.publisert?u.publisert.lag:[]).forEach(l=>l.spillere.forEach(s=>{const k=s+'|'+l.lag;if(sett.has(k))return;sett.add(k);(t[s]??={})[l.lag]=(t[s][l.lag]||0)+1}))});
+  const sum=s=>Object.values(t[s]).reduce((a,b)=>a+b,0), navn=Object.keys(t).sort((a,b)=>sum(b)-sum(a)||a.localeCompare(b,'nb'));
+  $('uk-oversikt').innerHTML=navn.length?`<div class="rull"><table class="stilling"><thead><tr><th>#</th><th>Spiller</th>${LAG.map(l=>`<th>${e(l)}</th>`).join('')}<th>Sum</th></tr></thead><tbody>${navn.map((s,i)=>`<tr${utenLisens.includes(s)?' class="rod"':''}><td>${i+1}</td><td>${e(s)}${utenLisens.includes(s)?' (ikke betalt lisens)':''}</td>${LAG.map(l=>`<td>${t[s][l]||''}</td>`).join('')}<td>${sum(s)}</td></tr>`).join('')}</tbody></table></div>`:'<p>Ingen publiserte runder ennå.</p>';
+}
+const nodato=d=>d?d.split('-').reverse().join('.'):'';
+function styreTegn(d){
+  const utløpt=d.kort.filter(k=>k.dager<0).length;
+  $('kort-sum').textContent=d.kort.length?`${d.kort.length-utløpt} gyldige, ${utløpt} utløpt`:'Ingen månedskort er registrert ennå.';
+  $('kort-sum').className=utløpt?'varsel':'when';
+  $('kort-liste').innerHTML=d.kort.map(k=>`<tr class="${k.dager<0?'rod':''}"><td>${e(k.navn)}<span class="when">${e(k.epost||'Mangler e-post')}</span></td><td>${nodato(k.kjopt)}</td><td>${nodato(k.utloper)}</td>
+    <td>${k.dager<0?'Utløpt for '+-k.dager+(k.dager===-1?' dag':' dager')+' siden':k.dager===0?'Går ut i dag':k.dager}</td><td>${k.varslet?'Sendt '+nodato(k.varslet):'Ikke sendt'}</td>
+    <td><button type="button" data-forny="${e(k.navn)}">Forny</button> <button type="button" data-varsle="${e(k.navn)}"${k.epost?'':' disabled'}>Send påminnelse</button> <button type="button" data-fjern-kort="${e(k.navn)}">Slett</button></td></tr>`).join('');
+  $('kort-navnliste').innerHTML=d.medlemmer.map(m=>`<option value="${e(m.navn)}">`).join('');
+  const rekke={nei:0,'':1,ja:2}, m=[...d.medlemmer].sort((a,b)=>(rekke[a.lisens]??1)-(rekke[b.lisens]??1)||a.navn.localeCompare(b.navn,'nb'));
+  const ant=v=>m.filter(x=>x.lisens===v).length;
+  $('lisens-sum').textContent=`${ant('nei')} ikke betalt, ${ant('ja')} betalt, ${m.length-ant('ja')-ant('nei')} ikke registrert`;
+  $('lisens-sum').className=ant('nei')?'varsel':'when';
+  $('lisens-liste').innerHTML=m.map(x=>`<tr class="${x.lisens==='nei'?'rod':''}"><td>${e(x.navn)}</td><td><select data-lisens="${e(x.navn)}" aria-label="Lisens for ${e(x.navn)}">${[['','Ikke registrert'],['ja','Betalt'],['nei','Ikke betalt']].map(([v,t])=>`<option value="${v}"${v===x.lisens?' selected':''}>${t}</option>`).join('')}</select></td></tr>`).join('');
+  styre=d;
+}
+let styre=null;
+const styreKall=async(data,melding)=>{const ut=$('kort-status');ut.textContent='Lagrer ...';
+  try{styreTegn(await api({...data,kode}));ut.textContent=melding;return true}catch(f){ut.textContent=f.message;return false}};
+$('kort-form').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target;
+  if(await styreKall({handling:'kort_lagre',navn:f.navn.value,epost:f.epost.value,kjopt:f.kjopt.value},'Registrert.')){f.reset();f.kjopt.value=idag()}});
+$('kort-liste').addEventListener('click',ev=>{const k=ev.target,d=k.dataset;
+  if(d.forny){const f=$('kort-form'),x=styre.kort.find(y=>y.navn===d.forny);f.navn.value=x.navn;f.epost.value=x.epost;f.kjopt.value=idag();f.scrollIntoView({block:'center'});$('kort-status').textContent='Sjekk kjøpsdatoen og trykk Registrer.'}
+  if(d.varsle)styreKall({handling:'kort_varsle',navn:d.varsle},'Påminnelsen er sendt til '+d.varsle+'.');
+  if(d.fjernKort){if(k.textContent!=='Bekreft sletting'){k.textContent='Bekreft sletting';return}styreKall({handling:'kort_slett',navn:d.fjernKort},'Slettet.')}});
+$('lisens-liste').addEventListener('change',async ev=>{const n=ev.target.dataset.lisens;if(n===undefined)return;const ut=$('lisens-status');ut.textContent='Lagrer ...';
+  try{styreTegn(await api({handling:'lisens_sett',kode,navn:n,lisens:ev.target.value}));ut.textContent='Lagret.'}catch(f){ut.textContent=f.message}});
+document.querySelectorAll('.klubbskjema').forEach(f=>f.addEventListener('submit',async ev=>{ev.preventDefault();const ut=f.querySelector('.status');ut.textContent='Lagrer ...';
+  try{const d=await api({...Object.fromEntries(new FormData(f)),handling:'klubb_lagre',kode});visKlubb(d.klubb);ut.textContent='Lagret.'}catch(feil){ut.textContent=feil.message}}));
+const klubbFyll=k=>document.querySelectorAll('.klubbskjema [name]').forEach(x=>x.value=k[x.name]??'');
+const sponsorListe=s=>{$('sponsor-liste').innerHTML=s.map(x=>`<li class="valgt">${trygtBilde(x.bilde)?`<img src="${e(x.bilde)}" alt="">`:''}<span>${e(x.navn)}${x.hoved==='ja'?' (hovedsponsor)':''}</span><button type="button" data-sponsor="${e(x.id)}">Slett</button></li>`).join('');visSponsorer(s)};
+// logoen skaleres ned i nettleseren så den får plass i regnearket
+const krymp=fil=>new Promise((ok,nei)=>{const u=URL.createObjectURL(fil),b=new Image();
+  b.onerror=()=>nei(new Error('Kunne ikke lese bildet'));
+  b.onload=()=>{for(let maks=440;maks>=110;maks=Math.round(maks*.8)){const s=Math.min(1,maks/b.width,maks/2/b.height),c=document.createElement('canvas');
+      c.width=Math.max(1,Math.round(b.width*s));c.height=Math.max(1,Math.round(b.height*s));const t=c.getContext('2d');t.fillStyle='#fff';t.fillRect(0,0,c.width,c.height);t.drawImage(b,0,0,c.width,c.height);
+      const d=c.toDataURL('image/jpeg',.85);if(d.length<=45000){URL.revokeObjectURL(u);return ok(d)}}
+    nei(new Error('Bildet ble for stort'))};
+  b.src=u});
+$('sponsor-form').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,ut=f.querySelector('.status');ut.textContent='Laster opp ...';
+  try{const bilde=await krymp(f.logo.files[0]);sponsorListe((await api({handling:'sponsor_ny',kode,navn:f.navn.value,nettside_url:f.nettside_url.value,hoved:f.hoved.value,bilde})).sponsorer);f.reset();ut.textContent='Lagt til.'}
+  catch(feil){ut.textContent=feil.message}});
+$('sponsor-liste').addEventListener('click',async ev=>{const id=ev.target.dataset.sponsor;if(!id)return;if(ev.target.textContent!=='Bekreft sletting'){ev.target.textContent='Bekreft sletting';return}
+  try{sponsorListe((await api({handling:'sponsor_slett',kode,id})).sponsorer);$('sponsor-status').textContent='Slettet.'}catch(f){$('sponsor-status').textContent=f.message}});
+let egne=[];
+function turnListe(liste){
+  egne=liste;visTurneringer(liste);
+  const auto=(KLUBBDATA.turneringer||[]).filter(a=>a.til>=idag()&&!liste.some(m=>m.fra===a.fra&&m.til===a.til));
+  $('turn-admin').innerHTML=liste.map(t=>`<li class="valgt"><span>${e(t.navn)} <span class="when">${e(datoer(t))}${t.vis==='nei'?' · skjult':t.til<idag()?' · ferdig':''}</span></span><button type="button" data-rediger="${e(t.id)}">Rediger</button><button type="button" data-turnslett="${e(t.id)}">Slett</button></li>`).join('')
+    +auto.map(a=>`<li class="valgt"><span>${e(a.navn)} <span class="when">${e(datoer(a))} · fra data2.bowling.no</span></span><button type="button" data-fraauto="${e(a.id)}">Legg til detaljer</button></li>`).join('');
+}
+function turnSkjema(t,tittel){const f=$('turn-form');f.reset();Object.entries(t).forEach(([n,v])=>{const x=f.elements[n];if(x)x.value=v});if(!t.id)f.elements.id.value='';$('turn-tittel').textContent=tittel;f.querySelector('.status').textContent=''}
+$('turn-admin').addEventListener('click',async ev=>{const k=ev.target,d=k.dataset;
+  if(d.rediger){turnSkjema(egne.find(t=>t.id===d.rediger),'Rediger turnering');$('turn-form').scrollIntoView()}
+  if(d.fraauto){const a=KLUBBDATA.turneringer.find(x=>x.id===d.fraauto);turnSkjema({navn:a.navn,fra:a.fra,til:a.til,sted:a.hall,kontakt:a.kontakt,vis:'ja'},'Detaljer til turnering fra data2');$('turn-form').scrollIntoView()}
+  if(d.turnslett){if(k.textContent!=='Bekreft sletting'){k.textContent='Bekreft sletting';return}
+    try{turnListe((await api({handling:'turnering_slett',kode,id:d.turnslett})).turneringer);turnSkjema({},'Ny turnering');$('turn-status').textContent='Slettet.'}catch(f){$('turn-status').textContent=f.message}}});
+$('turn-ny').addEventListener('click',()=>turnSkjema({},'Ny turnering'));
+$('turn-form').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,ut=f.querySelector('.status');ut.textContent='Lagrer ...';
+  try{const d=await api({...Object.fromEntries(new FormData(f)),handling:'turnering_lagre',kode});turnListe(d.turneringer);turnSkjema({},'Ny turnering');ut.textContent='Lagret.'}catch(feil){ut.textContent=feil.message}});
+const meldingListe=l=>{$('melding-liste').innerHTML=l.length?l.map(x=>`<li class="valgt"><span><strong>${e(x.tittel)}</strong> <span class="when">${e(lang(x.dato))}</span></span><button type="button" data-melding-slett="${e(x.id)}">Slett</button></li>`).join(''):'<li>Ingen meldinger ennå.</li>'};
+$('melding-form').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,ut=f.querySelector('.status');ut.textContent='Publiserer ...';
+  try{meldingListe((await api({handling:'melding_ny',kode,tittel:f.tittel.value,tekst:f.tekst.value})).meldinger);f.reset();ut.textContent='Publisert. Meldingen vises nå øverst på medlemssidens oversikt.'}catch(feil){ut.textContent='Ikke publisert. '+feil.message}});
+$('melding-liste').addEventListener('click',async ev=>{const id=ev.target.dataset.meldingSlett;if(!id)return;if(ev.target.textContent!=='Bekreft sletting'){ev.target.textContent='Bekreft sletting';return}
+  try{meldingListe((await api({handling:'melding_slett',kode,id})).meldinger);$('melding-status').textContent='Slettet.'}catch(feil){$('melding-status').textContent=feil.message}});
+const dokListe=d=>$('styre-liste').innerHTML=d.length?d.map(x=>`<li class="valgt"><span><button type="button" class="lenke" data-dok="${e(x.id)}">${e(x.navn)}</button> <span class="when">${x.synlig==='medlem'?'Alle medlemmer':'Bare styret'}</span></span><button type="button" data-slett="${e(x.id)}">Slett</button></li>`).join(''):'<li>Ingen dokumenter ennå.</li>';
+$('admin-inn').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,ut=f.querySelector('.status');ut.textContent='Logger inn ...';
+  try{const k=f.kode.value,d=await api({handling:'admin_hent',kode:k});kode=k;f.reset();ut.textContent='';f.hidden=true;f.closest('.portal').querySelectorAll(':scope>p').forEach(p=>p.hidden=true);$('admin-innhold').hidden=false;
+    if(d.rolle==='uk'){uk=d.uk;$('uk-verktoy').hidden=false;$('uk-runde').innerHTML=valg(uk.runder,neste(uk.runder));velgRunde(neste(uk.runder))}
+    else{$('styre-verktoy').hidden=false;meldingListe(d.meldinger||[]);dokListe(d.dokumenter);styreTegn(d);klubbFyll(d.klubb);sponsorListe(d.sponsorer);turnListe(d.turneringer);$('kort-form').kjopt.value=idag();$('kort-form').kjopt.max=idag()}}
+  catch(feil){ut.textContent=feil.message}});
+$('admin-ut').addEventListener('click',()=>location.reload());
+$('uk-runde').addEventListener('change',ev=>velgRunde(+ev.target.value));
+$('uk-ny').addEventListener('click',()=>{const n=+$('uk-nyrunde').value;if(!(n>=1&&n<=30))return;
+  if(!uk.runder.some(x=>x.runde===n)){uk.runder.push({runde:n,dato:idag()});uk.runder.sort((a,b)=>a.runde-b.runde)}
+  $('uk-runde').innerHTML=valg(uk.runder,n);velgRunde(n)});
+$('uk-dato').addEventListener('change',ev=>{utkast.dato=ev.target.value;tegn()});
+$('uk-lag').addEventListener('change',ev=>{const d=ev.target.dataset,v=ev.target.value;
+  if(d.legg!==undefined&&v){utkast.lag[d.legg].spillere.push(v);tegn()}else if(d.leder!==undefined)utkast.lag[d.leder].lagleder=v});
+$('uk-lag').addEventListener('input',ev=>{const d=ev.target.dataset;if(d.info!==undefined)utkast.lag[d.info].info=ev.target.value;if(d.kamp!==undefined)utkast.lag[d.kamp].kamp=ev.target.value});
+$('uk-lag').addEventListener('click',ev=>{const d=ev.target.dataset;
+  if(d.nyKamp!==undefined){const lag=utkast.lag[d.nyKamp].lag;let siste=0;utkast.lag.forEach((x,j)=>{if(x.lag===lag)siste=j});
+    utkast.lag.splice(siste+1,0,{lag,kamp:'',spillere:[],lagleder:'',info:''});tegn()}
+  if(d.fjernKamp!==undefined&&utkast.lag.filter(x=>x.lag===utkast.lag[d.fjernKamp].lag).length>1){utkast.lag.splice(d.fjernKamp,1);tegn()}});
+$('uk-lag').addEventListener('click',ev=>{const i=ev.target.dataset.annenLegg;if(i===undefined)return;
+  const navn=ev.target.parentElement.querySelector('input').value.replace(/\s+/g,' ').trim();
+  if(!navn)return;
+  const fins=uk.medlemmer.find(m=>m.navn.toLowerCase()===navn.toLowerCase());
+  const n=fins?fins.navn:navn;
+  if(utkast.lag.some(l=>l.spillere.includes(n)))return;
+  utkast.lag[i].spillere.push(n);tegn()});
+$('uk-lag').addEventListener('click',ev=>{const f=ev.target.dataset.fjern;if(!f)return;const[i,j]=f.split(':');const[s]=utkast.lag[i].spillere.splice(j,1);if(utkast.lag[i].lagleder===s)utkast.lag[i].lagleder='';tegn()});
+document.querySelectorAll('[data-lagre]').forEach(k=>k.addEventListener('click',async()=>{const ut=$('uk-status'),publiser=k.dataset.lagre;ut.textContent='Lagrer ...';
+  try{uk=(await api({handling:'uk_lagre',kode,publiser,data:JSON.stringify(utkast)})).uk;tegn();ut.textContent=publiser==='ja'?'Publisert. Laget vises nå på medlemssiden.':'Utkastet er lagret. Medlemmene ser det ikke.'}
+  catch(feil){ut.textContent='Ikke lagret. '+feil.message}}));
+$('dok-last').addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target,fil=f.fil.files[0],ut=f.querySelector('.status');
+  if(!fil||fil.size>5e6){ut.textContent='Velg en fil på høyst 5 MB.';return}
+  const r=new FileReader();ut.textContent='Laster opp ...';
+  r.onload=async()=>{try{const d=await api({handling:'dok_last_opp',kode,navn:fil.name,synlig:f.synlig.value,data:r.result.split(',')[1]});dokListe(d.dokumenter);f.reset();ut.textContent='Lastet opp.'}catch(feil){ut.textContent=feil.message}};
+  r.readAsDataURL(fil)});
+$('styre-liste').addEventListener('click',async ev=>{const d=ev.target.dataset;
+  if(d.dok)lastNed(kode,d.dok,$('styre-status'));
+  if(d.slett){if(ev.target.textContent!=='Bekreft sletting'){ev.target.textContent='Bekreft sletting';return}
+    try{dokListe((await api({handling:'dok_slett',kode,id:d.slett})).dokumenter)}catch(feil){$('styre-status').textContent=feil.message}}});
+})();

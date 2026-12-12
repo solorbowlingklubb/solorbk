@@ -1,0 +1,280 @@
+{
+ "sats": 3.5,
+ "skjema": [
+  {
+   "id": "kontakt",
+   "tittel": "Kontakt oss",
+   "felt": [
+    [
+     "navn",
+     "Navn",
+     "text",
+     true,
+     null
+    ],
+    [
+     "epost",
+     "E-post",
+     "email",
+     true,
+     null
+    ],
+    [
+     "emne",
+     "Emne",
+     "text",
+     true,
+     null
+    ],
+    [
+     "melding",
+     "Melding",
+     "textarea",
+     true,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "kjoring_liga",
+   "tittel": "Kjøregodtgjørelse, ligaspill",
+   "felt": [
+    [
+     "fornavn",
+     "Fornavn",
+     "text",
+     true,
+     null
+    ],
+    [
+     "etternavn",
+     "Etternavn",
+     "text",
+     true,
+     null
+    ],
+    [
+     "lag",
+     "Lag",
+     "select",
+     true,
+     [
+      "Solør (Eliteserien)",
+      "Solør 2",
+      "Solør 3",
+      "Solør 4",
+      "Ungdom",
+      "Veteran"
+     ]
+    ],
+    [
+     "runde",
+     "Runde",
+     "number",
+     true,
+     null
+    ],
+    [
+     "dato",
+     "Dato",
+     "date",
+     true,
+     null
+    ],
+    [
+     "km",
+     "Totale km (tur/retur samlet)",
+     "number",
+     true,
+     null
+    ],
+    [
+     "bom",
+     "Bompenger og parkering, kr",
+     "number",
+     false,
+     null
+    ],
+    [
+     "konto",
+     "Betales til kontonummer",
+     "text",
+     true,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "kjoring_annet",
+   "tittel": "Kjøregodtgjørelse, annet",
+   "felt": [
+    [
+     "fornavn",
+     "Fornavn",
+     "text",
+     true,
+     null
+    ],
+    [
+     "etternavn",
+     "Etternavn",
+     "text",
+     true,
+     null
+    ],
+    [
+     "dato",
+     "Dato",
+     "date",
+     true,
+     null
+    ],
+    [
+     "aktivitet",
+     "Aktivitet",
+     "text",
+     true,
+     null
+    ],
+    [
+     "annet",
+     "Annet",
+     "text",
+     false,
+     null
+    ],
+    [
+     "km",
+     "Totale km (tur/retur samlet)",
+     "number",
+     true,
+     null
+    ],
+    [
+     "bom",
+     "Bompenger og parkering, kr",
+     "number",
+     false,
+     null
+    ],
+    [
+     "konto",
+     "Betales til kontonummer",
+     "text",
+     true,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "femmercup",
+   "tittel": "5'er Cup, rapportering",
+   "felt": [
+    [
+     "sesong",
+     "Sesong",
+     "text",
+     true,
+     null
+    ],
+    [
+     "nr",
+     "Nr.",
+     "text",
+     true,
+     null
+    ],
+    [
+     "datostart",
+     "Dato start",
+     "date",
+     true,
+     null
+    ],
+    [
+     "datoslutt",
+     "Dato slutt",
+     "date",
+     true,
+     null
+    ],
+    [
+     "totaltinn",
+     "Totalt inn, kr",
+     "number",
+     true,
+     null
+    ],
+    [
+     "tilkretsen",
+     "Totalt til kretsen, kr",
+     "number",
+     true,
+     null
+    ],
+    [
+     "sign",
+     "Sign.",
+     "text",
+     true,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "egenandel",
+   "tittel": "Egenandel, ligaspill",
+   "felt": [
+    [
+     "fornavn",
+     "Fornavn",
+     "text",
+     true,
+     null
+    ],
+    [
+     "etternavn",
+     "Etternavn",
+     "text",
+     true,
+     null
+    ],
+    [
+     "lag",
+     "Lag",
+     "select",
+     true,
+     [
+      "Solør (Eliteserien)",
+      "Solør 2",
+      "Solør 3",
+      "Solør 4",
+      "Ungdom",
+      "Veteran"
+     ]
+    ],
+    [
+     "runde",
+     "Runde",
+     "number",
+     true,
+     null
+    ],
+    [
+     "dato",
+     "Dato betalt inn til 1822 17 13571",
+     "date",
+     true,
+     null
+    ],
+    [
+     "sum",
+     "Totalsum, kr",
+     "number",
+     true,
+     null
+    ]
+   ]
+  }
+ ]
+}

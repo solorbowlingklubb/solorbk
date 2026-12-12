@@ -1,0 +1,914 @@
+<!doctype html><html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forside | Solør Bowlingklubb</title><meta name="description" content="Bowlingklubb på Flisa. Kamper, tabeller, snitt, ungdomsidrett og turneringer."><link rel="icon" href="bilder/ikon.png"><link rel="apple-touch-icon" href="bilder/ikon.png"><meta property="og:title" content="Solør Bowlingklubb"><meta property="og:description" content="Bowlingklubb på Flisa. Kamper, tabeller, snitt, ungdomsidrett og turneringer."><meta property="og:type" content="website"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@600;800&family=Merriweather:wght@400;700&display=swap">
+<style>:root{--bg:#f4f7f9;--card:#fff;--ink:#111418;--muted:#52606b;--line:#d3dee5;--navy:#111418;--red:#5bc2e7;--wood:#5bc2e7;--link:#0a678f}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Merriweather,Georgia,serif}
+a{color:var(--link);text-underline-offset:3px}
+a:focus-visible{outline:3px solid var(--wood);outline-offset:2px}
+.wrap{max-width:1040px;margin:auto;padding-inline:20px}
+h1,h2,h3,h4{font-family:"League Spartan",system-ui,sans-serif;line-height:1.05;margin:0 0 .5em;text-wrap:balance}
+h1{font-size:clamp(3rem,9vw,5.5rem);font-weight:800;text-transform:uppercase}
+h2{font-size:2.4rem;font-weight:800} h3{font-size:1.5rem}
+header{background:var(--navy);color:#fff}
+nav{display:flex;flex-wrap:wrap;gap:8px 15px;align-items:center;padding-block:16px;border-bottom:1px solid #ffffff26}
+nav a{color:#fff;text-decoration:none} nav a:hover{text-decoration:underline}
+nav .brand{font:800 1.35rem "League Spartan",system-ui,sans-serif;text-transform:uppercase;margin-right:auto}
+.hero{display:grid;grid-template-columns:1fr 1.5fr;gap:32px;align-items:center;padding-block:56px}
+.hero svg{width:100%;fill:var(--wood)}
+.hero p{font-size:1.2rem;max-width:34ch}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-block;background:var(--red);color:#111418;padding:12px 22px;border-radius:4px;text-decoration:none;font-weight:700}
+.btn.alt{background:transparent;color:#fff;border:2px solid #fff}
+.stripe{height:14px;background:linear-gradient(var(--red) 0 8px,#fff 8px 11px,var(--red) 11px)}
+section{padding-block:52px;border-bottom:1px solid var(--line);scroll-margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:28px}
+.grid>*{min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:22px}
+ul{padding:0;margin:0;list-style:none} li{padding:7px 0}
+.matches li{border-top:1px solid var(--line)}
+.when{display:block;color:var(--muted);font-size:.92rem}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:9px 0;border-top:1px solid var(--line);text-align:left;font-weight:400}
+td{text-align:right;font-weight:700;white-space:nowrap;padding-left:12px}
+footer{background:var(--navy);color:#fff;padding-block:40px} footer a{color:#fff}
+@media(max-width:700px){.hero{grid-template-columns:1fr;padding-block:36px}}
+.brand img{display:block;height:40px}
+.hero img{width:100%;height:auto;border-radius:6px;display:block}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.sponsorer{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.sponsorer img{width:100%;height:90px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px}
+.sponsorer.hoved img{max-width:440px;height:130px}.sponsorer.hoved{display:block;margin-bottom:12px}
+.res{font-variant-numeric:tabular-nums} summary{cursor:pointer;color:var(--link);margin-top:12px}
+.snitt{max-width:640px}.snitt td{width:5.5em}.snitt th a{color:inherit}
+.topp tbody tr{background:#e3f4fb}.topp th,.topp td{padding-inline:10px}.topp tbody tr:nth-child(-n+3){background:#5bc2e7;color:#111418;font-weight:700}
+
+nav a[aria-current]{color:#5bc2e7;text-decoration:underline} h4{margin:12px 0 4px} .grid{align-items:start} .valgt{display:flex;justify-content:space-between;align-items:center;gap:8px} .skjema .valgt label{margin:0;font-weight:400}
+.skjema input[type=radio]{width:auto} .valgt button{width:auto;margin:0;font:inherit;font-size:.85rem;border:1px solid #8fa1ad;background:#fff;color:#111418;border-radius:4px}
+.varsel{color:#a81b28;font-weight:700} #uk-lag input{margin-top:8px} .saksbilde{display:block;width:100%;height:auto;border-radius:4px;margin:0 0 14px} article .mellom{margin-top:28px} article h4{font-size:1.15rem;margin-top:20px} .skjema{max-width:560px;margin-bottom:14px} .skjema summary{margin:0;font-weight:600;font-size:1.15rem}
+.skjema label{display:block;margin:14px 0 4px;font-weight:600} .skjema input,.skjema select,.skjema textarea{width:100%;font:inherit;padding:9px;border:1px solid #8fa1ad;border-radius:4px;background:#fff;color:#111418}
+.skjema .felle{position:absolute;left:-9999px;width:1px} .skjema button{border:0;font:inherit;font-weight:600;margin-top:16px;cursor:pointer} .skjema button:disabled{opacity:.5;cursor:default} .meny{position:relative}
+.meny>summary{list-style:none;margin:0;color:#fff;border:2px solid #fff;border-radius:4px;padding:8px 16px;font-weight:600}
+.meny>summary::-webkit-details-marker{display:none} .meny>summary::after{content:" ▾"} .meny[open]>summary::after{content:" ▴"}
+.meny>summary:focus-visible{outline:3px solid #5bc2e7;outline-offset:2px}
+.meny>div{position:absolute;right:0;top:calc(100% + 8px);z-index:20;min-width:220px;background:#111418;border:1px solid #ffffff40;border-radius:6px;padding:6px 0;box-shadow:0 10px 28px #0008}
+.meny>div a{display:block;padding:10px 20px} .kat{background:#5bc2e7;color:#111418;border-radius:3px;padding:1px 8px;font-weight:600} .liga{margin-bottom:20px} .to{display:grid;grid-template-columns:1fr 1.4fr;gap:28px} .to>div{min-width:0}
+.rull{overflow-x:auto} .stilling{font-size:.9rem} .stilling th,.stilling td{text-align:right;padding:6px;font-weight:400;white-space:nowrap}
+.stilling th{font-weight:600} .stilling th:nth-child(2),.stilling td:nth-child(2){text-align:left} .stilling .oss td{background:#5bc2e7;color:#111418;font-weight:600}
+.brikke b{display:block;font:800 2.6rem "League Spartan",system-ui,sans-serif} .brikke ol{margin:6px 0;padding-left:20px} .brikke li{display:list-item;padding:2px 0}
+@media(max-width:700px){.to{grid-template-columns:1fr} .stilling{font-size:.8rem} .stilling th,.stilling td{padding:5px 3px}} article{margin-bottom:18px;max-width:720px}
+.lenke{background:none;border:0;padding:4px 0;font:inherit;color:var(--link);text-decoration:underline;cursor:pointer;text-align:left}
+.skjema .valgt button.lenke{border:0;background:none;color:var(--link)}
+
+#styre-liste{list-style:none;padding:0;max-width:30rem} #styre-liste li{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)} #styre-liste button[data-slett]{font:inherit;padding:6px 12px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);cursor:pointer}
+.register td,.register th{text-align:left!important;vertical-align:top;font-weight:400}
+.register tr.rod td,.stilling tr.rod td{background:#b3202e;color:#fff} .register tr.rod .when{color:#fff}
+.register button{font:inherit;font-size:.85rem;padding:4px 10px;margin:2px 0;border:1px solid #8fa1ad;border-radius:4px;background:#fff;color:#111418;cursor:pointer} .register button:disabled{opacity:.5;cursor:default}
+.register select{font:inherit;padding:4px;border-radius:4px;background:#fff;color:#111418}
+#sponsor-liste{list-style:none;padding:0;max-width:34rem} #sponsor-liste li{border-bottom:1px solid var(--line)} #sponsor-liste img{width:90px;height:44px;object-fit:contain;background:#fff;flex:none} #sponsor-liste span{flex:1}
+#sponsor-liste button{font:inherit;font-size:.85rem;padding:4px 10px;border:1px solid #8fa1ad;border-radius:4px;background:#fff;color:#111418;cursor:pointer}
+.sponsorer a{display:block} .sponsorer.hoved a{display:inline-block}
+#turn-admin{list-style:none;padding:0;max-width:40rem} #turn-admin li{border-bottom:1px solid var(--line)} #turn-admin li>span{flex:1}
+#turn-admin button{font:inherit;font-size:.85rem;padding:4px 10px;border:1px solid #8fa1ad;border-radius:4px;background:#fff;color:#111418;cursor:pointer}
+.verv li{padding:1px 0}
+
+.meny>div{max-height:78vh;overflow-y:auto;min-width:260px}
+.gruppe summary{list-style:none;margin:0;padding:10px 20px;color:#fff;font-weight:700}
+.gruppe summary::-webkit-details-marker{display:none} .gruppe summary::after{content:" ▾"} .gruppe[open] summary::after{content:" ▴"}
+.gruppe summary:focus-visible{outline:3px solid #5bc2e7;outline-offset:-3px}
+.meny .gruppe a{padding:8px 20px 8px 38px} .gruppe[open]{background:#ffffff12}
+.meny a.admin{border-top:1px solid #ffffff40;margin-top:6px}
+.sti{display:block;padding:14px 0 0;border:0;font-size:.9rem} .sti[hidden]{display:none}
+.sti ol{display:flex;flex-wrap:wrap;list-style:none;margin:0;padding:0;gap:2px 0}
+.sti li+li::before{content:"/";margin:0 9px;opacity:.5} .sti a{color:var(--link);display:inline-block;padding-block:4px;text-decoration:underline}
+.sti li[aria-current]{font-weight:700;padding-block:4px}
+.fliser{list-style:none;margin:16px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.fliser a{display:block;height:100%;box-sizing:border-box;background:var(--card);border:1px solid var(--line);border-left:4px solid #5bc2e7;border-radius:6px;padding:16px;text-decoration:none;color:inherit}
+.fliser a:hover,.fliser a:focus-visible{border-color:#5bc2e7} .fliser strong{display:block;font:800 1.2rem "League Spartan",system-ui,sans-serif} .fliser span{font-size:.9rem}
+
+.snarveier{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.snarveier a{display:block;border:2px solid #5bc2e7;border-radius:6px;padding:16px 20px;color:#fff;text-decoration:none;background:#ffffff12}
+.snarveier a:hover,.snarveier a:focus-visible{background:#5bc2e7;color:#111418}
+.snarveier strong{display:block;font:800 1.5rem "League Spartan",system-ui,sans-serif;text-transform:uppercase}
+.snarveier span{font-size:.95rem}
+@media(max-width:700px){.snarveier{grid-template-columns:1fr}}
+.opp{color:#1b6b2f;font-weight:700}.ned{color:#a81b28;font-weight:700}
+.kal-filter{border:0;padding:0;margin:12px 0} .kal-filter legend{font-weight:700;padding:0;margin-bottom:6px}
+.kal-filter label{display:inline-flex;gap:6px;align-items:center;margin:0 14px 6px 0;font-weight:400} .kal-filter input,#kal-gamle{width:auto}
+ul.kal{margin:0 0 20px;max-width:720px} .kal-rad{display:grid;grid-template-columns:8.5em 1fr;gap:12px;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--card)}
+.kal-rad.solor{border-left:5px solid #5bc2e7;background:#e3f4fb} .kal-dato{font-variant-numeric:tabular-nums;font-weight:700} .kal-rad>div{min-width:0}
+@media(max-width:560px){.kal-rad{grid-template-columns:1fr;gap:2px}}
+.steg{margin:8px 0 18px;padding-left:22px;list-style:decimal} .steg li{display:list-item;padding:3px 0}
+.melding{margin:0 0 20px;max-width:720px} .melding p{white-space:pre-line} .melding details{margin-top:14px}
+#resultater{margin:0 0 28px}.faner{display:flex;gap:8px;margin:14px 0}.faner button{min-height:44px;padding:0 18px;border:2px solid var(--navy);background:transparent;color:inherit;font:inherit;font-weight:700;border-radius:6px;cursor:pointer}
+.faner button[aria-selected=true]{background:var(--navy);color:#fff}.rtab{overflow-x:auto}.rtab table{min-width:520px}.rtab th{padding:8px 10px 8px 0;font-weight:700;font-size:.9rem}.rtab td{padding:8px 10px 8px 0;font-weight:400;border-top:1px solid var(--line);text-align:left}
+.rtab .t{text-align:right}.rtab td.t{font-weight:700}.rtab tr.gate{background:rgba(0,120,60,.12)}.rtab tr.skille td{padding:4px 0;font-size:.82rem;font-weight:700;border-top:2px solid var(--navy);text-align:left;color:var(--muted)}.turbo{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}.gateinfo{margin:4px 0 8px;background:rgba(0,120,60,.12);padding:8px 12px;border-radius:6px}.rtab tr.del td{font-size:.88rem;color:var(--muted);border-top-style:dotted}.merknad{border-left:4px solid var(--navy);padding:4px 14px;margin:12px 0;background:rgba(0,0,0,.04)}.merknad p{white-space:pre-line;margin:4px 0}
+.gateinfo ol{margin:6px 0 0 20px;padding:0;list-style:decimal}.gateinfo li{display:list-item;padding:2px 0}.gateinfo li.inne{font-weight:700}
+ul.punkt li{display:list-item;list-style:disc;margin-left:20px}table.egenandel{max-width:360px;margin:8px 0 16px}table.egenandel th[scope=row]{font-weight:700}
+</style></head><body>
+<header><div class="wrap"><nav aria-label="Hovedmeny"><a class="brand" href="index.html"><img src="bilder/logo.png" alt="Solør Bowlingklubb"></a><details class="meny"><summary>Meny</summary><div><a href="index.html">Forside</a><a href="nyheter.html">Nyheter</a><a href="index.html#kamper">Kamper og tabeller</a><a href="turneringer.html">Turneringer</a><details class="gruppe"><summary>Bli med</summary><a href="bli-med.html">Oversikt</a><a href="ny-i-klubben.html">Ny i klubben</a><a href="ungdom.html">Ungdom</a><a href="medlemskap.html">Medlemskap og priser</a></details><details class="gruppe"><summary>Klubben</summary><a href="klubben.html">Om klubben</a><a href="sponsorer.html">Sponsorer</a><a href="kontakt.html">Kontakt</a><a href="trygghet.html">Trygghet og personvern</a></details><details class="gruppe"><summary>Medlem</summary><a href="medlem.html">Oversikt</a><a href="medlem.html#laguttak">Laguttak</a><a href="medlem.html#lagleder">Lagleder og egenandeler</a><a href="medlem.html#kalender">Kalender</a><a href="medlem.html#forfall">Meld forfall</a><a href="medlem.html#snitt">Snittliste</a><a href="medlem.html#ranking">Ranking</a><a href="medlem.html#manedskort">Månedskort</a><a href="medlem.html#skjema">Skjema</a><a href="medlem.html#dokumenter">Dokumenter</a></details><a href="https://supporter.no/solorbowlingklubb">Nettbutikk</a><a href="admin.html" class="admin">Admin</a></div></details></nav><div class="hero">
+<div><h1 class="sr">Solør Bowlingklubb: Bowling, en idrett for alle</h1>
+<p>Vi holder til i Bowlinghallen Solør på Flisa og gir barn, unge og voksne i Grue, Våler og Åsnes et aktivitetstilbud.</p>
+<div class="btns"><a class="btn" href="https://medlemskap.nif.no/493534">Bli medlem</a><a class="btn alt" href="ungdom.html">Ungdomsidrett</a></div></div>
+<img src="bilder/hall.jpg" width="1320" height="934" alt="Spillere i Solør BK-drakt ved banene. Tekst: Bowling, en idrett for alle">
+<div class="snarveier"><a href="ny-i-klubben.html"><strong>Ny i klubben</strong><span>Første gang, åpningstider og priser</span></a><a href="medlem.html"><strong>For medlemmer</strong><span>Laguttak, forfall, snittliste og skjema</span></a></div>
+</div>
+</div><div class="stripe"></div></header>
+<main class="wrap"><nav class="sti" aria-label="Du er her" hidden></nav><section><h2>Siste nytt</h2><article class="card"><p class="when"><span class="kat">5&#x27;er Cup</span> · 9. desember 2026</p><h3>Jonas Dammen suveren i 5&#x27;er Cup nr. 5 på Flisa</h3><p>Solør BK arrangerte 5&#x27;er Cup nr. 5 på Flisa, med ti spillere fra klubben. Jonas Dammen vant klasse A med 1481 pinner over seks serier, 246,83 i snitt.</p><p><a href="nyheter.html">Les hele saken</a></p></article><p><a href="nyheter.html">Alle nyheter</a></p></section><section><h2>Slik ligger vi an</h2><div class="grid" id="status"></div></section><section><h2>Siste resultater</h2><div class="grid" id="siste"></div></section><section><h2>Visste du at</h2><div class="grid" id="visste"></div></section><section id="kamper"><h2>Kamper og tabeller</h2><p class="when" id="oppdatert"></p><div id="ligaer"></div></section><section id="kommende" hidden><h2>Kommende turnering</h2><div class="card"><h3 id="k-navn"></h3><p id="k-info"></p><p id="pameldte" data-adresse="https://www.bowlingres.no/turneringer/2026/solropen2026mcnr6/deltagere"></p><p><a class="btn" id="k-pamelding">Meld deg på</a></p><p><a href="turneringer.html" id="k-alle">Priser og puljer</a></p></div></section><section><h2>Prøv selv</h2><p>Barn og unge fra 6 til 18 år kan komme på ungdomsidrett: <strong data-klubb="ungdom_nar">Tirsdag og torsdag 17–18</strong>, <span data-klubb="ungdom_hvor">Bowlinghallen Solør</span>.</p><p>Første gang på arrangert trening er gratis. Kontakt <span data-klubb="kontakt_navn">Gjermund Mathiesen</span> på telefon <a data-klubb="kontakt_tlf" href="tel:+4798636801">986 36 801</a>.</p><p><a href="ny-i-klubben.html">Les mer for deg som er ny</a></p><p><a class="btn" href="https://medlemskap.nif.no/493534">Bli medlem</a></p></section></main><footer><div class="wrap">
+<h2>Kontakt oss</h2>
+<p>Bowlinghallen Solør, <span data-klubb="adresse">Industrivegen 13, 2270 Flisa</span></p>
+<p><a data-klubb="epost" href="mailto:solorbowlingklubb@gmail.com">solorbowlingklubb@gmail.com</a></p>
+<p><a href="https://www.facebook.com/Solorbk">Facebook</a> · <a href="https://www.instagram.com/solorbowlingklubb/">Instagram</a> · <a href="https://www.tiktok.com/@solorbowlingklubb">TikTok</a></p>
+</div></footer>
+<script>const e=t=>String(t??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const lang=d=>new Date(d+'T12:00').toLocaleDateString('nb-NO',{day:'numeric',month:'long',year:'numeric'});
+const KAMPER={
+ "oppdatert": "2026-12-06",
+ "kamper": [
+  {
+   "id": "123108",
+   "liga": "Eliteserien herrer",
+   "hjemme": "Munken",
+   "borte": "Solør",
+   "dato": null,
+   "tid": null,
+   "pinner": "3312–3781",
+   "poeng": "3,0–9,0",
+   "strøket": false
+  },
+  {
+   "id": "123109",
+   "liga": "Eliteserien herrer",
+   "hjemme": "Trondheim",
+   "borte": "Solør",
+   "dato": null,
+   "tid": null,
+   "pinner": "3780–3245",
+   "poeng": "12,0–0,0",
+   "strøket": false
+  },
+  {
+   "id": "123110",
+   "liga": "Eliteserien herrer",
+   "hjemme": "Orkla",
+   "borte": "Solør",
+   "dato": null,
+   "tid": null,
+   "pinner": "3142–3617",
+   "poeng": "0,0–12,0",
+   "strøket": false
+  },
+  {
+   "id": "123118",
+   "liga": "Eliteserien herrer",
+   "hjemme": "Solør",
+   "borte": "Drammen Tigers",
+   "dato": null,
+   "tid": null,
+   "pinner": "3894–3425",
+   "poeng": "11,0–1,0",
+   "strøket": false
+  },
+  {
+   "id": "123116",
+   "liga": "Eliteserien herrer",
+   "hjemme": "Solør",
+   "borte": "Frogner",
+   "dato": null,
+   "tid": null,
+   "pinner": "3871–3603",
+   "poeng": "8,0–4,0",
+   "strøket": false
+  },
+  {
+   "id": "123128",
+   "liga": "Eliteserien herrer",
+   "hjemme": "Molde",
+   "borte": "Solør",
+   "dato": null,
+   "tid": null,
+   "pinner": "3729–3720",
+   "poeng": "7,0–5,0",
+   "strøket": false
+  },
+  {
+   "id": "123133",
+   "liga": "Eliteserien herrer",
+   "hjemme": "Solør",
+   "borte": "Sarpsborg",
+   "dato": null,
+   "tid": null,
+   "pinner": "3797–3524",
+   "poeng": "11,0–1,0",
+   "strøket": false
+  },
+  {
+   "id": "123143",
+   "liga": "Eliteserien herrer",
+   "hjemme": "Briskebyen",
+   "borte": "Solør",
+   "dato": null,
+   "tid": null,
+   "pinner": "3718–3792",
+   "poeng": "6,0–6,0",
+   "strøket": false
+  },
+  {
+   "id": "123153",
+   "liga": "Eliteserien herrer",
+   "hjemme": "Solør",
+   "borte": "Trondheim",
+   "dato": "2027-01-30",
+   "tid": "11:00",
+   "pinner": null,
+   "poeng": null,
+   "strøket": false
+  },
+  {
+   "id": "123151",
+   "liga": "Eliteserien herrer",
+   "hjemme": "Solør",
+   "borte": "Munken",
+   "dato": "2027-01-30",
+   "tid": "14:00",
+   "pinner": null,
+   "poeng": null,
+   "strøket": false
+  },
+  {
+   "id": "123155",
+   "liga": "Eliteserien herrer",
+   "hjemme": "Solør",
+   "borte": "Molde",
+   "dato": "2027-01-31",
+   "tid": "13:00",
+   "pinner": null,
+   "poeng": null,
+   "strøket": false
+  },
+  {
+   "id": "123160",
+   "liga": "Eliteserien herrer",
+   "hjemme": "Solør",
+   "borte": "Orkla",
+   "dato": "2027-02-06",
+   "tid": "14:00",
+   "pinner": null,
+   "poeng": null,
+   "strøket": false
+  },
+  {
+   "id": "123162",
+   "liga": "Eliteserien herrer",
+   "hjemme": "Solør",
+   "borte": "Briskebyen",
+   "dato": "2027-02-07",
+   "tid": "11:00",
+   "pinner": null,
+   "poeng": null,
+   "strøket": false
+  },
+  {
+   "id": "123175",
+   "liga": "Eliteserien herrer",
+   "hjemme": "Frogner",
+   "borte": "Solør",
+   "dato": "2027-02-27",
+   "tid": "10:00",
+   "pinner": null,
+   "poeng": null,
+   "strøket": false
+  },
+  {
+   "id": "123173",
+   "liga": "Eliteserien herrer",
+   "hjemme": "Drammen Tigers",
+   "borte": "Solør",
+   "dato": "2027-02-27",
+   "tid": "13:00",
+   "pinner": null,
+   "poeng": null,
+   "strøket": false
+  },
+  {
+   "id": "123187",
+   "liga": "Eliteserien herrer",
+   "hjemme": "Sarpsborg",
+   "borte": "Solør",
+   "dato": "2027-03-13",
+   "tid": "11:00",
+   "pinner": null,
+   "poeng": null,
+   "strøket": false
+  },
+  {
+   "id": "122411",
+   "liga": "2. div. avd. B",
+   "hjemme": "Verdal",
+   "borte": "Solør 2",
+   "dato": null,
+   "tid": null,
+   "pinner": "3406–2911",
+   "poeng": "11,0–1,0",
+   "strøket": false
+  },
+  {
+   "id": "122412",
+   "liga": "2. div. avd. B",
+   "hjemme": "Verdal 2",
+   "borte": "Solør 2",
+   "dato": null,
+   "tid": null,
+   "pinner": "3038–3314",
+   "poeng": "2,0–10,0",
+   "strøket": false
+  },
+  {
+   "id": "122813",
+   "liga": "3. div. Øst 1 avd. B",
+   "hjemme": "Solør 3",
+   "borte": "Elverum 2",
+   "dato": null,
+   "tid": null,
+   "pinner": "2760–2885",
+   "poeng": "6,0–6,0",
+   "strøket": false
+  },
+  {
+   "id": "122814",
+   "liga": "3. div. Øst 1 avd. B",
+   "hjemme": "Solør 4",
+   "borte": "Elverum 3",
+   "dato": null,
+   "tid": null,
+   "pinner": "2540–2479",
+   "poeng": "8,0–4,0",
+   "strøket": false
+  },
+  {
+   "id": "122812",
+   "liga": "3. div. Øst 1 avd. B",
+   "hjemme": "Solør 3",
+   "borte": "Elverum 3",
+   "dato": null,
+   "tid": null,
+   "pinner": "2859–2559",
+   "poeng": "11,0–1,0",
+   "strøket": false
+  },
+  {
+   "id": "122815",
+   "liga": "3. div. Øst 1 avd. B",
+   "hjemme": "Solør 4",
+   "borte": "Elverum 2",
+   "dato": null,
+   "tid": null,
+   "pinner": "2289–2859",
+   "poeng": "0,0–12,0",
+   "strøket": false
+  }
+ ]
+};
+const PAMELDTE={"oppdatert": "2026-12-04", "spillere": 14, "starter": 25};
+const TABELLER={
+ "oppdatert": "2026-12-06",
+ "tabeller": {
+  "Eliteserien herrer": [
+   {
+    "pl": "1",
+    "lag": "Trondheim",
+    "k": "7",
+    "snitt": "207,7",
+    "banep": "61,0",
+    "kampp": "12,0"
+   },
+   {
+    "pl": "2",
+    "lag": "Solør",
+    "k": "8",
+    "snitt": "206,4",
+    "banep": "62,0",
+    "kampp": "11,0"
+   },
+   {
+    "pl": "3",
+    "lag": "Briskebyen",
+    "k": "8",
+    "snitt": "200,8",
+    "banep": "51,0",
+    "kampp": "10,0"
+   },
+   {
+    "pl": "4",
+    "lag": "Sarpsborg",
+    "k": "7",
+    "snitt": "198,1",
+    "banep": "37,0",
+    "kampp": "8,0"
+   },
+   {
+    "pl": "5",
+    "lag": "Munken",
+    "k": "7",
+    "snitt": "193,1",
+    "banep": "40,0",
+    "kampp": "7,0"
+   },
+   {
+    "pl": "6",
+    "lag": "Drammen Tigers",
+    "k": "8",
+    "snitt": "199,9",
+    "banep": "43,0",
+    "kampp": "6,0"
+   },
+   {
+    "pl": "7",
+    "lag": "Molde",
+    "k": "8",
+    "snitt": "192,8",
+    "banep": "41,0",
+    "kampp": "6,0"
+   },
+   {
+    "pl": "8",
+    "lag": "Frogner",
+    "k": "7",
+    "snitt": "201,3",
+    "banep": "36,0",
+    "kampp": "4,0"
+   },
+   {
+    "pl": "9",
+    "lag": "Orkla",
+    "k": "6",
+    "snitt": "186,7",
+    "banep": "21,0",
+    "kampp": "2,0"
+   },
+   {
+    "pl": "10",
+    "lag": "Mascot (Trukket)",
+    "k": "0",
+    "snitt": "0,0",
+    "banep": "0,0",
+    "kampp": "0,0"
+   }
+  ],
+  "2. div. avd. B": [
+   {
+    "pl": "1",
+    "lag": "Glåmdal",
+    "k": "10",
+    "snitt": "209,4",
+    "banep": "95,0",
+    "kampp": "19,0"
+   },
+   {
+    "pl": "2",
+    "lag": "Verdal",
+    "k": "10",
+    "snitt": "191,3",
+    "banep": "73,0",
+    "kampp": "13,0"
+   },
+   {
+    "pl": "3",
+    "lag": "Solør 2",
+    "k": "10",
+    "snitt": "184,8",
+    "banep": "67,0",
+    "kampp": "12,0"
+   },
+   {
+    "pl": "4",
+    "lag": "Trondheim 3",
+    "k": "9",
+    "snitt": "193,3",
+    "banep": "55,0",
+    "kampp": "12,0"
+   },
+   {
+    "pl": "5",
+    "lag": "Rana 2",
+    "k": "9",
+    "snitt": "185,9",
+    "banep": "63,0",
+    "kampp": "10,0"
+   },
+   {
+    "pl": "6",
+    "lag": "Orkla 2",
+    "k": "9",
+    "snitt": "173,8",
+    "banep": "44,0",
+    "kampp": "10,0"
+   },
+   {
+    "pl": "7",
+    "lag": "Glåmdal 2",
+    "k": "10",
+    "snitt": "195,7",
+    "banep": "55,0",
+    "kampp": "8,0"
+   },
+   {
+    "pl": "8",
+    "lag": "Molde 2",
+    "k": "9",
+    "snitt": "181,7",
+    "banep": "48,0",
+    "kampp": "6,0"
+   },
+   {
+    "pl": "9",
+    "lag": "Verdal 2",
+    "k": "10",
+    "snitt": "183,2",
+    "banep": "47,0",
+    "kampp": "6,0"
+   },
+   {
+    "pl": "10",
+    "lag": "Dora",
+    "k": "8",
+    "snitt": "174,0",
+    "banep": "36,0",
+    "kampp": "6,0"
+   },
+   {
+    "pl": "11",
+    "lag": "TRX",
+    "k": "10",
+    "snitt": "171,6",
+    "banep": "37,0",
+    "kampp": "2,0"
+   }
+  ],
+  "3. div. Øst 1 avd. B": [
+   {
+    "pl": "1",
+    "lag": "Elverum 2",
+    "k": "8",
+    "snitt": "194,8",
+    "banep": "80,0",
+    "kampp": "15,0"
+   },
+   {
+    "pl": "2",
+    "lag": "Solør 3",
+    "k": "8",
+    "snitt": "177,9",
+    "banep": "66,0",
+    "kampp": "11,0"
+   },
+   {
+    "pl": "3",
+    "lag": "Bekkelaget",
+    "k": "8",
+    "snitt": "182,2",
+    "banep": "54,0",
+    "kampp": "11,0"
+   },
+   {
+    "pl": "4",
+    "lag": "Gjøvik 3",
+    "k": "8",
+    "snitt": "177,3",
+    "banep": "50,0",
+    "kampp": "10,0"
+   },
+   {
+    "pl": "5",
+    "lag": "Glåmdal 3",
+    "k": "8",
+    "snitt": "177,5",
+    "banep": "41,0",
+    "kampp": "6,0"
+   },
+   {
+    "pl": "6",
+    "lag": "Elverum 3",
+    "k": "8",
+    "snitt": "172,7",
+    "banep": "39,0",
+    "kampp": "6,0"
+   },
+   {
+    "pl": "7",
+    "lag": "Bekkelaget 2",
+    "k": "8",
+    "snitt": "169,6",
+    "banep": "30,0",
+    "kampp": "5,0"
+   },
+   {
+    "pl": "8",
+    "lag": "Gjøvik 4",
+    "k": "8",
+    "snitt": "169,5",
+    "banep": "36,0",
+    "kampp": "4,0"
+   },
+   {
+    "pl": "9",
+    "lag": "Solør 4",
+    "k": "8",
+    "snitt": "154,9",
+    "banep": "34,0",
+    "kampp": "4,0"
+   }
+  ]
+ }
+};
+const LIGAER=[[1672, "Eliteserien herrer"], [1677, "2. div. avd. B"], [1684, "3. div. Øst 1 avd. B"], [1704, "1. div. ungdom"], [1689, "2. div. veteran"], [1690, "3. div. veteran"]];
+(()=>{
+const nå=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Oslo'});
+const tid=k=>(k.dato||'')+(k.tid||'')+k.id;
+const rad=k=>{const n=e(k.hjemme)+' – '+e(k.borte);
+ const topp=(k.dato?new Date(k.dato+'T12:00').toLocaleDateString('nb-NO',{weekday:'short',day:'numeric',month:'short'})+' kl. '+k.tid:'Spilt')+' · '+(/^Solør/.test(k.hjemme)?'Hjemme':'Borte');
+ return `<li><span class="when">${e(topp)}</span><strong>${/^\d+$/.test(k.id)?`<a href="https://data.bowling.no/ligaspill/resultater/VisKampRes.php?kamp=${k.id}">${n}</a>`:n}</strong>${k.pinner?`<div class="res">${e(k.pinner)} pinner${k.poeng?', poeng '+e(k.poeng):''}</div>`:''}</li>`};
+const liste=l=>`<ul class="matches">${l.map(rad).join('')}</ul>`;
+const tabell=n=>{const t=TABELLER.tabeller[n];if(!t)return '<p>Tabellen er ikke hentet ennå.</p>';
+ return `<div class="rull"><table class="stilling"><thead><tr><th>#</th><th>Lag</th><th>K</th><th>Snitt</th><th>Banep.</th><th>Kampp.</th></tr></thead><tbody>${t.map(r=>`<tr${/^Solør/.test(r.lag)?' class="oss"':''}>${['pl','lag','k','snitt','banep','kampp'].map(f=>`<td>${e(r[f])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`};
+document.getElementById('ligaer').innerHTML=LIGAER.map(([id,navn])=>{
+ const alle=KAMPER.kamper.filter(k=>k.liga===navn&&!k['strøket']);
+ const kom=alle.filter(k=>!k.pinner&&k.dato>=nå).sort((a,b)=>tid(a).localeCompare(tid(b)));
+ const snart=kom.filter(k=>Date.parse(k.dato)-Date.parse(kom[0].dato)<=2*864e5), senere=kom.slice(snart.length);
+ const spilt=alle.filter(k=>k.pinner).sort((a,b)=>tid(b).localeCompare(tid(a))).slice(0,3);
+ return `<div class="card liga"><h3>${e(navn)}</h3><div class="to"><div>`
+  +(snart.length?'<h4>Neste kamper</h4>'+liste(snart):'<p>Ingen kamper hentet ennå.</p>')
+  +(senere.length?`<details><summary>${senere.length} senere kamper</summary>${liste(senere)}</details>`:'')
+  +`</div><div><h4>Tabell</h4>${tabell(navn)}<p><a href="https://data2.bowling.no/liga/sesong/2026/${id}">Full tabell og resultater</a></p></div></div></div>`}).join('');
+const lag=Object.entries(TABELLER.tabeller).flatMap(([n,t])=>t.filter(r=>/^Solør/.test(r.lag)).map(r=>({n,...r})));
+document.getElementById('status').innerHTML=lag.map(r=>`<div class="card brikke"><span class="when">${e(r.n)}</span><b>${e(r.pl)}. plass</b>${e(r.lag)} · ${e(r.kampp)} kamppoeng</div>`).join('');
+const spilte=KAMPER.kamper.filter(k=>k.pinner).sort((a,b)=>tid(b).localeCompare(tid(a)));
+const antall={};
+document.getElementById('siste').innerHTML=spilte.filter(k=>(antall[k.liga]=(antall[k.liga]||0)+1)<=3).map(k=>`<div class="card"><span class="when">${e(k.liga)}</span><ul>${rad(k)}</ul></div>`).join('')||'<p>Ingen resultater ennå.</p>';
+const fakta=[], tusen=n=>n.toLocaleString('nb-NO');
+const lagsum=spilte.flatMap(k=>{const p=k.pinner.split('–').map(Number);return [[k.hjemme,k.borte,p[0],k.liga],[k.borte,k.hjemme,p[1],k.liga]]}).filter(x=>/^Solør/.test(x[0])).sort((a,b)=>b[2]-a[2])[0];
+if(lagsum)fakta.push([tusen(lagsum[2]),'pinner er høyeste lagresultat vi har hentet, '+lagsum[0]+' mot '+lagsum[1]]);
+const medPoeng=spilte.filter(k=>k.poeng).map(k=>{const p=k.poeng.split('–').map(x=>parseFloat(x.replace(',','.')));return /^Solør/.test(k.hjemme)?p[0]-p[1]:p[1]-p[0]});
+if(medPoeng.length)fakta.push([medPoeng.filter(d=>d>0).length+' av '+medPoeng.length,'registrerte kamper med poeng har Solør vunnet']);
+document.getElementById('visste').innerHTML=fakta.map(([t,x])=>`<div class="card brikke"><b>${e(t)}</b>${e(x)}</div>`).join('');
+document.getElementById('pameldte').innerHTML=`<strong>${e(PAMELDTE.spillere)} spillere fra Solør</strong> er påmeldt, med ${e(PAMELDTE.starter)} starter (per ${e(lang(PAMELDTE.oppdatert))}).`;
+document.getElementById('oppdatert').textContent='Hentet fra data.bowling.no '+lang(KAMPER.oppdatert);
+})();
+const KLUBB={
+ "adresse": "Industrivegen 13, 2270 Flisa",
+ "epost": "solorbowlingklubb@gmail.com",
+ "kontakt_navn": "Gjermund Mathiesen",
+ "kontakt_tlf": "986 36 801",
+ "styret": "Jonas Dammen, fungerende leder\nElin Mathiesen, kasserer\nKenneth Lager Bøhler-Hansen, sekretær\nGjermund Mathiesen\nGeir Beck",
+ "sesong": "2026/2027",
+ "kontingent": "Senior uten lisens: 1 800 kr\nSenior uten lisens, halvt år: 900 kr\nJunior 12–18 år med lisens: 1 400 kr\nU13 med lisens: 800 kr\nU11 med lisens: 800 kr\nPara: 800 kr\nMedlem uten lisens: 600 kr",
+ "treningspriser": "Junior under 18 år: 30 kr\nVoksen: 40 kr\nMaks 6 serier, under 26 år: 130 kr\nMaks 6 serier: 160 kr\nSBN Elite-spillere: Gratis",
+ "manedskort_pris": "",
+ "ungdom_nar": "Tirsdag og torsdag 17–18",
+ "ungdom_hvor": "Bowlinghallen Solør",
+ "ungdom_pris": "450 kr per halvår",
+ "spond": "https://group.spond.com/RIOUD",
+ "styret_kilde": "manuell"
+};
+const KLUBBDATA={
+ "oppdatert": "2026-12-05",
+ "stiftet": "2004-03-23",
+ "medlemmer": 59,
+ "gyldige": 43,
+ "verv": [
+  {
+   "navn": "Jonas Dammen",
+   "enhet": "Styret",
+   "rolle": "Nestleder"
+  },
+  {
+   "navn": "Kenneth Lager Bøhler-Hansen",
+   "enhet": "Styret",
+   "rolle": "Sekretær"
+  },
+  {
+   "navn": "Geir Beck",
+   "enhet": "Styret",
+   "rolle": "Medlem"
+  },
+  {
+   "navn": "Gjermund Mathiesen",
+   "enhet": "Styret",
+   "rolle": "Medlem"
+  },
+  {
+   "navn": "Elin Mathiesen",
+   "enhet": "Styret",
+   "rolle": "Kasserer"
+  },
+  {
+   "navn": "Geir Beck",
+   "enhet": "5'er Cup Ansvarlig",
+   "rolle": "Medlem"
+  },
+  {
+   "navn": "Jonas Dammen",
+   "enhet": "5'er Cup Ansvarlig",
+   "rolle": "Medlem"
+  },
+  {
+   "navn": "Erling Skjerpen",
+   "enhet": "Kontrollutvalg",
+   "rolle": "Leder"
+  },
+  {
+   "navn": "Jan Olav Gjedtjernet",
+   "enhet": "Kontrollutvalg",
+   "rolle": "Medlem"
+  },
+  {
+   "navn": "Elin Mathiesen",
+   "enhet": "SportBowlingNorge Akademi",
+   "rolle": "Turneringsleder"
+  },
+  {
+   "navn": "Gjermund Mathiesen",
+   "enhet": "SportBowlingNorge Akademi",
+   "rolle": "Turneringsleder"
+  },
+  {
+   "navn": "Mariann Groven",
+   "enhet": "SportBowlingNorge Akademi",
+   "rolle": "Turneringsleder"
+  },
+  {
+   "navn": "Alexander Beck",
+   "enhet": "UK",
+   "rolle": "Medlem"
+  },
+  {
+   "navn": "Bjørnar Sandberg",
+   "enhet": "UK",
+   "rolle": "Medlem"
+  },
+  {
+   "navn": "Anita Meiningen",
+   "enhet": "Valgkomité",
+   "rolle": "Medlem"
+  },
+  {
+   "navn": "Marit Slaggerud",
+   "enhet": "Valgkomité",
+   "rolle": "Leder"
+  }
+ ],
+ "turneringer": [
+  {
+   "id": "19147",
+   "navn": "Sesongstarten 2026 (MC nr. 2)",
+   "hall": "Bowlinghallen Solør",
+   "fra": "2026-07-31",
+   "til": "2026-08-23",
+   "kontakt": "Jonas Dammen",
+   "url": "https://data2.bowling.no/terminliste/turneringer/19147"
+  },
+  {
+   "id": "19149",
+   "navn": "Ungbowling Cup Solør 2026",
+   "hall": "Bowlinghallen Solør",
+   "fra": "2026-09-08",
+   "til": "2026-09-13",
+   "kontakt": "Jonas Dammen",
+   "url": "https://data2.bowling.no/terminliste/turneringer/19149"
+  },
+  {
+   "id": "19148",
+   "navn": "Solør Open 2026 (MC nr. 6)",
+   "hall": "Bowlinghallen Solør",
+   "fra": "2026-12-10",
+   "til": "2026-12-20",
+   "kontakt": "Jonas Dammen",
+   "url": "https://data2.bowling.no/terminliste/turneringer/19148"
+  }
+ ]
+};
+const TURNERINGER=[
+ {
+  "id": "start",
+  "vis": "ja",
+  "navn": "Solør Open 2026 by WB Bowling",
+  "fra": "2026-12-10",
+  "til": "2026-12-20",
+  "dato_tekst": "10.–20. desember 2026",
+  "sted": "Bowlinghallen Solør",
+  "tekst": "Puljer 10., 11., 12., 13., 15., 17., 18. og 19. desember. Desperado lørdag 19. og Early Bird-finaler søndag 20. desember.",
+  "priser": "Senior: 800 kr\nSenior Early Bird og re-entry: 650 kr\nJunior: 500 kr\nJunior Early Bird og re-entry: 400 kr",
+  "pamelding": "https://www.bowlingres.no/turneringer/2026/solropen2026mcnr6/deltagere",
+  "plakat": "https://www.solorbk.no/_files/ugd/88839a_f6d685c7be2a45db9558d7fa6a44e661.pdf",
+  "kontakt": "Jonas Dammen",
+  "tlf": "958 66 993"
+ }
+];
+const PAMELDING="https://www.bowlingres.no/turneringer/2026/solropen2026mcnr6/deltagere";
+const KLUBB_URL="";
+// Opplysninger styret kan endre: siden har dem innebygd, og henter de siste fra Google.
+const TABELLER_I_INFO=['kontingent','treningspriser'];
+const iDag=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Oslo'});
+const prisrader=v=>v.split('\n').filter(Boolean).map(x=>{const i=x.lastIndexOf(':');return `<tr><th scope="row">${e(x.slice(0,i).trim())}</th><td>${e(x.slice(i+1).trim())}</td></tr>`}).join('');
+function styrerader(k){
+ const auto=(KLUBBDATA.verv||[]).filter(v=>v.enhet==='Styret').map(v=>[v.rolle,v.navn]);
+ if(k.styret_kilde==='data2'&&auto.length)return auto;
+ return k.styret.split('\n').filter(Boolean).map(x=>{const[n,...r]=x.split(',');const rolle=r.join(',').trim()||'medlem';return [rolle[0].toUpperCase()+rolle.slice(1),n.trim()]});
+}
+// Egne turneringer går foran. Samme fra- og tildato som i terminlisten regnes som samme turnering.
+function turneringsliste(egne){
+ const auto=KLUBBDATA.turneringer||[], brukt=new Set();
+ const liste=egne.map(m=>{const a=auto.find(x=>x.fra===m.fra&&x.til===m.til);if(a)brukt.add(a.id);return {...m,url:a?a.url:''}})
+  .concat(auto.filter(a=>!brukt.has(a.id)).map(a=>({vis:'ja',navn:a.navn,fra:a.fra,til:a.til,sted:a.hall,kontakt:a.kontakt,url:a.url})));
+ return liste.filter(t=>t.vis!=='nei'&&t.til>=iDag()).sort((a,b)=>a.fra.localeCompare(b.fra));
+}
+const datoer=t=>{if(t.dato_tekst)return t.dato_tekst;const d=x=>new Date(x+'T12:00').toLocaleDateString('nb-NO',{day:'numeric',month:'long',year:'numeric'});return t.fra===t.til?d(t.fra):d(t.fra)+' – '+d(t.til)};
+const https=u=>/^https:\/\//.test(u||'')?u:'';
+function visTurneringer(egne){
+ const l=turneringsliste(egne), boks=document.getElementById('turn-liste');
+ if(boks)boks.innerHTML=l.map(t=>`<div class="card"><h3>${e(t.navn)}</h3><p><strong>${e(datoer(t))}</strong> · ${e(t.sted)}</p>`
+  +(t.tekst?`<p>${t.tekst.split('\n').map(e).join('<br>')}</p>`:'')+(t.priser?`<table>${prisrader(t.priser)}</table>`:'')
+  +(https(t.pamelding)?`<p><a class="btn" href="${e(t.pamelding)}">Meld deg på</a></p>`:'')
+  +(https(t.plakat)?`<p><a href="${e(t.plakat)}">Plakat med alle detaljer</a></p>`:'')
+  +(t.kontakt?`<p>Kontakt: ${e(t.kontakt)}${t.tlf?`, tlf. <a href="${e(ring(t.tlf))}">${e(t.tlf)}</a>`:''}</p>`:'')
+  +(https(t.url)?`<p><a href="${e(t.url)}">Se i terminlisten</a></p>`:'')+'</div>').join('')||'<p>Ingen turneringer er lagt ut akkurat nå.</p>';
+ const kort=document.getElementById('kommende');if(!kort)return;
+ const t=l[0];kort.hidden=!t;if(!t)return;
+ document.getElementById('k-navn').textContent=t.navn;
+ document.getElementById('k-info').textContent=datoer(t)+' · '+t.sted;
+ const p=document.getElementById('k-pamelding'), adresse=https(t.pamelding)||https(t.url);p.hidden=!adresse;p.href=adresse;p.textContent=https(t.pamelding)?'Meld deg på':'Se i terminlisten';
+ document.getElementById('k-alle').textContent=l.length>1?`Alle ${l.length} turneringer`:'Priser og puljer';
+ const antall=document.getElementById('pameldte');antall.hidden=antall.dataset.adresse!==t.pamelding;
+}
+const ring=t=>{const n=t.replace(/[^\d+]/g,'');return 'tel:'+(n.length===8?'+47':'')+n};
+const trygtBilde=u=>/^(https:\/\/|data:image\/(jpeg|png);base64,)/.test(u);
+function visKlubb(k){
+ document.querySelectorAll('[data-klubb]').forEach(el=>{const n=el.dataset.klubb,v=k[n]??'';
+  if(n==='styret')el.innerHTML=styrerader(k).map(([r,navn])=>`<tr><th scope="row">${e(r)}</th><td>${e(navn)}</td></tr>`).join('');
+  else if(n==='epost'){el.href='mailto:'+v;el.textContent=v}
+  else if(n.endsWith('_tlf')){el.href=ring(v);el.textContent=v}
+  else if(TABELLER_I_INFO.includes(n))el.innerHTML=prisrader(v);
+  else el.innerHTML=v.split('\n').map(e).join('<br>')});
+ document.querySelectorAll('[data-lenke]').forEach(el=>{const n=el.dataset.lenke;
+  el.href=n==='kart'?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(k.adresse):(k[n]||'');el.hidden=n!=='kart'&&!k[n]});
+}
+function visSponsorer(s){
+ const vis=(id,h)=>{const el=document.getElementById(id);if(el)el.innerHTML=s.filter(x=>x.hoved===h&&trygtBilde(x.bilde)).map(x=>{
+  const bilde=`<img src="${e(x.bilde)}" alt="${e(x.navn)}" loading="lazy">`;return x.nettside.startsWith('https://')?`<a href="${e(x.nettside)}">${bilde}</a>`:bilde}).join('')};
+ vis('sp-hoved','ja');vis('sp-andre','nei');
+}
+visKlubb(KLUBB);
+visTurneringer(TURNERINGER);   // turneringer som er over skjules, også uten kontakt med Google
+if(KLUBB_URL){
+ const hent=(u,vis)=>fetch(u).then(r=>r.json()).then(s=>{if(s.ok)vis(s)}).catch(()=>{});
+ hent(KLUBB_URL,s=>{if(s.klubb)visKlubb(s.klubb);if(s.turneringer)visTurneringer(s.turneringer)});
+ if(document.getElementById('sp-andre'))hent(KLUBB_URL+'?del=sponsorer',s=>{if(s.sponsorer)visSponsorer(s.sponsorer)});   // logoene hentes bare der de vises
+}
+
+const STI={"index": ["Forside", ""], "nyheter": ["Nyheter", "index"], "turneringer": ["Turneringer", "index"], "bli-med": ["Bli med", "index"], "ny-i-klubben": ["Ny i klubben", "bli-med"], "ungdom": ["Ungdom", "bli-med"], "medlemskap": ["Medlemskap og priser", "bli-med"], "klubben": ["Om klubben", "index"], "sponsorer": ["Sponsorer", "klubben"], "kontakt": ["Kontakt", "klubben"], "trygghet": ["Trygghet og personvern", "klubben"], "medlem": ["Medlem", "index"], "admin": ["Admin", "index"], "index/kamper": ["Kamper og tabeller", "index"], "medlem/laguttak": ["Laguttak", "medlem"], "medlem/lagleder": ["Lagleder og egenandeler", "medlem"], "medlem/kalender": ["Kalender", "medlem"], "medlem/forfall": ["Meld forfall", "medlem"], "medlem/snitt": ["Snittliste", "medlem"], "medlem/ranking": ["Ranking", "medlem"], "medlem/manedskort": ["Månedskort", "medlem"], "medlem/skjema": ["Skjema", "medlem"], "medlem/dokumenter": ["Dokumenter", "medlem"], "admin/melding": ["Melding fra styret", "admin"], "admin/manedskort": ["Månedskort", "admin"], "admin/lisens": ["Lisens", "admin"], "admin/klubbinfo": ["Klubbinfo og styre", "admin"], "admin/priser": ["Kontingent og priser", "admin"], "admin/ungdom": ["Ungdom", "admin"], "admin/turneringer": ["Turneringer", "admin"], "admin/sponsorer": ["Sponsorer", "admin"], "admin/dokumenter": ["Dokumenter", "admin"], "medlem/skjema/kjoring_liga": ["Kjøregodtgjørelse, ligaspill", "medlem/skjema"], "medlem/skjema/kjoring_annet": ["Kjøregodtgjørelse, annet", "medlem/skjema"], "medlem/skjema/femmercup": ["5'er Cup, rapportering", "medlem/skjema"], "medlem/skjema/egenandel": ["Egenandel, ligaspill", "medlem/skjema"]};
+const FIL="index";
+const FORHÅNDSVISNING=false;
+// Meny, stien øverst på undersidene og visning av underpunkter. STI, FIL og FORHÅNDSVISNING settes av bygg.py.
+(()=>{
+const meny=document.querySelector('.meny'), sti=document.querySelector('.sti');
+const lenke=k=>{const [side,...u]=k.split('/'), under=u.join('/');
+  return FORHÅNDSVISNING?'#'+k:side+'.html'+(under?'#'+under:'')};
+const nåværende=()=>{const h=location.hash.slice(1);
+  if(!FORHÅNDSVISNING)return [FIL,h];
+  const [side,...u]=(h||'index').split('/');return [side,u.join('/')]};
+function vis(){
+  let [side,under]=nåværende();
+  const rot=FORHÅNDSVISNING?document.querySelector(`[data-side="${side}"]`):document.querySelector('main');
+  if(FORHÅNDSVISNING){
+    document.querySelectorAll('[data-side]').forEach(d=>d.hidden=d!==rot);
+    document.querySelector('.hero').hidden=side!=='index';
+  }
+  // underpunktene på medlemsside og adminside: bare ett vises om gangen
+  const deler=rot?[...rot.querySelectorAll('[data-vis]')].filter(d=>!d.closest('[hidden]:not([data-vis]):not([data-side]):not([id$="-innhold"]):not([id$="-verktoy"])')):[];
+  if(deler.length){
+    if(!deler.some(d=>d.dataset.vis===under))under='';
+    deler.forEach(d=>d.hidden=d.dataset.vis!==under);
+  }
+  let k=under?side+'/'+under:side;
+  while(k&&!STI[k])k=k.includes('/')?k.slice(0,k.lastIndexOf('/')):'';
+  const vei=[];for(let x=k;x&&STI[x];x=STI[x][1])vei.unshift(x);
+  sti.hidden=vei.length<2;
+  sti.innerHTML='<ol>'+vei.map((x,i)=>i===vei.length-1?`<li aria-current="page">${STI[x][0]}</li>`:`<li><a href="${lenke(x)}">${STI[x][0]}</a></li>`).join('')+'</ol>';
+  const overskrift=rot&&rot.querySelector('.portal>h2');
+  if(overskrift){const inne=rot.querySelector('[id$="-innhold"]:not([hidden])');overskrift.textContent=inne&&under&&STI[k]?STI[k][0]:STI[side][0]==='Medlem'?'Medlemsside':STI[side][0]}
+  // marker nærmeste punkt i menyen og åpne gruppen det ligger i
+  const lenker=[...meny.querySelectorAll('a')];
+  lenker.forEach(a=>a.removeAttribute('aria-current'));
+  const hele=under?side+'/'+under:side;
+  let treff=null;
+  for(let x=hele;x&&!treff;x=x.includes('/')?x.slice(0,x.lastIndexOf('/')):'')treff=lenker.find(a=>a.getAttribute('href')===lenke(x));
+  if(treff)treff.setAttribute('aria-current','page');
+  meny.querySelectorAll('.gruppe').forEach(g=>g.open=!!treff&&g.contains(treff));
+  const mål=under&&!deler.length&&rot&&rot.querySelector('#'+CSS.escape(under));
+  if(mål)mål.scrollIntoView();else scrollTo(0,0);
+}
+addEventListener('hashchange',vis);vis();
+document.addEventListener('click',ev=>{if(!meny.contains(ev.target)||ev.target.closest('a'))meny.open=false});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&meny.open){meny.open=false;meny.querySelector('summary').focus()}});
+})();
+</script></body></html>

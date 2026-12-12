@@ -1,0 +1,257 @@
+{
+ "oppdatert": "2026-12-12",
+ "rapporter": [
+  {
+   "tittel": "Singel",
+   "url": "https://www.bowlingres.no/turneringer/2026/solropen2026mcnr6/report/segment/17821/standard",
+   "tabeller": [
+    {
+     "overskrift": "Kvinner",
+     "hode": [
+      "#",
+      "Kl",
+      "Navn",
+      "Klubb",
+      "Total"
+     ],
+     "rader": [
+      [
+       "1",
+       "D",
+       "Elin Mathiesen",
+       "Solør BK",
+       "1192"
+      ],
+      [
+       "2",
+       "C",
+       "Gerd Brandett",
+       "Solør BK",
+       "1112"
+      ],
+      [
+       "3",
+       "B",
+       "Grethe Barbro Bergersen",
+       "Glåmdal BK",
+       "1053"
+      ]
+     ]
+    },
+    {
+     "overskrift": "Menn",
+     "hode": [
+      "#",
+      "Kl",
+      "Navn",
+      "Klubb",
+      "Total"
+     ],
+     "rader": [
+      [
+       "1",
+       "A",
+       "Jonas Dammen",
+       "Solør BK",
+       "1512"
+      ],
+      [
+       "2",
+       "A",
+       "John Fossum",
+       "Briskebyen BK",
+       "1295"
+      ],
+      [
+       "3",
+       "A",
+       "Gjermund Mathiesen",
+       "Solør BK",
+       "1206"
+      ],
+      [
+       "4",
+       "B",
+       "Geir Beck",
+       "Solør BK",
+       "1182"
+      ],
+      [
+       "5",
+       "C",
+       "Herman Pabsdorff Hov",
+       "Briskebyen BK",
+       "1177"
+      ],
+      [
+       "6",
+       "A",
+       "Espen Bangshaug",
+       "Briskebyen BK",
+       "1169"
+      ],
+      [
+       "7",
+       "B",
+       "Mathias Berntsen Vermund",
+       "Solør BK",
+       "1163"
+      ],
+      [
+       "8",
+       "C",
+       "Evald Slaggerud Sandberg",
+       "Solør BK",
+       "1157"
+      ],
+      [
+       "9",
+       "B",
+       "Geir Ronnie Dammen",
+       "Solør BK",
+       "1089"
+      ],
+      [
+       "10",
+       "C",
+       "Finn Erik Svartholt",
+       "Solør BK",
+       "1074"
+      ],
+      [
+       "11",
+       "C",
+       "Håvard Brandett",
+       "Solør BK",
+       "1052"
+      ],
+      [
+       "12",
+       "C",
+       "Erling Skjerpen",
+       "Solør BK",
+       "1007"
+      ],
+      [
+       "13",
+       "C",
+       "Jens Skjerpen",
+       "Solør BK",
+       "997"
+      ],
+      [
+       "14",
+       "B",
+       "Inge Hamnes",
+       "Elverum BK",
+       "983"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "tittel": "Double",
+   "url": "https://www.bowlingres.no/turneringer/2026/solropen2026mcnr6/report/segment/17821/double",
+   "tabeller": [
+    {
+     "overskrift": "MM",
+     "hode": [
+      "#",
+      "Kl",
+      "Navn",
+      "Klubb",
+      "Sum",
+      "Snitt",
+      "Hcp",
+      "Total"
+     ],
+     "rader": [
+      [
+       "1",
+       "AB",
+       "Geir Ronnie Dammen & Jonas Dammen",
+       "Solør BK",
+       "2571",
+       "214,25",
+       "5",
+       "2601"
+      ],
+      [
+       "2",
+       "AA",
+       "John Fossum & Espen Bangshaug",
+       "Briskebyen BK",
+       "2464",
+       "205,33",
+       "0",
+       "2464"
+      ]
+     ]
+    },
+    {
+     "overskrift": "JrM",
+     "hode": [
+      "#",
+      "Kl",
+      "Navn",
+      "Klubb",
+      "Sum",
+      "Snitt",
+      "Hcp",
+      "Total"
+     ],
+     "rader": [
+      [
+       "1",
+       "AB",
+       "Gjermund Mathiesen & Mathias Berntsen Vermund",
+       "Solør BK",
+       "2339",
+       "194,92",
+       "5",
+       "2369"
+      ],
+      [
+       "2",
+       "CC",
+       "Erling Skjerpen & Jens Skjerpen",
+       "Solør BK",
+       "1884",
+       "157,00",
+       "20",
+       "2004"
+      ]
+     ]
+    },
+    {
+     "overskrift": "FM",
+     "hode": [
+      "#",
+      "Kl",
+      "Navn",
+      "Klubb",
+      "Sum",
+      "Snitt",
+      "Hcp",
+      "Total"
+     ],
+     "rader": [
+      [
+       "1",
+       "CC",
+       "Håvard Brandett & Gerd Brandett",
+       "Solør BK",
+       "2044",
+       "170,33",
+       "20",
+       "2164"
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "klokka": "00:28",
+ "dato": "2026-12-12"
+}
