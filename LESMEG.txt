@@ -60,3 +60,8 @@ NYTT: STATISTIKK OG MERKER (bare for medlemmer)
 - Seriene lagres bare i Google-arket og vises etter innlogging på medlemssiden under Statistikk og Merker.
 - Last opp ny hent_kamper.py, bygg.py og .github/workflows/kamper.yml (installerer Pillow til resultatbildene).
 - Automatiske nyheter: etter hver ferdigspilt ligarunde lages en nyhet med resultatgrafikk. Runder før 7. desember 2026 hoppes over.
+
+HISTORIKK FRA GAMLE SESONGER
+Funksjonen oppdaterHistorikk henter Solørs ligakamper fra 2025 og bakover til 2002 fra forbundets gamle resultatside.
+Den kjører hver time etter at oppsett er kjørt, og husker hvilke sesonger som er ferdige. Du kan også kjøre den for hånd.
+Tidligere spillere som dukker opp legges automatisk i arket Tidligere. Logg: Utførelser i Apps Script.

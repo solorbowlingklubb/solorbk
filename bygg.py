@@ -21,7 +21,6 @@ MENY = [("index","Forside"),("nyheter","Nyheter"),("index/kamper","Kamper og tab
         ("Bli med",[("bli-med","Oversikt"),("ny-i-klubben","Ny i klubben"),("ungdom","Ungdom"),("medlemskap","Medlemskap og priser")]),
         ("Klubben",[("klubben","Om klubben"),("sponsorer","Sponsorer"),("kontakt","Kontakt"),("trygghet","Trygghet og personvern")]),
         ("Medlem",[("medlem","Oversikt")]+[("medlem/"+i,t) for i,t,_ in MEDLEMSDELER]),
-        ("https://supporter.no/solorbowlingklubb","Nettbutikk"),
         ("Admin",[("admin","Oversikt")]+[("admin/"+i,t) for i,t,_ in STYREDELER])]
 FORELDER = {"nyheter":"index","turneringer":"index","bli-med":"index","ny-i-klubben":"bli-med","ungdom":"bli-med","medlemskap":"bli-med",
             "klubben":"index","sponsorer":"klubben","kontakt":"klubben","trygghet":"klubben","medlem":"index","admin":"index"}
@@ -317,7 +316,7 @@ const antall={};
 document.getElementById('siste').innerHTML=spilte.filter(k=>(antall[k.liga]=(antall[k.liga]||0)+1)<=3).map(k=>`<div class="card"><span class="when">${e(k.liga)}</span><ul>${rad(k)}</ul></div>`).join('')||'<p>Ingen resultater ennå.</p>';
 const fakta=[], tusen=n=>n.toLocaleString('nb-NO');
 const lagsum=spilte.flatMap(k=>{const p=k.pinner.split('–').map(Number);return [[k.hjemme,k.borte,p[0],k.liga],[k.borte,k.hjemme,p[1],k.liga]]}).filter(x=>/^Solør/.test(x[0])).sort((a,b)=>b[2]-a[2])[0];
-if(lagsum)fakta.push([tusen(lagsum[2]),'pinner er høyeste lagresultat vi har hentet, '+lagsum[0]+' mot '+lagsum[1]]);
+if(lagsum)fakta.push([tusen(lagsum[2]),'pinner er høyeste lagresultat Solør har spilt denne sesongen, i kampen mot '+lagsum[1]+' ('+lagsum[3]+')']);
 const medPoeng=spilte.filter(k=>k.poeng).map(k=>{const p=k.poeng.split('–').map(x=>parseFloat(x.replace(',','.')));return /^Solør/.test(k.hjemme)?p[0]-p[1]:p[1]-p[0]});
 if(medPoeng.length)fakta.push([medPoeng.filter(d=>d>0).length+' av '+medPoeng.length,'registrerte kamper med poeng har Solør vunnet']);
 document.getElementById('visste').innerHTML=fakta.map(([t,x])=>`<div class="card brikke"><b>${e(t)}</b>${e(x)}</div>`).join('');
@@ -408,10 +407,18 @@ def portal_js(url):
 VIPPSJS = ""
 
 def meny_html():
-    def lenke(k, t):
+    def lenke(k, t, kl=""):
         href = k if k.startswith("http") else adresse(k)
-        return f'<a href="{href}"{" class=\"admin\"" if k=="admin" else ""}>{t}</a>'
-    return "".join(f'<details class="gruppe"><summary>{a}</summary>{"".join(lenke(*x) for x in b)}</details>' if isinstance(b, list) else lenke(a, b) for a,b in MENY)
+        return f'<a href="{href}"{kl}>{t}</a>'
+    ut = []
+    for a, b in MENY:
+        if isinstance(b, list):
+            # gruppenavnet er selv en lenke til oversiktssiden; «Oversikt» under gruppen blir dermed overflødig
+            hoved = lenke(b[0][0], a, ' class="admin"' if a == "Admin" else "")
+            under = "".join(lenke(k, t) for k, t in b if t != "Oversikt")
+            ut.append(f'<div class="gruppe"><div class="gtopp">{hoved}<button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for {a}"></button></div><div class="under">{under}</div></div>')
+        else: ut.append(lenke(a, b))
+    return "".join(ut)
 
 def navjs(fil, forhånd=False):
     return f"const STI={json.dumps(stikart(),ensure_ascii=False)};\nconst FIL={json.dumps(fil)};\nconst FORHÅNDSVISNING={json.dumps(forhånd)};\n" + les("innhold/nav.js")
@@ -429,7 +436,7 @@ def side(navn, kropp, hero, script, klubb_url=None, forhånd=False):
     return fyll_klubbinfo(f'''<!doctype html><html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{dict(SIDER).get(navn,"Fant ikke siden")} | Solør Bowlingklubb</title>{hode(navn)}<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@600;800&family=Merriweather:wght@400;700&display=swap">
 <style>{les("innhold/stil.css")}</style></head><body>
-<header><div class="wrap"><nav aria-label="Hovedmeny"><a class="brand" href="index.html"><img src="bilder/logo.png" alt="Solør Bowlingklubb"></a><details class="meny"><summary>Meny</summary><div>{meny_html()}</div></details></nav>{hero}</div><div class="stripe"></div></header>
+<header><div class="wrap"><nav aria-label="Hovedmeny"><a class="brand" href="index.html"><img src="bilder/logo.png" alt="Solør Bowlingklubb"></a><div class="meny"><button type="button" class="menyknapp" aria-expanded="false" aria-controls="menyliste">Meny</button><div class="menyliste" id="menyliste">{meny_html()}</div></div></nav>{hero}</div><div class="stripe"></div></header>
 <main class="wrap"><nav class="sti" aria-label="Du er her" hidden></nav>{kropp}</main>{les("innhold/bunn.html")}
 <script>{VIPPSJS}{FELLES}{script}\n{klubbjs}\n{les('innhold/galleri.js')}\n{navjs(navn, forhånd)}</script></body></html>''')
 

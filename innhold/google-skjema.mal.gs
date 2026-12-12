@@ -57,6 +57,7 @@ function oppsett() {
   utløser('oppdaterRanking', 6);
   utløser('oppdaterSerier', 7);
   timeutløser('oppdaterRegistreringer', 1);
+  timeutløser('oppdaterHistorikk', 1);
   utløser('oppdaterTurneringer', 7);
   utløser('sendVarsler', 9);
   oppdaterSnitt();
@@ -65,6 +66,7 @@ function oppsett() {
   try { oppdaterSerier(); } catch (feil) { console.log('Serier: ' + feil); }
   try { oppdaterTurneringer(); } catch (feil) { console.log('Turneringer: ' + feil); }
   try { oppdaterRegistreringer(); } catch (feil) { console.log('Registreringer: ' + feil); }
+  try { oppdaterHistorikk(); } catch (feil) { console.log('Historikk: ' + feil); }
 }
 function timeutløser(funksjon, timer) {   // kjører hver time til alle sesonger er hentet
   if (ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === funksjon)) return;
@@ -159,11 +161,101 @@ function oppdaterSerier() {
   });
   return hentet;
 }
+// ---------- Historikk: ligakamper fra tidligere sesonger (forbundets gamle resultatside) ----------
+const HIST_URL = 'https://data.bowling.no/ligaspill/resultater/';   // ?Id=<liga>&sesong=<startår>&runde=0 viser alle runder, VisKampRes.php?kamp=<id> er kampsiden
+const MAANEDER = { januar: 1, februar: 2, mars: 3, april: 4, mai: 5, juni: 6, juli: 7, august: 8, september: 9, oktober: 10, november: 11, desember: 12 };
+function tolkLigavalg(html) {   // [{id, navn}] fra nedtrekkslisten «Vis tabell for»
+  const blokk = (html.match(/<select name="Id"[\s\S]*?<\/select>/) || [''])[0];
+  return (blokk.match(/<option value="\d+"[^>]*>[^<]*<\/option>/g) || []).map(o => {
+    const m = o.match(/value="(\d+)"[^>]*>([^<]*)</); return { id: m[1], navn: m[2].trim() };
+  });
+}
+function tolkSesongkamper(html) {   // alle kamper på «Alle»-siden: [{kamp, runde, dato, hjemme, borte, pinH, pinB, pH, pB}]
+  html = html.replace(/<!--[\s\S]*?-->/g, '');
+  const ut = [];
+  let runde = '', dato = '';
+  const biter = html.match(/<h3>[\s\S]*?<\/h3>|<b>[^<]*\d{4}[^<]*<\/b>|<tr>[\s\S]*?<\/tr>/g) || [];
+  biter.forEach(b => {
+    if (/^<h3>/.test(b)) { const r = b.match(/runde\s+(\d+)/i); runde = r ? r[1] : ''; return; }
+    if (/^<b>/.test(b)) {
+      const d = b.match(/(\d{1,2})\.\s*([A-Za-zæøåÆØÅ]+)\s+(\d{4})/);
+      if (d && MAANEDER[d[2].toLowerCase()]) dato = d[3] + '-' + ('0' + MAANEDER[d[2].toLowerCase()]).slice(-2) + '-' + ('0' + d[1]).slice(-2);
+      return;
+    }
+    const k = b.match(/VisKampRes\.php\?kamp=(\d+)/);
+    if (!k) return;
+    const c = (b.match(/<td[^>]*>[\s\S]*?<\/td>/g) || []).map(x => x.replace(/<[^>]+>/g, '').replace(/&nbsp;| /g, ' ').replace(/\s+/g, ' ').trim());
+    // hjemmelag, '-', bortelag, pinner, '-', pinner, poeng, '-', poeng
+    if (c.length < 9) return;
+    const tall = x => Number(String(x).replace(',', '.'));
+    ut.push({ kamp: k[1], runde: runde, dato: dato, hjemme: c[0], borte: c[2], pinH: tall(c[3]), pinB: tall(c[5]), pH: tall(c[6]), pB: tall(c[8]) });
+  });
+  return ut;
+}
+function tolkLigatabellNavn(html) {   // «3.Divisjon Herrer Avdeling B 2004-2005» -> «3.Divisjon Herrer Avdeling B»
+  const h = (html.match(/<h2>([^<]*)<\/h2>/) || [])[1] || '';
+  return h.replace(/\s*\d{4}-\d{4}\s*$/, '').trim();
+}
+// Går gjennom sesongene fra nyeste til eldste (2025 ned til 2002), noen minutter per kjøring. Kjøres hver time til alt er hentet.
+function oppdaterHistorikk() {
+  const start = Date.now(), egenskaper = PropertiesService.getScriptProperties();
+  const a = ark('Serier');
+  const har = {};
+  rader('Serier').forEach(r => har[String(r[0])] = true);
+  const kjente = {};
+  rader('Snitt').forEach(r => kjente[String(r[0])] = true);
+  rader('Medlemmer').forEach(r => { if (r[2]) kjente[String(r[2])] = true; });
+  const tidligere = ark('Tidligere');
+  rader('Tidligere').forEach(r => kjente[String(r[0])] = true);
+  const ferdig = JSON.parse(egenskaper.getProperty('HIST_FERDIG') || '[]');
+  const hent = urler => UrlFetchApp.fetchAll(urler.map(u => ({ url: u, muteHttpExceptions: true })))
+    .map(r => r.getResponseCode() === 200 ? r.getContentText() : '');
+  for (let aar = SESONG - 1; aar >= FRA_AAR; aar--) {
+    if (ferdig.indexOf(aar) >= 0) continue;
+    if (Date.now() - start > 4 * 60 * 1000) break;
+    const side = hent([HIST_URL + '?sesong=' + aar])[0];
+    const ligaer = tolkLigavalg(side);
+    const alle = [];
+    for (let i = 0; i < ligaer.length; i += 20) {
+      const del = ligaer.slice(i, i + 20), sider = hent(del.map(l => HIST_URL + '?Id=' + l.id + '&sesong=' + aar + '&runde=0'));
+      sider.forEach((h, j) => tolkSesongkamper(h).forEach(k => {
+        if (/^Solør/i.test(k.hjemme) || /^Solør/i.test(k.borte)) alle.push(Object.assign({ liga: tolkLigatabellNavn(h) || del[j].navn }, k));
+      }));
+    }
+    const nye = alle.filter(k => !har['g' + k.kamp] && (k.pH + k.pB > 0));
+    for (let i = 0; i < nye.length; i += 20) {
+      const del = nye.slice(i, i + 20), sider = hent(del.map(k => HIST_URL + 'VisKampRes.php?kamp=' + k.kamp));
+      del.forEach((k, j) => {
+        try {
+          const kamp = tolkKamp(sider[j]);
+          const hjemme = /^Solør/i.test(k.hjemme), sol = hjemme ? kamp.hjemme : kamp.borte, mot = hjemme ? kamp.borte : kamp.hjemme;
+          if (!sol.length) return;
+          const mine = hjemme ? k.pH : k.pB, deres = hjemme ? k.pB : k.pH, motbeste = mot.reduce((m, x) => Math.max(m, x.sum), 0);
+          sol.forEach(x => {
+            a.appendRow(['g' + k.kamp, "'" + (kamp.dato || k.dato), "'" + (kamp.tid || ''), k.liga, k.runde, hjemme ? k.borte : k.hjemme,
+              mine > deres ? 'S' : mine < deres ? 'T' : 'U', motbeste, x.id, ren(x.navn, 80), "'" + x.spill.join(','), x.sum, hjemme ? 'h' : 'b']);
+            if (x.id && !kjente[x.id]) { kjente[x.id] = true; tidligere.appendRow([x.id, ren(x.navn, 80)]); }
+          });
+        } catch (feil) { console.log('Gammel kamp ' + k.kamp + ': ' + feil); }
+      });
+    }
+    ferdig.push(aar);
+    egenskaper.setProperty('HIST_FERDIG', JSON.stringify(ferdig));
+    console.log('Historikk ' + aar + ': ' + ligaer.length + ' ligaer, ' + alle.length + ' Solør-kamper, ' + nye.length + ' nye');
+  }
+  if (ferdig.length >= SESONG - FRA_AAR) console.log('Historikk ferdig for alle sesonger.');
+}
 function tolkKamp(html) {   // to spillertabeller: hjemmelaget først. En rad er [id] navn serie1 .. serieN sum, der summen stemmer
   html = html.replace(/<!--[\s\S]*?-->/g, '').replace(/<script[\s\S]*?<\/script>/g, '');
   const ut = { hjemme: [], borte: [], dato: '', tid: '' };
   const t = html.match(/Tidspunkt[\s\S]{0,200}?(\d{4}-\d\d-\d\d)[\s\S]{0,30}?(\d\d:\d\d)/);
   if (t) { ut.dato = t[1]; ut.tid = t[2]; }
+  if (!ut.dato) {   // gammel kampside: «Kampen ble spilt 6. 12 2026 kl.11:00»
+    const g = html.match(/Kampen ble spilt[\s\S]{0,40}?(\d{1,2})\.\s*(\d{1,2})\s+(\d{4})(?:\s*kl\.?\s*(\d\d:\d\d))?/);
+    if (g) { ut.dato = g[3] + '-' + ('0' + g[2]).slice(-2) + '-' + ('0' + g[1]).slice(-2); ut.tid = g[4] || ''; }
+  }
+  const lagnavn = (html.match(/<h3>[^<]*?:\s*\d+<\/h3>/g) || []).map(x => x.replace(/<[^>]+>/g, '').replace(/:\s*\d+$/, '').trim());
+  ut.hjemmenavn = lagnavn[0] || ''; ut.bortenavn = lagnavn[1] || '';
   const lag = [];
   (html.match(/<table[\s\S]*?<\/table>/g) || []).forEach(tabell => {
     const spillere = [];
@@ -179,7 +271,9 @@ function tolkKamp(html) {   // to spillertabeller: hjemmelaget først. En rad er
         const navn = c[n - 2 - k];
         if (!navn || /^\d+$/.test(navn) || /^tot/i.test(navn)) continue;
         const id = n - 3 - k >= 0 && /^\d{3,7}$/.test(c[n - 3 - k]) ? c[n - 3 - k] : '';
-        spillere.push({ id: id, navn: navn, spill: nums, sum: Number(c[n - 1]) });
+        const spilt = nums.filter(x => x > 0);   // 0 = spilte ikke den serien
+        if (!spilt.length) break;
+        spillere.push({ id: id, navn: navn, spill: spilt, sum: Number(c[n - 1]) });
         break;
       }
     });

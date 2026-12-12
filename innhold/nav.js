@@ -33,7 +33,7 @@ function vis(){
   let treff=null;
   for(let x=hele;x&&!treff;x=x.includes('/')?x.slice(0,x.lastIndexOf('/')):'')treff=lenker.find(a=>a.getAttribute('href')===lenke(x));
   if(treff)treff.setAttribute('aria-current','page');
-  meny.querySelectorAll('.gruppe').forEach(g=>g.open=!!treff&&g.contains(treff));
+  meny.querySelectorAll('.gruppe').forEach(g=>{const åpen=!!treff&&g.contains(treff);g.classList.toggle('open',åpen);g.querySelector('.pil').setAttribute('aria-expanded',åpen)});
   const mål=under&&!deler.length&&rot&&rot.querySelector('#'+CSS.escape(under));
   if(mål)mål.scrollIntoView();else scrollTo(0,0);
 }
@@ -48,6 +48,10 @@ document.addEventListener('click',ev=>{
   if(u.hash){if(u.hash===location.hash)vis();else location.hash=u.hash}
   else{history.pushState(null,'',location.pathname+location.search);vis()}
 });
-document.addEventListener('click',ev=>{if(!meny.contains(ev.target)||ev.target.closest('a'))meny.open=false});
-document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&meny.open){meny.open=false;meny.querySelector('summary').focus()}});
+const knapp=meny.querySelector('.menyknapp');
+const lukk=()=>{meny.classList.remove('open');knapp.setAttribute('aria-expanded','false')};
+knapp.addEventListener('click',()=>{const å=meny.classList.toggle('open');knapp.setAttribute('aria-expanded',å)});
+meny.querySelectorAll('.pil').forEach(p=>p.addEventListener('click',()=>{const g=p.closest('.gruppe'),å=g.classList.toggle('open');p.setAttribute('aria-expanded',å)}));
+document.addEventListener('click',ev=>{if(!meny.contains(ev.target)||ev.target.closest('a'))lukk()});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&meny.classList.contains('open')){lukk();knapp.focus()}});
 })();
