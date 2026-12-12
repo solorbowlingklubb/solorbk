@@ -21,7 +21,8 @@ MENY = [("index","Forside"),("nyheter","Nyheter"),("index/kamper","Kamper og tab
         ("Bli med",[("bli-med","Oversikt"),("ny-i-klubben","Ny i klubben"),("ungdom","Ungdom"),("medlemskap","Medlemskap og priser")]),
         ("Klubben",[("klubben","Om klubben"),("sponsorer","Sponsorer"),("kontakt","Kontakt"),("trygghet","Trygghet og personvern")]),
         ("Medlem",[("medlem","Oversikt")]+[("medlem/"+i,t) for i,t,_ in MEDLEMSDELER]),
-        ("https://supporter.no/solorbowlingklubb","Nettbutikk"),("admin","Admin")]
+        ("https://supporter.no/solorbowlingklubb","Nettbutikk"),
+        ("Admin",[("admin","Oversikt")]+[("admin/"+i,t) for i,t,_ in STYREDELER])]
 FORELDER = {"nyheter":"index","turneringer":"index","bli-med":"index","ny-i-klubben":"bli-med","ungdom":"bli-med","medlemskap":"bli-med",
             "klubben":"index","sponsorer":"klubben","kontakt":"klubben","trygghet":"klubben","medlem":"index","admin":"index"}
 MND = "januar februar mars april mai juni juli august september oktober november desember".split()

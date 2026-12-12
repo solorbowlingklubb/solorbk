@@ -86,15 +86,19 @@ function tegn(){
 }
 // Medlemskoden huskes i denne fanen, så man slipper å logge inn på nytt etter en tur innom andre sider.
 const husk=k=>{try{k===null?sessionStorage.removeItem('medlemskode'):sessionStorage.setItem('medlemskode',k)}catch{}};
-async function loggInn(kode){
-  const f=$('medlem-inn'),ut=f.querySelector('.status');ut.textContent='Logger inn ...';
+async function loggInn(kode,stille){
+  const f=$('medlem-inn'),ut=f.querySelector('.status');if(!stille)ut.textContent='Logger inn ...';
   try{m=await api({handling:'medlem_hent',kode});medlemskode=kode;husk(kode);f.reset();ut.textContent='';f.hidden=true;f.closest('.portal').querySelectorAll(':scope>p').forEach(p=>p.hidden=true);$('medlem-innhold').hidden=false;tegn()}
-  catch(feil){ut.textContent=feil.message;if(/kode/i.test(feil.message))husk(null)}
+  catch(feil){if(stille){f.hidden=false;f.closest('.portal').querySelectorAll(':scope>p').forEach(p=>p.hidden=false);$('medlem-innhold').hidden=true;dispatchEvent(new Event('hashchange'))}
+    ut.textContent=feil.message;if(/kode/i.test(feil.message))husk(null)}
 }
 $('medlem-inn').addEventListener('submit',ev=>{ev.preventDefault();loggInn(ev.target.kode.value)});
 $('medlem-ut').addEventListener('click',()=>{husk(null);location.reload()});
 // bare på selve medlemssiden, ikke der den ligger skjult
-try{const k=sessionStorage.getItem('medlemskode');if(k&&SKJEMA_URL&&!$('medlem-inn').closest('div[hidden]:not([data-side])'))loggInn(k)}catch{}
+try{const k=sessionStorage.getItem('medlemskode');if(k&&SKJEMA_URL&&!$('medlem-inn').closest('div[hidden]:not([data-side])')){
+  // vis valgene med en gang. Dataene fylles inn når Google har svart, og feiler det, vises innloggingen igjen
+  const f=$('medlem-inn');f.hidden=true;f.closest('.portal').querySelectorAll(':scope>p').forEach(p=>p.hidden=true);$('medlem-innhold').hidden=false;dispatchEvent(new Event('hashchange'));
+  loggInn(k,true)}}catch{}
 $('forfall-runde').addEventListener('change',fristtekst);
 $('forfall-form').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,ut=f.querySelector('.status');
   const kan=ev.submitter&&ev.submitter.value==='ja'?'ja':'nei';ut.textContent='Sender ...';

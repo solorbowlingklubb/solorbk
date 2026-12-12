@@ -37,7 +37,17 @@ function vis(){
   const mål=under&&!deler.length&&rot&&rot.querySelector('#'+CSS.escape(under));
   if(mål)mål.scrollIntoView();else scrollTo(0,0);
 }
-addEventListener('hashchange',vis);vis();
+addEventListener('hashchange',vis);addEventListener('popstate',vis);vis();
+// Lenker til samme side bytter bare visning. Da blir man stående innlogget og slipper å laste siden på nytt.
+document.addEventListener('click',ev=>{
+  const a=ev.target.closest&&ev.target.closest('a[href]');
+  if(!a||FORHÅNDSVISNING||ev.defaultPrevented||ev.button||ev.metaKey||ev.ctrlKey||ev.shiftKey||a.target)return;
+  const u=new URL(a.href,location.href), fil=p=>p.split('/').pop()||'index.html';
+  if(u.origin!==location.origin||fil(u.pathname)!==fil(location.pathname))return;
+  ev.preventDefault();
+  if(u.hash){if(u.hash===location.hash)vis();else location.hash=u.hash}
+  else{history.pushState(null,'',location.pathname+location.search);vis()}
+});
 document.addEventListener('click',ev=>{if(!meny.contains(ev.target)||ev.target.closest('a'))meny.open=false});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&meny.open){meny.open=false;meny.querySelector('summary').focus()}});
 })();
