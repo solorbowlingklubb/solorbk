@@ -240,21 +240,88 @@ def hent_terminliste():
     lagre("site/terminliste.json", {"oppdatert": dt.date.today().isoformat(), "aktiviteter": sorted(funnet.values(), key=lambda a: (a["fra"], a["navn"]))})
     print(f"Terminliste: {len(funnet)} aktiviteter fra {len(maaneder)} måneder")
 
+AVDELING = {1672: 2, 1677: 2, 1684: 2, 1704: 18, 1689: 4, 1690: 4}   # midtre del av adressen på data2.bowling.no
+SIDE = "https://data2.bowling.no/liga/sesong/{sesong}/{avd}/{id}"
+
+def tall_i(t):
+    return re.sub(r"[^\d]", "", t or "")
+
+def tabeller_i(html):
+    """Alle <table> på siden som rader av celletekster, med lenker per rad."""
+    ut = []
+    p = Tabell(); p.feed(re.sub(r"<script.*?</script>", "", html, flags=re.S | re.I))
+    for rad in p.rader:
+        ut.append(([" ".join(c) for c in rad["celler"]], rad["lenker"]))
+    return ut
+
+def tolk_runder(html):
+    """ID-ene til rundene (nummerert i rekkefølge) fra sidens egen rundevelger."""
+    m = re.search(r'pages\\?":\[((?:\{\\?"id\\?":\d+\},?)+)\]', html)
+    return re.findall(r"\d+", m[1]) if m else []
+
+def tolk_runde(html, liga, sesong=SESONG):
+    """Solør-kampene på en rundeside: «Runde N (fra - til)» og rader med lag, pinner og poeng."""
+    ut, runde = [], None
+    for celler, lenker in tabeller_i(html):
+        if len(celler) == 1 and (m := re.match(r"Runde (\d+) \((\d{4}-\d\d-\d\d) - (\d{4}-\d\d-\d\d)\)", celler[0])):
+            runde = {"nr": int(m[1]), "fra": m[2], "til": m[3]}; continue
+        id_ = next((m[1] for h in lenker if (m := re.search(r"/kamp/(\d+)", h))), None)
+        if not id_ or len(celler) < 4: continue
+        hjemme, borte = celler[0], celler[2]
+        if not (LAG.match(hjemme) or LAG.match(borte)): continue
+        tekst = " ".join(celler)
+        k = {"id": id_, "liga": liga, "hjemme": hjemme, "borte": borte, "dato": None, "tid": None,
+             "pinner": None, "poeng": None, "strøket": "strøket" in tekst.lower()}
+        if len(celler) >= 9:
+            ph, pb = tall_i(celler[3]), tall_i(celler[5])
+            if ph and pb and int(ph) + int(pb) > 0: k["pinner"] = f"{int(ph)}–{int(pb)}"
+            if re.fullmatch(r"\d+,\d", celler[6]) and re.fullmatch(r"\d+,\d", celler[8]) and k["pinner"]: k["poeng"] = f"{celler[6]}–{celler[8]}"
+        if m := re.search(r"(\d{4}-\d\d-\d\d)", tekst): k["dato"] = m[1]
+        elif m := re.search(r"(\d\d)\.(\d\d)\.(\d{4})", tekst): k["dato"] = f"{m[3]}-{m[2]}-{m[1]}"
+        if m := re.search(r"\b(\d\d):(\d\d)\b", tekst): k["tid"] = f"{m[1]}:{m[2]}"
+        if runde: k["runde"] = runde["nr"]; k["runde_fra"] = runde["fra"]; k["runde_til"] = runde["til"]
+        ut.append(k)
+    return ut
+
+def tolk_ligatabell(html):
+    """Tabellen med Pl., Lag, Pinner ... og poeng. Hopper over plassholdere («Lag 1», «Lag 2»)."""
+    ut, hode = [], None
+    for celler, _ in tabeller_i(html):
+        if "Pl." in celler and "Lag" in celler:
+            if ut: break
+            hode = celler; continue
+        if hode and len(celler) == len(hode) and celler[0].isdigit():
+            r = dict(zip(hode, celler))
+            if re.fullmatch(r"Lag \d+", r["Lag"]): continue
+            ut.append({"pl": r["Pl."], "lag": r["Lag"], "k": r.get("K", ""), "snitt": r.get("Snitt", ""),
+                       "banep": r.get("Banepoeng") or r.get("Banep.") or "", "kampp": r.get("Kamppoeng") or r.get("Kampp.") or r.get("Poeng", "")})
+        elif hode and ut: break
+    return ut
+
 def main():
+    try:
+        with open("site/kamper.json", encoding="utf-8") as f: gamle = {k["id"]: k for k in json.load(f)["kamper"]}
+    except (OSError, ValueError, KeyError): gamle = {}
     alle, tabeller, mangler = [], {}, []
     for liga_id, navn in LIGAER.items():
-        url = f"{BASE}?Id={liga_id}&sesong={SESONG}&runde=0"
+        url = SIDE.format(sesong=SESONG, avd=AVDELING[liga_id], id=liga_id)
         try:
-            html = hent(url)
+            forside = hent(url)
+            runder = tolk_runder(forside)
+            kamper = []
+            for rid in runder:
+                kamper += tolk_runde(hent(f"{url}?runde={rid}"), navn)
         except Exception as feil:
             print(f"ADVARSEL: kunne ikke hente {navn} ({url}): {feil}"); mangler.append(navn); continue
-        kamper = tolk(html, navn)
-        tittel = (re.search(r"<title[^>]*>(.*?)</title>", html, re.S | re.I) or [0, ""])[1].strip()[:80]
-        print(f"{navn}: {len(kamper)} kamper (side på {len(html)} tegn, tittel «{tittel}», {html.count('Solør')} ganger Solør, {html.count('VisKampRes')} kamplenker)")
+        for k in kamper:                         # dato og tid beholdes fra forrige fil når siden ikke har dem
+            g = gamle.get(k["id"])
+            if g and not k["dato"]: k["dato"], k["tid"] = g.get("dato"), g.get("tid")
+            k.pop("runde_fra", None); k.pop("runde_til", None)
+        print(f"{navn}: {len(kamper)} Solør-kamper i {len(runder)} runder ({url})")
         if not kamper:
-            print(f"ADVARSEL: fant ingen Solør-kamper i {url}. Beholder gammel fil."); mangler.append(navn); continue
+            print(f"ADVARSEL: fant ingen Solør-kamper for {navn}. Beholder gammel fil."); mangler.append(navn); continue
         alle += kamper
-        if tabell := tolk_tabell(html): tabeller[navn] = tabell
+        if tabell := tolk_ligatabell(forside): tabeller[navn] = tabell
         else: print(f"ADVARSEL: fant ingen tabell for {navn}")
     if mangler:
         print("ADVARSEL: kamper og tabeller er ikke oppdatert (beholder forrige filer). Mangler: " + ", ".join(mangler))

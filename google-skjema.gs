@@ -513,6 +513,7 @@ function oppdaterSnitt() {
 }
 
 function tolkSnitt(html) {
+  html = html.replace(/<!--[\s\S]*?-->/g, '');   // React legger kommentarer midt i navnene
   const ut = [];
   (html.match(/<tr[\s\S]*?<\/tr>/g) || []).forEach(rad => {
     const id = rad.match(/\/snitt\/spiller\/(\d+)/);
@@ -545,6 +546,7 @@ function oppdaterRanking() {
   spillere.forEach(s => a.appendRow([s.id, ren(s.navn, 80), "'" + s.rang, "'" + s.endring, "'" + s.poeng, "'" + dato]));
 }
 function tolkRanking(html) {
+  html = html.replace(/<!--[\s\S]*?-->/g, '');
   const ut = [];
   (html.match(/<tr[\s\S]*?<\/tr>/g) || []).forEach(rad => {
     const lenke = rad.match(/<a\b[^>]*\/ranking\/spiller\/(\d+)[^>]*>([\s\S]*?)<\/a>/);

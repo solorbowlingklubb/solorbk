@@ -59,7 +59,7 @@ if not NETTADRESSE and os.environ.get("GITHUB_REPOSITORY"):
 BESKRIVELSE = "Bowlingklubb på Flisa. Kamper, tabeller, snitt, ungdomsidrett og turneringer."
 
 # Adressen til Google-tjenesten (slutter på /exec). Tom = skjemaene kan ikke sendes.
-SKJEMA_URL = ""
+SKJEMA_URL = "https://script.google.com/macros/s/AKfycbzxj5UM7Uml9COhJMgwNq8MR7h3cA0NWbpW_RREI5rtgM-kqm3AkcheTsHhVM2jFC97Pg/exec"
 
 def skjema_html(kontakt):
     """kontakt=True gir det åpne kontaktskjemaet, ellers medlemsskjemaene."""
