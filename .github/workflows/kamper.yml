@@ -1,0 +1,29 @@
+name: Oppdater kamper og publiser
+on:
+  push:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 */3 * * *"
+    - cron: "7,37 8-23 10-20 12 *"
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+jobs:
+  publiser:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 hent_kamper.py
+      - run: python3 bygg.py
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
