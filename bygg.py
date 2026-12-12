@@ -382,7 +382,7 @@ def side(navn, kropp, hero, script, klubb_url=None, forhånd=False):
 <style>{les("innhold/stil.css")}</style></head><body>
 <header><div class="wrap"><nav aria-label="Hovedmeny"><a class="brand" href="index.html"><img src="bilder/logo.png" alt="Solør Bowlingklubb"></a><details class="meny"><summary>Meny</summary><div>{meny_html()}</div></details></nav>{hero}</div><div class="stripe"></div></header>
 <main class="wrap"><nav class="sti" aria-label="Du er her" hidden></nav>{kropp}</main>{les("innhold/bunn.html")}
-<script>{VIPPSJS}{FELLES}{script}\n{klubbjs}\n{navjs(navn, forhånd)}</script></body></html>''')
+<script>{VIPPSJS}{FELLES}{script}\n{klubbjs}\n{les('innhold/galleri.js')}\n{navjs(navn, forhånd)}</script></body></html>''')
 
 def bygg():
     google_skript()

@@ -112,6 +112,12 @@ ul.punkt li{display:list-item;list-style:disc;margin-left:20px}table.egenandel{m
 .galleri{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.galleri a{display:block;aspect-ratio:1;overflow:hidden;border-radius:6px;background:var(--navy)}.galleri img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .2s}.galleri a:hover img{transform:scale(1.04)}
 .fotostripe{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin:0}.fotostripe a{display:block;overflow:hidden;border-radius:6px;aspect-ratio:4/3}.fotostripe a:first-child{grid-row:span 2;aspect-ratio:auto}.fotostripe img{width:100%;height:100%;object-fit:cover;display:block}
 @media(max-width:560px){.fotostripe{grid-template-columns:1fr 1fr}.fotostripe a:first-child{grid-column:span 2;grid-row:auto;aspect-ratio:4/3}}
+.lysbilde{position:fixed;inset:0;z-index:1000;background:rgba(8,12,18,.94);display:flex;align-items:center;justify-content:center;padding:48px 56px}.lysbilde[hidden]{display:none}
+.lysbilde figure{margin:0;display:flex;flex-direction:column;align-items:center;max-width:100%;max-height:100%}.lysbilde img{max-width:100%;max-height:calc(100vh - 130px);object-fit:contain;border-radius:4px;cursor:pointer}
+.lysbilde figcaption{color:#dfe6ee;font-size:.9rem;margin-top:10px;text-align:center}.lb-n{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:#9fb0c2;font-size:.85rem}
+.lysbilde button{position:absolute;background:rgba(255,255,255,.12);color:#fff;border:0;cursor:pointer;font-size:2rem;line-height:1;width:48px;height:48px;border-radius:50%}.lysbilde button:hover,.lysbilde button:focus-visible{background:rgba(255,255,255,.28);outline:2px solid #5bc0eb}
+.lb-x{top:10px;right:10px}.lb-v{left:6px;top:50%;transform:translateY(-50%)}.lb-h{right:6px;top:50%;transform:translateY(-50%)}
+@media(max-width:560px){.lysbilde{padding:56px 8px}.lb-p{top:auto!important;bottom:8px;transform:none!important;width:44px;height:44px}}
 </style></head><body>
 <header><div class="wrap"><nav aria-label="Hovedmeny"><a class="brand" href="index.html"><img src="bilder/logo.png" alt="Solør Bowlingklubb"></a><details class="meny"><summary>Meny</summary><div><a href="index.html">Forside</a><a href="nyheter.html">Nyheter</a><a href="index.html#kamper">Kamper og tabeller</a><a href="turneringer.html">Turneringer</a><details class="gruppe"><summary>Bli med</summary><a href="bli-med.html">Oversikt</a><a href="ny-i-klubben.html">Ny i klubben</a><a href="ungdom.html">Ungdom</a><a href="medlemskap.html">Medlemskap og priser</a></details><details class="gruppe"><summary>Klubben</summary><a href="klubben.html">Om klubben</a><a href="sponsorer.html">Sponsorer</a><a href="kontakt.html">Kontakt</a><a href="trygghet.html">Trygghet og personvern</a></details><details class="gruppe"><summary>Medlem</summary><a href="medlem.html">Oversikt</a><a href="medlem.html#laguttak">Laguttak</a><a href="medlem.html#lagleder">Lagleder og egenandeler</a><a href="medlem.html#kalender">Kalender</a><a href="medlem.html#forfall">Meld forfall</a><a href="medlem.html#snitt">Snittliste</a><a href="medlem.html#ranking">Ranking</a><a href="medlem.html#manedskort">Månedskort</a><a href="medlem.html#skjema">Skjema</a><a href="medlem.html#dokumenter">Dokumenter</a></details><a href="https://supporter.no/solorbowlingklubb">Nettbutikk</a><details class="gruppe"><summary>Admin</summary><a href="admin.html" class="admin">Oversikt</a><a href="admin.html#melding">Melding fra styret</a><a href="admin.html#manedskort">Månedskort</a><a href="admin.html#lisens">Lisens</a><a href="admin.html#klubbinfo">Klubbinfo og styre</a><a href="admin.html#priser">Kontingent og priser</a><a href="admin.html#ungdom">Ungdom</a><a href="admin.html#turneringer">Turneringer</a><a href="admin.html#sponsorer">Sponsorer</a><a href="admin.html#dokumenter">Dokumenter</a></details></div></details></nav></div><div class="stripe"></div></header>
 <main class="wrap"><nav class="sti" aria-label="Du er her" hidden></nav><section><h2>Ny i klubben</h2>
@@ -360,6 +366,31 @@ if(KLUBB_URL){
  hent(KLUBB_URL,s=>{if(s.klubb)visKlubb(s.klubb);if(s.turneringer)visTurneringer(s.turneringer)});
  if(document.getElementById('sp-andre'))hent(KLUBB_URL+'?del=sponsorer',s=>{if(s.sponsorer)visSponsorer(s.sponsorer)});   // logoene hentes bare der de vises
 }
+
+(function(){
+  var liste=[].slice.call(document.querySelectorAll('.galleri a')); if(!liste.length)return;
+  var ov,bilde,tekst,teller,i=0,sist=null,x0=null;
+  function bygg(){
+    ov=document.createElement('div');ov.className='lysbilde';ov.hidden=true;ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Bildevisning');
+    ov.innerHTML='<button class="lb-x" aria-label="Lukk">×</button><button class="lb-p lb-v" aria-label="Forrige bilde">‹</button><figure><img alt=""><figcaption></figcaption></figure><button class="lb-p lb-h" aria-label="Neste bilde">›</button><div class="lb-n"></div>';
+    document.body.appendChild(ov);
+    bilde=ov.querySelector('img');tekst=ov.querySelector('figcaption');teller=ov.querySelector('.lb-n');
+    ov.querySelector('.lb-x').onclick=lukk;ov.querySelector('.lb-v').onclick=function(e){e.stopPropagation();gaa(-1)};ov.querySelector('.lb-h').onclick=function(e){e.stopPropagation();gaa(1)};
+    ov.addEventListener('click',function(e){var r=bilde.getBoundingClientRect();
+      if(e.target===bilde){gaa(e.clientX<r.left+r.width/2?-1:1)}else if(e.target===ov||e.target.tagName==='FIGURE'){lukk()}});
+    ov.addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});
+    ov.addEventListener('touchend',function(e){if(x0===null)return;var d=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(d)>50)gaa(d<0?1:-1)});
+  }
+  function vis(){var im=liste[i].querySelector('img');bilde.src=liste[i].getAttribute('href');bilde.alt=im.alt;tekst.textContent=im.alt;teller.textContent=(i+1)+' / '+liste.length;
+    [1,-1].forEach(function(d){var n=new Image();n.src=liste[(i+d+liste.length)%liste.length].getAttribute('href')})}
+  function gaa(d){i=(i+d+liste.length)%liste.length;vis()}
+  function aapne(n){if(!ov)bygg();i=n;sist=document.activeElement;ov.hidden=false;document.documentElement.style.overflow='hidden';vis();ov.querySelector('.lb-x').focus()}
+  function lukk(){ov.hidden=true;document.documentElement.style.overflow='';if(sist&&sist.focus)sist.focus()}
+  liste.forEach(function(a,n){a.addEventListener('click',function(e){e.preventDefault();aapne(n)})});
+  document.addEventListener('keydown',function(e){if(!ov||ov.hidden)return;
+    if(e.key==='Escape'){e.preventDefault();lukk()}else if(e.key==='ArrowRight'){e.preventDefault();gaa(1)}else if(e.key==='ArrowLeft'){e.preventDefault();gaa(-1)}
+    else if(e.key==='Tab'){e.preventDefault();ov.querySelector('.lb-x').focus()}});
+})();
 
 const STI={"index": ["Forside", ""], "nyheter": ["Nyheter", "index"], "turneringer": ["Turneringer", "index"], "bli-med": ["Bli med", "index"], "ny-i-klubben": ["Ny i klubben", "bli-med"], "ungdom": ["Ungdom", "bli-med"], "medlemskap": ["Medlemskap og priser", "bli-med"], "klubben": ["Om klubben", "index"], "sponsorer": ["Sponsorer", "klubben"], "kontakt": ["Kontakt", "klubben"], "trygghet": ["Trygghet og personvern", "klubben"], "medlem": ["Medlem", "index"], "admin": ["Admin", "index"], "index/kamper": ["Kamper og tabeller", "index"], "medlem/laguttak": ["Laguttak", "medlem"], "medlem/lagleder": ["Lagleder og egenandeler", "medlem"], "medlem/kalender": ["Kalender", "medlem"], "medlem/forfall": ["Meld forfall", "medlem"], "medlem/snitt": ["Snittliste", "medlem"], "medlem/ranking": ["Ranking", "medlem"], "medlem/manedskort": ["Månedskort", "medlem"], "medlem/skjema": ["Skjema", "medlem"], "medlem/dokumenter": ["Dokumenter", "medlem"], "admin/melding": ["Melding fra styret", "admin"], "admin/manedskort": ["Månedskort", "admin"], "admin/lisens": ["Lisens", "admin"], "admin/klubbinfo": ["Klubbinfo og styre", "admin"], "admin/priser": ["Kontingent og priser", "admin"], "admin/ungdom": ["Ungdom", "admin"], "admin/turneringer": ["Turneringer", "admin"], "admin/sponsorer": ["Sponsorer", "admin"], "admin/dokumenter": ["Dokumenter", "admin"], "medlem/skjema/kjoring_liga": ["Kjøregodtgjørelse, ligaspill", "medlem/skjema"], "medlem/skjema/kjoring_annet": ["Kjøregodtgjørelse, annet", "medlem/skjema"], "medlem/skjema/femmercup": ["5'er Cup, rapportering", "medlem/skjema"], "medlem/skjema/egenandel": ["Egenandel, ligaspill", "medlem/skjema"]};
 const FIL="ny-i-klubben";
