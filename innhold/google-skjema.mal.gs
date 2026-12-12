@@ -10,6 +10,9 @@ const SNITT_URL = 'https://data2.bowling.no/snitt?klubb=122';
 const SIDE_URL = 'https://solorbowlingklubb.github.io/solorbk/';   // nettsiden, der kamper.json ligger
 const SESONG = 2026;
 const LIGASTI = { 'Eliteserien herrer': '2/1672', '2. div. avd. B': '2/1677', '3. div. Øst 1 avd. B': '2/1684', '1. div. ungdom': '18/1704', '2. div. veteran': '4/1689', '3. div. veteran': '4/1690' };
+const SNITT_SPILLER_URL = 'https://data.bowling.no/snitt/?lisens=';   // + id + '&sesong=' + startår (forbundets gamle snittside, med alle sesonger siden 2002)
+const SNITT_SPILLER_URL2 = 'https://data2.bowling.no/snitt/spiller/';   // + id + '/' + startår, reserve
+const FRA_AAR = 2002;
 const RANKING_URL = 'https://data2.bowling.no/ranking/';   // + dato (mandag) + /liste?klubb=122
 const DATA = __DATA__;
 const ARK = {
@@ -19,7 +22,10 @@ const ARK = {
   Kort: ['navn', 'epost', 'kjopt', 'utloper', 'varslet'],
   Sponsorer: ['id', 'navn', 'nettside', 'hoved', 'bilde'], Meldinger: ['id', 'tittel', 'tekst', 'dato'],
   Turneringer: ['id', 'data'],
-  Serier: ['kamp', 'dato', 'tid', 'liga', 'runde', 'motstander', 'resultat', 'motbeste', 'id', 'navn', 'spill', 'sum', 'hjemme']
+  Serier: ['kamp', 'dato', 'tid', 'liga', 'runde', 'motstander', 'resultat', 'motbeste', 'id', 'navn', 'spill', 'sum', 'hjemme'],
+  Registreringer: ['id', 'aar', 'sesong', 'dato', 'turnering', 'hall', 'segment', 'plass', 'pinner', 'serier', 'snitt'],
+  Rankhist: ['dato', 'id', 'rang', 'poeng'],
+  Tidligere: ['id', 'navn']
 };
 const STARTRUNDER = [[5, '2026-12-05'], [7, '2027-01-30'], [8, '2027-02-06'], [9, '2027-02-27'], [10, '2027-03-13']];
 const FILTYPER = { pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg',
@@ -50,11 +56,19 @@ function oppsett() {
   utløser('oppdaterSnitt', 5);
   utløser('oppdaterRanking', 6);
   utløser('oppdaterSerier', 7);
+  timeutløser('oppdaterRegistreringer', 1);
+  utløser('oppdaterTurneringer', 7);
   utløser('sendVarsler', 9);
   oppdaterSnitt();
   oppdaterRanking();
   oppdaterMedlemmer();
   try { oppdaterSerier(); } catch (feil) { console.log('Serier: ' + feil); }
+  try { oppdaterTurneringer(); } catch (feil) { console.log('Turneringer: ' + feil); }
+  try { oppdaterRegistreringer(); } catch (feil) { console.log('Registreringer: ' + feil); }
+}
+function timeutløser(funksjon, timer) {   // kjører hver time til alle sesonger er hentet
+  if (ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === funksjon)) return;
+  ScriptApp.newTrigger(funksjon).timeBased().everyHours(timer).create();
 }
 function utløser(funksjon, time) {
   if (ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === funksjon)) return;
@@ -103,6 +117,8 @@ function oppdaterRanking() {
   const a = ark('Ranking');
   if (a.getLastRow() > 1) a.deleteRows(2, a.getLastRow() - 1);
   spillere.forEach(s => a.appendRow([s.id, ren(s.navn, 80), "'" + s.rang, "'" + s.endring, "'" + s.poeng, "'" + dato]));
+  const hist = ark('Rankhist');
+  if (!rader('Rankhist').some(r => dag(r[0]) === dato)) spillere.forEach(x => { if (x.rang) hist.appendRow(["'" + dato, x.id, Number(x.rang), "'" + x.poeng]); });
 }
 function tolkRanking(html) {
   html = html.replace(/<!--[\s\S]*?-->/g, '');
@@ -173,6 +189,109 @@ function tolkKamp(html) {   // to spillertabeller: hjemmelaget først. En rad er
   return ut;
 }
 
+// Alle registreringer (turneringer og ligakamper) per spiller og sesong fra snittsiden hos forbundet, helt tilbake til 2002.
+// Henter parallelt og stopper etter ca. fire minutter. Kjøres hver time til alt er hentet, og fornyer så bare inneværende sesong hver natt.
+function oppdaterRegistreringer() {
+  const start = Date.now(), egenskaper = PropertiesService.getScriptProperties();
+  const spillere = {};
+  rader('Snitt').forEach(r => spillere[String(r[0])] = true);
+  rader('Tidligere').forEach(r => { if (r[0]) spillere[String(r[0])] = true; });
+  rader('Serier').forEach(r => { if (r[8] && r[12] !== 't') spillere[String(r[8])] = true; });
+  const ider = Object.keys(spillere);
+  const a = ark('Registreringer');
+  let finnes = {}, ny_dag = false;
+  if (egenskaper.getProperty('REG_NAA') !== idag()) {   // hver dag fornyes inneværende sesong
+    const beholdt = rader('Registreringer').filter(r => Number(r[1]) !== SESONG);
+    if (a.getLastRow() > 1) a.deleteRows(2, a.getLastRow() - 1);
+    if (beholdt.length) a.getRange(2, 1, beholdt.length, 11).setValues(beholdt.map(r => r.map(v => v instanceof Date ? "'" + dag(v) : v)));
+    egenskaper.setProperty('REG_NAA', idag());
+    ny_dag = true;
+  }
+  rader('Registreringer').forEach(r => finnes[r[0] + '|' + r[1]] = true);
+  const jobber = [];
+  ider.forEach(id => { for (let aar = SESONG; aar >= FRA_AAR; aar--) if (!finnes[id + '|' + aar]) jobber.push([id, aar]); });
+  let ferdig = 0;
+  for (let i = 0; i < jobber.length && Date.now() - start < 240000; i += 20) {
+    const del = jobber.slice(i, i + 20);
+    let svar;
+    try {
+      svar = UrlFetchApp.fetchAll(del.map(j => ({ url: SNITT_SPILLER_URL + j[0] + '&sesong=' + j[1], muteHttpExceptions: true })));
+    } catch (feil) { console.log('Registreringer: ' + feil); break; }
+    const nye = [];
+    del.forEach((j, k) => {
+      let t = svar[k].getResponseCode() === 200 ? tolkRegistreringer(svar[k].getContentText()) : { sesong: '', rader: [] };
+      if (!t.sesong) {   // reserve: den nye siden
+        try { const r2 = UrlFetchApp.fetch(SNITT_SPILLER_URL2 + j[0] + '/' + j[1], { muteHttpExceptions: true }); if (r2.getResponseCode() === 200) t = tolkRegistreringer(r2.getContentText()); } catch (feil) { /* prøver igjen neste time */ }
+      }
+      if (!t.sesong && !t.rader.length) return;   // ukjent svar: prøves på nytt senere
+      if (t.rader.length) t.rader.forEach(x => nye.push([j[0], j[1], t.sesong, "'" + x.dato, ren(x.turnering, 80), ren(x.hall, 60), ren(x.segment, 60), x.plass, x.pinner, x.serier, "'" + x.snitt]));
+      else nye.push([j[0], j[1], t.sesong, '', '', '', '', '', 0, 0, '']);
+      ferdig++;
+    });
+    if (nye.length) a.getRange(a.getLastRow() + 1, 1, nye.length, 11).setValues(nye);
+  }
+  CacheService.getScriptCache().remove('regdata');
+  return { hentet: ferdig, igjen: jobber.length - ferdig, fornyet: ny_dag };
+}
+function tolkRegistreringer(html) {
+  html = html.replace(/<!--[\s\S]*?-->/g, '').replace(/<script[\s\S]*?<\/script>/g, '');
+  const maned = { jan: 1, feb: 2, mar: 3, apr: 4, mai: 5, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, okt: 10, oct: 10, nov: 11, des: 12, dec: 12 };
+  const s = html.match(/Registreringer for sesongen\s*(\d{4}-\d{4})/);
+  const ut = { sesong: s ? s[1] : '', rader: [] };
+  (html.match(/<tr[\s\S]*?<\/tr>/g) || []).forEach(rad => {
+    const c = (rad.match(/<t[dh][^>]*>[\s\S]*?<\/t[dh]>/g) || []).map(x => x.replace(/<[^>]+>/g, ' ').replace(/&nbsp;| /g, ' ').replace(/\s+/g, ' ').trim());
+    const d = c.length >= 9 ? c[1].match(/^(\d\d)\.([A-Za-zæøå]{3})-(\d\d)$/) : null;
+    if (!d || !maned[d[2].toLowerCase()]) return;
+    const serier = Number(c[7]);
+    if (!serier) return;
+    ut.rader.push({ dato: '20' + d[3] + '-' + ('0' + maned[d[2].toLowerCase()]).slice(-2) + '-' + d[1], turnering: c[2], hall: c[3], segment: c[4],
+      plass: /^\d+$/.test(c[5]) ? Number(c[5]) : '', pinner: Number(c[6]), serier: serier, snitt: c[8] });
+  });
+  return ut;
+}
+
+// Serier fra turneringsrapporter på bowlingres.no. Adressene står i rapporter.json på nettsiden.
+function oppdaterTurneringer() {
+  const liste = JSON.parse(UrlFetchApp.fetch(SIDE_URL + 'rapporter.json').getContentText()).rapporter || [];
+  const har = {};
+  rader('Serier').forEach(r => har[String(r[0])] = true);
+  const navn = {};
+  rader('Snitt').forEach(r => navn[String(r[1]).toLowerCase()] = String(r[0]));
+  const a = ark('Serier');
+  liste.forEach(rap => {
+    const nøkkel = 'T:' + String(rap.url).replace(/^.*\/turneringer\//, '').replace(/[^A-Za-z0-9]+/g, '-');
+    if (har[nøkkel]) return;
+    try {
+      const funnet = tolkRapport(UrlFetchApp.fetch(rap.url).getContentText());
+      funnet.forEach(x => a.appendRow([nøkkel, "'" + rap.dato, "'", ren(rap.navn, 80), x.plass, ren('Klasse ' + x.klasse + ', ' + x.antall + ' spillere', 60), '', 0,
+        navn[x.navn.toLowerCase()] || '', ren(x.navn, 80), "'" + x.spill.join(','), x.sum, 't']));
+    } catch (feil) { console.log('Rapport ' + rap.url + ': ' + feil); }
+  });
+}
+function tolkRapport(html) {   // en tabell per klasse; Solør-rader har klubb «Solør …» og serier fulgt av sum, snitt og total
+  html = html.replace(/<!--[\s\S]*?-->/g, '').replace(/<script[\s\S]*?<\/script>/g, '');
+  const ut = [];
+  let klasse = '';
+  html.split(/(<table[\s\S]*?<\/table>)/).forEach(del => {
+    if (!/^<table/.test(del)) { const h = del.match(/<h[1-4][^>]*>\s*([^<]{1,30}?)\s*<\/h[1-4]>/g); if (h) klasse = h[h.length - 1].replace(/<[^>]+>/g, '').trim(); return; }
+    const rader_ = (del.match(/<tr[\s\S]*?<\/tr>/g) || []).map(rad => (rad.match(/<t[dh][^>]*>[\s\S]*?<\/t[dh]>/g) || [])
+      .map(x => x.replace(/<[^>]+>/g, ' ').replace(/&nbsp;| /g, ' ').replace(/\s+/g, ' ').trim()));
+    const hode = rader_.find(c => c.indexOf('Klubb') >= 0 && c.indexOf('Navn') >= 0);
+    if (!hode) return;
+    const kl = hode.indexOf('Klubb'), spillerrader = rader_.filter(c => c !== hode && c.length > kl + 4 && /^\d+$/.test(c[0]));
+    spillerrader.forEach(c => {
+      if (!/Solør/.test(c[kl])) return;
+      let slutt = c.length;
+      if (/^\d+$/.test(c[slutt - 1]) && /^\d+,\d+$/.test(c[slutt - 2]) && /^\d+$/.test(c[slutt - 3])) slutt -= 2; else if (/^\d+,\d+$/.test(c[slutt - 1])) slutt -= 1;
+      const sum = Number(c[slutt - 1]), spill = c.slice(kl + 1, slutt - 1).filter(x => /^\d{1,3}$/.test(x)).map(Number);
+      if (spill.length < 2 || spill.reduce((p, q) => p + q, 0) !== sum) return;
+      const navn = c[2].replace(new RegExp('\\s*' + c[kl].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*$'), '').trim();
+      ut.push({ plass: Number(c[0]), klasse: klasse, antall: spillerrader.length, navn: navn, spill: spill, sum: sum });
+    });
+  });
+  return ut;
+}
+
 // Legger til nye medlemmer fra klubbsiden hos forbundet. Sletter aldri, og rører ikke lisensstatus.
 function oppdaterMedlemmer() {
   const funnet = tolkMedlemmer(UrlFetchApp.fetch(KLUBB_URL).getContentText());
@@ -217,6 +336,7 @@ function doPost(e) {
 function handling(p) {
   switch (p.handling) {
     case 'medlem_hent': krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); return medlemsdata();
+    case 'spiller_reg': krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); return spillerReg(p);
     case 'kvittering': krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); return kvittering(p);
     case 'forfall': krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); return forfall(p);
     case 'dok_hent': return dokHent(p, krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']));
@@ -284,6 +404,9 @@ function medlemsdata() {   // aldri utkast, forfall eller styredokumenter
     uttak: rader('Uttak').filter(r => r[2]).map(r => JSON.parse(r[2])).sort((a, b) => a.runde - b.runde),
     snitt: { oppdatert: s.length ? dag(s[0][4]) : '', spillere: s.map(r => ({ id: String(r[0]), navn: String(r[1]), serier: r[2], snitt: String(r[3]).replace(/^'/, '') })) },
     dokumenter: dokumenter().filter(d => d.synlig === 'medlem'),
+    reg: registreringsdata(),
+    tidligere: rader('Tidligere').filter(r => r[0]).map(r => ({ id: String(r[0]), navn: String(r[1]) })),
+    rankhist: rankhist(),
     serier: rader('Serier').map(r => [String(r[0]), dag(r[1]), String(r[2]).replace(/^'/, ''), String(r[3]), Number(r[4]) || 0, String(r[5]), String(r[6]), Number(r[7]), String(r[8]), String(r[9]), String(r[10]).replace(/^'/, ''), Number(r[11]), String(r[12])])
   };
 }
@@ -294,6 +417,34 @@ function forfall(p) {
   if (!medlemmer().some(m => m.navn === navn) || !runder().some(r => r.runde === runde)) throw new Error('Velg navn og runde');
   ark('Forfall').appendRow([runde, navn, p.kan === 'ja' ? 'ja' : 'nei', new Date().toISOString()]);
   return {};
+}
+function registreringsdata() {   // serier og pinner per sesong og type for alle spillere. Hele listene hentes per spiller (spillerReg).
+  const cache = CacheService.getScriptCache(), lagret = cache.get('regdata');
+  if (lagret) return JSON.parse(lagret);
+  const per = {};
+  rader('Registreringer').forEach(r => {
+    const serier = Number(r[9]) || 0;
+    if (!serier || !r[2]) return;
+    const id = String(r[0]), ses = String(r[2]), t = String(r[6]) === 'NBF liga' ? 'l' : 't';
+    const x = ((per[id] = per[id] || {})[ses] = per[id][ses] || { l: [0, 0], t: [0, 0] });
+    x[t][0] += serier; x[t][1] += Number(r[8]) || 0;
+  });
+  const ut = { per: per };
+  try { cache.put('regdata', JSON.stringify(ut), 21600); } catch (feil) { /* for stort for hurtiglageret */ }
+  return ut;
+}
+function spillerReg(p) {   // alle registreringer for én spiller, alle sesonger
+  const id = String(p.id || '');
+  const ut = rader('Registreringer').filter(r => String(r[0]) === id && Number(r[9]) > 0)
+    .map(r => [String(r[2]), dag(r[3]), String(r[4]), String(r[5]), String(r[6]), r[7] === '' ? '' : Number(r[7]), Number(r[8]) || 0, Number(r[9]) || 0, String(r[10]).replace(/^'/, '')]);
+  ut.sort((a, b) => b[1].localeCompare(a[1]));
+  return { rader: ut };
+}
+function rankhist() {
+  const ut = {};
+  rader('Rankhist').forEach(r => { (ut[String(r[1])] = ut[String(r[1])] || []).push([dag(r[0]), Number(r[2])]); });
+  Object.keys(ut).forEach(id => ut[id].sort((a, b) => a[0].localeCompare(b[0])));
+  return ut;
 }
 function ukData() {
   const siste = {};   // siste melding fra hver spiller per runde gjelder

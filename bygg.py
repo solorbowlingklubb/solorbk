@@ -10,7 +10,7 @@ SIDER = [("index","Forside"),("nyheter","Nyheter"),("turneringer","Turneringer")
          ("medlem","Medlemsside"),("admin","Admin")]
 # Underpunktene på medlemsside og adminside
 MEDLEMSDELER = [("laguttak","Laguttak","Hvem som spiller neste runde"),("lagleder","Lagleder og egenandeler","Info til lagledere"),("kalender","Kalender","Turneringer og aktivitet i kretsen"),("forfall","Meld forfall","Si fra hvis du ikke kan spille"),
-                ("snitt","Snittliste","Topp 10 og resten av klubben"),("ranking","Ranking","Klubbens spillere på landsrankingen"),("statistikk","Statistikk","Topplister og spillerprofiler"),("merker","Merker","Alle merkene og hvem som har dem"),("manedskort","Månedskort","Betal med Vipps"),
+                ("snitt","Snittliste","Topp 10 og resten av klubben"),("ranking","Ranking","Klubbens spillere på landsrankingen"),("statistikk","Statistikk (test)","Under utvikling: topplister og spillerprofiler"),("merker","Merker (test)","Under utvikling: merker og hvem som har dem"),("manedskort","Månedskort","Betal med Vipps"),
                 ("skjema","Skjema","Kjøregodtgjørelse, utlegg og andre skjema"),("dokumenter","Dokumenter","Filer fra styret")]
 STYREDELER = [("melding","Melding fra styret","Skriv til medlemmene på oversikten"),("manedskort","Månedskort","Hvem har kort, og når går det ut"),("lisens","Lisens","Betalt og ikke betalt til NBF"),
               ("klubbinfo","Klubbinfo og styre","Kontakt og styresammensetning"),("priser","Kontingent og priser","Kontingent og treningspriser"),
@@ -163,10 +163,12 @@ def portalsider():
              '<details><summary>Vis resten av klubben</summary><table class="snitt"><tbody id="resten"></tbody></table></details>')
     ranking = ('<p class="when" id="rankdato"></p><p>Plassering på landsrankingen til Norges Bowlingforbund. Pilen viser hvor mange plasser spilleren har klatret (▲) eller falt (▼) siden forrige liste.</p>'
                '<div class="rull"><table class="snitt"><thead><tr><th>Spiller</th><td>Plass</td><td>Endring</td><td>Poeng</td></tr></thead><tbody id="rank-liste"></tbody></table></div>')
-    statistikk = ('<div id="stat-hode" class="grid"></div><div id="stat-innhold" hidden><h2>Visste du at</h2><ul id="stat-visste" class="punkt"></ul><h2>Siste merker</h2><ul id="stat-siste" class="punkt"></ul>'
-                  '<h2>Topplister</h2><div class="grid" id="stat-lister"></div><h2>Spillerprofil</h2><label for="stat-spiller">Velg spiller</label><select id="stat-spiller"></select><div id="stat-profil"></div></div>'
-                  '<p class="when">Tall fra ligakampene til Solør, hentet fra data2.bowling.no. Bare synlig for medlemmer.</p>')
-    merker = '<div id="merke-liste"></div>'
+    statistikk = ('<div class="testvarsel" role="note"><strong>⚠ Test / demo</strong><p>Statistikk og merker er under utvikling. Tallene kan være ufullstendige eller feil, og ikke alt er hentet ennå (for eksempel turneringer og tidligere sesonger).</p></div><div id="stat-hode" class="mini-rad"></div><div class="faner" id="stat-faner" role="tablist" hidden><button type="button" data-fane="oversikt" aria-selected="true">Oversikt</button><button type="button" data-fane="topp" aria-selected="false">Topplister</button><button type="button" data-fane="spiller" aria-selected="false">Spillere</button></div>'
+                  '<div id="stat-innhold" hidden><div data-panel="oversikt" class="to-kol"><div><h3>Visste du at</h3><ul id="stat-visste" class="punkt"></ul></div><div><h3>Siste merker</h3><ul id="stat-siste" class="punkt"></ul></div></div>'
+                  '<div data-panel="topp" hidden><div class="grid" id="stat-lister"></div></div>'
+                  '<div data-panel="spiller" hidden><label for="stat-spiller">Velg spiller</label><select id="stat-spiller"></select><div id="stat-profil"></div></div></div>'
+                  '<p class="when">Tall fra ligakampene til Solør og forbundets snittsider (data2.bowling.no og data.bowling.no). Bare synlig for medlemmer.</p>')
+    merker = '<div class="testvarsel" role="note"><strong>⚠ Test / demo</strong><p>Statistikk og merker er under utvikling. Tallene kan være ufullstendige eller feil, og ikke alt er hentet ennå (for eksempel turneringer og tidligere sesonger).</p></div><div id="merke-liste"></div>'
     kalender = ('<p class="when" id="kal-oppdatert"></p><fieldset class="kal-filter"><legend>Vis aktivitet for</legend><div id="kal-filter"></div></fieldset>'
                 '<p><label><input type="checkbox" id="kal-gamle"> Vis avsluttede</label></p><div id="kal-liste"></div>')
     kvittering = ('<div class="card skjema"><h4>Slik får du månedskort</h4><ol class="steg"><li>Betal med Vipps til <strong>509233</strong>. Skriv «Månedskort» og navnet ditt i meldingen.</li>'
@@ -358,6 +360,7 @@ def styrerader():
     return [((r.strip() or "medlem").capitalize(), n.strip()) for n, _, r in deler]
 
 def innhold(utkast):
+    open("site/rapporter.json", "w", encoding="utf-8").write(les("innhold/rapporter.json"))   # turneringsrapporter Google henter serier fra
     saker = nyheter(utkast)
     ligaer = [[1672,"Eliteserien herrer"],[1677,"2. div. avd. B"],[1684,"3. div. Øst 1 avd. B"],
               [1704,"1. div. ungdom"],[1689,"2. div. veteran"],[1690,"3. div. veteran"]]
@@ -472,6 +475,19 @@ def forhåndsvis():
             for r in rader: r[7] = mb
             serier += rader
         frø["Serier"] = serier
+        reg, hist = [], []
+        for s in sp:
+            mu = float(s["snitt"].replace(",", "."))
+            for aar in range(2008, 2027):
+                for j in range(1, 5):
+                    ser = 3 if j % 2 else 6
+                    typ = "NBF liga" if j % 2 else "Standard"
+                    reg.append([s["id"], aar, f"{aar}-{aar+1}", f"'{aar}-{9 + j % 4:02d}-{j * 3 % 27 + 1:02d}", "Eliteserien runde %d" % j if j % 2 else "5'er cup %d" % j,
+                                "Bowlinghalle", typ, "" if j % 2 else rnd.randint(1, 8), int(mu * ser + rnd.randint(-40, 40)), ser, f"'{mu:.2f}"])
+            r0 = int(next((x["rang"] for x in ranking["spillere"] if x["id"] == s["id"] and x["rang"]), 60))
+            for w in range(6):
+                hist.append([f"'2026-11-{2 + w * 7:02d}" if w < 5 else "'2026-12-07", s["id"], max(1, r0 + rnd.randint(-8, 8)), "'0"])
+        frø["Registreringer"] = reg; frø["Rankhist"] = hist
         demo = (les("demo.js").replace("__SKRIPT__", json.dumps(les("google-skjema.gs")))
                 .replace("__FRO__", json.dumps(frø, ensure_ascii=False)).replace("<", chr(92)+"u003c"))
         # "<" er byttet ut over bare inne i tekststrenger i demo.js
