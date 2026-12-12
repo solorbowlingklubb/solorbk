@@ -241,18 +241,26 @@ def hent_terminliste():
     print(f"Terminliste: {len(funnet)} aktiviteter fra {len(maaneder)} måneder")
 
 def main():
-    alle, tabeller = [], {}
+    alle, tabeller, mangler = [], {}, []
     for liga_id, navn in LIGAER.items():
         url = f"{BASE}?Id={liga_id}&sesong={SESONG}&runde=0"
-        html = hent(url)
+        try:
+            html = hent(url)
+        except Exception as feil:
+            print(f"ADVARSEL: kunne ikke hente {navn} ({url}): {feil}"); mangler.append(navn); continue
         kamper = tolk(html, navn)
-        print(f"{navn}: {len(kamper)} kamper")
-        if not kamper: sys.exit(f"Fant ingen Solør-kamper i {url}. Beholder gammel fil.")
+        tittel = (re.search(r"<title[^>]*>(.*?)</title>", html, re.S | re.I) or [0, ""])[1].strip()[:80]
+        print(f"{navn}: {len(kamper)} kamper (side på {len(html)} tegn, tittel «{tittel}», {html.count('Solør')} ganger Solør, {html.count('VisKampRes')} kamplenker)")
+        if not kamper:
+            print(f"ADVARSEL: fant ingen Solør-kamper i {url}. Beholder gammel fil."); mangler.append(navn); continue
         alle += kamper
         if tabell := tolk_tabell(html): tabeller[navn] = tabell
         else: print(f"ADVARSEL: fant ingen tabell for {navn}")
-    lagre("site/tabeller.json", {"tabeller": tabeller})
-    lagre("site/kamper.json", {"kamper": alle})
+    if mangler:
+        print("ADVARSEL: kamper og tabeller er ikke oppdatert (beholder forrige filer). Mangler: " + ", ".join(mangler))
+    else:
+        lagre("site/tabeller.json", {"tabeller": tabeller})
+        lagre("site/kamper.json", {"kamper": alle})
 
     try:  # tilleggsinfo: skal ikke stoppe resten av oppdateringen
         antall = tolk_pameldte(hent(PAMELDTE_URL))
