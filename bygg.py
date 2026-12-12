@@ -325,11 +325,12 @@ def innhold(utkast):
             '<p>Første gang på arrangert trening er gratis. Kontakt <span data-klubb="kontakt_navn"></span> på telefon <a data-klubb="kontakt_tlf"></a>.</p>'
             '<p><a href="ny-i-klubben.html">Les mer for deg som er ny</a></p>'
             '<p><a class="btn" href="https://medlemskap.nif.no/493534">Bli medlem</a></p></section>')
+    fotostripe = '<section><h2>Laget vårt</h2><div class="fotostripe"><a href="klubben.html#bilder"><img src="bilder/klubb-5.jpg" loading="lazy" alt="Spiller kaster i ligakamp mot BK Vepsa"></a><a href="klubben.html#bilder"><img src="bilder/klubb-6.jpg" loading="lazy" alt="Kamp i Bowlinghallen Solør"></a><a href="klubben.html#bilder"><img src="bilder/klubb-4.jpg" loading="lazy" alt="Spiller med kule foran det norske flagget"></a></div><p><a href="klubben.html#bilder">Flere bilder</a></p></section>'
     forside = (turnering + f'<section><h2>Siste nytt</h2>{nyeste}<p><a href="nyheter.html">Alle nyheter</a></p></section>'
                '<section><h2>Slik ligger vi an</h2><div class="grid" id="status"></div></section>'
                '<section><h2>Siste resultater</h2><div class="grid" id="siste"></div></section>'
                '<section><h2>Visste du at</h2><div class="grid" id="visste"></div></section>'
-               '<section id="kamper"><h2>Kamper og tabeller</h2><p class="when" id="oppdatert"></p><div id="ligaer"></div>'
+               + fotostripe + '<section id="kamper"><h2>Kamper og tabeller</h2><p class="when" id="oppdatert"></p><div id="ligaer"></div>'
                '</section>'
                + prøv)
     gamle = re.search(r"<div><h3>Tidligere nyheter</h3>.*?</div>", les("innhold/klubben.html"), re.S)
