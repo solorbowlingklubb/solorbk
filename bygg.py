@@ -318,20 +318,20 @@ def innhold(utkast):
     # forsiden viser nyeste publiserte sak, utkast bare hvis ingenting er publisert
     publisert = [s for s in saker if not s[0]]
     nyeste = (publisert or saker)[0][2] if saker else "<p>Ingen nyheter er publisert ennå.</p>"
-    turnering = ('<section id="kommende" hidden><h2>Kommende turnering</h2><div class="card"><h3 id="k-navn"></h3><p id="k-info"></p>'
+    turnering = ('<section id="kommende" hidden><h2>Kommende turnering</h2><div class="card"><a id="k-logo" class="turnlogo" href="turneringer.html" hidden><img src="bilder/solor-open-logo.png" alt="Solør Open 2026 by WB Bowling, 10.–20. desember" width="900" height="462"></a><h3 id="k-navn"></h3><p id="k-info"></p>'
                  f'<p id="pameldte" data-adresse="{PAMELDING}"></p><p><a class="btn" id="k-pamelding">Meld deg på</a></p>'
                  '<p><a href="turneringer.html" id="k-alle">Priser og puljer</a></p></div></section>')
     prøv = ('<section><h2>Prøv selv</h2><p>Barn og unge fra 6 til 18 år kan komme på ungdomsidrett: <strong data-klubb="ungdom_nar"></strong>, <span data-klubb="ungdom_hvor"></span>.</p>'
             '<p>Første gang på arrangert trening er gratis. Kontakt <span data-klubb="kontakt_navn"></span> på telefon <a data-klubb="kontakt_tlf"></a>.</p>'
             '<p><a href="ny-i-klubben.html">Les mer for deg som er ny</a></p>'
             '<p><a class="btn" href="https://medlemskap.nif.no/493534">Bli medlem</a></p></section>')
-    forside = (f'<section><h2>Siste nytt</h2>{nyeste}<p><a href="nyheter.html">Alle nyheter</a></p></section>'
+    forside = (turnering + f'<section><h2>Siste nytt</h2>{nyeste}<p><a href="nyheter.html">Alle nyheter</a></p></section>'
                '<section><h2>Slik ligger vi an</h2><div class="grid" id="status"></div></section>'
                '<section><h2>Siste resultater</h2><div class="grid" id="siste"></div></section>'
                '<section><h2>Visste du at</h2><div class="grid" id="visste"></div></section>'
                '<section id="kamper"><h2>Kamper og tabeller</h2><p class="when" id="oppdatert"></p><div id="ligaer"></div>'
                '</section>'
-               + turnering + prøv)
+               + prøv)
     gamle = re.search(r"<div><h3>Tidligere nyheter</h3>.*?</div>", les("innhold/klubben.html"), re.S)
     klubbhele = klubbside().replace(gamle[0] if gamle else "\0", "")
     skille = klubbhele.index('<section id="trygghet">')
@@ -399,6 +399,8 @@ def bygg():
 
 def forhåndsvis():
     """Alle sider i én fil, med utkast, for å se på uten å publisere."""
+    global SKJEMA_URL
+    SKJEMA_URL = ""        # forhåndsvisningen bruker alltid demo-tjenesten, aldri den ekte Google-adressen
     sider = innhold(True); hero = les("innhold/hero.html").replace('href="#ungdom"','href="ungdom.html"')
     kropp = "".join(f'<div data-side="{n}">{k}</div>' for n,(k,_) in sider.items())
     url = SKJEMA_URL or "demo:"

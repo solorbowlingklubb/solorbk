@@ -27,9 +27,10 @@ function visTurneringer(egne){
  const kort=document.getElementById('kommende');if(!kort)return;
  const t=l[0];kort.hidden=!t;if(!t)return;
  document.getElementById('k-navn').textContent=t.navn;
+ document.getElementById('k-logo').hidden=!/Solør Open/i.test(t.navn);
  document.getElementById('k-info').textContent=datoer(t)+' · '+t.sted;
  const p=document.getElementById('k-pamelding'), adresse=https(t.pamelding)||https(t.url);p.hidden=!adresse;p.href=adresse;p.textContent=https(t.pamelding)?'Meld deg på':'Se i terminlisten';
- document.getElementById('k-alle').textContent=l.length>1?`Alle ${l.length} turneringer`:'Priser og puljer';
+ document.getElementById('k-alle').textContent=l.length>1?`Alle ${l.length} turneringer`:'Se turneringen: priser, puljer og resultater';
  const antall=document.getElementById('pameldte');antall.hidden=antall.dataset.adresse!==t.pamelding;
 }
 const ring=t=>{const n=t.replace(/[^\d+]/g,'');return 'tel:'+(n.length===8?'+47':'')+n};

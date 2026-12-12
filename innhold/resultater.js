@@ -1,3 +1,9 @@
+addEventListener('DOMContentLoaded',()=>{   // Solør Open-bokser: skjules når turneringen er over
+ const so=document.getElementById('solor-open');if(!so)return;
+ if(new Date().toISOString().slice(0,10)>so.dataset.til)so.hidden=true;
+ const t=(typeof TURNERINGER!=='undefined'?TURNERINGER:[]).find(x=>x.id==='start'),k=so.querySelector('[data-so=kontakt]');
+ if(t&&t.kontakt&&k)k.textContent=t.kontakt+(t.tlf?' ('+t.tlf+')':'');
+});
 (()=>{
  const boks=document.getElementById('resultater'),K=RESULTATKONFIG,R=RESULTATER;
  if(!boks||!R||!R.rapporter||!R.rapporter.length)return;
