@@ -49,13 +49,17 @@ addEventListener('DOMContentLoaded',()=>{   // Solør Open-bokser: skjules når 
   const tabell=(t,tittel)=>{const n=t.hode.length,kj=kjonn(t),a=kj&&AV[kj],singel=tittel==='Singel',early=tittel==='Early Bird',cut=singel&&a?a.cut:null;
   const nk=navnKol(t),turbo=(singel&&kj&&K.turbo&&K.turbo[kj])||[];
   const skille=tekst=>`<tr class="skille"><td colspan="${n}">${e(tekst)}</td></tr>`;
-  let rader='';
+  let rader='',par=[],delNr=0;
+  const lead=Math.max(t.hode.indexOf('1'),0);   // dobbel: spillerradene har bare seriene, sum og snitt
   t.rader.forEach(r=>{const p=nr(r),del=r.length<n,navn=navnAv(t,r),k=nøkkel(navn);
+   if(del){const nm=par[delNr++]||'',rest=n-lead-r.length;
+    rader+=`<tr class="del">${Array.from({length:lead},(_,j)=>`<td>${j===nk?e(nm):''}</td>`).join('')}${r.map(c=>`<td class="t">${e(rens(c))}</td>`).join('')}${rest>0?`<td colspan="${rest}"></td>`:''}</tr>`;return}
+   par=navn.includes('&')?navn.split(/\s*&\s*/):[];delNr=0;
    if(cut&&p!=null){if(cut.direkte&&p===cut.direkte+1)rader+=skille(`Over streken: topp ${cut.direkte}, rett til mellomspill 2`);if(p===cut.topp+1)rader+=skille(`Cut: topp ${cut.topp} er kvalifisert. Under streken gjelder bare gate way`)}
-   const klasse=!a||del?'':singel?(a.iEb.has(k)?'gateeb':a.iTurbo.has(k)?'gate':''):early?(a.iEb.has(k)?'gateeb':a.iTopp.has(k)?'itopp':''):'';
-   const tag=!a||del?'':singel?(a.iEb.has(k)?'<span class="vei eb">Gate way Early Bird</span>':a.iTurbo.has(k)?'<span class="vei tu">Gate way turbo</span>':''):early?(a.iEb.has(k)?'<span class="vei eb">Gate way</span>':a.iTopp.has(k)?'<span class="vei top">Topp '+a.cut.topp+' nå</span>':''):'';
-   rader+=`<tr class="${del?'del ':''}${klasse}">${r.map((c,j)=>{const turboKol=turbo.some(s=>t.hode[j]===String(s)||t.hode[j]==='Serie '+s);
-     const tx=e(rens(c));return `<td${tall.test(rens(c))?' class="t"':''}>${turboKol&&fett(c)?`<span class="turbo" title="Turbo">${tx}</span>`:tx}${j===nk?tag:''}</td>`}).join('')}${del?`<td colspan="${n-r.length}"></td>`:''}</tr>`});
+   const klasse=!a?'':singel?(a.iEb.has(k)?'gateeb':a.iTurbo.has(k)?'gate':''):early?(a.iEb.has(k)?'gateeb':a.iTopp.has(k)?'itopp':''):'';
+   const tag=!a?'':singel?(a.iEb.has(k)?'<span class="vei eb">Early Bird</span>':a.iTurbo.has(k)?'<span class="vei tu">Turbo</span>':''):early?(a.iEb.has(k)?'<span class="vei eb">Videre</span>':a.iTopp.has(k)?'<span class="vei top">Topp '+a.cut.topp+' nå</span>':''):'';
+   rader+=`<tr class="${klasse}">${r.map((c,j)=>{const turboKol=turbo.some(s=>t.hode[j]===String(s)||t.hode[j]==='Serie '+s);
+     const tx=e(j===nk?navn:rens(c));return `<td${tall.test(rens(c))?' class="t"':''}>${turboKol&&fett(c)?`<span class="turbo" title="Turbo">${tx}</span>`:tx}${j===nk?tag:''}</td>`}).join('')}</tr>`});
   return `<h4>${e(t.overskrift)}</h4><div class="rtab"><table><thead><tr>${t.hode.map((h,i)=>`<th scope="col"${t.rader[0]&&t.rader[0][i]!=null&&tall.test(rens(t.rader[0][i]))?' class="t"':''}>${e(h)}</th>`).join('')}</tr></thead><tbody>${rader}</tbody></table></div>`};
  // Oversikt over hvem som er videre, øverst over resultatlistene
  const videre=kj=>{const a=AV[kj];if(!a)return '';

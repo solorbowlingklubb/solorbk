@@ -206,3 +206,4 @@ table.videre tr.eb td:first-child{color:#0a678f;font-weight:700} table.videre tr
 .vei{display:inline-block;margin-left:8px;padding:0 7px;border-radius:3px;font-size:.72rem;font-weight:700;line-height:1.7;text-transform:uppercase;letter-spacing:.04em;color:#fff;vertical-align:middle;background:#555}
 .vei.eb{background:#0a678f} .vei.tu{background:#1f7a4d} .vei.top{background:#555}
 table.videre{table-layout:fixed} table.videre th:nth-child(1){width:32%} table.videre th:nth-child(2){width:38%} table.videre td,table.videre th{padding:5px 10px 5px 0!important} @media(max-width:640px){table.videre{table-layout:auto}}
+.rtab tr.del td{color:var(--muted);font-style:italic;font-size:.92em;border-top:0}
