@@ -186,7 +186,7 @@ ul.punkt li{display:list-item;list-style:disc;margin-left:20px}table.egenandel{m
 #kampdialog form{margin:0}
 .kampres{font-size:1.2rem;margin:0 0 8px}
 table.kamp th,table.kamp td{padding:7px 8px 7px 0} table.kamp td.hoy{font-weight:700;color:var(--link)} table.kamp tfoot th{border-top:2px solid var(--ink);font-weight:700}
-.matches a[data-kamp]{font-weight:700}
+.matches a[data-kampvis]{font-weight:700}
 article.sak{max-width:none;margin-bottom:0}
 table.kamp th,table.kamp td{text-align:right} table.kamp th:first-child,table.kamp td:first-child{text-align:left} table.kamp th:nth-child(2),table.kamp td:nth-child(2){text-align:right}
 table.kamp{font-size:.95rem} table.kamp td{white-space:nowrap}
@@ -208,3 +208,19 @@ table.videre tr.eb td:first-child{color:#0a678f;font-weight:700} table.videre tr
 table.videre{table-layout:fixed} table.videre th:nth-child(1){width:32%} table.videre th:nth-child(2){width:38%} table.videre td,table.videre th{padding:5px 10px 5px 0!important} @media(max-width:640px){table.videre{table-layout:auto}}
 .rtab tr.del td{color:var(--muted);font-style:italic;font-size:.92em;border-top:0}
 #forfall-kamper{margin:6px 0 10px} #forfall-kamper h4{margin:10px 0 6px} .kampliste{margin:0;padding:0;list-style:none} .kampliste li{padding:6px 0;border-top:1px solid var(--line)} .kampliste .when{display:block}
+/* Turneringer: faner og informasjon */
+.turnfaner{flex-wrap:wrap;margin:6px 0 18px} .turnfaner button{font-size:1.05rem}
+.turnside[hidden]{display:none} .turninfo{margin:0 0 16px} .turnside .card{margin-bottom:16px}
+.knapper{display:flex;flex-wrap:wrap;gap:10px} .btn.vipps{background:#ff5b24;color:#fff}
+/* Live-ikon: pulserende prikk med bølger */
+.livetittel{display:flex;align-items:center;gap:10px}
+.liveikon{position:relative;display:inline-block;width:14px;height:14px;border-radius:50%;background:#d11a2a;flex:none}
+.liveikon::before,.liveikon::after{content:"";position:absolute;inset:-5px;border:2px solid #d11a2a;border-radius:50%;opacity:0;animation:livebolge 2s ease-out infinite}
+.liveikon::after{animation-delay:1s}
+@keyframes livebolge{0%{transform:scale(.5);opacity:.9}100%{transform:scale(1.7);opacity:0}}
+@media(prefers-reduced-motion:reduce){.liveikon::before,.liveikon::after{animation:none;opacity:.35}}
+/* Regler som klikkbar info */
+details.regler{padding:0} details.regler summary{cursor:pointer;font-weight:700;padding:12px 16px;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px}
+details.regler summary::-webkit-details-marker{display:none} details.regler summary::after{content:"+";font-size:1.4rem;line-height:1} details.regler[open] summary::after{content:"–"}
+details.regler p{margin:0 16px 12px} details.regler[open]{padding-bottom:4px}
+table.videre tr.desp td{color:var(--muted)}

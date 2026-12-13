@@ -16,14 +16,34 @@ function turneringsliste(egne){
 }
 const datoer=t=>{if(t.dato_tekst)return t.dato_tekst;const d=x=>new Date(x+'T12:00').toLocaleDateString('nb-NO',{day:'numeric',month:'long',year:'numeric'});return t.fra===t.til?d(t.fra):d(t.fra)+' – '+d(t.til)};
 const https=u=>/^https:\/\//.test(u||'')?u:'';
-function visTurneringer(egne){
- const l=turneringsliste(egne), boks=document.getElementById('turn-liste');
- if(boks)boks.innerHTML=l.map(t=>`<div class="card"><h3>${e(t.navn)}</h3><p><strong>${e(datoer(t))}</strong> · ${e(t.sted)}</p>`
+const lenkeOK=u=>/^(https:\/\/|bilder\/)/.test(u||'')?u:'';
+// «Solør Open 2026 by WB Bowling» blir fanen «Solør Open», siden år og sponsor skifter fra år til år
+const kortnavn=n=>n.replace(/\s+by\s+.+$/i,'').replace(/\s+20\d\d\b/g,'').trim()||n;
+const infokort=(t,tittel)=>{
+ const olje=lenkeOK(t.oljeprofil)||(/Solør Open/i.test(t.navn)?'bilder/oljeprofil-solor-open.jpg':'');
+ const knapper=[[https(t.pamelding),'Meld deg på'],[https(t.plakat),'Plakat'],[olje,'Oljeprofil']].filter(([u])=>u).map(([u,n])=>`<a class="btn" href="${e(u)}">${n}</a>`).join(' ');
+ return `<div class="card"><h3>${e(tittel)}</h3><p><strong>${e(datoer(t))}</strong> · ${e(t.sted)}</p>`
   +(t.tekst?`<p>${t.tekst.split('\n').map(e).join('<br>')}</p>`:'')+(t.priser?`<table>${prisrader(t.priser)}</table>`:'')
-  +(https(t.pamelding)?`<p><a class="btn" href="${e(t.pamelding)}">Meld deg på</a></p>`:'')
-  +(https(t.plakat)?`<p><a href="${e(t.plakat)}">Plakat med alle detaljer</a></p>`:'')
+  +(knapper?`<p class="knapper">${knapper}</p>`:'')
   +(t.kontakt?`<p>Kontakt: ${e(t.kontakt)}${t.tlf?`, tlf. <a href="${e(ring(t.tlf))}">${e(t.tlf)}</a>`:''}</p>`:'')
-  +(https(t.url)?`<p><a href="${e(t.url)}">Se i terminlisten</a></p>`:'')+'</div>').join('')||'<p>Ingen turneringer er lagt ut akkurat nå.</p>';
+  +(https(t.url)?`<p><a href="${e(t.url)}">Se i terminlisten</a></p>`:'')+'</div>'};
+let valgtTurnering='';
+function visTurneringer(egne){
+ const l=turneringsliste(egne), liste=document.getElementById('turn-liste'), fane=document.getElementById('turn-faner'), sol=document.getElementById('solor-open');
+ if(liste&&fane){
+  const solT=sol&&l.find(t=>/Solør Open/i.test(t.navn));
+  const paneler=l.map((t,i)=>({t,id:t===solT?'solor-open':'turnering-'+i,navn:kortnavn(t.navn)}));
+  if(!paneler.some(p=>p.id===valgtTurnering))valgtTurnering=paneler.length?paneler[0].id:'';
+  fane.hidden=!paneler.length;
+  fane.innerHTML=paneler.map(p=>`<button type="button" role="tab" id="fane-${p.id}" aria-controls="${p.id}" aria-selected="${p.id===valgtTurnering}" data-turnering="${p.id}">${e(p.navn)}</button>`).join('');
+  liste.innerHTML=paneler.length?paneler.filter(p=>p.id!=='solor-open').map(p=>`<div class="turnside" role="tabpanel" id="${p.id}" aria-labelledby="fane-${p.id}"${p.id===valgtTurnering?'':' hidden'}>${infokort(p.t,p.t.navn)}</div>`).join(''):'<p>Ingen turneringer er lagt ut akkurat nå.</p>';
+  if(sol){const p=paneler.find(x=>x.id==='solor-open');sol.setAttribute('aria-labelledby','fane-solor-open');
+   sol.hidden=!p||valgtTurnering!=='solor-open'||iDag()>sol.dataset.til;
+   if(p)document.getElementById('info-solor-open').innerHTML=infokort(p.t,'Informasjon')}
+  if(!fane.dataset.klar){fane.dataset.klar='ja';fane.addEventListener('click',ev=>{const b=ev.target.closest('[data-turnering]');if(!b)return;
+   valgtTurnering=b.dataset.turnering;fane.querySelectorAll('[data-turnering]').forEach(x=>x.setAttribute('aria-selected',x===b));
+   document.querySelectorAll('.turnside').forEach(x=>x.hidden=x.id!==valgtTurnering||(x.id==='solor-open'&&iDag()>x.dataset.til))})}
+ }
  const kort=document.getElementById('kommende');if(!kort)return;
  const t=l[0];kort.hidden=!t;if(!t)return;
  document.getElementById('k-navn').textContent=t.navn;

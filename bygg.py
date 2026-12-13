@@ -341,7 +341,7 @@ const DET=(typeof KAMPDETALJER!=='undefined'&&KAMPDETALJER.kamper)||{};
 const kampside=k=>{const a=AVD[k.liga];return a?`https://data2.bowling.no/liga/sesong/${SESONG}/${a[1]}/${a[0]}/kamp/${k.id}`:''};
 const rad=k=>{const n=e(k.hjemme)+' – '+e(k.borte);
  const topp=(k.dato?new Date(k.dato+'T12:00').toLocaleDateString('nb-NO',{weekday:'short',day:'numeric',month:'short'})+' kl. '+k.tid:'Spilt')+' · '+(/^Solør/.test(k.hjemme)?'Hjemme':'Borte');
- const lenke=!k.pinner?n:DET[k.id]?`<a href="#kamp-${e(k.id)}" data-kamp="${e(k.id)}">${n}</a>`:kampside(k)?`<a href="${kampside(k)}">${n}</a>`:n;
+ const lenke=!k.pinner?n:DET[k.id]?`<a href="#kamp-${e(k.id)}" data-kampvis="${e(k.id)}">${n}</a>`:kampside(k)?`<a href="${kampside(k)}">${n}</a>`:n;
  return `<li><span class="when">${e(topp)}</span><strong>${lenke}</strong>${k.pinner?`<div class="res">${e(k.pinner)} pinner${k.poeng?', poeng '+e(k.poeng):''}</div>`:''}</li>`};
 const liste=l=>`<ul class="matches">${l.map(rad).join('')}</ul>`;
 const tabell=n=>{const t=TABELLER.tabeller[n];if(!t)return '<p>Tabellen er ikke hentet ennå.</p>';
@@ -357,7 +357,7 @@ const åpneKamp=id=>{const k=KAMPER.kamper.find(x=>x.id===id),d=DET[id];if(!k||!
   +`<p class="kampres"><b>${e(k.pinner||'')}</b> pinner${k.poeng?' · poeng <b>'+e(k.poeng)+'</b>':''}</p>`+lagtabell(k.hjemme,d.hjemme)+lagtabell(k.borte,d.borte)
   +(kampside(k)?`<p><a href="${kampside(k)}">Full kampside på data2.bowling.no</a></p>`:'');
  dialog.showModal()};
-document.addEventListener('click',ev=>{const a=ev.target.closest('[data-kamp]');if(a){ev.preventDefault();åpneKamp(a.dataset.kamp)}
+document.addEventListener('click',ev=>{const a=ev.target.closest('[data-kampvis]');if(a){ev.preventDefault();åpneKamp(a.dataset.kampvis)}
  else if(ev.target===dialog)dialog.close()});
 document.getElementById('ligaer').innerHTML=LIGAER.map(([id,navn])=>{
  const alle=KAMPER.kamper.filter(k=>k.liga===navn&&!k['strøket']);

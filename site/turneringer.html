@@ -188,7 +188,7 @@ ul.punkt li{display:list-item;list-style:disc;margin-left:20px}table.egenandel{m
 #kampdialog form{margin:0}
 .kampres{font-size:1.2rem;margin:0 0 8px}
 table.kamp th,table.kamp td{padding:7px 8px 7px 0} table.kamp td.hoy{font-weight:700;color:var(--link)} table.kamp tfoot th{border-top:2px solid var(--ink);font-weight:700}
-.matches a[data-kamp]{font-weight:700}
+.matches a[data-kampvis]{font-weight:700}
 article.sak{max-width:none;margin-bottom:0}
 table.kamp th,table.kamp td{text-align:right} table.kamp th:first-child,table.kamp td:first-child{text-align:left} table.kamp th:nth-child(2),table.kamp td:nth-child(2){text-align:right}
 table.kamp{font-size:.95rem} table.kamp td{white-space:nowrap}
@@ -210,10 +210,29 @@ table.videre tr.eb td:first-child{color:#0a678f;font-weight:700} table.videre tr
 table.videre{table-layout:fixed} table.videre th:nth-child(1){width:32%} table.videre th:nth-child(2){width:38%} table.videre td,table.videre th{padding:5px 10px 5px 0!important} @media(max-width:640px){table.videre{table-layout:auto}}
 .rtab tr.del td{color:var(--muted);font-style:italic;font-size:.92em;border-top:0}
 #forfall-kamper{margin:6px 0 10px} #forfall-kamper h4{margin:10px 0 6px} .kampliste{margin:0;padding:0;list-style:none} .kampliste li{padding:6px 0;border-top:1px solid var(--line)} .kampliste .when{display:block}
+/* Turneringer: faner og informasjon */
+.turnfaner{flex-wrap:wrap;margin:6px 0 18px} .turnfaner button{font-size:1.05rem}
+.turnside[hidden]{display:none} .turninfo{margin:0 0 16px} .turnside .card{margin-bottom:16px}
+.knapper{display:flex;flex-wrap:wrap;gap:10px} .btn.vipps{background:#ff5b24;color:#fff}
+/* Live-ikon: pulserende prikk med bølger */
+.livetittel{display:flex;align-items:center;gap:10px}
+.liveikon{position:relative;display:inline-block;width:14px;height:14px;border-radius:50%;background:#d11a2a;flex:none}
+.liveikon::before,.liveikon::after{content:"";position:absolute;inset:-5px;border:2px solid #d11a2a;border-radius:50%;opacity:0;animation:livebolge 2s ease-out infinite}
+.liveikon::after{animation-delay:1s}
+@keyframes livebolge{0%{transform:scale(.5);opacity:.9}100%{transform:scale(1.7);opacity:0}}
+@media(prefers-reduced-motion:reduce){.liveikon::before,.liveikon::after{animation:none;opacity:.35}}
+/* Regler som klikkbar info */
+details.regler{padding:0} details.regler summary{cursor:pointer;font-weight:700;padding:12px 16px;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px}
+details.regler summary::-webkit-details-marker{display:none} details.regler summary::after{content:"+";font-size:1.4rem;line-height:1} details.regler[open] summary::after{content:"–"}
+details.regler p{margin:0 16px 12px} details.regler[open]{padding-bottom:4px}
+table.videre tr.desp td{color:var(--muted)}
 </style></head><body>
 <header><div class="wrap"><nav aria-label="Hovedmeny"><a class="brand" href="index.html"><img src="bilder/logo.png" alt="Solør Bowlingklubb"></a><div class="meny"><button type="button" class="menyknapp" aria-expanded="false" aria-controls="menyliste">Meny</button><div class="menyliste" id="menyliste"><a href="index.html">Forside</a><a href="nyheter.html">Nyheter</a><a href="index.html#kamper">Kamper og tabeller</a><a href="turneringer.html">Turneringer</a><div class="gruppe"><div class="gtopp"><a href="bli-med.html">Bli med</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Bli med"></button></div><div class="under"><a href="ny-i-klubben.html">Ny i klubben</a><a href="ungdom.html">Ungdom</a><a href="medlemskap.html">Medlemskap og priser</a></div></div><div class="gruppe"><div class="gtopp"><a href="klubben.html">Klubben</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Klubben"></button></div><div class="under"><a href="klubben.html">Om klubben</a><a href="sponsorer.html">Sponsorer</a><a href="kontakt.html">Kontakt</a><a href="trygghet.html">Trygghet og personvern</a></div></div><div class="gruppe"><div class="gtopp"><a href="medlem.html">Medlem</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Medlem"></button></div><div class="under"><a href="medlem.html#laguttak">Laguttak</a><a href="medlem.html#lagleder">Lagleder og egenandeler</a><a href="medlem.html#kalender">Kalender</a><a href="medlem.html#forfall">Meld forfall</a><a href="medlem.html#snitt">Snittliste</a><a href="medlem.html#ranking">Ranking</a><a href="medlem.html#statistikk">Statistikk (test)</a><a href="medlem.html#merker">Merker (test)</a><a href="medlem.html#manedskort">Månedskort</a><a href="medlem.html#skjema">Skjema</a><a href="medlem.html#dokumenter">Dokumenter</a></div></div><div class="gruppe"><div class="gtopp"><a href="admin.html" class="admin">Admin</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Admin"></button></div><div class="under"><a href="admin.html#melding">Melding fra styret</a><a href="admin.html#manedskort">Månedskort</a><a href="admin.html#lisens">Lisens</a><a href="admin.html#klubbinfo">Klubbinfo og styre</a><a href="admin.html#priser">Kontingent og priser</a><a href="admin.html#ungdom">Ungdom</a><a href="admin.html#turneringer">Turneringer</a><a href="admin.html#sponsorer">Sponsorer</a><a href="admin.html#dokumenter">Dokumenter</a></div></div></div></div></nav></div><div class="stripe"></div></header>
-<main class="wrap"><nav class="sti" aria-label="Du er her" hidden></nav><section id="solor-open" data-til="2026-12-20">
+<main class="wrap"><nav class="sti" aria-label="Du er her" hidden></nav><section id="turnering"><h2>Turneringer</h2>
+<div class="faner turnfaner" id="turn-faner" role="tablist" aria-label="Turneringer" hidden></div>
+<div id="solor-open" class="turnside" role="tabpanel" aria-label="Solør Open" data-til="2026-12-20" hidden>
 <div class="turnlogo"><img src="bilder/solor-open-logo.png" alt="Solør Open 2026 by WB Bowling, 10.–20. desember" width="900" height="462"></div>
+<div id="info-solor-open" class="turninfo"></div>
 <div class="grid sponsorkort">
 <div class="card"><h3>Hovedsponsor</h3><img class="slogo" src="bilder/wb-bowling.png" alt="WB Bowling: proshop, coaching og servicebil" width="500" height="500">
 <p><strong>WB Bowling</strong> er hovedsponsor for Solør Open 2026.</p></div>
@@ -223,14 +242,17 @@ table.videre{table-layout:fixed} table.videre th:nth-child(1){width:32%} table.v
 <div class="card kulelotteri"><h3>Kulelotteri</h3>
 <img src="bilder/kulelotteri.png" alt="Kulelotteri: en kule fra WB Bowling, 20 kr per lodd, Vipps 509233" width="1100" height="619" loading="lazy">
 <p>WB Bowling sponser en kule til kulelotteriet. <strong>Loddet koster 20 kr.</strong></p>
-<ol class="steg"><li>Betal med Vipps til <strong>509233</strong>. Ett lodd koster 20 kr, så ta med deg flere om du vil.</li>
+<ol class="steg"><li>Betal med Vipps til <strong>509233</strong>. Skriv «Kulelotteri» og navnet ditt i meldingen. Ett lodd koster 20 kr, så ta med deg flere om du vil.</li>
 <li>Loddboka ligger i hallen. Skriv navnet ditt i boka.</li>
-<li>Er du ikke i hallen, kan du sende bilde av Vipps-kvitteringen til <span data-so="kontakt">kontaktpersonen for turneringen</span>. Da kan noen andre skrive navnet ditt i boka for deg.</li></ol></div>
-</section>
-<section id="turnering"><h2>Turneringer</h2>
-<div id="resultater" class="card" hidden></div><div id="turn-liste" class="grid"></div>
+<li>Er du ikke i hallen, kan du sende bilde av Vipps-kvitteringen til <span data-so="kontakt">kontaktpersonen for turneringen</span>. Da kan noen andre skrive navnet ditt i boka for deg.</li></ol>
+<p><a class="btn vipps" href="https://qr.vipps.no/vp/Mq6l1fEjM">Betal med Vipps</a></p>
+<p class="when">Knappen åpner Vipps på mobilen. Husk å skrive «Kulelotteri» og navnet ditt i meldingen.</p></div>
+<div id="resultater" class="card" hidden></div>
+</div>
+<div id="turn-liste"></div>
 <p class="when">Terminlisten hentes fra data2.bowling.no.</p>
-<p>Andre arrangementer: <a href="https://www.solorbk.no/klubbmesterskap-2026">Klubbmesterskap 2026</a> · <a href="https://www.solorbk.no/sesongstarten2026">Sesongstarten by Gundersen Skog</a></p></section></main><footer><div class="wrap">
+<p>Andre arrangementer: <a href="https://www.solorbk.no/klubbmesterskap-2026">Klubbmesterskap 2026</a> · <a href="https://www.solorbk.no/sesongstarten2026">Sesongstarten by Gundersen Skog</a></p></section>
+</main><footer><div class="wrap">
 <h2>Kontakt oss</h2>
 <p>Bowlinghallen Solør, <span data-klubb="adresse">Industrivegen 13, 2270 Flisa</span></p>
 <p><a data-klubb="epost" href="mailto:solorbowlingklubb@gmail.com">solorbowlingklubb@gmail.com</a></p>
@@ -282,6 +304,11 @@ const RESULTATKONFIG={
    "Menn": 2,
    "Kvinner": 1
   }
+ },
+ "desperado": {
+  "dato": "2026-12-19",
+  "Menn": 2,
+  "Kvinner": 1
  }
 };
 addEventListener('DOMContentLoaded',()=>{   // Solør Open-bokser: skjules når turneringen er over
@@ -348,16 +375,19 @@ addEventListener('DOMContentLoaded',()=>{   // Solør Open-bokser: skjules når 
      const tx=e(j===nk?navn:rens(c));return `<td${tall.test(rens(c))?' class="t"':''}>${turboKol&&fett(c)?`<span class="turbo" title="Turbo">${tx}</span>`:tx}${j===nk?tag:''}</td>`}).join('')}</tr>`});
   return `<h4>${e(t.overskrift)}</h4><div class="rtab"><table><thead><tr>${t.hode.map((h,i)=>`<th scope="col"${t.rader[0]&&t.rader[0][i]!=null&&tall.test(rens(t.rader[0][i]))?' class="t"':''}>${e(h)}</th>`).join('')}</tr></thead><tbody>${rader}</tbody></table></div>`};
  // Oversikt over hvem som er videre, øverst over resultatlistene
+ const iDagStr=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Oslo'});
  const videre=kj=>{const a=AV[kj];if(!a)return '';
   const rad=(vei,navn,klubb,grunn,kl)=>`<tr class="${kl}"><td>${e(vei)}</td><td><strong>${e(navn)}</strong>${klubb?` <span class="when">· ${e(klubb)}</span>`:''}</td><td>${grunn}</td></tr>`;
   let r='';
   a.topp.forEach(x=>{const p=nr(x),d=a.cut.direkte&&p<=a.cut.direkte;r+=rad(d?'Rett til mellomspill 2':'Kvalifisert (topp '+a.cut.topp+')',navnAv(a.L,x),a.kk>=0?rens(x[a.kk]):'',`plass ${p}`,d?'direkte':'top')});
-  a.eb.forEach(x=>{r+=rad('Gate way Early Bird',x.navn,x.klubb,`${x.total} på Early Bird (plass ${x.p})`,'eb')});
-  a.tg.forEach(x=>{r+=rad('Gate way turbo',x.navn,x.klubb,`serie ${e(x.serie)}: ${x.pinner} + ${f1(x.h/6)} hcp = <strong>${f1(x.sum)}</strong>`,'tu')});
+  a.eb.forEach(x=>{r+=rad('Early Bird',x.navn,x.klubb,`${x.total} på Early Bird (plass ${x.p})`,'eb')});
+  a.tg.forEach(x=>{r+=rad('Turbo',x.navn,x.klubb,`serie ${e(x.serie)}: ${x.pinner} + ${f1(x.h/6)} hcp = <strong>${f1(x.sum)}</strong>`,'tu')});
+  const des=(K.desperado&&K.desperado[kj])||0,dato=K.desperado&&K.desperado.dato,tekst=dato?new Date(dato+'T12:00').toLocaleDateString('nb-NO',{weekday:'long',day:'numeric',month:'long'}):'',ferdig=dato&&iDagStr()>dato;
+  for(let i=1;i<=des;i++)r+=`<tr class="desp"><td>Desperado</td><td><em>${ferdig?'Avgjort i Desperado':'Avgjøres '+e(tekst)}</em></td><td>${des>1?'plass '+i+' av '+des:'1 plass'}</td></tr>`;
   const mangler=[];
   if(a.ebAntall&&a.eb.length<a.ebAntall)mangler.push(`${a.ebAntall-a.eb.length} Early Bird-plass${a.ebAntall-a.eb.length>1?'er':''} ledig`);
   if(a.cut.gateway&&a.tg.length<a.cut.gateway)mangler.push(a.harFett?`${a.cut.gateway-a.tg.length} turbo-plass${a.cut.gateway-a.tg.length>1?'er':''} ledig`:'venter på turbo-markering fra BowlingRes');
-  return `<h4>${e(kj)}: ${a.topp.length+a.eb.length+a.tg.length} videre</h4><div class="rtab"><table class="videre"><thead><tr><th scope="col">Vei videre</th><th scope="col">Spiller</th><th scope="col">Grunnlag</th></tr></thead><tbody>${r}</tbody></table></div>${mangler.length?`<p class="when">${e(mangler.join(', '))}.</p>`:''}`};
+  return `<h4>${e(kj)}: ${a.cut.topp+a.ebAntall+(a.cut.gateway||0)+des} videre</h4><div class="rtab"><table class="videre"><thead><tr><th scope="col">Vei videre</th><th scope="col">Spiller</th><th scope="col">Grunnlag</th></tr></thead><tbody>${r}</tbody></table></div>${mangler.length?`<p class="when">${e(mangler.join(', '))}.</p>`:''}`};
  const regler=()=>{const l=[];const c=K.cut||{},tu=K.turbo||{},eg=(EB&&EB.gateway)||{};
   if(c.Menn)l.push(`Herrer: topp ${c.Menn.direkte} går rett til mellomspill 2 og slipper mellomspill 1. Topp ${c.Menn.topp} er ordinært kvalifisert.`);
   if(c.Kvinner)l.push(`Damer: topp ${c.Kvinner.topp} er ordinært kvalifisert.`);
@@ -367,15 +397,16 @@ addEventListener('DOMContentLoaded',()=>{   // Solør Open-bokser: skjules når 
   const ts=[];if(tu.Menn)ts.push(`herrer serie ${tu.Menn.join(' og ')}`);if(tu.Kvinner)ts.push(`damer serie ${tu.Kvinner.join(' og ')}`);
   if(tT)l.push(`Gate way turbo: av dem som er igjen utenfor topp-grensen går ${tT} videre, med høyest turboserie (${ts.join(', ')}). Hcp medregnet: på BowlingRes gjelder hcp seks serier, så tillegget er hcp ÷ 6. Bare den beste av turboseriene til hver spiller teller.`);
   l.push('Hver spiller kan bare gå videre på én vei. Early Bird regnes først, deretter turbo.');
+  const dp=K.desperado||{};if(dp.Menn||dp.Kvinner){const t=[dp.Menn?`${dp.Menn} herrer`:'',dp.Kvinner?`${dp.Kvinner} dame${dp.Kvinner>1?'r':''}`:''].filter(Boolean).join(' og ');l.push(`Desperado${dp.dato?' '+new Date(dp.dato+'T12:00').toLocaleDateString('nb-NO',{weekday:'long',day:'numeric',month:'long'}):''}: ${t} går videre fra Desperado. De som får plassene, avgjøres der.`)}
   if(ts.length)l.push(`Serier med turbo er understreket i tabellen.`);
   if(EB&&EB.fra)l.push(`Early Bird ble spilt ${dd(EB.fra)}–${dd(EB.til)}`.replace(/\.$/,'')+'.');
   if(K.merknad)l.push(K.merknad);return l};
  const d=R.dato?R.dato.slice(8)+'.'+R.dato.slice(5,7)+'.':'';
  const vid=['Menn','Kvinner'].map(videre).join('');
- boks.innerHTML=`<h3>${e(K.turnering||'Resultater')}: live resultater</h3>
+ boks.innerHTML=`<h3 class="livetittel"><span class="liveikon" aria-hidden="true"></span>Live resultater</h3>
   <p class="when">Oppdatert ${e(d)} kl. ${e(R.klokka||'')}. Tallene hentes fra BowlingRes og oppdateres jevnlig mens turneringen pågår.</p>
-  ${vid?`<div class="videreboks"><h3>Hvem er videre?</h3><p class="when">Stillingen akkurat nå. Den oppdateres automatisk når resultatlistene endrer seg.</p>${vid}</div>`:''}
-  ${regler().length?`<div class="merknad"><strong>Cut, gate way og turbo</strong>${regler().map(x=>`<p>${e(x)}</p>`).join('')}</div>`:''}
+  ${vid?`<div class="videreboks"><h3>Kvalifisering</h3><p class="when">Stillingen akkurat nå.</p>${vid}</div>`:''}
+  ${regler().length?`<details class="merknad regler"><summary>Cut, gate way og turbo</summary>${regler().map(x=>`<p>${e(x)}</p>`).join('')}</details>`:''}
   <div class="faner" role="tablist">${R.rapporter.map((r,i)=>`<button type="button" role="tab" aria-selected="${i===0}" data-fane="${i}">${e(r.tittel)}</button>`).join('')}</div>
   ${R.rapporter.map((r,i)=>`<div class="fanedel" data-del="${i}"${i?' hidden':''}>${r.tittel==='Early Bird'?'<p class="when">Early Bird er ferdigspilt. Resultatene ligger fast.</p>':''}${r.tabeller.map(t=>tabell(t,r.tittel)).join('')}<p><a href="${e(r.url)}">Full rapport på BowlingRes</a></p></div>`).join('')}
   ${K.lenke?`<p><a href="${e(K.lenke)}">Turneringssiden på BowlingRes</a></p>`:''}`;
@@ -555,14 +586,34 @@ function turneringsliste(egne){
 }
 const datoer=t=>{if(t.dato_tekst)return t.dato_tekst;const d=x=>new Date(x+'T12:00').toLocaleDateString('nb-NO',{day:'numeric',month:'long',year:'numeric'});return t.fra===t.til?d(t.fra):d(t.fra)+' – '+d(t.til)};
 const https=u=>/^https:\/\//.test(u||'')?u:'';
-function visTurneringer(egne){
- const l=turneringsliste(egne), boks=document.getElementById('turn-liste');
- if(boks)boks.innerHTML=l.map(t=>`<div class="card"><h3>${e(t.navn)}</h3><p><strong>${e(datoer(t))}</strong> · ${e(t.sted)}</p>`
+const lenkeOK=u=>/^(https:\/\/|bilder\/)/.test(u||'')?u:'';
+// «Solør Open 2026 by WB Bowling» blir fanen «Solør Open», siden år og sponsor skifter fra år til år
+const kortnavn=n=>n.replace(/\s+by\s+.+$/i,'').replace(/\s+20\d\d\b/g,'').trim()||n;
+const infokort=(t,tittel)=>{
+ const olje=lenkeOK(t.oljeprofil)||(/Solør Open/i.test(t.navn)?'bilder/oljeprofil-solor-open.jpg':'');
+ const knapper=[[https(t.pamelding),'Meld deg på'],[https(t.plakat),'Plakat'],[olje,'Oljeprofil']].filter(([u])=>u).map(([u,n])=>`<a class="btn" href="${e(u)}">${n}</a>`).join(' ');
+ return `<div class="card"><h3>${e(tittel)}</h3><p><strong>${e(datoer(t))}</strong> · ${e(t.sted)}</p>`
   +(t.tekst?`<p>${t.tekst.split('\n').map(e).join('<br>')}</p>`:'')+(t.priser?`<table>${prisrader(t.priser)}</table>`:'')
-  +(https(t.pamelding)?`<p><a class="btn" href="${e(t.pamelding)}">Meld deg på</a></p>`:'')
-  +(https(t.plakat)?`<p><a href="${e(t.plakat)}">Plakat med alle detaljer</a></p>`:'')
+  +(knapper?`<p class="knapper">${knapper}</p>`:'')
   +(t.kontakt?`<p>Kontakt: ${e(t.kontakt)}${t.tlf?`, tlf. <a href="${e(ring(t.tlf))}">${e(t.tlf)}</a>`:''}</p>`:'')
-  +(https(t.url)?`<p><a href="${e(t.url)}">Se i terminlisten</a></p>`:'')+'</div>').join('')||'<p>Ingen turneringer er lagt ut akkurat nå.</p>';
+  +(https(t.url)?`<p><a href="${e(t.url)}">Se i terminlisten</a></p>`:'')+'</div>'};
+let valgtTurnering='';
+function visTurneringer(egne){
+ const l=turneringsliste(egne), liste=document.getElementById('turn-liste'), fane=document.getElementById('turn-faner'), sol=document.getElementById('solor-open');
+ if(liste&&fane){
+  const solT=sol&&l.find(t=>/Solør Open/i.test(t.navn));
+  const paneler=l.map((t,i)=>({t,id:t===solT?'solor-open':'turnering-'+i,navn:kortnavn(t.navn)}));
+  if(!paneler.some(p=>p.id===valgtTurnering))valgtTurnering=paneler.length?paneler[0].id:'';
+  fane.hidden=!paneler.length;
+  fane.innerHTML=paneler.map(p=>`<button type="button" role="tab" id="fane-${p.id}" aria-controls="${p.id}" aria-selected="${p.id===valgtTurnering}" data-turnering="${p.id}">${e(p.navn)}</button>`).join('');
+  liste.innerHTML=paneler.length?paneler.filter(p=>p.id!=='solor-open').map(p=>`<div class="turnside" role="tabpanel" id="${p.id}" aria-labelledby="fane-${p.id}"${p.id===valgtTurnering?'':' hidden'}>${infokort(p.t,p.t.navn)}</div>`).join(''):'<p>Ingen turneringer er lagt ut akkurat nå.</p>';
+  if(sol){const p=paneler.find(x=>x.id==='solor-open');sol.setAttribute('aria-labelledby','fane-solor-open');
+   sol.hidden=!p||valgtTurnering!=='solor-open'||iDag()>sol.dataset.til;
+   if(p)document.getElementById('info-solor-open').innerHTML=infokort(p.t,'Informasjon')}
+  if(!fane.dataset.klar){fane.dataset.klar='ja';fane.addEventListener('click',ev=>{const b=ev.target.closest('[data-turnering]');if(!b)return;
+   valgtTurnering=b.dataset.turnering;fane.querySelectorAll('[data-turnering]').forEach(x=>x.setAttribute('aria-selected',x===b));
+   document.querySelectorAll('.turnside').forEach(x=>x.hidden=x.id!==valgtTurnering||(x.id==='solor-open'&&iDag()>x.dataset.til))})}
+ }
  const kort=document.getElementById('kommende');if(!kort)return;
  const t=l[0];kort.hidden=!t;if(!t)return;
  document.getElementById('k-navn').textContent=t.navn;

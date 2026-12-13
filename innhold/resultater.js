@@ -62,16 +62,19 @@ addEventListener('DOMContentLoaded',()=>{   // Solør Open-bokser: skjules når 
      const tx=e(j===nk?navn:rens(c));return `<td${tall.test(rens(c))?' class="t"':''}>${turboKol&&fett(c)?`<span class="turbo" title="Turbo">${tx}</span>`:tx}${j===nk?tag:''}</td>`}).join('')}</tr>`});
   return `<h4>${e(t.overskrift)}</h4><div class="rtab"><table><thead><tr>${t.hode.map((h,i)=>`<th scope="col"${t.rader[0]&&t.rader[0][i]!=null&&tall.test(rens(t.rader[0][i]))?' class="t"':''}>${e(h)}</th>`).join('')}</tr></thead><tbody>${rader}</tbody></table></div>`};
  // Oversikt over hvem som er videre, øverst over resultatlistene
+ const iDagStr=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Oslo'});
  const videre=kj=>{const a=AV[kj];if(!a)return '';
   const rad=(vei,navn,klubb,grunn,kl)=>`<tr class="${kl}"><td>${e(vei)}</td><td><strong>${e(navn)}</strong>${klubb?` <span class="when">· ${e(klubb)}</span>`:''}</td><td>${grunn}</td></tr>`;
   let r='';
   a.topp.forEach(x=>{const p=nr(x),d=a.cut.direkte&&p<=a.cut.direkte;r+=rad(d?'Rett til mellomspill 2':'Kvalifisert (topp '+a.cut.topp+')',navnAv(a.L,x),a.kk>=0?rens(x[a.kk]):'',`plass ${p}`,d?'direkte':'top')});
-  a.eb.forEach(x=>{r+=rad('Gate way Early Bird',x.navn,x.klubb,`${x.total} på Early Bird (plass ${x.p})`,'eb')});
-  a.tg.forEach(x=>{r+=rad('Gate way turbo',x.navn,x.klubb,`serie ${e(x.serie)}: ${x.pinner} + ${f1(x.h/6)} hcp = <strong>${f1(x.sum)}</strong>`,'tu')});
+  a.eb.forEach(x=>{r+=rad('Early Bird',x.navn,x.klubb,`${x.total} på Early Bird (plass ${x.p})`,'eb')});
+  a.tg.forEach(x=>{r+=rad('Turbo',x.navn,x.klubb,`serie ${e(x.serie)}: ${x.pinner} + ${f1(x.h/6)} hcp = <strong>${f1(x.sum)}</strong>`,'tu')});
+  const des=(K.desperado&&K.desperado[kj])||0,dato=K.desperado&&K.desperado.dato,tekst=dato?new Date(dato+'T12:00').toLocaleDateString('nb-NO',{weekday:'long',day:'numeric',month:'long'}):'',ferdig=dato&&iDagStr()>dato;
+  for(let i=1;i<=des;i++)r+=`<tr class="desp"><td>Desperado</td><td><em>${ferdig?'Avgjort i Desperado':'Avgjøres '+e(tekst)}</em></td><td>${des>1?'plass '+i+' av '+des:'1 plass'}</td></tr>`;
   const mangler=[];
   if(a.ebAntall&&a.eb.length<a.ebAntall)mangler.push(`${a.ebAntall-a.eb.length} Early Bird-plass${a.ebAntall-a.eb.length>1?'er':''} ledig`);
   if(a.cut.gateway&&a.tg.length<a.cut.gateway)mangler.push(a.harFett?`${a.cut.gateway-a.tg.length} turbo-plass${a.cut.gateway-a.tg.length>1?'er':''} ledig`:'venter på turbo-markering fra BowlingRes');
-  return `<h4>${e(kj)}: ${a.topp.length+a.eb.length+a.tg.length} videre</h4><div class="rtab"><table class="videre"><thead><tr><th scope="col">Vei videre</th><th scope="col">Spiller</th><th scope="col">Grunnlag</th></tr></thead><tbody>${r}</tbody></table></div>${mangler.length?`<p class="when">${e(mangler.join(', '))}.</p>`:''}`};
+  return `<h4>${e(kj)}: ${a.cut.topp+a.ebAntall+(a.cut.gateway||0)+des} videre</h4><div class="rtab"><table class="videre"><thead><tr><th scope="col">Vei videre</th><th scope="col">Spiller</th><th scope="col">Grunnlag</th></tr></thead><tbody>${r}</tbody></table></div>${mangler.length?`<p class="when">${e(mangler.join(', '))}.</p>`:''}`};
  const regler=()=>{const l=[];const c=K.cut||{},tu=K.turbo||{},eg=(EB&&EB.gateway)||{};
   if(c.Menn)l.push(`Herrer: topp ${c.Menn.direkte} går rett til mellomspill 2 og slipper mellomspill 1. Topp ${c.Menn.topp} er ordinært kvalifisert.`);
   if(c.Kvinner)l.push(`Damer: topp ${c.Kvinner.topp} er ordinært kvalifisert.`);
@@ -81,15 +84,16 @@ addEventListener('DOMContentLoaded',()=>{   // Solør Open-bokser: skjules når 
   const ts=[];if(tu.Menn)ts.push(`herrer serie ${tu.Menn.join(' og ')}`);if(tu.Kvinner)ts.push(`damer serie ${tu.Kvinner.join(' og ')}`);
   if(tT)l.push(`Gate way turbo: av dem som er igjen utenfor topp-grensen går ${tT} videre, med høyest turboserie (${ts.join(', ')}). Hcp medregnet: på BowlingRes gjelder hcp seks serier, så tillegget er hcp ÷ 6. Bare den beste av turboseriene til hver spiller teller.`);
   l.push('Hver spiller kan bare gå videre på én vei. Early Bird regnes først, deretter turbo.');
+  const dp=K.desperado||{};if(dp.Menn||dp.Kvinner){const t=[dp.Menn?`${dp.Menn} herrer`:'',dp.Kvinner?`${dp.Kvinner} dame${dp.Kvinner>1?'r':''}`:''].filter(Boolean).join(' og ');l.push(`Desperado${dp.dato?' '+new Date(dp.dato+'T12:00').toLocaleDateString('nb-NO',{weekday:'long',day:'numeric',month:'long'}):''}: ${t} går videre fra Desperado. De som får plassene, avgjøres der.`)}
   if(ts.length)l.push(`Serier med turbo er understreket i tabellen.`);
   if(EB&&EB.fra)l.push(`Early Bird ble spilt ${dd(EB.fra)}–${dd(EB.til)}`.replace(/\.$/,'')+'.');
   if(K.merknad)l.push(K.merknad);return l};
  const d=R.dato?R.dato.slice(8)+'.'+R.dato.slice(5,7)+'.':'';
  const vid=['Menn','Kvinner'].map(videre).join('');
- boks.innerHTML=`<h3>${e(K.turnering||'Resultater')}: live resultater</h3>
+ boks.innerHTML=`<h3 class="livetittel"><span class="liveikon" aria-hidden="true"></span>Live resultater</h3>
   <p class="when">Oppdatert ${e(d)} kl. ${e(R.klokka||'')}. Tallene hentes fra BowlingRes og oppdateres jevnlig mens turneringen pågår.</p>
-  ${vid?`<div class="videreboks"><h3>Hvem er videre?</h3><p class="when">Stillingen akkurat nå. Den oppdateres automatisk når resultatlistene endrer seg.</p>${vid}</div>`:''}
-  ${regler().length?`<div class="merknad"><strong>Cut, gate way og turbo</strong>${regler().map(x=>`<p>${e(x)}</p>`).join('')}</div>`:''}
+  ${vid?`<div class="videreboks"><h3>Kvalifisering</h3><p class="when">Stillingen akkurat nå.</p>${vid}</div>`:''}
+  ${regler().length?`<details class="merknad regler"><summary>Cut, gate way og turbo</summary>${regler().map(x=>`<p>${e(x)}</p>`).join('')}</details>`:''}
   <div class="faner" role="tablist">${R.rapporter.map((r,i)=>`<button type="button" role="tab" aria-selected="${i===0}" data-fane="${i}">${e(r.tittel)}</button>`).join('')}</div>
   ${R.rapporter.map((r,i)=>`<div class="fanedel" data-del="${i}"${i?' hidden':''}>${r.tittel==='Early Bird'?'<p class="when">Early Bird er ferdigspilt. Resultatene ligger fast.</p>':''}${r.tabeller.map(t=>tabell(t,r.tittel)).join('')}<p><a href="${e(r.url)}">Full rapport på BowlingRes</a></p></div>`).join('')}
   ${K.lenke?`<p><a href="${e(K.lenke)}">Turneringssiden på BowlingRes</a></p>`:''}`;
