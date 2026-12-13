@@ -207,3 +207,4 @@ table.videre tr.eb td:first-child{color:#0a678f;font-weight:700} table.videre tr
 .vei.eb{background:#0a678f} .vei.tu{background:#1f7a4d} .vei.top{background:#555}
 table.videre{table-layout:fixed} table.videre th:nth-child(1){width:32%} table.videre th:nth-child(2){width:38%} table.videre td,table.videre th{padding:5px 10px 5px 0!important} @media(max-width:640px){table.videre{table-layout:auto}}
 .rtab tr.del td{color:var(--muted);font-style:italic;font-size:.92em;border-top:0}
+#forfall-kamper{margin:6px 0 10px} #forfall-kamper h4{margin:10px 0 6px} .kampliste{margin:0;padding:0;list-style:none} .kampliste li{padding:6px 0;border-top:1px solid var(--line)} .kampliste .when{display:block}

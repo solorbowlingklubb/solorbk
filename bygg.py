@@ -196,8 +196,8 @@ def stikart():
 def portalsider():
     av = "" if SKJEMA_URL else IKKE_KOBLET
     forfall = ('<p>Kan du ikke spille en runde, melder du fra her. Du trenger ikke oppgi grunn. Gjelder Eliteserien og Solør 2–4, ikke ungdom og veteran.</p>'
-      '<form id="forfall-form" class="skjema"><label for="forfall-navn">Navn</label><select id="forfall-navn" name="navn" required></select>'
-      '<label for="forfall-runde">Runde</label><select id="forfall-runde" name="runde" required></select><p class="when" id="forfall-frist"></p>'
+      '<form id="forfall-form" class="skjema"><label for="forfall-navn">Navn</label><input id="forfall-navn" name="navn" list="forfall-navnliste" maxlength="80" autocomplete="off" placeholder="Skriv for å søke, eller velg fra lista" required><datalist id="forfall-navnliste"></datalist>'
+      '<label for="forfall-runde">Runde</label><select id="forfall-runde" name="runde" required></select><div id="forfall-kamper" aria-live="polite"></div><p class="when" id="forfall-frist"></p>'
       '<button class="btn" value="nei">Jeg kan ikke spille</button> <button class="btn" value="ja">Jeg kan likevel</button><p class="status" role="status"></p></form>')
     skjemaer = skjema_html(False)
     snitt = ('<p class="when" id="snittdato"></p><div class="rull"><table class="snitt topp"><thead><tr><th>Topp 10</th><td>Serier</td><td>Snitt</td></tr></thead><tbody id="topp10"></tbody></table></div>'

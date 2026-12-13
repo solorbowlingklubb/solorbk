@@ -19,7 +19,14 @@ let medlemskode='';
 (()=>{
 let m=null;
 const visning=u=>`<h3>Runde ${e(u.runde)}, ${e(kort(u.dato))}</h3><div class="grid">${u.lag.map(l=>`<div class="card"><h4>${e(l.lag)}</h4>${l.kamp?`<span class="when">${e(l.kamp)}</span>`:''}<ul>${l.spillere.map(s=>`<li>${e(s)}${s===l.lagleder?' (lagleder)':''}</li>`).join('')}</ul>${l.info?`<p>${e(l.info)}</p>`:''}</div>`).join('')}</div>`;
-const fristtekst=()=>{const r=m.runder.find(x=>x.runde===+$('forfall-runde').value);const f=r&&frist(r.dato);$('forfall-frist').textContent=r?'Frist for å melde forfall: '+kort(f)+' kl. 18.00.'+(Date.now()>fristTid(f)?' Fristen er ute. Meldingen registreres likevel, men ta også kontakt med UK.':''):''};
+// Solørs kamper i runden (lørdag og søndag), uten ungdom og veteran: skjemaet gjelder bare de ordinære lagene
+const kamperIRunde=r=>{if(typeof KAMPER==='undefined'||!r)return [];const s=new Date(r.dato+'T12:00');s.setDate(s.getDate()+1);const til=s.toLocaleDateString('sv-SE');
+  return KAMPER.kamper.filter(k=>!k['strøket']&&k.dato&&k.dato>=r.dato&&k.dato<=til&&(/^Solør/.test(k.hjemme)||/^Solør/.test(k.borte))&&!/ungdom|veteran/i.test(k.liga))
+    .sort((a,b)=>a.dato.localeCompare(b.dato)||(a.tid||'').localeCompare(b.tid||''))};
+const forfallKamper=r=>{const ks=kamperIRunde(r),ut=$('forfall-kamper');
+  ut.innerHTML=!r?'':ks.length?`<h4>Kamper i runde ${e(r.runde)}</h4><ul class="kampliste">${ks.map(k=>`<li><strong>${e(k.hjemme)} – ${e(k.borte)}</strong><span class="when">${e(k.liga)} · ${e(new Date(k.dato+'T12:00').toLocaleDateString('nb-NO',{weekday:'long',day:'numeric',month:'long'}))}${k.tid?' kl. '+e(k.tid):''}</span></li>`).join('')}</ul>`
+    :'<p class="when">Kampene i denne runden er ikke lagt inn i terminlisten ennå.</p>'};
+const fristtekst=()=>{const r=m.runder.find(x=>x.runde===+$('forfall-runde').value);const f=r&&frist(r.dato);forfallKamper(r);$('forfall-frist').textContent=r?'Frist for å melde forfall: '+kort(f)+' kl. 18.00.'+(Date.now()>fristTid(f)?' Fristen er ute. Meldingen registreres likevel, men ta også kontakt med UK.':''):''};
 // ---- Kalender: turneringer i kretsen (terminlisten) og Solørs ligakamper
 const KLUBBER=[['solor','Solør'],['glamdal','Glåmdal'],['elverum','Elverum'],['briskebyen','Briskebyen'],['bekkelaget','Bekkelaget'],['gjovik','Gjøvik']];
 // Hamar har to klubber, Briskebyen og Bekkelaget. 5'er cup spilles bare i egen klubb, så andre klubbers runder er ikke med.
@@ -76,7 +83,7 @@ function tegn(){
   $('uttak-side').innerHTML=(aktuell?visning(aktuell):'<p>Laget til neste runde er ikke publisert ennå.</p>')+(eldre.length?`<details><summary>Tidligere runder</summary>${eldre.map(visning).join('')}</details>`:'');
   const kommende=m.runder.filter(x=>x.dato>=idag());
   $('forfall-runde').innerHTML=valg(kommende,neste(kommende));fristtekst();
-  $('forfall-navn').innerHTML='<option value="">Velg navnet ditt</option>'+m.medlemmer.map(s=>`<option>${e(s)}</option>`).join('');
+  $('forfall-navnliste').innerHTML=m.medlemmer.map(s=>`<option value="${e(s)}">`).join('');
   const rad=(s,i)=>`<tr><th scope="row">${i+1}. <a href="https://data2.bowling.no/snitt/spiller/${encodeURIComponent(s.id)}/2026">${e(s.navn)}</a></th><td>${e(s.serier)}</td><td>${e(s.snitt)}</td></tr>`, a=m.snitt.spillere.map(rad);
   $('snittdato').textContent=m.snitt.oppdatert?'Hentet fra data2.bowling.no '+lang(m.snitt.oppdatert):'Snittlisten er ikke hentet ennå.';
   $('rankdato').textContent=m.ranking&&m.ranking.dato?'Rankingliste per '+lang(m.ranking.dato):'Rankinglisten er ikke hentet ennå.';
@@ -102,8 +109,11 @@ try{const k=sessionStorage.getItem('medlemskode');if(k&&SKJEMA_URL&&!$('medlem-i
   loggInn(k,true)}}catch{}
 $('forfall-runde').addEventListener('change',fristtekst);
 $('forfall-form').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,ut=f.querySelector('.status');
-  const kan=ev.submitter&&ev.submitter.value==='ja'?'ja':'nei';ut.textContent='Sender ...';
-  try{await api({handling:'forfall',kode:medlemskode,navn:f.navn.value,runde:f.runde.value,kan});
+  const kan=ev.submitter&&ev.submitter.value==='ja'?'ja':'nei';
+  const navn=m.medlemmer.find(x=>x.toLowerCase()===f.navn.value.trim().toLowerCase());
+  if(!navn){ut.textContent='Velg navnet ditt fra lista. Begynn å skrive, så dukker det opp.';f.navn.focus();return}
+  f.navn.value=navn;ut.textContent='Sender ...';
+  try{await api({handling:'forfall',kode:medlemskode,navn,runde:f.runde.value,kan});
     ut.textContent=kan==='ja'?'Registrert: du kan spille likevel.':'Registrert: du kan ikke spille runden.'}
   catch(feil){ut.textContent='Ikke registrert. '+feil.message}});
 $('dok-liste').addEventListener('click',ev=>{if(ev.target.dataset.dok)lastNed(medlemskode,ev.target.dataset.dok,$('dok-status'))});
