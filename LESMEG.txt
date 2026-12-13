@@ -85,3 +85,9 @@ GATE WAY OG EARLY BIRD (innhold/resultater.json)
   - Når hovedlista (kvalifiseringen) har fått en egen lenke på BowlingRes: bytt url på "Singel" og "Double" i "rapporter".
   - Early Bird-lista ligger fast i innhold/early_bird.json (frosset 13.12.2026 fra BowlingRes). Den hentes ikke på nytt.
     "Singel" og "Double" hentes fortløpende og oppdateres når nye puljer er spilt.
+
+DELING PÅ FACEBOOK
+- Hver nyhet får en egen delingsside (site/sak/<navn>.html) med tittel, tekst og bilde. «Del på Facebook» og «Kopier lenke» under hver sak bruker den. Har saken bilde (Bilde:-linjen), er det bildet som vises; ellers hallbildet.
+- Alle andre sider deles med hallbildet. Vil du ha et annet bilde for en side, legg bildet i site/bilder og skriv det i innhold/delingsbilder.json, f.eks. {"turneringer": "bilder/solor-open-logo.png"}.
+- Delingsbilder krever full nettadresse; det fikser GitHub-jobben selv. Når solorbk.no virker, bytter vi adressen i bygg.py (NETTADRESSE).
+- Facebook husker gamle forhåndsvisninger. Etter endringer: https://developers.facebook.com/tools/debug/ → lim inn lenken → «Scrape Again».

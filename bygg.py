@@ -3,7 +3,7 @@
 Nyheter: nyheter/ÅÅÅÅ-MM-DD-navn.txt. Første linje er tittel, tom linje mellom avsnitt.
 Filer i nyheter/utkast/ publiseres ikke."""
 import glob, os, sys, json, base64, re, urllib.parse, datetime as dt
-from html import escape as e
+from html import escape as e, unescape
 
 SIDER = [("index","Forside"),("nyheter","Nyheter"),("turneringer","Turneringer"),("bli-med","Bli med"),("ny-i-klubben","Ny i klubben"),("ungdom","Ungdom"),
          ("medlemskap","Medlemskap og priser"),("klubben","Om klubben"),("sponsorer","Sponsorer"),("kontakt","Kontakt"),("trygghet","Trygghet og personvern"),
@@ -47,9 +47,10 @@ def sak_html(s, kort=False):
     def lenke(inn, kl, skjul=""): return f'<a class="{kl}" href="{href}"{skjul}>{inn}</a>' if lenket else inn
     bilde = f'<div class="sbilde">{lenke(s["bilde"], "bildelenke", " tabindex=\"-1\" aria-hidden=\"true\"")}</div>' if s["bilde"] else ""
     bunn = f'<div class="rest" hidden>{"".join(rest)}<p><button type="button" class="lukk">Lukk saken</button></p></div>' if rest and not kort else ""
+    del_ = "" if kort or s["utkast"] else f'<p class="del"><button type="button" class="delknapp" data-slug="{s["slug"]}">Del på Facebook</button> <button type="button" class="kopierlenke" data-slug="{s["slug"]}">Kopier lenke</button></p>'
     return (f'<article class="sak s-{st}{" lenket" if lenket else ""}"{"" if kort else f' id="sak-{s["slug"]}"'} data-kat="{e(s["kat"])}" style="--kat:{s["farge"]}">{bilde}'
             f'<div class="stekst"><p class="kattopp"><span class="kat">{e(s["kat"])}</span><span class="when">{s["merke"]}{s["dato"]}{s["av"]}</span></p>'
-            f'<h3>{lenke(e(s["tittel"]), "tittel")}</h3>{første}{bunn}</div></article>')
+            f'<h3>{lenke(e(s["tittel"]), "tittel")}</h3>{første}{bunn}{del_}</div></article>')
 
 def katfilter(saker):
     kat = list(dict.fromkeys((x[3]["kat"], x[3]["farge"]) for x in saker))
@@ -59,7 +60,11 @@ def katfilter(saker):
 
 NYHETERJS = r"""(()=>{const avis=document.querySelector('.avis');if(!avis)return;
 const åpne=(a,på)=>{const r=a.querySelector('.rest');if(!r)return;r.hidden=!på;a.classList.toggle('åpen',på)};
+const delUrl=sl=>new URL('sak/'+sl+'.html',location.href).href;
 avis.addEventListener('click',ev=>{const a=ev.target.closest('.sak');if(!a)return;
+ const dk=ev.target.closest('.delknapp'),kl=ev.target.closest('.kopierlenke');
+ if(dk){window.open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(delUrl(dk.dataset.slug)),'_blank','noopener,width=640,height=560');return}
+ if(kl){const u=delUrl(kl.dataset.slug),ok=()=>{kl.textContent='Lenke kopiert'};(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(ok,()=>{prompt('Kopier lenken:',u)});return}
  if(ev.target.closest('.lukk')){åpne(a,false);a.scrollIntoView();return}
  if(ev.target.closest('a.tittel,a.bildelenke')&&a.querySelector('.rest')){ev.preventDefault();const på=a.querySelector('.rest').hidden;åpne(a,på);if(på)a.scrollIntoView()}});
 const filter=document.querySelector('.katfilter');
@@ -482,13 +487,50 @@ def meny_html():
 def navjs(fil, forhånd=False):
     return f"const STI={json.dumps(stikart(),ensure_ascii=False)};\nconst FIL={json.dumps(fil)};\nconst FORHÅNDSVISNING={json.dumps(forhånd)};\n" + les("innhold/nav.js")
 
-def hode(navn):
-    h = (f'<meta name="description" content="{BESKRIVELSE}"><link rel="icon" href="bilder/ikon.png"><link rel="apple-touch-icon" href="bilder/ikon.png">'
-         f'<meta property="og:title" content="Solør Bowlingklubb"><meta property="og:description" content="{BESKRIVELSE}"><meta property="og:type" content="website">')
-    if NETTADRESSE: h += f'<meta property="og:image" content="{NETTADRESSE}bilder/hall.jpg">'
+def delingsbilder():
+    """Valgfri innhold/delingsbilder.json: {"turneringer": "bilder/x.jpg", "nyheter": "bilder/y.jpg"}. Andre sider får hallbildet."""
+    try: return json.loads(les("innhold/delingsbilder.json"))
+    except (OSError, ValueError): return {}
+STANDARDBILDE = "bilder/hall.jpg"
+
+def abs_(url): return url if url.startswith("http") else NETTADRESSE + url.lstrip("/")
+
+def hode(navn, tittel=None, beskrivelse=None, bilde=None, adresse=None):
+    tittel = tittel or ("Solør Bowlingklubb" if navn in ("index", "404") else f'{dict(SIDER).get(navn, "Solør Bowlingklubb")} | Solør Bowlingklubb')
+    beskrivelse = e(beskrivelse or BESKRIVELSE)
+    bilde = bilde or delingsbilder().get(navn) or STANDARDBILDE
+    if adresse is None and NETTADRESSE: adresse = NETTADRESSE + ("" if navn == "index" else f"{navn}.html")
+    h = (f'<meta name="description" content="{beskrivelse}"><link rel="icon" href="bilder/ikon.png"><link rel="apple-touch-icon" href="bilder/ikon.png">'
+         f'<meta property="og:site_name" content="Solør Bowlingklubb"><meta property="og:locale" content="nb_NO">'
+         f'<meta property="og:title" content="{e(tittel)}"><meta property="og:description" content="{beskrivelse}"><meta property="og:type" content="{"article" if adresse and "/sak/" in adresse else "website"}">'
+         f'<meta name="twitter:card" content="summary_large_image">')
+    if NETTADRESSE:
+        h += f'<meta property="og:image" content="{abs_(bilde)}"><meta name="twitter:image" content="{abs_(bilde)}">'
+        if adresse: h += f'<meta property="og:url" content="{adresse}">'
     # 404 kan vises på en hvilken som helst adresse, så lenkene må ha et fast utgangspunkt
     if navn == "404": h = f'<base href="{NETTADRESSE or "/"}">' + h
     return h
+
+def delingssider(saker):
+    """En liten side per nyhet med egne delingsmerker (Facebook leser ikke #-delen av adressen og kjører ikke skript).
+    Vanlige lesere sendes videre til saken på nyhetssiden."""
+    os.makedirs("site/sak", exist_ok=True)
+    for f in glob.glob("site/sak/*.html"): os.remove(f)
+    for _, _, _, x in saker:
+        if x["utkast"]: continue
+        m = re.search(r'src="(bilder/[^"]+)"', x["bilde"] or "")
+        bilde = m[1] if m else delingsbilder().get("nyheter") or STANDARDBILDE
+        første = next((b for b in x["blokker"] if b.startswith("<p>")), "")
+        tekst = unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", første))).strip()
+        besk = (tekst[:197].rsplit(" ", 1)[0] + "…") if len(tekst) > 200 else (tekst or BESKRIVELSE)
+        adr = (NETTADRESSE + f"sak/{x['slug']}.html") if NETTADRESSE else None
+        hode_ = hode("nyheter", x["tittel"] + " | Solør Bowlingklubb", besk, bilde, adr or "")
+        hode_ = hode_.replace('href="bilder/', 'href="../bilder/')
+        mål = f"../nyheter.html#sak-{x['slug']}"
+        open(f"site/sak/{x['slug']}.html", "w", encoding="utf-8").write(
+            f'<!doctype html><html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+            f'<title>{e(x["tittel"])} | Solør Bowlingklubb</title>{hode_}<script>location.replace({json.dumps(mål)})</script></head>'
+            f'<body><p><a href="{mål}">{e(x["tittel"])}</a></p></body></html>')
 
 def side(navn, kropp, hero, script, klubb_url=None, forhånd=False):
     klubbjs = data("KLUBB", "innhold/klubbinfo.json") + data("KLUBBDATA", "site/klubbdata.json") + data("TURNERINGER", "innhold/turneringer.json") + f"const PAMELDING={json.dumps(PAMELDING)};\n" + f"const KLUBB_URL={json.dumps(SKJEMA_URL if klubb_url is None else klubb_url)};\n" + les("innhold/klubbinfo.js")
@@ -510,6 +552,7 @@ def bygg():
             annen = sider["admin" if navn == "medlem" else "medlem"][0]
             kropp, js = kropp + f"<div hidden>{annen}</div>", data("TERMINLISTE","site/terminliste.json") + (data("KAMPER","site/kamper.json") if navn in ("admin","medlem") else "") + portal_js(SKJEMA_URL)
         open(f"site/{navn}.html","w",encoding="utf-8").write(side(navn, kropp, hero if navn=="index" else "", js))
+    delingssider(nyheter(False))
     ikke = '<section><h2>Fant ikke siden</h2><p>Siden finnes ikke eller er flyttet.</p><p><a class="btn" href="index.html">Til forsiden</a></p></section>'
     open("site/404.html","w",encoding="utf-8").write(side("404", ikke, "", ""))
 

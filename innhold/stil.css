@@ -224,3 +224,6 @@ details.regler{padding:0} details.regler summary{cursor:pointer;font-weight:700;
 details.regler summary::-webkit-details-marker{display:none} details.regler summary::after{content:"+";font-size:1.4rem;line-height:1} details.regler[open] summary::after{content:"–"}
 details.regler p{margin:0 16px 12px} details.regler[open]{padding-bottom:4px}
 table.videre tr.desp td{color:var(--muted)}
+.sak .del{margin:10px 0 0;display:flex;gap:8px;flex-wrap:wrap}
+.sak .del button{background:none;border:1px solid var(--line,#c9d3db);border-radius:6px;padding:4px 10px;font:inherit;font-size:.85rem;cursor:pointer;color:var(--link)}
+.sak .del button:hover{text-decoration:underline}
