@@ -382,6 +382,25 @@ def hent_autonyheter(kamper, tabeller):
     lagre("site/autonyheter.json", {"nyheter": lag_autonyheter(kamper, tabeller, side)})
 
 
+def kamp_url(k):
+    liga = next(i for i, n in LIGAER.items() if n == k["liga"])
+    return f"https://data2.bowling.no/liga/sesong/{SESONG}/{AVDELING[liga]}/{liga}/kamp/{k['id']}"
+
+def hent_kampdetaljer(kamper):
+    """Spillerne og seriene i hver ferdigspilt Solør-kamp (offentlige resultater fra data2) til site/kampdetaljer.json.
+    Kamper som alt er hentet hentes ikke på nytt."""
+    try:
+        with open("site/kampdetaljer.json", encoding="utf-8") as f: ut = json.load(f).get("kamper", {})
+    except (OSError, ValueError): ut = {}
+    nye = 0
+    for k in kamper:
+        if not k.get("pinner") or k["id"] in ut: continue
+        try: s = tolk_kamp(hent(kamp_url(k)))
+        except Exception as feil: print(f"ADVARSEL: kunne ikke hente kampsiden {k['id']}: {feil}"); continue
+        if s["hjemme"] and s["borte"]: ut[k["id"]] = {"dato": s["dato"], "tid": s["tid"], "hjemme": s["hjemme"], "borte": s["borte"]}; nye += 1
+    lagre("site/kampdetaljer.json", {"kamper": ut})
+    print(f"Kampdetaljer: {nye} nye, {len(ut)} totalt")
+
 def main():
     try:
         with open("site/kamper.json", encoding="utf-8") as f: gamle = {k["id"]: k for k in json.load(f)["kamper"]}
@@ -414,6 +433,8 @@ def main():
         lagre("site/kamper.json", {"kamper": alle})
         try: hent_autonyheter(alle, tabeller)
         except Exception as feil: print(f"ADVARSEL: kunne ikke lage automatiske nyheter: {feil}")
+        try: hent_kampdetaljer(alle)
+        except Exception as feil: print(f"ADVARSEL: kunne ikke hente kampdetaljer: {feil}")
 
     try:  # tilleggsinfo: skal ikke stoppe resten av oppdateringen
         antall = tolk_pameldte(hent(PAMELDTE_URL))

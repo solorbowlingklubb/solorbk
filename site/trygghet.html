@@ -153,6 +153,50 @@ ul.punkt li{display:list-item;list-style:disc;margin-left:20px}table.egenandel{m
 .meny a.admin{border-top:0;margin-top:0}
 .gruppe:last-child .under{left:auto;right:0}
 }
+
+/* Nyheter som avisoppslag */
+.katfilter{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 26px}
+.katfilter button{font:700 .9rem "League Spartan",system-ui,sans-serif;letter-spacing:.03em;text-transform:uppercase;border:2px solid var(--kat,var(--ink));background:var(--card);color:var(--kat,var(--ink));border-radius:999px;padding:5px 15px;cursor:pointer}
+.katfilter button[aria-pressed=true]{background:var(--kat,var(--ink));color:#fff}
+.avis{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:30px 28px;align-items:start}
+.sak{grid-column:span 6;background:var(--card);border:1px solid var(--line);border-top:7px solid var(--kat,var(--ink));padding:0 0 20px;min-width:0}
+.sak[hidden],.sak .rest[hidden]{display:none}
+.sak.s-liten{grid-column:span 4} .sak.åpen{grid-column:1/-1}
+.sak.s-stor{grid-column:1/-1} .sak.s-stor:has(.sbilde){display:grid;grid-template-columns:1.35fr 1fr;gap:0 30px} .sak.s-stor .sbilde{align-self:stretch}
+.sak.s-stor .sbilde img{height:100%;object-fit:cover}
+.sak .sbilde img{display:block;width:100%;height:auto}
+.sak .stekst{padding:0 20px;min-width:0}
+.sak .kattopp{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;margin:14px 0 8px}
+.sak .kat{background:var(--kat);color:#fff;border-radius:2px;padding:1px 9px;font:700 .8rem/1.7 "League Spartan",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.07em}
+.sak .kattopp .when{display:inline;font-size:.85rem}
+.sak h3{font-weight:800;font-size:1.65rem;line-height:1.08;margin:0 0 10px}
+.sak.s-stor h3{font-size:clamp(2.1rem,5vw,3.5rem);line-height:1}
+.sak.s-liten h3{font-size:1.2rem}
+.sak.s-front h3{font-size:1.75rem}
+.sak.s-liten .stekst{font-size:.95rem}
+.sak p{margin:0 0 10px}
+.sak .rest{max-width:72ch}
+.sak .rest h3.mellom{font-size:1.5rem;margin-top:24px}
+.sak .les{background:none;border:0;padding:0;margin-top:6px;color:var(--link);font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.sak.s-front{border-top-width:7px;max-width:620px}
+@media(max-width:760px){.sak,.sak.s-liten{grid-column:1/-1}.sak.s-stor:has(.sbilde){display:block}.sak.s-stor .sbilde img{height:auto}}
+/* Kampdetaljer */
+#kampdialog{border:0;border-radius:8px;padding:24px;max-width:min(720px,94vw);width:100%;max-height:92vh;overflow:auto;background:var(--card);color:var(--ink)}
+#kampdialog::backdrop{background:#111418b8}
+#kampdialog h3{margin-right:40px} #kampdialog h4{margin:22px 0 6px} #kampdialog h4.oss{color:var(--link)}
+#kampdialog .lukk{position:absolute;top:10px;right:12px;border:0;background:none;font-size:2rem;line-height:1;cursor:pointer;color:var(--ink)}
+#kampdialog form{margin:0}
+.kampres{font-size:1.2rem;margin:0 0 8px}
+table.kamp th,table.kamp td{padding:7px 8px 7px 0} table.kamp td.hoy{font-weight:700;color:var(--link)} table.kamp tfoot th{border-top:2px solid var(--ink);font-weight:700}
+.matches a[data-kamp]{font-weight:700}
+article.sak{max-width:none;margin-bottom:0}
+table.kamp th,table.kamp td{text-align:right} table.kamp th:first-child,table.kamp td:first-child{text-align:left} table.kamp th:nth-child(2),table.kamp td:nth-child(2){text-align:right}
+table.kamp{font-size:.95rem} table.kamp td{white-space:nowrap}
+.sak.s-stor .sbilde{align-self:start} .sak.s-stor .sbilde img{height:auto;object-fit:initial}
+
+.sak .tittel{color:inherit;text-decoration:none} .sak .tittel:hover,.sak .tittel:focus-visible{text-decoration:underline;text-decoration-thickness:3px;text-decoration-color:var(--kat);text-underline-offset:4px}
+.sak .bildelenke{display:block} .sak.lenket .sbilde img{transition:opacity .15s} .sak.lenket .sbilde a:hover img{opacity:.9}
+.sak .lukk{background:none;border:0;padding:0;margin-top:6px;color:var(--link);font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 </style></head><body>
 <header><div class="wrap"><nav aria-label="Hovedmeny"><a class="brand" href="index.html"><img src="bilder/logo.png" alt="Solør Bowlingklubb"></a><div class="meny"><button type="button" class="menyknapp" aria-expanded="false" aria-controls="menyliste">Meny</button><div class="menyliste" id="menyliste"><a href="index.html">Forside</a><a href="nyheter.html">Nyheter</a><a href="index.html#kamper">Kamper og tabeller</a><a href="turneringer.html">Turneringer</a><div class="gruppe"><div class="gtopp"><a href="bli-med.html">Bli med</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Bli med"></button></div><div class="under"><a href="ny-i-klubben.html">Ny i klubben</a><a href="ungdom.html">Ungdom</a><a href="medlemskap.html">Medlemskap og priser</a></div></div><div class="gruppe"><div class="gtopp"><a href="klubben.html">Klubben</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Klubben"></button></div><div class="under"><a href="klubben.html">Om klubben</a><a href="sponsorer.html">Sponsorer</a><a href="kontakt.html">Kontakt</a><a href="trygghet.html">Trygghet og personvern</a></div></div><div class="gruppe"><div class="gtopp"><a href="medlem.html">Medlem</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Medlem"></button></div><div class="under"><a href="medlem.html#laguttak">Laguttak</a><a href="medlem.html#lagleder">Lagleder og egenandeler</a><a href="medlem.html#kalender">Kalender</a><a href="medlem.html#forfall">Meld forfall</a><a href="medlem.html#snitt">Snittliste</a><a href="medlem.html#ranking">Ranking</a><a href="medlem.html#statistikk">Statistikk (test)</a><a href="medlem.html#merker">Merker (test)</a><a href="medlem.html#manedskort">Månedskort</a><a href="medlem.html#skjema">Skjema</a><a href="medlem.html#dokumenter">Dokumenter</a></div></div><div class="gruppe"><div class="gtopp"><a href="admin.html" class="admin">Admin</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Admin"></button></div><div class="under"><a href="admin.html#melding">Melding fra styret</a><a href="admin.html#manedskort">Månedskort</a><a href="admin.html#lisens">Lisens</a><a href="admin.html#klubbinfo">Klubbinfo og styre</a><a href="admin.html#priser">Kontingent og priser</a><a href="admin.html#ungdom">Ungdom</a><a href="admin.html#turneringer">Turneringer</a><a href="admin.html#sponsorer">Sponsorer</a><a href="admin.html#dokumenter">Dokumenter</a></div></div></div></div></nav></div><div class="stripe"></div></header>
 <main class="wrap"><nav class="sti" aria-label="Du er her" hidden></nav><section><h2>Trygghet og personvern</h2>

@@ -46,7 +46,15 @@ Drift
     (MOTTAKER i google-skjema.gs) endres ikke derfra.
   - Bytt medlemskoden ved hver sesongstart, og ellers ved behov.
   - Nyheter: nyheter/ÅÅÅÅ-MM-DD-navn.txt. Første linje "[Kategori] Tittel", så eventuelt
-    "Bilde: fil.jpg" (legges i site/bilder/) og "Av: Navn". Mellomtitler med ## eller ###.
+    "Bilde: fil.jpg" (legges i site/bilder/), "Av: Navn" og "Størrelse: stor, normal eller liten"
+    (størrelsen på saken og overskriften på nyhetssiden; uten valg blir nyeste sak stor og resten normale).
+    Mellomtitler med ## eller ###.
+  - Kategorien står i hakeparentes i første linje, for eksempel [Turnering]. Hver kategori har sin farge
+    (se KATFARGER i bygg.py: Klubbnytt, Resultater, Eliteserien, Turnering, Ungdom, 5'er Cup, Veteran, Møter, Solør Open,
+    Sosialt). En ny kategori får automatisk en fast farge, og kommer med i filteret øverst på nyhetssiden.
+  - Kampsider: hent_kamper.py lager site/kampdetaljer.json med spillerne og seriene i hver ferdigspilt kamp
+    (offentlige resultater fra data2). Resultatene på forsiden og under Kamper og tabeller åpner dem i en
+    rute på solorbk.no.
   - Fjern juleteksten i åpningstidene etter 2. januar 2027 (innhold/nyiklubben.html).
   - Hver høst: SESONG og liga-ID-er i hent_kamper.py, lenker i bygg.py, og ny sesong hos
     Google (slett skriptegenskapene ARKID og MAPPEID, oppdater STARTRUNDER, kjør oppsett,

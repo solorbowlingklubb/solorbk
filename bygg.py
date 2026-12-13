@@ -25,38 +25,80 @@ MENY = [("index","Forside"),("nyheter","Nyheter"),("index/kamper","Kamper og tab
 FORELDER = {"nyheter":"index","turneringer":"index","bli-med":"index","ny-i-klubben":"bli-med","ungdom":"bli-med","medlemskap":"bli-med",
             "klubben":"index","sponsorer":"klubben","kontakt":"klubben","trygghet":"klubben","medlem":"index","admin":"index"}
 MND = "januar februar mars april mai juni juli august september oktober november desember".split()
+import zlib
 les = lambda f: open(f, encoding="utf-8").read()
+
+# Kategorifarger på nyhetssiden. Nye kategorier får en fast farge fra reservelisten.
+KATFARGER = {"klubbnytt": "#0a678f", "resultater": "#1f7a4d", "eliteserien": "#b3202e", "turnering": "#d9730d", "ungdom": "#7b3fb0",
+             "5'er cup": "#c2185b", "veteran": "#7a6420", "møter": "#3c4a57", "solør open": "#0b7285", "sosialt": "#a8431f"}
+RESERVE = ["#2f6f9f", "#8a3b8f", "#9a5b13", "#3b7a57", "#a13d63", "#4a5fb0"]
+def katfarge(k):
+    return KATFARGER.get(k.lower()) or RESERVE[zlib.crc32(k.lower().encode()) % len(RESERVE)]
+def slugg(t):
+    return re.sub(r"[^a-z0-9]+", "-", t.lower().replace("æ", "ae").replace("ø", "o").replace("å", "a")).strip("-") or "sak"
+
+def sak_html(s, kort=False):
+    """En sak som avisoppslag. Tittel og bilde er lenker: på forsiden til saken på nyhetssiden, der de åpner saken."""
+    st = "front" if kort else s["storrelse"]
+    første = s["blokker"][0] if s["blokker"] and s["blokker"][0].startswith("<p>") else ""
+    rest = s["blokker"][1:] if første else s["blokker"]
+    lenket = kort or bool(rest)
+    href = f'nyheter.html#sak-{s["slug"]}'
+    def lenke(inn, kl, skjul=""): return f'<a class="{kl}" href="{href}"{skjul}>{inn}</a>' if lenket else inn
+    bilde = f'<div class="sbilde">{lenke(s["bilde"], "bildelenke", " tabindex=\"-1\" aria-hidden=\"true\"")}</div>' if s["bilde"] else ""
+    bunn = f'<div class="rest" hidden>{"".join(rest)}<p><button type="button" class="lukk">Lukk saken</button></p></div>' if rest and not kort else ""
+    return (f'<article class="sak s-{st}{" lenket" if lenket else ""}"{"" if kort else f' id="sak-{s["slug"]}"'} data-kat="{e(s["kat"])}" style="--kat:{s["farge"]}">{bilde}'
+            f'<div class="stekst"><p class="kattopp"><span class="kat">{e(s["kat"])}</span><span class="when">{s["merke"]}{s["dato"]}{s["av"]}</span></p>'
+            f'<h3>{lenke(e(s["tittel"]), "tittel")}</h3>{første}{bunn}</div></article>')
+
+def katfilter(saker):
+    kat = list(dict.fromkeys((x[3]["kat"], x[3]["farge"]) for x in saker))
+    if len(kat) < 2: return ""
+    return ('<div class="katfilter" role="group" aria-label="Vis saker fra kategori"><button type="button" aria-pressed="true" data-kat="">Alle</button>'
+            + "".join(f'<button type="button" aria-pressed="false" data-kat="{e(k)}" style="--kat:{f}">{e(k)}</button>' for k, f in kat) + "</div>")
+
+NYHETERJS = r"""(()=>{const avis=document.querySelector('.avis');if(!avis)return;
+const åpne=(a,på)=>{const r=a.querySelector('.rest');if(!r)return;r.hidden=!på;a.classList.toggle('åpen',på)};
+avis.addEventListener('click',ev=>{const a=ev.target.closest('.sak');if(!a)return;
+ if(ev.target.closest('.lukk')){åpne(a,false);a.scrollIntoView();return}
+ if(ev.target.closest('a.tittel,a.bildelenke')&&a.querySelector('.rest')){ev.preventDefault();const på=a.querySelector('.rest').hidden;åpne(a,på);if(på)a.scrollIntoView()}});
+const filter=document.querySelector('.katfilter');
+if(filter)filter.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
+ filter.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ avis.querySelectorAll('.sak').forEach(a=>a.hidden=!!b.dataset.kat&&a.dataset.kat!==b.dataset.kat)});
+const tilHash=()=>{const m=location.hash.match(/(sak-[\w-]+)$/),a=m&&document.getElementById(m[1]);if(a&&avis.contains(a)){a.hidden=false;åpne(a,true);a.scrollIntoView()}};
+addEventListener('hashchange',tilHash);addEventListener('load',tilHash);tilHash();})();"""
 
 def nyheter(utkast=False):
     filer = glob.glob("nyheter/*.txt") + (glob.glob("nyheter/utkast/*.txt") if utkast else [])
-    ut = []
+    saker = []
     for f in sorted(filer, key=os.path.basename, reverse=True):
         tittel, *resten = les(f).strip().split("\n")
         kategori = "Klubbnytt"
         if m := re.match(r"\[(.+?)\]\s*(.+)", tittel): kategori, tittel = m[1], m[2]
         d = dt.date.fromisoformat(os.path.basename(f)[:10])
         meta = {}
-        while resten and (m := re.match(r"(Bilde|Av):\s*(.+)", resten[0])): meta[m[1]] = m[2].strip(); resten.pop(0)
+        while resten and (m := re.match(r"(Bilde|Av|St[øo]rrelse):\s*(.+)", resten[0])): meta[m[1].lower().replace("o", "ø") if m[1].lower().startswith("st") else m[1]] = m[2].strip(); resten.pop(0)
         blokker = [a.strip() for a in "\n".join(resten).split("\n\n") if a.strip()]
         def blokk(a):
             if a.startswith("### "): return f"<h4>{e(a[4:])}</h4>"
             if a.startswith("## "): return f'<h3 class="mellom">{e(a[3:])}</h3>'
             return "<p>" + e(a).replace("\n", "<br>") + "</p>"
-        merke = "Utkast · " if "utkast" in f else ""
-        av = f' · {e(meta["Av"])}' if "Av" in meta else ""
-        bilde = f'<img class="saksbilde" src="bilder/{e(meta["Bilde"])}" alt="">' if "Bilde" in meta else ""
-        topp = f'<p class="when">{merke}<span class="kat">{e(kategori)}</span> · {d.day}. {MND[d.month-1]} {d.year}{av}</p><h3>{e(tittel)}</h3>{bilde}'
-        full = f'<article class="card">{topp}{"".join(map(blokk, blokker))}</article>'
-        kort = f'<article class="card">{topp}{blokk(blokker[0]) if blokker else ""}<p><a href="nyheter.html">Les hele saken</a></p></article>'
-        ut.append((os.path.basename(f), bool(merke), full, kort))
+        st = meta.get("størrelse", "").lower()
+        saker.append({"fil": os.path.basename(f), "utkast": "utkast" in f, "kat": kategori, "farge": katfarge(kategori), "tittel": tittel,
+            "slug": slugg(os.path.basename(f)[11:-4]), "storrelse": st if st in ("stor", "normal", "liten") else None,
+            "dato": f"{d.day}. {MND[d.month-1]} {d.year}", "av": f' · {e(meta["Av"])}' if "Av" in meta else "", "merke": "Utkast · " if "utkast" in f else "",
+            "bilde": f'<img src="bilder/{e(meta["Bilde"])}" alt="">' if "Bilde" in meta else "", "blokker": list(map(blokk, blokker))})
     for a in autonyheter():
-        topp = (f'<p class="when"><span class="kat">Resultater</span> · {int(a["dato"][8:])}. {MND[int(a["dato"][5:7])-1]} {a["dato"][:4]}</p><h3>{e(a["tittel"])}</h3>'
-                + (f'<img class="saksbilde" src="bilder/{a["id"]}.png" alt="Resultatgrafikk for {e(a["tittel"])}">' if a.get("bilde") else ""))
         avs = [f"<p>{e(t)}</p>" for t in a["tekst"][:-1]] + [f'<p class="when">{e(a["tekst"][-1])}</p>']
-        ut.append((a["dato"] + "-" + a["id"], False, f'<article class="card">{topp}{"".join(avs)}</article>',
-                   f'<article class="card">{topp}{avs[0]}<p><a href="nyheter.html">Les hele saken</a></p></article>'))
-    ut.sort(key=lambda x: x[0], reverse=True)
-    return [x[1:] for x in ut]
+        saker.append({"fil": a["dato"] + "-" + a["id"], "utkast": False, "kat": "Resultater", "farge": katfarge("Resultater"), "tittel": a["tittel"], "slug": slugg(a["id"]),
+            "storrelse": None, "dato": f"{int(a['dato'][8:])}. {MND[int(a['dato'][5:7])-1]} {a['dato'][:4]}", "av": "", "merke": "",
+            "bilde": f'<img src="bilder/{a["id"]}.png" alt="Resultatgrafikk for {e(a["tittel"])}">' if a.get("bilde") else "", "blokker": avs})
+    saker.sort(key=lambda x: x["fil"], reverse=True)
+    # uten valgt størrelse blir nyeste sak toppsak og resten vanlige, med mindre noen har valgt «stor» selv
+    if not any(s["storrelse"] == "stor" for s in saker) and saker: saker[0]["storrelse"] = saker[0]["storrelse"] or "stor"
+    for s in saker: s["storrelse"] = s["storrelse"] or "normal"
+    return [(s["utkast"], sak_html(s), sak_html(s, True), s) for s in saker]
 
 def autonyheter():
     """Nyheter laget av hent_kamper.py etter hver ligarunde (site/autonyheter.json), med resultatgrafikk når Pillow finnes."""
@@ -294,12 +336,29 @@ const lang=d=>new Date(d+'T12:00').toLocaleDateString('nb-NO',{day:'numeric',mon
 KAMPJS = r"""(()=>{
 const nå=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Oslo'});
 const tid=k=>(k.dato||'')+(k.tid||'')+k.id;
+const AVD={};LIGAER.forEach(([id,n,a])=>AVD[n]=[id,a]);
+const DET=(typeof KAMPDETALJER!=='undefined'&&KAMPDETALJER.kamper)||{};
+const kampside=k=>{const a=AVD[k.liga];return a?`https://data2.bowling.no/liga/sesong/${SESONG}/${a[1]}/${a[0]}/kamp/${k.id}`:''};
 const rad=k=>{const n=e(k.hjemme)+' – '+e(k.borte);
  const topp=(k.dato?new Date(k.dato+'T12:00').toLocaleDateString('nb-NO',{weekday:'short',day:'numeric',month:'short'})+' kl. '+k.tid:'Spilt')+' · '+(/^Solør/.test(k.hjemme)?'Hjemme':'Borte');
- return `<li><span class="when">${e(topp)}</span><strong>${/^\d+$/.test(k.id)?`<a href="https://data.bowling.no/ligaspill/resultater/VisKampRes.php?kamp=${k.id}">${n}</a>`:n}</strong>${k.pinner?`<div class="res">${e(k.pinner)} pinner${k.poeng?', poeng '+e(k.poeng):''}</div>`:''}</li>`};
+ const lenke=!k.pinner?n:DET[k.id]?`<a href="#kamp-${e(k.id)}" data-kamp="${e(k.id)}">${n}</a>`:kampside(k)?`<a href="${kampside(k)}">${n}</a>`:n;
+ return `<li><span class="when">${e(topp)}</span><strong>${lenke}</strong>${k.pinner?`<div class="res">${e(k.pinner)} pinner${k.poeng?', poeng '+e(k.poeng):''}</div>`:''}</li>`};
 const liste=l=>`<ul class="matches">${l.map(rad).join('')}</ul>`;
 const tabell=n=>{const t=TABELLER.tabeller[n];if(!t)return '<p>Tabellen er ikke hentet ennå.</p>';
  return `<div class="rull"><table class="stilling"><thead><tr><th>#</th><th>Lag</th><th>K</th><th>Snitt</th><th>Banep.</th><th>Kampp.</th></tr></thead><tbody>${t.map(r=>`<tr${/^Solør/.test(r.lag)?' class="oss"':''}>${['pl','lag','k','snitt','banep','kampp'].map(f=>`<td>${e(r[f])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`};
+const dialog=document.createElement('dialog');dialog.id='kampdialog';dialog.setAttribute('aria-label','Kampresultat');document.body.appendChild(dialog);
+const lagtabell=(navn,sp)=>{const n=Math.max(...sp.map(x=>x.spill.length)),sum=Array.from({length:n},(_,i)=>sp.reduce((a,x)=>a+(x.spill[i]||0),0)),tot=sp.reduce((a,x)=>a+x.sum,0);
+ return `<h4${/^Solør/.test(navn)?' class="oss"':''}>${e(navn)}</h4><div class="rull"><table class="stilling kamp"><thead><tr><th>Spiller</th>${sum.map((_,i)=>`<th class="t">S${i+1}</th>`).join('')}<th class="t">Sum</th></tr></thead><tbody>`
+  +sp.map(x=>`<tr><td>${e(x.navn)}</td>${x.spill.map(v=>`<td class="t${v>=250?' hoy':''}">${v}</td>`).join('')}<td class="t"><b>${x.sum}</b></td></tr>`).join('')
+  +`</tbody><tfoot><tr><th>Lag</th>${sum.map(v=>`<th class="t">${v}</th>`).join('')}<th class="t">${tot}</th></tr></tfoot></table></div>`};
+const åpneKamp=id=>{const k=KAMPER.kamper.find(x=>x.id===id),d=DET[id];if(!k||!d)return;
+ const nårtekst=d.dato?new Date(d.dato+'T12:00').toLocaleDateString('nb-NO',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+(d.tid?' kl. '+d.tid:''):'';
+ dialog.innerHTML=`<form method="dialog"><button class="lukk" aria-label="Lukk">×</button></form><p class="when">${e(k.liga)}${nårtekst?' · '+e(nårtekst):''}</p><h3>${e(k.hjemme)} – ${e(k.borte)}</h3>`
+  +`<p class="kampres"><b>${e(k.pinner||'')}</b> pinner${k.poeng?' · poeng <b>'+e(k.poeng)+'</b>':''}</p>`+lagtabell(k.hjemme,d.hjemme)+lagtabell(k.borte,d.borte)
+  +(kampside(k)?`<p><a href="${kampside(k)}">Full kampside på data2.bowling.no</a></p>`:'');
+ dialog.showModal()};
+document.addEventListener('click',ev=>{const a=ev.target.closest('[data-kamp]');if(a){ev.preventDefault();åpneKamp(a.dataset.kamp)}
+ else if(ev.target===dialog)dialog.close()});
 document.getElementById('ligaer').innerHTML=LIGAER.map(([id,navn])=>{
  const alle=KAMPER.kamper.filter(k=>k.liga===navn&&!k['strøket']);
  const kom=alle.filter(k=>!k.pinner&&k.dato>=nå).sort((a,b)=>tid(a).localeCompare(tid(b)));
@@ -308,7 +367,7 @@ document.getElementById('ligaer').innerHTML=LIGAER.map(([id,navn])=>{
  return `<div class="card liga"><h3>${e(navn)}</h3><div class="to"><div>`
   +(snart.length?'<h4>Neste kamper</h4>'+liste(snart):'<p>Ingen kamper hentet ennå.</p>')
   +(senere.length?`<details><summary>${senere.length} senere kamper</summary>${liste(senere)}</details>`:'')
-  +`</div><div><h4>Tabell</h4>${tabell(navn)}<p><a href="https://data2.bowling.no/liga/sesong/2026/${id}">Full tabell og resultater</a></p></div></div></div>`}).join('');
+  +`</div><div><h4>Tabell</h4>${tabell(navn)}<p><a href="https://data2.bowling.no/liga/sesong/${SESONG}/${AVD[navn][1]}/${id}">Full tabell og resultater</a></p></div></div></div>`}).join('');
 const lag=Object.entries(TABELLER.tabeller).flatMap(([n,t])=>t.filter(r=>/^Solør/.test(r.lag)).map(r=>({n,...r})));
 document.getElementById('status').innerHTML=lag.map(r=>`<div class="card brikke"><span class="when">${e(r.n)}</span><b>${e(r.pl)}. plass</b>${e(r.lag)} · ${e(r.kampp)} kamppoeng</div>`).join('');
 const spilte=KAMPER.kamper.filter(k=>k.pinner).sort((a,b)=>tid(b).localeCompare(tid(a)));
@@ -361,8 +420,8 @@ def styrerader():
 def innhold(utkast):
     open("site/rapporter.json", "w", encoding="utf-8").write(les("innhold/rapporter.json"))   # turneringsrapporter Google henter serier fra
     saker = nyheter(utkast)
-    ligaer = [[1672,"Eliteserien herrer"],[1677,"2. div. avd. B"],[1684,"3. div. Øst 1 avd. B"],
-              [1704,"1. div. ungdom"],[1689,"2. div. veteran"],[1690,"3. div. veteran"]]
+    import hent_kamper as HK
+    ligaer = [[i, n, HK.AVDELING[i]] for i, n in HK.LIGAER.items()]
     # forsiden viser nyeste publiserte sak, utkast bare hvis ingenting er publisert
     publisert = [s for s in saker if not s[0]]
     nyeste = (publisert or saker)[0][2] if saker else "<p>Ingen nyheter er publisert ennå.</p>"
@@ -386,8 +445,8 @@ def innhold(utkast):
     skille = klubbhele.index('<section id="trygghet">')
     klubb_uten, trygghet = klubbhele[:skille], klubbhele[skille:].replace(' id="trygghet"', "")
     sider = {
-      "index": (forside, data("KAMPER","site/kamper.json") + data("PAMELDTE","site/turnering.json") + data("TABELLER","site/tabeller.json") + f"const LIGAER={json.dumps(ligaer,ensure_ascii=False)};\n" + KAMPJS),
-      "nyheter": (f'<section><h2>Nyheter</h2><div class="saker">{"".join(s[1] for s in saker) or "<p>Ingen nyheter er publisert ennå.</p>"}</div>{gamle[0] if gamle else ""}</section>', ""),
+      "index": (forside, data("KAMPER","site/kamper.json") + data("PAMELDTE","site/turnering.json") + data("TABELLER","site/tabeller.json") + f"const LIGAER={json.dumps(ligaer,ensure_ascii=False)};\nconst SESONG={HK.SESONG};\n" + data("KAMPDETALJER","site/kampdetaljer.json") + KAMPJS),
+      "nyheter": (f'<section><h2>Nyheter</h2>{katfilter(saker)}<div class="avis">{"".join(x[1] for x in saker) or "<p>Ingen nyheter er publisert ennå.</p>"}</div>{gamle[0] if gamle else ""}</section>', NYHETERJS),
       "ny-i-klubben": (les("innhold/nyiklubben.html"), ""),
       "kontakt": (f'<section><h2>Kontakt oss</h2>{"" if SKJEMA_URL else IKKE_KOBLET}{skjema_html(True)}</section>', ""),
       "turneringer": (les("innhold/turnering.html"), data("RESULTATER","site/resultater.json") + data("RESULTATKONFIG","innhold/resultater.json") + les("innhold/resultater.js")), "ungdom": (les("innhold/ungdom.html"), ""),
