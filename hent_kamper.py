@@ -2,7 +2,7 @@
 """Henter Solør sine ligakamper og tabeller (data.bowling.no) til site/.
 Bruk: python3 hent_kamper.py        (kun standardbiblioteket)
 Feiler skriptet, publiseres ingenting nytt."""
-import json, re, sys, datetime as dt, urllib.request
+import json, os, re, sys, datetime as dt, urllib.request
 from html import unescape
 from html.parser import HTMLParser
 from zoneinfo import ZoneInfo
@@ -145,21 +145,30 @@ def tolk_resultater(html):
     return ut
 
 def hent_resultater():
-    """Henter rapportene i innhold/resultater.json. Mislykkes en rapport, beholdes forrige versjon av den."""
+    """Henter rapportene i innhold/resultater.json, og Early Bird-lista (ligger fast: hentes bare én gang og beholdes).
+    Mislykkes en rapport, beholdes forrige versjon av den."""
     with open("innhold/resultater.json", encoding="utf-8") as f: konf = json.load(f)
     try:
-        with open("site/resultater.json", encoding="utf-8") as f: gammel = {r["url"]: r for r in json.load(f).get("rapporter", [])}
+        with open("site/resultater.json", encoding="utf-8") as f: gammel = {(r["tittel"], r["url"]): r for r in json.load(f).get("rapporter", [])}
     except (OSError, ValueError): gammel = {}
+    rapporter = [dict(r) for r in konf["rapporter"]]
+    eb = konf.get("early_bird") or {}
+    if eb.get("url"): rapporter.append({"tittel": "Early Bird", "url": eb["url"], "fast": True})
     ut = []
-    for r in konf["rapporter"]:
+    for r in rapporter:
+        nøkkel = (r["tittel"], r["url"])
+        if r.get("fast") and os.path.exists("innhold/early_bird.json"):   # frosset Early Bird-liste, lagt inn i repoet
+            with open("innhold/early_bird.json", encoding="utf-8") as f: ut.append(json.load(f))
+            continue
+        if r.get("fast") and gammel.get(nøkkel, {}).get("fast"): ut.append(gammel[nøkkel]); continue
         try:
             tabeller = tolk_resultater(hent(r["url"]))
             if not tabeller: raise RuntimeError("fant ingen resultattabeller")
-            ut.append({"tittel": r["tittel"], "url": r["url"], "tabeller": tabeller})
+            ut.append({"tittel": r["tittel"], "url": r["url"], "tabeller": tabeller, **({"fast": True} if r.get("fast") else {})})
             print(f"Resultater {r['tittel']}: {len(tabeller)} tabeller")
         except Exception as feil:
             print(f"ADVARSEL: kunne ikke hente {r['tittel']}: {feil}")
-            if r["url"] in gammel: ut.append(gammel[r["url"]])
+            if nøkkel in gammel: ut.append(gammel[nøkkel])
     if ut:
         nå = dt.datetime.now(ZoneInfo("Europe/Oslo"))
         lagre("site/resultater.json", {"rapporter": ut, "klokka": nå.strftime("%H:%M"), "dato": nå.date().isoformat()})

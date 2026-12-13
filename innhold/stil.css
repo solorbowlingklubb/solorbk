@@ -195,3 +195,14 @@ table.kamp{font-size:.95rem} table.kamp td{white-space:nowrap}
 .sak .tittel{color:inherit;text-decoration:none} .sak .tittel:hover,.sak .tittel:focus-visible{text-decoration:underline;text-decoration-thickness:3px;text-decoration-color:var(--kat);text-underline-offset:4px}
 .sak .bildelenke{display:block} .sak.lenket .sbilde img{transition:opacity .15s} .sak.lenket .sbilde a:hover img{opacity:.9}
 .sak .lukk{background:none;border:0;padding:0;margin-top:6px;color:var(--link);font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+
+/* Hvem er videre */
+.videreboks{border:2px solid var(--navy);border-radius:8px;padding:6px 16px 14px;margin:14px 0;background:var(--card)}
+.videreboks h3{margin:8px 0 2px} .videreboks h4{margin:16px 0 6px}
+table.videre{min-width:0;width:100%} table.videre td,table.videre th{text-align:left;vertical-align:top;padding:7px 10px 7px 0}
+table.videre tr.direkte td:first-child,table.videre tr.top td:first-child{font-weight:700}
+table.videre tr.eb td:first-child{color:#0a678f;font-weight:700} table.videre tr.tu td:first-child{color:#1f7a4d;font-weight:700}
+.rtab tr.gateeb{background:rgba(10,103,143,.14)} .rtab tr.itopp td{color:var(--muted)}
+.vei{display:inline-block;margin-left:8px;padding:0 7px;border-radius:3px;font-size:.72rem;font-weight:700;line-height:1.7;text-transform:uppercase;letter-spacing:.04em;color:#fff;vertical-align:middle;background:#555}
+.vei.eb{background:#0a678f} .vei.tu{background:#1f7a4d} .vei.top{background:#555}
+table.videre{table-layout:fixed} table.videre th:nth-child(1){width:32%} table.videre th:nth-child(2){width:38%} table.videre td,table.videre th{padding:5px 10px 5px 0!important} @media(max-width:640px){table.videre{table-layout:auto}}

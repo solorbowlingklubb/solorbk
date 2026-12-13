@@ -35,6 +35,11 @@
  },
  "early_bird": {
   "fra": "2026-12-10",
-  "til": "2026-12-13"
+  "til": "2026-12-13",
+  "url": "https://www.bowlingres.no/turneringer/2026/solropen2026mcnr6/report/segment/17821/standard",
+  "gateway": {
+   "Menn": 2,
+   "Kvinner": 1
+  }
  }
 }

@@ -73,3 +73,15 @@ HISTORIKK FRA GAMLE SESONGER
 Funksjonen oppdaterHistorikk henter Solørs ligakamper fra 2025 og bakover til 2002 fra forbundets gamle resultatside.
 Den kjører hver time etter at oppsett er kjørt, og husker hvilke sesonger som er ferdige. Du kan også kjøre den for hånd.
 Tidligere spillere som dukker opp legges automatisk i arket Tidligere. Logg: Utførelser i Apps Script.
+
+
+GATE WAY OG EARLY BIRD (innhold/resultater.json)
+  - "early_bird": url til Early Bird-lista (ligger fast: hentes én gang og lagres), og "gateway": antall per kjønn
+    (Menn 2, Kvinner 1). "cut" gir topp-grensen og antall gate way på turbo, "turbo" hvilke serier som er turbo.
+  - Siden regner ut hvem som går videre hver gang den lastes: topp 14 (de 2 beste rett til mellomspill 2), så de beste
+    på Early Bird-lista som står utenfor topp 14 nå, så turbo (beste av serie 2 og 5 + hcp ÷ 6) blant de som er igjen.
+    Én spiller går bare videre på én vei. Faller noen ut av topp 14, kan de gå videre på Early Bird-resultatet.
+  - Oversikten "Hvem er videre?" ligger over resultatlistene, og Early Bird har egen fane.
+  - Når hovedlista (kvalifiseringen) har fått en egen lenke på BowlingRes: bytt url på "Singel" og "Double" i "rapporter".
+  - Early Bird-lista ligger fast i innhold/early_bird.json (frosset 13.12.2026 fra BowlingRes). Den hentes ikke på nytt.
+    "Singel" og "Double" hentes fortløpende og oppdateres når nye puljer er spilt.
