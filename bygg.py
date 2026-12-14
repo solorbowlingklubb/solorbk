@@ -18,7 +18,7 @@ STYREDELER = [("nyheter","Skriv nyheter","Artikler med bilde og kategori"),("mel
               ("ungdom","Ungdom","Tider, sted og pris"),("turneringer","Turneringer","Legg til og rediger"),
               ("sponsorer","Sponsorer","Logoer og lenker"),("dokumenter","Dokumenter","Last opp og del")]
 # Menyen: (nøkkel, tekst) er en lenke, (tekst, [..]) er en gruppe. "side/del" peker på en del av en side.
-MENY = [("index","Forside"),("nyheter","Nyheter"),("index/kamper","Kamper og tabeller"),("turneringer","Turneringer"),
+MENY = [("index","Forside"),("nyheter","Nyheter"),("index/kamper","Liga"),("turneringer","Turneringer"),
         ("Bli med",[("bli-med","Oversikt"),("ny-i-klubben","Ny i klubben"),("ungdom","Ungdom"),("medlemskap","Medlemskap og priser")]),
         ("Klubben",[("klubben","Om klubben"),("sponsorer","Sponsorer"),("kontakt","Kontakt"),("trygghet","Trygghet og personvern")]),
         ("Medlem",[("medlem","Oversikt")]+[("medlem/"+i,t) for i,t,_ in MEDLEMSDELER]),
@@ -213,7 +213,7 @@ def stikart():
     """{nøkkel: [navn i stien, nøkkelen over]}"""
     navn = {**dict(SIDER), "medlem": "Medlem"}
     kart = {"index": ["Forside", ""], **{k: [navn[k], f] for k, f in FORELDER.items()}}
-    kart["index/kamper"] = ["Kamper og tabeller", "index"]
+    kart["index/kamper"] = ["Liga", "index"]
     for i,t,_ in MEDLEMSDELER: kart["medlem/"+i] = [t, "medlem"]
     for i,t,_ in STYREDELER: kart["admin/"+i] = [t, "admin"]
     for i,t,_ in skjema_html(False): kart["medlem/skjema/"+i] = [t, "medlem/skjema"]
@@ -483,7 +483,7 @@ def innhold(utkast):
                '<section><h2>Slik ligger vi an</h2><div class="grid" id="status"></div></section>'
                '<section><h2>Siste resultater</h2><div class="grid" id="siste"></div></section>'
                '<section><h2>Visste du at</h2><div class="grid" id="visste"></div></section>'
-               + fotostripe + '<section id="kamper"><h2>Kamper og tabeller</h2><p class="when" id="oppdatert"></p><div id="ligaer"></div>'
+               + fotostripe + '<section id="kamper"><h2>Liga</h2><p class="when" id="oppdatert"></p><div id="ligaer"></div>'
                '</section>'
                + prøv)
     gamle = re.search(r"<div><h3>Tidligere nyheter</h3>.*?</div>", les("innhold/klubben.html"), re.S)
@@ -576,7 +576,7 @@ def delingssider(saker):
 def side(navn, kropp, hero, script, klubb_url=None, forhånd=False):
     klubbjs = data("KLUBB", "innhold/klubbinfo.json") + data("KLUBBDATA", "site/klubbdata.json") + data("TURNERINGER", "innhold/turneringer.json") + f"const PAMELDING={json.dumps(PAMELDING)};\n" + f"const KLUBB_URL={json.dumps(SKJEMA_URL if klubb_url is None else klubb_url)};\n" + les("innhold/klubbinfo.js")
     return fyll_klubbinfo(f'''<!doctype html><html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{dict(SIDER).get(navn,"Fant ikke siden")} | Solør Bowlingklubb</title>{hode(navn)}<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@600;800&family=Merriweather:wght@400;700&display=swap">
+<title>{dict(SIDER).get(navn,"Fant ikke siden")} | Solør Bowlingklubb</title>{hode(navn)}<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@600;800&family=Merriweather:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap">
 <style>{les("innhold/stil.css")}</style></head><body>
 <header><div class="wrap"><nav aria-label="Hovedmeny"><a class="brand" href="index.html"><img src="bilder/logo.png" alt="Solør Bowlingklubb"></a><div class="meny"><button type="button" class="menyknapp" aria-expanded="false" aria-controls="menyliste">Meny</button><div class="menyliste" id="menyliste">{meny_html()}</div></div></nav>{hero}</div><div class="stripe"></div></header>
 <main class="wrap"><nav class="sti" aria-label="Du er her" hidden></nav>{kropp}</main>{les("innhold/bunn.html")}

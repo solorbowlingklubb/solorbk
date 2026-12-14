@@ -53,7 +53,7 @@ Drift
     (se KATFARGER i bygg.py: Klubbnytt, Resultater, Eliteserien, Turnering, Ungdom, 5'er Cup, Veteran, Møter, Solør Open,
     Sosialt). En ny kategori får automatisk en fast farge, og kommer med i filteret øverst på nyhetssiden.
   - Kampsider: hent_kamper.py lager site/kampdetaljer.json med spillerne og seriene i hver ferdigspilt kamp
-    (offentlige resultater fra data2). Resultatene på forsiden og under Kamper og tabeller åpner dem i en
+    (offentlige resultater fra data2). Resultatene på forsiden og under Liga åpner dem i en
     rute på solorbk.no.
   - Fjern juleteksten i åpningstidene etter 2. januar 2027 (innhold/nyiklubben.html).
   - Hver høst: SESONG og liga-ID-er i hent_kamper.py, lenker i bygg.py, og ny sesong hos

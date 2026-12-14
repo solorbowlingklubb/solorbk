@@ -1,7 +1,7 @@
 :root{--bg:#f4f7f9;--card:#fff;--ink:#111418;--muted:#52606b;--line:#d3dee5;--navy:#111418;--red:#5bc2e7;--wood:#5bc2e7;--link:#0a678f}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Merriweather,Georgia,serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Source Sans 3",system-ui,sans-serif}
 a{color:var(--link);text-underline-offset:3px}
 a:focus-visible{outline:3px solid var(--wood);outline-offset:2px}
 .wrap{max-width:1040px;margin:auto;padding-inline:20px}
@@ -320,3 +320,40 @@ footer{background:radial-gradient(800px 260px at 10% 0,#14394d 0,#14394d00 70%),
 .sak.åpen .stekst>p:not(.kattopp):not(.del){font-size:1.05rem;line-height:1.75}
 .sak.åpen .ingress{font-size:1.2rem}
 .sak h3.mellom,.sak.s-stor h3.mellom,.sak.åpen h3.mellom{font-size:1.5rem;line-height:1.15;margin:1.4em 0 .4em}
+
+/* Logo og meny på samme linje og på linje med innholdet */
+@media(min-width:980px){
+nav{flex-wrap:nowrap;gap:0 12px}
+nav .brand{flex:none;margin-right:0}
+.meny{margin-left:auto;flex:0 1 auto;min-width:0}
+.menyliste{flex-wrap:nowrap;justify-content:flex-end;gap:0}
+.menyliste>a,.gtopp>a{padding:10px 9px;font-size:.95rem}
+}
+
+/* Merker: ryddig kortvisning */
+.mintro{font-size:1.05rem;margin:0 0 8px;color:var(--muted)}.mintro strong{color:var(--ink);font:800 1.5rem "League Spartan",system-ui,sans-serif}
+.mgruppe{margin:0 0 44px}
+.mgruppe h3{margin:0 0 18px;padding-bottom:8px;border-bottom:3px solid var(--mf);font-size:1.5rem}
+.mrutenett{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:22px;align-items:start}
+.mkort{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--mf);border-radius:10px;padding:16px 18px;box-shadow:0 2px 10px #0000000d;min-width:0}
+.mkort.tomt{background:#f1f5f7;border-left-color:var(--line)}
+.mtopp{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.mkort h4{margin:0;font:700 1.15rem/1.25 "League Spartan",system-ui,sans-serif;text-transform:none;letter-spacing:0;color:var(--ink)}
+.mantall{flex:none;min-width:30px;text-align:center;font:700 .9rem "League Spartan",system-ui,sans-serif;background:var(--mf);color:#fff;border-radius:99px;padding:2px 9px}
+.mkort.tomt .mantall{background:#c3cfd6}
+.mbeskr{margin:8px 0 0;font:400 .95rem/1.5 "Source Sans 3",system-ui,sans-serif;color:var(--muted);text-transform:none;letter-spacing:0}
+.mingen{margin:12px 0 0;font-size:.85rem;color:var(--muted);font-style:italic}
+.mkort details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.mkort summary{cursor:pointer;font:700 .85rem "League Spartan",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--mf)}
+.mnavnliste{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.mnavn{background:#eaf1f5;border-radius:99px;padding:3px 11px;font-size:.82rem;line-height:1.4}
+.mnavn b{color:var(--mf)}
+
+/* Menyen i League Spartan */
+nav .meny a,.menyliste a,.menyknapp{font-family:"League Spartan",system-ui,sans-serif;font-weight:600;letter-spacing:.02em}
+@media(min-width:980px){.menyliste>a,.gtopp>a{font-size:1.05rem}.menyliste .under a{font-size:1rem}}
+
+/* Skrift: Source Sans til vanlig tekst, Merriweather bare til lesetekst i nyheter */
+.sak p,.sak li,.sak blockquote,.ingress{font-family:Merriweather,Georgia,serif;font-size:.97rem;line-height:1.7}
+.sak .when,.sak .kat,.sak .del,.sak button,.sak a.tittel{font-family:"Source Sans 3",system-ui,sans-serif}
+input,select,textarea,button{font-family:inherit}
