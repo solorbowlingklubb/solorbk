@@ -448,6 +448,9 @@ def main():
     try:
         with open("site/kamper.json", encoding="utf-8") as f: gamle = {k["id"]: k for k in json.load(f)["kamper"]}
     except (OSError, ValueError, KeyError): gamle = {}
+    try:
+        with open("site/tabeller.json", encoding="utf-8") as f: gamle_tabeller = json.load(f)["tabeller"]
+    except (OSError, ValueError, KeyError): gamle_tabeller = {}
     alle, tabeller, mangler = [], {}, []
     for liga_id, navn in LIGAER.items():
         url = SIDE.format(sesong=SESONG, avd=AVDELING[liga_id], id=liga_id)
@@ -469,9 +472,13 @@ def main():
         alle += kamper
         if tabell := tolk_ligatabell(forside): tabeller[navn] = tabell
         else: print(f"ADVARSEL: fant ingen tabell for {navn}")
-    if mangler:
-        print("ADVARSEL: kamper og tabeller er ikke oppdatert (beholder forrige filer). Mangler: " + ", ".join(mangler))
-    else:
+    if mangler:   # ligaer som feilet beholder forrige kamper og tabell, resten oppdateres
+        print("ADVARSEL: disse ligaene ble ikke oppdatert (beholder forrige data): " + ", ".join(mangler))
+        for k in gamle.values():
+            if k["liga"] in mangler: alle.append(k)
+        for n in mangler:
+            if n in gamle_tabeller: tabeller[n] = gamle_tabeller[n]
+    if alle:
         lagre("site/tabeller.json", {"tabeller": tabeller})
         lagre("site/kamper.json", {"kamper": alle})
         try: hent_autonyheter(alle, tabeller)
