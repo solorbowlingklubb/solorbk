@@ -357,3 +357,29 @@ nav .meny a,.menyliste a,.menyknapp{font-family:"League Spartan",system-ui,sans-
 .sak p,.sak li,.sak blockquote,.ingress{font-family:Merriweather,Georgia,serif;font-size:.97rem;line-height:1.7}
 .sak .when,.sak .kat,.sak .del,.sak button,.sak a.tittel{font-family:"Source Sans 3",system-ui,sans-serif}
 input,select,textarea,button{font-family:inherit}
+
+/* Forsidebilde i full bredde med snarveiene nederst */
+.toppbilde{position:relative;margin:0;line-height:0}
+.toppbilde img{display:block;width:100%;height:clamp(320px,46vw,620px);object-fit:cover;object-position:50% 38%;border-radius:0;box-shadow:none}
+.toppbilde::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0c101533 0,#0c101500 30%,#0c1015d9 100%);pointer-events:none}
+.toppknapper{position:absolute;left:0;right:0;bottom:0;z-index:2;padding-bottom:22px;line-height:1.5}
+.toppknapper .snarveier a{background:#0c1015b8;backdrop-filter:blur(3px)}
+.toppknapper .snarveier a:hover,.toppknapper .snarveier a:focus-visible{background:#5bc2e7;color:#111418}
+@media(max-width:700px){.toppbilde img{height:300px}.toppknapper{position:static;background:#0c1015;padding:14px 0}.toppbilde::after{display:none}}
+/* Område og kart */
+.omraade{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.omraade-tekst p{font-size:1.15rem;max-width:36ch}
+.omraade-tekst .btns{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0}
+.kartforklaring{font-size:.9rem;max-width:40ch}.stjerne{color:#e87423;font-size:1.1rem}
+.omraade-kart{max-width:460px;margin-inline:auto;width:100%}
+.solorkart{width:100%;height:auto;display:block;overflow:visible}
+.solorkart .kom path{fill:#5bc2e7;stroke:#fff;stroke-width:2;stroke-linejoin:round;transition:fill .15s;cursor:pointer}
+.solorkart .kom:nth-of-type(2) path{fill:#3fa3cb}.solorkart .kom:nth-of-type(3) path{fill:#7dd0ee}
+.solorkart .kom:hover path,.solorkart .kom:focus path{fill:#0a678f}
+.solorkart .nab{fill:#dde6eb;stroke:#fff;stroke-width:1.5}
+.solorkart .kn{font:800 22px "League Spartan",system-ui,sans-serif;text-transform:uppercase;fill:#111418;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;opacity:0;pointer-events:none;transition:opacity .15s}
+.solorkart .kom:hover .kn,.solorkart .kom:focus .kn,.solorkart .hall:hover .kn,.solorkart .hall:focus .kn{opacity:1}
+.solorkart .kom:focus,.solorkart .hall:focus{outline:none}
+.solorkart .hall polygon{fill:#e87423;stroke:#fff;stroke-width:2.5;stroke-linejoin:round;filter:drop-shadow(0 2px 3px #0006);cursor:pointer}
+.solorkart .hn{font-size:17px}
+@media(max-width:800px){.omraade{grid-template-columns:1fr}.omraade-kart{max-width:380px}}

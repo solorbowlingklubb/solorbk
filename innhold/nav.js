@@ -11,7 +11,7 @@ function vis(){
   const rot=FORHÅNDSVISNING?document.querySelector(`[data-side="${side}"]`):document.querySelector('main');
   if(FORHÅNDSVISNING){
     document.querySelectorAll('[data-side]').forEach(d=>d.hidden=d!==rot);
-    document.querySelector('.hero').hidden=side!=='index';
+    document.querySelectorAll('.toppbilde,.hero').forEach(x=>x.hidden=side!=='index');
   }
   // underpunktene på medlemsside og adminside: bare ett vises om gangen
   const deler=rot?[...rot.querySelectorAll('[data-vis]')].filter(d=>!d.closest('[hidden]:not([data-vis]):not([data-side]):not([id$="-innhold"]):not([id$="-verktoy"])')):[];

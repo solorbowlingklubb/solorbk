@@ -479,7 +479,7 @@ def innhold(utkast):
             '<p><a href="ny-i-klubben.html">Les mer for deg som er ny</a></p>'
             '<p><a class="btn" href="https://medlemskap.nif.no/493534">Bli medlem</a></p></section>')
     fotostripe = '<section><h2>Laget vårt</h2><div class="fotostripe"><a href="klubben.html#bilder"><img src="bilder/klubb-5.jpg" loading="lazy" alt="Spiller kaster i ligakamp mot BK Vepsa"></a><a href="klubben.html#bilder"><img src="bilder/klubb-6.jpg" loading="lazy" alt="Kamp i Bowlinghallen Solør"></a><a href="klubben.html#bilder"><img src="bilder/klubb-4.jpg" loading="lazy" alt="Spiller med kule foran det norske flagget"></a></div><p><a href="klubben.html#bilder">Flere bilder</a></p></section>'
-    forside = (turnering + f'<section><h2>Siste nytt</h2>{nyeste}<p><a href="nyheter.html">Alle nyheter</a></p></section>'
+    forside = (les("innhold/omraade.html").replace('href="#ungdom"','href="ungdom.html"') + turnering + f'<section><h2>Siste nytt</h2>{nyeste}<p><a href="nyheter.html">Alle nyheter</a></p></section>'
                '<section><h2>Slik ligger vi an</h2><div class="grid" id="status"></div></section>'
                '<section><h2>Siste resultater</h2><div class="grid" id="siste"></div></section>'
                '<section><h2>Visste du at</h2><div class="grid" id="visste"></div></section>'
@@ -578,7 +578,7 @@ def side(navn, kropp, hero, script, klubb_url=None, forhånd=False):
     return fyll_klubbinfo(f'''<!doctype html><html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{dict(SIDER).get(navn,"Fant ikke siden")} | Solør Bowlingklubb</title>{hode(navn)}<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@600;800&family=Merriweather:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap">
 <style>{les("innhold/stil.css")}</style></head><body>
-<header><div class="wrap"><nav aria-label="Hovedmeny"><a class="brand" href="index.html"><img src="bilder/logo.png" alt="Solør Bowlingklubb"></a><div class="meny"><button type="button" class="menyknapp" aria-expanded="false" aria-controls="menyliste">Meny</button><div class="menyliste" id="menyliste">{meny_html()}</div></div></nav>{hero}</div><div class="stripe"></div></header>
+<header><div class="wrap"><nav aria-label="Hovedmeny"><a class="brand" href="index.html"><img src="bilder/logo.png" alt="Solør Bowlingklubb"></a><div class="meny"><button type="button" class="menyknapp" aria-expanded="false" aria-controls="menyliste">Meny</button><div class="menyliste" id="menyliste">{meny_html()}</div></div></nav></div>{hero}<div class="stripe"></div></header>
 <main class="wrap"><nav class="sti" aria-label="Du er her" hidden></nav>{kropp}</main>{les("innhold/bunn.html")}
 <script>{VIPPSJS}{FELLES}{script}\n{klubbjs}\n{les('innhold/galleri.js')}\n{navjs(navn, forhånd)}</script></body></html>''')
 
@@ -643,7 +643,7 @@ def forhåndsvis():
         # "<" er byttet ut over bare inne i tekststrenger i demo.js
         js = demo + js
         kropp = kropp.replace(IKKE_KOBLET, "<p><strong>Demo:</strong> medlemskode «medlem», UK-kode «uk», styrekode «styre». Ingenting lagres.</p>")
-    h = side("index", kropp, hero, js, url, True).replace('.hero{', '.hero[hidden]{display:none}.hero{',1)
+    h = side("index", kropp, hero, js, url, True).replace('.hero{', '.toppbilde[hidden],.omraade[hidden]{display:none}.hero{',1)
     navnene = "|".join(n for n,_ in SIDER)
     h = re.sub(rf'href="({navnene})\.html(?:#([\w/-]+))?"', lambda m: f'href="#{m[1]}' + (f'/{m[2]}' if m[2] else "") + '"', h)
     for fil,t in [(os.path.basename(x), "png" if x.endswith(".png") else "jpeg") for x in glob.glob("site/bilder/*")]:
