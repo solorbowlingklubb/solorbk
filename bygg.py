@@ -25,7 +25,16 @@ MENY = [("index","Forside"),("nyheter","Nyheter"),("liga","Liga"),("turneringer"
 FORELDER = {"nyheter":"index","liga":"index","bildegalleri":"klubben","turneringer":"index","bli-med":"index","ny-i-klubben":"bli-med","ungdom":"bli-med","medlemskap":"bli-med",
             "klubben":"index","sponsorer":"klubben","kontakt":"klubben","trygghet":"klubben","medlem":"index","admin":"index"}
 # Versjon av Statistikk og Merker (BETA). Øk med 0.1 for hver endring på de to sidene, og noter det i LESMEG.txt.
-STAT_VERSJON = "1.1"
+STAT_VERSJON = "1.2"
+# Kort forklaring som vises under BETA-navnet. Oppdater «nytt» for hver versjon, og «hva» hvis sidene får ny funksjon.
+STAT_NYTT = ("Serier fra turneringer hentes nå automatisk, også innledende runder og finaler, så statistikken og merkene bygger på flere serier enn før. "
+             "Tidligere i BETA 1.1: Maraton, Pinnebanken og Lagets klippe telles per sesong, og merker som bruker snitt sammenligner med snittet spilleren hadde tidligere samme sesong.")
+STAT_HVA = ("Her ser du tall og merker for medlemmene i klubben. Tallene bygger på resultater som allerede er offentlige på bowling.no, og oppdateres automatisk hver natt.")
+def stat_varsel():
+    return ('<div class="testvarsel" role="note"><strong>⚠ BETA ' + STAT_VERSJON + '</strong>'
+            '<p><b>Hva er dette?</b> ' + STAT_HVA + '</p>'
+            '<p><b>Nytt i denne versjonen:</b> ' + STAT_NYTT + '</p>'
+            '<p class="liten">Første utkast under utvikling. Tallene kan være ufullstendige eller feil, og ikke alt er hentet ennå (for eksempel tidligere sesonger).</p></div>')
 MND = "januar februar mars april mai juni juli august september oktober november desember".split()
 import zlib
 les = lambda f: open(f, encoding="utf-8").read()
@@ -230,12 +239,12 @@ def portalsider():
              '<details><summary>Vis resten av klubben</summary><table class="snitt"><tbody id="resten"></tbody></table></details>')
     ranking = ('<p class="when" id="rankdato"></p><p>Plassering på landsrankingen til Norges Bowlingforbund. Pilen viser hvor mange plasser spilleren har klatret (▲) eller falt (▼) siden forrige liste.</p>'
                '<div class="rull"><table class="snitt"><thead><tr><th>Spiller</th><td>Plass</td><td>Endring</td><td>Poeng</td></tr></thead><tbody id="rank-liste"></tbody></table></div>')
-    statistikk = ('<div class="testvarsel" role="note"><strong>⚠ BETA ' + STAT_VERSJON + '</strong><p>Første utkast: statistikk og merker er under utvikling. Tallene kan være ufullstendige eller feil, og ikke alt er hentet ennå (for eksempel turneringer og tidligere sesonger).</p></div><div id="stat-hode" class="mini-rad"></div><div class="faner" id="stat-faner" role="tablist" hidden><button type="button" data-fane="oversikt" aria-selected="true">Oversikt</button><button type="button" data-fane="topp" aria-selected="false">Topplister</button><button type="button" data-fane="spiller" aria-selected="false">Spillere</button></div>'
+    statistikk = (stat_varsel() + '<div id="stat-hode" class="mini-rad"></div><div class="faner" id="stat-faner" role="tablist" hidden><button type="button" data-fane="oversikt" aria-selected="true">Oversikt</button><button type="button" data-fane="topp" aria-selected="false">Topplister</button><button type="button" data-fane="spiller" aria-selected="false">Spillere</button></div>'
                   '<div id="stat-innhold" hidden><div data-panel="oversikt" class="to-kol"><div><h3>Visste du at</h3><ul id="stat-visste" class="punkt"></ul></div><div><h3>Siste merker</h3><ul id="stat-siste" class="punkt"></ul></div></div>'
                   '<div data-panel="topp" hidden><div class="grid" id="stat-lister"></div></div>'
                   '<div data-panel="spiller" hidden><label for="stat-spiller">Velg spiller</label><select id="stat-spiller"></select><div id="stat-profil"></div></div></div>'
                   '<p class="when">Tall fra ligakampene til Solør og forbundets snittsider (data2.bowling.no og data.bowling.no). Bare synlig for medlemmer.</p>')
-    merker = '<div class="testvarsel" role="note"><strong>⚠ BETA ' + STAT_VERSJON + '</strong><p>Første utkast: statistikk og merker er under utvikling. Tallene kan være ufullstendige eller feil, og ikke alt er hentet ennå (for eksempel turneringer og tidligere sesonger).</p></div><div id="merke-liste"></div>'
+    merker = stat_varsel() + '<div id="merke-liste"></div>'
     kalender = ('<p class="when" id="kal-oppdatert"></p><fieldset class="kal-filter"><legend>Vis aktivitet for</legend><div id="kal-filter"></div></fieldset>'
                 '<p><label><input type="checkbox" id="kal-gamle"> Vis avsluttede</label></p><div id="kal-liste"></div>')
     kvittering = ('<div class="card skjema"><h4>Slik får du månedskort</h4><ol class="steg"><li>Betal med Vipps til <strong>509233</strong>. Skriv «Månedskort» og navnet ditt i meldingen.</li>'

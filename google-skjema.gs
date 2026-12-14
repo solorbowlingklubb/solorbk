@@ -472,7 +472,7 @@ const ARK = {
   Serier: ['kamp', 'dato', 'tid', 'liga', 'runde', 'motstander', 'resultat', 'motbeste', 'id', 'navn', 'spill', 'sum', 'hjemme'],
   Registreringer: ['id', 'aar', 'sesong', 'dato', 'turnering', 'hall', 'segment', 'plass', 'pinner', 'serier', 'snitt'],
   Rankhist: ['dato', 'id', 'rang', 'poeng'],
-  Tidligere: ['id', 'navn'], Rapporter: ['id', 'navn', 'dato', 'url']
+  Tidligere: ['id', 'navn'], Rapporter: ['id', 'navn', 'dato', 'url'], Autoturn: ['id', 'navn', 'dato', 'url', 'forsok']
 };
 const STARTRUNDER = [[5, '2026-12-05'], [7, '2027-01-30'], [8, '2027-02-06'], [9, '2027-02-27'], [10, '2027-03-13']];
 const FILTYPER = { pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg',
@@ -792,15 +792,57 @@ function tolkRegistreringer(html) {
 }
 
 // Serier fra turneringsrapporter på bowlingres.no. Adressene står i rapporter.json på nettsiden.
+// Finner turneringer automatisk: forbundets snittsider viser hvilke turneringer Solør-spillerne har deltatt i (med forbundets turnerings-ID).
+// Forbundets turneringsside gir navn og dato, og BowlingRes-adressen er navnet uten mellomrom og tegn (f.eks. sesongstarten2026mcnr2).
+function finnTurneringer() {
+  const start = Date.now(), a = ark('Autoturn');
+  const kjente = {};
+  rader('Autoturn').forEach(r => kjente[String(r[0])] = r);
+  const ider = {};
+  const spillere = rader('Snitt').map(r => String(r[0]));
+  for (let i = 0; i < spillere.length; i += 20) {
+    let svar;
+    try { svar = UrlFetchApp.fetchAll(spillere.slice(i, i + 20).map(id => ({ url: SNITT_SPILLER_URL + id + '&sesong=' + SESONG, muteHttpExceptions: true }))); } catch (feil) { console.log('Turneringsider: ' + feil); continue; }
+    svar.forEach(x => { if (x.getResponseCode() === 200) (x.getContentText().match(/turneringer\/resultater\/\?Id=\d+/g) || []).forEach(m => ider[m.replace(/\D/g, '')] = true); });
+  }
+  Object.keys(ider).forEach(id => {
+    if (Date.now() - start > 200000) return;
+    const k = kjente[id];
+    if (k && (k[3] || Number(k[4]) >= 40)) return;   // funnet, eller gitt opp etter 40 forsøk
+    let navn = k ? String(k[1]) : '', dato = k ? dag(k[2]) : '', url = '';
+    try {
+      if (!navn) {
+        const html = UrlFetchApp.fetch('https://data2.bowling.no/terminliste/turneringer/' + id, { muteHttpExceptions: true }).getContentText().replace(/<!--[\s\S]*?-->/g, '');
+        navn = ((html.match(/card-title[^>]*>([^<]{3,100})</) || [])[1] || '').trim();
+        dato = ((html.match(/(\d{4}-\d\d-\d\d)/) || [])[1] || '');
+      }
+      if (navn && dato) {
+        const enkel = navn.toLowerCase().replace(/[^a-z0-9]/g, ''), uten = navn.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+        const aar = [Number(dato.slice(0, 4)), Number(dato.slice(0, 4)) + 1];
+        const navnelister = [enkel, uten].filter((x, i, l) => x && l.indexOf(x) === i);
+        for (let i = 0; i < aar.length && !url; i++) for (let j = 0; j < navnelister.length && !url; j++) {
+          const kandidat = 'https://www.bowlingres.no/turneringer/' + aar[i] + '/' + navnelister[j];
+          if (UrlFetchApp.fetch(kandidat + '/resultater', { muteHttpExceptions: true }).getResponseCode() === 200) url = kandidat;
+        }
+      }
+    } catch (feil) { console.log('Turnering ' + id + ': ' + feil); }
+    if (k) { const nr = rader('Autoturn').findIndex(r => String(r[0]) === id) + 2; a.getRange(nr, 1, 1, 5).setValues([[id, ren(navn, 80), "'" + dato, url, Number(k[4]) + 1]]); }
+    else a.appendRow([id, ren(navn, 80), "'" + dato, url, 1]);
+  });
+}
 function oppdaterTurneringer() {
+  const start = Date.now();
+  try { finnTurneringer(); } catch (feil) { console.log('Finn turneringer: ' + feil); }
   let liste = JSON.parse(UrlFetchApp.fetch(SIDE_URL + 'rapporter.json').getContentText()).rapporter || [];
   liste = liste.concat(rapporter().filter(x => !liste.some(y => y.url === x.url)));   // pluss de styret har lagt inn på Admin-siden
+  rader('Autoturn').filter(r => r[3]).forEach(r => { if (!liste.some(y => y.url === String(r[3]))) liste.push({ navn: String(r[1]), dato: dag(r[2]), url: String(r[3]) }); });
   const har = {};
   rader('Serier').forEach(r => har[String(r[0])] = true);
   const navn = {};
   rader('Snitt').forEach(r => navn[String(r[1]).toLowerCase()] = String(r[0]));
   const a = ark('Serier');
   liste.forEach(rap => {
+    if (Date.now() - start > 270000) return;
     let adresser = [{ url: rap.url, seg: '' }];
     if (/\/turneringer\/\d{4}\/[A-Za-z0-9_\-]+\/?$/.test(rap.url)) {   // hele turneringen: finn alle segmentene selv
       adresser = [];
