@@ -37,6 +37,10 @@ function vis(){
   const mål=under&&!deler.length&&rot&&rot.querySelector('#'+CSS.escape(under));
   if(mål)mål.scrollIntoView();else scrollTo(0,0);
 }
+// Nedtrekket under «Medlem» vises først når man er logget inn i denne fanen
+window.medlemsmeny=()=>{let inne=false;try{inne=!!sessionStorage.getItem('medlemskode')}catch{}
+ document.querySelectorAll('[data-innlogget]').forEach(x=>x.hidden=!inne);document.querySelectorAll('[data-utlogget]').forEach(x=>x.hidden=inne)};
+window.medlemsmeny();
 addEventListener('hashchange',vis);addEventListener('popstate',vis);vis();
 // Lenker til samme side bytter bare visning. Da blir man stående innlogget og slipper å laste siden på nytt.
 document.addEventListener('click',ev=>{

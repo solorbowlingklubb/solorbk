@@ -472,7 +472,7 @@ const ARK = {
   Serier: ['kamp', 'dato', 'tid', 'liga', 'runde', 'motstander', 'resultat', 'motbeste', 'id', 'navn', 'spill', 'sum', 'hjemme'],
   Registreringer: ['id', 'aar', 'sesong', 'dato', 'turnering', 'hall', 'segment', 'plass', 'pinner', 'serier', 'snitt'],
   Rankhist: ['dato', 'id', 'rang', 'poeng'],
-  Tidligere: ['id', 'navn']
+  Tidligere: ['id', 'navn'], Rapporter: ['id', 'navn', 'dato', 'url']
 };
 const STARTRUNDER = [[5, '2026-12-05'], [7, '2027-01-30'], [8, '2027-02-06'], [9, '2027-02-27'], [10, '2027-03-13']];
 const FILTYPER = { pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg',
@@ -793,7 +793,8 @@ function tolkRegistreringer(html) {
 
 // Serier fra turneringsrapporter på bowlingres.no. Adressene står i rapporter.json på nettsiden.
 function oppdaterTurneringer() {
-  const liste = JSON.parse(UrlFetchApp.fetch(SIDE_URL + 'rapporter.json').getContentText()).rapporter || [];
+  let liste = JSON.parse(UrlFetchApp.fetch(SIDE_URL + 'rapporter.json').getContentText()).rapporter || [];
+  liste = liste.concat(rapporter().filter(x => !liste.some(y => y.url === x.url)));   // pluss de styret har lagt inn på Admin-siden
   const har = {};
   rader('Serier').forEach(r => har[String(r[0])] = true);
   const navn = {};
@@ -887,7 +888,7 @@ function handling(p) {
     case 'dok_hent': return dokHent(p, krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']));
     case 'admin_hent': {
       const rolle = krev(p.kode, ['UKKODE', 'STYREKODE']);
-      return rolle === 'UKKODE' ? { rolle: 'uk', uk: ukData() } : Object.assign({ rolle: 'styre', dokumenter: dokumenter(), klubb: klubbinfo(), sponsorer: sponsorer(), turneringer: turneringer(), meldinger: meldinger(), nyheter: nyheter(false), skribenter: skribenter(), kategorier: kategorier() }, styreData());
+      return rolle === 'UKKODE' ? { rolle: 'uk', uk: ukData() } : Object.assign({ rolle: 'styre', dokumenter: dokumenter(), klubb: klubbinfo(), sponsorer: sponsorer(), turneringer: turneringer(), rapporter: rapporter(), meldinger: meldinger(), nyheter: nyheter(false), skribenter: skribenter(), kategorier: kategorier() }, styreData());
     }
     case 'uk_lagre': krev(p.kode, ['UKKODE']); lagre(JSON.parse(p.data), p.publiser === 'ja'); return { uk: ukData() };
     case 'dok_last_opp': krev(p.kode, ['STYREKODE']); lastOpp(p); return { dokumenter: dokumenter() };
@@ -896,6 +897,8 @@ function handling(p) {
     case 'kort_varsle': krev(p.kode, ['STYREKODE']); varsle(finnKort(p.navn)); return styreData();
     case 'lisens_sett': krev(p.kode, ['STYREKODE']); settLisens(p); return styreData();
     case 'klubb_lagre': krev(p.kode, ['STYREKODE']); return { klubb: lagreKlubb(p) };
+    case 'rapport_lagre': krev(p.kode, ['STYREKODE']); lagreRapport(p); return { rapporter: rapporter() };
+    case 'rapport_slett': krev(p.kode, ['STYREKODE']); slettRapport(p.id); return { rapporter: rapporter() };
     case 'sponsor_ny': krev(p.kode, ['STYREKODE']); nySponsor(p); return { sponsorer: sponsorer() };
     case 'sponsor_slett': krev(p.kode, ['STYREKODE']); slettSponsor(p.id); return { sponsorer: sponsorer() };
     case 'nyhet_lagre': krev(p.kode, ['STYREKODE']); return lagreNyhet(p);
@@ -1209,6 +1212,26 @@ function slettMelding(id) {
 }
 
 // ---------- Sponsorer (logoen lagres i regnearket, nedskalert i nettleseren) ----------
+// ---------- Turneringsrapporter (serier hentes fra bowlingres.no) ----------
+function rapporter() {
+  return rader('Rapporter').filter(r => r[3]).map(r => ({ id: String(r[0]), navn: String(r[1]), dato: dag(r[2]), url: String(r[3]) }));
+}
+function lagreRapport(p) {
+  const navn = ren(p.navn, 80), dato = String(p.dato || '').trim(), url = String(p.url || '').trim();
+  if (!navn) throw new Error('Skriv navnet på turneringen');
+  if (!/^\d{4}-\d\d-\d\d$/.test(dato)) throw new Error('Velg dato');
+  if (!/^https:\/\/www\.bowlingres\.no\/turneringer\/[A-Za-z0-9_\-\/.]+$/.test(url)) throw new Error('Lenken må være en rapportside fra www.bowlingres.no/turneringer/');
+  if (rapporter().some(x => x.url === url)) throw new Error('Lenken er allerede lagt inn');
+  if (rapporter().length >= 300) throw new Error('Høyst 300 rapporter');
+  ark('Rapporter').appendRow(['r' + Date.now(), navn, "'" + dato, url]);
+  try { oppdaterTurneringer(); } catch (feil) { console.log('Rapport: ' + feil); }   // henter serier med en gang. Resten tar den nattlige kjøringen
+}
+function slettRapport(id) {
+  const nr = rader('Rapporter').findIndex(r => String(r[0]) === id);
+  if (nr < 0) throw new Error('Fant ikke rapporten');
+  ark('Rapporter').deleteRow(nr + 2);
+}
+
 function sponsorer() {
   return rader('Sponsorer').filter(r => r[4]).map(r => ({ id: String(r[0]), navn: String(r[1]), nettside: String(r[2]), hoved: String(r[3]), bilde: String(r[4]) }));
 }

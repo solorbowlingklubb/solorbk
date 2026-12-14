@@ -426,3 +426,5 @@ main .btn.alt:hover,main .btn.alt:focus-visible{background:var(--ink);color:#fff
 .solorkart .treff{fill:transparent;stroke:none}
 .solorkart{overflow:hidden}
 .omraade-kart.zoomer .kn{display:none}
+#kommende .card .btn.alt:hover,#kommende .card .btn.alt:focus-visible,.kartknapper .btn.alt:hover,.kartknapper .btn.alt:focus-visible{background:var(--ink);color:#fff}
+.bunnlenker{font-size:.9rem;opacity:.85}

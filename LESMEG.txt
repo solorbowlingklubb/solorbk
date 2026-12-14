@@ -102,3 +102,12 @@ NYHETER SKREVET PÅ NETTSIDEN (Admin, Skriv nyheter)
   3. Apps Script, Prosjektinnstillinger, Script properties, Legg til: GITHUB_TOKEN = tokenet, og GITHUB_REPO = solorbowlingklubb/solorbk (grenen er main; en annen gren settes i GITHUB_REF).
   Tokenet lagres bare hos Google og står aldri i filene på GitHub.
 - Turneringsskjemaet har fått felt for oljeprofil.
+
+
+STATISTIKK OG MERKER (BETA)
+Versjonsnummeret står i bygg.py (STAT_VERSJON) og vises i det gule varselet øverst på Statistikk og Merker.
+Hver gang vi endrer noe på de to sidene, økes det med 0.1 (1.1, 1.2 ...). Endringslogg:
+  1.0  Første utkast. Statistikk (oversikt, topplister, spillerprofiler) og 35 merker.
+  1.1  Maraton, Pinnebanken og Lagets klippe teller nå per sesong (kan tjenes igjen hver sesong).
+       Merker som bygger på snitt (Over evne, Sterk finish, Tre på rad, Snittmaskinen) bruker snittet
+       spilleren hadde før kampen (serier tidligere i samme sesong, minst 9), ellers dagens snitt.

@@ -11,20 +11,21 @@ SIDER = [("index","Forside"),("nyheter","Nyheter"),("liga","Liga"),("bildegaller
          ("medlem","Medlemsside"),("admin","Admin")]
 # Underpunktene på medlemsside og adminside
 MEDLEMSDELER = [("laguttak","Laguttak","Hvem som spiller neste runde"),("lagleder","Lagleder og egenandeler","Info til lagledere"),("kalender","Kalender","Turneringer og aktivitet i kretsen"),("forfall","Meld forfall","Si fra hvis du ikke kan spille"),
-                ("snitt","Snittliste","Topp 10 og resten av klubben"),("ranking","Ranking","Klubbens spillere på landsrankingen"),("statistikk","Statistikk (test)","Under utvikling: topplister og spillerprofiler"),("merker","Merker (test)","Under utvikling: merker og hvem som har dem"),("manedskort","Månedskort","Betal med Vipps"),
+                ("snitt","Snittliste","Topp 10 og resten av klubben"),("ranking","Ranking","Klubbens spillere på landsrankingen"),("statistikk","Statistikk (beta)","Under utvikling: topplister og spillerprofiler"),("merker","Merker (beta)","Under utvikling: merker og hvem som har dem"),("manedskort","Månedskort","Betal med Vipps"),
                 ("skjema","Skjema","Kjøregodtgjørelse, utlegg og andre skjema"),("dokumenter","Dokumenter","Filer fra styret")]
 STYREDELER = [("nyheter","Skriv nyheter","Artikler med bilde og kategori"),("melding","Melding fra styret","Skriv til medlemmene på oversikten"),("manedskort","Månedskort","Hvem har kort, og når går det ut"),("lisens","Lisens","Betalt og ikke betalt til NBF"),
               ("klubbinfo","Klubbinfo og styre","Kontakt og styresammensetning"),("priser","Kontingent og priser","Kontingent og treningspriser"),
-              ("ungdom","Ungdom","Tider, sted og pris"),("turneringer","Turneringer","Legg til og rediger"),
+              ("ungdom","Ungdom","Tider, sted og pris"),("turneringer","Turneringer","Legg til og rediger"),("rapporter","Turneringsrapporter","Hent serier fra resultater"),
               ("sponsorer","Sponsorer","Logoer og lenker"),("dokumenter","Dokumenter","Last opp og del")]
 # Menyen: (nøkkel, tekst) er en lenke, (tekst, [..]) er en gruppe. "side/del" peker på en del av en side.
 MENY = [("index","Forside"),("nyheter","Nyheter"),("liga","Liga"),("turneringer","Turneringer"),
         ("Bli med",[("bli-med","Oversikt"),("ny-i-klubben","Ny i klubben"),("ungdom","Ungdom"),("medlemskap","Medlemskap og priser")]),
         ("Klubben",[("klubben","Om klubben"),("bildegalleri","Bildegalleri"),("sponsorer","Sponsorer"),("kontakt","Kontakt"),("trygghet","Trygghet og personvern")]),
-        ("Medlem",[("medlem","Oversikt")]+[("medlem/"+i,t) for i,t,_ in MEDLEMSDELER]),
-        ("Admin",[("admin","Oversikt")]+[("admin/"+i,t) for i,t,_ in STYREDELER])]
+        ("Medlem",[("medlem","Oversikt")]+[("medlem/"+i,t) for i,t,_ in MEDLEMSDELER])]
 FORELDER = {"nyheter":"index","liga":"index","bildegalleri":"klubben","turneringer":"index","bli-med":"index","ny-i-klubben":"bli-med","ungdom":"bli-med","medlemskap":"bli-med",
             "klubben":"index","sponsorer":"klubben","kontakt":"klubben","trygghet":"klubben","medlem":"index","admin":"index"}
+# Versjon av Statistikk og Merker (BETA). Øk med 0.1 for hver endring på de to sidene, og noter det i LESMEG.txt.
+STAT_VERSJON = "1.1"
 MND = "januar februar mars april mai juni juli august september oktober november desember".split()
 import zlib
 les = lambda f: open(f, encoding="utf-8").read()
@@ -229,12 +230,12 @@ def portalsider():
              '<details><summary>Vis resten av klubben</summary><table class="snitt"><tbody id="resten"></tbody></table></details>')
     ranking = ('<p class="when" id="rankdato"></p><p>Plassering på landsrankingen til Norges Bowlingforbund. Pilen viser hvor mange plasser spilleren har klatret (▲) eller falt (▼) siden forrige liste.</p>'
                '<div class="rull"><table class="snitt"><thead><tr><th>Spiller</th><td>Plass</td><td>Endring</td><td>Poeng</td></tr></thead><tbody id="rank-liste"></tbody></table></div>')
-    statistikk = ('<div class="testvarsel" role="note"><strong>⚠ Test / demo</strong><p>Statistikk og merker er under utvikling. Tallene kan være ufullstendige eller feil, og ikke alt er hentet ennå (for eksempel turneringer og tidligere sesonger).</p></div><div id="stat-hode" class="mini-rad"></div><div class="faner" id="stat-faner" role="tablist" hidden><button type="button" data-fane="oversikt" aria-selected="true">Oversikt</button><button type="button" data-fane="topp" aria-selected="false">Topplister</button><button type="button" data-fane="spiller" aria-selected="false">Spillere</button></div>'
+    statistikk = ('<div class="testvarsel" role="note"><strong>⚠ BETA ' + STAT_VERSJON + '</strong><p>Første utkast: statistikk og merker er under utvikling. Tallene kan være ufullstendige eller feil, og ikke alt er hentet ennå (for eksempel turneringer og tidligere sesonger).</p></div><div id="stat-hode" class="mini-rad"></div><div class="faner" id="stat-faner" role="tablist" hidden><button type="button" data-fane="oversikt" aria-selected="true">Oversikt</button><button type="button" data-fane="topp" aria-selected="false">Topplister</button><button type="button" data-fane="spiller" aria-selected="false">Spillere</button></div>'
                   '<div id="stat-innhold" hidden><div data-panel="oversikt" class="to-kol"><div><h3>Visste du at</h3><ul id="stat-visste" class="punkt"></ul></div><div><h3>Siste merker</h3><ul id="stat-siste" class="punkt"></ul></div></div>'
                   '<div data-panel="topp" hidden><div class="grid" id="stat-lister"></div></div>'
                   '<div data-panel="spiller" hidden><label for="stat-spiller">Velg spiller</label><select id="stat-spiller"></select><div id="stat-profil"></div></div></div>'
                   '<p class="when">Tall fra ligakampene til Solør og forbundets snittsider (data2.bowling.no og data.bowling.no). Bare synlig for medlemmer.</p>')
-    merker = '<div class="testvarsel" role="note"><strong>⚠ Test / demo</strong><p>Statistikk og merker er under utvikling. Tallene kan være ufullstendige eller feil, og ikke alt er hentet ennå (for eksempel turneringer og tidligere sesonger).</p></div><div id="merke-liste"></div>'
+    merker = '<div class="testvarsel" role="note"><strong>⚠ BETA ' + STAT_VERSJON + '</strong><p>Første utkast: statistikk og merker er under utvikling. Tallene kan være ufullstendige eller feil, og ikke alt er hentet ennå (for eksempel turneringer og tidligere sesonger).</p></div><div id="merke-liste"></div>'
     kalender = ('<p class="when" id="kal-oppdatert"></p><fieldset class="kal-filter"><legend>Vis aktivitet for</legend><div id="kal-filter"></div></fieldset>'
                 '<p><label><input type="checkbox" id="kal-gamle"> Vis avsluttede</label></p><div id="kal-liste"></div>')
     kvittering = ('<div class="card skjema"><h4>Slik får du månedskort</h4><ol class="steg"><li>Betal med Vipps til <strong>509233</strong>. Skriv «Månedskort» og navnet ditt i meldingen.</li>'
@@ -322,12 +323,17 @@ def portalsider():
         '<div id="nyhet-forhaandsvisning" class="avis forhaand" hidden></div>'
         '<h4>Sakene dine</h4><ul id="nyhet-liste" class="sakliste"></ul><p id="nyhet-liste-status" role="status"></p>'
         '<details class="merknad"><summary>Skribenter og kategorier</summary><p>Standard skribenter er Solør Bowlingklubb og Styret. Skriver du et nytt navn, huskes det til neste gang. Her kan du fjerne navn du har lagt til selv.</p><ul id="skribent-liste" class="sakliste"></ul></details>')
+    rapport = ('<p>Her legger du inn resultatrapporter fra bowlingres.no, så henter vi serier for Solør-spillerne til statistikk og merker. Åpne turneringen på bowlingres.no, gå til resultatene (rapporten) og kopier lenken fra adressefeltet. Lenken ser ut som <em>https://www.bowlingres.no/turneringer/2026/…/report/segment/…/standard</em>. Legg inn én lenke per klasse eller segment.</p>'
+        '<form id="rapport-form" class="skjema"><label for="rapport-navn">Navn på turneringen</label><input id="rapport-navn" name="navn" maxlength="80" required placeholder="For eksempel 5\'er Cup nr. 6">'
+        '<label for="rapport-dato">Dato</label><input id="rapport-dato" name="dato" type="date" required>'
+        '<label for="rapport-url">Lenke til rapporten</label><input id="rapport-url" name="url" type="url" required placeholder="https://www.bowlingres.no/turneringer/...">'
+        '<button class="btn">Legg til rapport</button><p class="status" role="status"></p></form><h4>Rapporter som er lagt inn</h4><ul id="rapport-liste"></ul><p id="rapport-status" role="status"></p><p class="when">Rapportene fra klubbens egne turneringer som ligger i koden (innhold/rapporter.json) vises ikke her.</p>')
     melding = ('<p>Meldingen vises øverst på oversikten til medlemmene. Når dere publiserer en ny melding, flyttes den forrige til arkivet.</p>'
                '<form id="melding-form" class="skjema"><label for="melding-tittel">Overskrift</label><input id="melding-tittel" name="tittel" maxlength="100" required>'
                '<label for="melding-tekst">Melding</label><textarea id="melding-tekst" name="tekst" rows="8" maxlength="3000" required></textarea>'
                '<button class="btn">Publiser melding</button><p class="status" role="status"></p></form>'
                '<h4>Tidligere meldinger</h4><ul id="melding-liste"></ul><p id="melding-status" role="status"></p>')
-    deler = {"nyheter": nyhet, "melding": melding, "manedskort": kort, "lisens": lisens, "klubbinfo": klubb, "priser": priser, "ungdom": ungdom, "turneringer": turnering, "sponsorer": sponsor, "dokumenter": dokstyre}
+    deler = {"nyheter": nyhet, "melding": melding, "manedskort": kort, "lisens": lisens, "klubbinfo": klubb, "priser": priser, "ungdom": ungdom, "turneringer": turnering, "rapporter": rapport, "sponsorer": sponsor, "dokumenter": dokstyre}
     styre = ('<div id="styre-verktoy" hidden>' + del_("", fliser([("admin/"+i,t,f) for i,t,f in STYREDELER]))
              + "".join(del_(i, deler[i]) for i,_,_ in STYREDELER) + '</div>')
     admin = (f'<section class="portal"><h2>Admin</h2>{av}<p>UK og styret har hver sin kode.</p>' + innlogging("admin-inn", "UK-kode eller styrekode")
@@ -525,7 +531,9 @@ def meny_html():
             # gruppenavnet er selv en lenke til oversiktssiden; «Oversikt» under gruppen blir dermed overflødig
             hoved = lenke(b[0][0], a, ' class="admin"' if a == "Admin" else "")
             under = "".join(lenke(k, t) for k, t in b if t != "Oversikt")
-            ut.append(f'<div class="gruppe"><div class="gtopp">{hoved}<button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for {a}"></button></div><div class="under">{under}</div></div>')
+            skjult = ' hidden data-innlogget' if a == "Medlem" else ""
+            if a == "Medlem": ut.append(lenke("medlem", "Medlem", ' data-utlogget'))   # uten nedtrekk til man er logget inn
+            ut.append(f'<div class="gruppe"{skjult}><div class="gtopp">{hoved}<button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for {a}"></button></div><div class="under">{under}</div></div>')
         else: ut.append(lenke(a, b))
     return "".join(ut)
 

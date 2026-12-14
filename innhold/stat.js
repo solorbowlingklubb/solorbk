@@ -1,6 +1,8 @@
 // Statistikk og merker for medlemssiden. Regner ut alt i nettleseren fra seriene Google har hentet (aldri lagret på nettsiden).
 const Stat=(()=>{
 const num=v=>Number(String(v).replace(/\s/g,'').replace(',','.'));
+const sesongAv=d=>{const y=+d.slice(0,4);return +d.slice(5,7)>=8?y:y-1};   // sesongen starter i august
+const SNITTMIN=9;   // minst tre kamper (ni serier) før snittet i sesongen brukes
 const FLAT=[]; // rad: [kamp,dato,tid,liga,runde,motstander,resultat,motbeste,id,navn,spill,sum,hjemme]
 const KAT=[
  ['debutanten','Debutanten','Milepæler','Første kamp for Solør i dataene','Varig'],
@@ -27,7 +29,7 @@ const KAT=[
  ['helg','Helgekrigeren','Innsats og oppmøte','Spilte både lørdag og søndag samme helg',''],
  ['vinner','Matchvinneren','Lag og kamp','Best på laget i en kamp Solør vant',''],
  ['beste','Hallens beste','Lag og kamp','Best i hele kampen, begge lag',''],
- ['klippe','Lagets klippe','Lag og kamp','Best på laget i tre kamper','']
+ ['klippe','Lagets klippe','Lag og kamp','Best på laget i tre kamper i samme sesong','']
 ];
 const NAVN=Object.fromEntries(KAT.map(k=>[k[0],k[1]]));
 function beregn(serier,snittliste){
@@ -43,25 +45,28 @@ function beregn(serier,snittliste){
     s.snitt=snitt[s.id]||(s.serier?s.pinner/s.serier:0);s.beste=Math.max(0,...alle);s.over200=alle.filter(x=>x>=200).length;
     const m={};const gi=(id,k,tekst)=>(m[id]=m[id]||[]).push({dato:k.dato,tekst});
     const tekstOf=(k,t)=>k.turn?`${t} (${k.liga}, plass ${k.runde||'?'})`:`${t} (${k.liga}, runde ${k.runde||'?'} mot ${k.mot})`;
-    const av=Math.round(s.snitt);let n200=0,n250=0,klippe=0,tot=0,pin=0;
+    let n200=0,n250=0,klippe=0,tot=0,pin=0,ses='',rs=0,rn=0,av=0,sn=0;   // klippe, tot og pin teller per sesong. rs/rn: summen og antallet serier tidligere i sesongen
     s.kamper.forEach((k,i)=>{const g=k.spill,n=g.length;
+      const sesong=sesongAv(k.dato);if(sesong!==ses){ses=sesong;klippe=0;tot=0;pin=0;rs=0;rn=0}
+      sn=rn>=SNITTMIN?rs/rn:s.snitt;av=Math.round(sn);   // snittet slik det var før kampen (tidligere serier i sesongen), ellers dagens snitt
+      const sumG=g.reduce((a,b)=>a+b,0);
       if(i===0)gi('debutanten',k,tekstOf(k,'Første kamp'));
       const f200=g.find(x=>x>=200),f250=g.find(x=>x>=250);
       if(f200&&!n200){n200=1;gi('klubb200',k,tekstOf(k,f200));}
       if(f250&&!n250){n250=1;gi('kvart',k,tekstOf(k,f250));}
       g.filter(x=>x===300).forEach(x=>gi('perfekt',k,tekstOf(k,'300')));
       g.filter(x=>x>=291&&x<=299).forEach(x=>gi('nerve',k,tekstOf(k,x)));
-      for(let j=0;j+2<n;j++)if(g.slice(j,j+3).every(x=>x>=s.snitt+20)){gi('trerad',k,tekstOf(k,g.slice(j,j+3).join(' · ')));break}
+      for(let j=0;j+2<n;j++)if(g.slice(j,j+3).every(x=>x>=sn+20)){gi('trerad',k,tekstOf(k,g.slice(j,j+3).join(' · ')));break}
       const sumF=c=>g.slice(0,c).reduce((a,b)=>a+b,0);
       const mur=(c,ts)=>{if(n<c)return;const t=sumF(c);ts.filter(x=>t>=x).forEach(x=>gi('mur'+x,k,tekstOf(k,t)))};
       if(n===3)mur(3,[600,700,800]);else if(n===4)mur(4,[800,900,1000]);else if(n>=6)mur(6,[1200,1300,1400,1500]);
-      g.filter(x=>x>=s.snitt+40).forEach(x=>gi('overevne',k,tekstOf(k,`${x} mot snitt ${Math.round(s.snitt)}`)));
-      if(n>=3&&g[n-1]===Math.max(...g)&&g[n-1]>=s.snitt+20)gi('finish',k,tekstOf(k,g[n-1]));
+      g.filter(x=>x>=sn+40).forEach(x=>gi('overevne',k,tekstOf(k,`${x} mot snitt ${av}`)));
+      if(n>=3&&g[n-1]===Math.max(...g)&&g[n-1]>=sn+20)gi('finish',k,tekstOf(k,g[n-1]));
       if(n>=3&&g.every((x,j)=>j===0||x>g[j-1]))gi('diesel',k,tekstOf(k,g.join(' · ')));
       for(let j=0;j+3<n;j++){const w=g.slice(j,j+4);if(Math.max(...w)-Math.min(...w)<=15){gi('metronom',k,tekstOf(k,w.join(' · ')));break}}
       g.filter(x=>x===199||x===299).forEach(x=>gi('sanare',k,tekstOf(k,x)));
       if(new Set(g).size<g.length)gi('kalk',k,tekstOf(k,g.join(' · ')));
-      if(s.snitt&&g.includes(av))gi('snittm',k,tekstOf(k,av));
+      if(sn&&g.includes(av))gi('snittm',k,tekstOf(k,av));
       if(g.includes(222))gi('toer',k,tekstOf(k,222));
       if(k.tid&&k.tid>='20:00')gi('natt',k,tekstOf(k,'Start '+k.tid));
       if(k.tid&&k.tid<'10:00')gi('morgen',k,tekstOf(k,'Start '+k.tid));
@@ -70,7 +75,7 @@ function beregn(serier,snittliste){
       if(!k.turn&&k.lagbeste){klippe++;if(klippe===3)gi('klippe',k,tekstOf(k,'Tredje gang'))}
       [[50,'mara50'],[100,'mara100'],[200,'mara200']].forEach(([x,id])=>{if(tot<x&&tot+n>=x)gi(id,k,tekstOf(k,x+' serier'))});
       [[1e4,'pinne10'],[25e3,'pinne25'],[5e4,'pinne50']].forEach(([x,id])=>{const p=g.reduce((a,b)=>a+b,0);if(pin<x&&pin+p>=x)gi(id,k,tekstOf(k,x.toLocaleString('nb-NO')+' pinner'))});
-      tot+=n;pin+=g.reduce((a,b)=>a+b,0);
+      tot+=n;pin+=sumG;rs+=sumG;rn+=n;
     });
     const dager=s.kamper.map(k=>k.dato);dager.forEach(d=>{const x=new Date(d+'T12:00');if(x.getDay()===6){const sø=new Date(x);sø.setDate(x.getDate()+1);if(dager.includes(sø.toLocaleDateString('sv-SE')))gi('helg',{dato:d},`Helgen ${d}`)}});
     s.merker=m;

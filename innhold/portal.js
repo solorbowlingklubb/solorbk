@@ -93,7 +93,7 @@ function tegn(){
   $('dok-liste').innerHTML=m.dokumenter.length?m.dokumenter.map(d=>`<li><button type="button" class="lenke" data-dok="${e(d.id)}">${e(d.navn)}</button></li>`).join(''):'<li>Ingen dokumenter er lagt ut ennå.</li>';
 }
 // Medlemskoden huskes i denne fanen, så man slipper å logge inn på nytt etter en tur innom andre sider.
-const husk=k=>{try{k===null?sessionStorage.removeItem('medlemskode'):sessionStorage.setItem('medlemskode',k)}catch{}};
+const husk=k=>{try{k===null?sessionStorage.removeItem('medlemskode'):sessionStorage.setItem('medlemskode',k)}catch{}if(window.medlemsmeny)window.medlemsmeny()};
 async function loggInn(kode,stille){
   const f=$('medlem-inn'),ut=f.querySelector('.status');if(!stille)ut.textContent='Logger inn ...';
   try{m=await api({handling:'medlem_hent',kode});medlemskode=kode;husk(kode);f.reset();ut.textContent='';f.hidden=true;f.closest('.portal').querySelectorAll(':scope>p').forEach(p=>p.hidden=true);$('medlem-innhold').hidden=false;tegn()}
