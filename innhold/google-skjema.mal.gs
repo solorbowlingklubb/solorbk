@@ -21,7 +21,7 @@ const ARK = {
   Dokumenter: ['id', 'navn', 'synlig', 'opplastet'],
   Kort: ['navn', 'epost', 'kjopt', 'utloper', 'varslet'],
   Sponsorer: ['id', 'navn', 'nettside', 'hoved', 'bilde'], Meldinger: ['id', 'tittel', 'tekst', 'dato'],
-  Turneringer: ['id', 'data'],
+  Turneringer: ['id', 'data'], Nyheter: ['id', 'meta', 'tekst', 'b1', 'b2', 'b3', 'b4', 'b5'],
   Serier: ['kamp', 'dato', 'tid', 'liga', 'runde', 'motstander', 'resultat', 'motbeste', 'id', 'navn', 'spill', 'sum', 'hjemme'],
   Registreringer: ['id', 'aar', 'sesong', 'dato', 'turnering', 'hall', 'segment', 'plass', 'pinner', 'serier', 'snitt'],
   Rankhist: ['dato', 'id', 'rang', 'poeng'],
@@ -409,7 +409,11 @@ function tolkMedlemmer(html) {   // bare delen etter medlemsoverskriften, så st
 
 // ---------- Inngang ----------
 function doGet(e) {   // bare det som uansett står åpent på nettsiden
-  return json((e && e.parameter && e.parameter.del) === 'sponsorer' ? { ok: true, sponsorer: sponsorer() } : { ok: true, klubb: klubbinfo(), turneringer: turneringer() });
+  const del = e && e.parameter && e.parameter.del;
+  if (del === 'sponsorer') return json({ ok: true, sponsorer: sponsorer() });
+  if (del === 'nyheter') return json({ ok: true, nyheter: nyheter(true) });   // bare publiserte saker, uten bilder
+  if (del === 'nyhetsbilde') { const b = nyhetsbilde(String(e.parameter.id || ''), true); return json(b ? { ok: true, bilde: b } : { ok: false }); }
+  return json({ ok: true, klubb: klubbinfo(), turneringer: turneringer() });
 }
 
 function doPost(e) {
@@ -436,7 +440,7 @@ function handling(p) {
     case 'dok_hent': return dokHent(p, krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']));
     case 'admin_hent': {
       const rolle = krev(p.kode, ['UKKODE', 'STYREKODE']);
-      return rolle === 'UKKODE' ? { rolle: 'uk', uk: ukData() } : Object.assign({ rolle: 'styre', dokumenter: dokumenter(), klubb: klubbinfo(), sponsorer: sponsorer(), turneringer: turneringer(), meldinger: meldinger() }, styreData());
+      return rolle === 'UKKODE' ? { rolle: 'uk', uk: ukData() } : Object.assign({ rolle: 'styre', dokumenter: dokumenter(), klubb: klubbinfo(), sponsorer: sponsorer(), turneringer: turneringer(), meldinger: meldinger(), nyheter: nyheter(false), skribenter: skribenter(), kategorier: kategorier() }, styreData());
     }
     case 'uk_lagre': krev(p.kode, ['UKKODE']); lagre(JSON.parse(p.data), p.publiser === 'ja'); return { uk: ukData() };
     case 'dok_last_opp': krev(p.kode, ['STYREKODE']); lastOpp(p); return { dokumenter: dokumenter() };
@@ -447,6 +451,10 @@ function handling(p) {
     case 'klubb_lagre': krev(p.kode, ['STYREKODE']); return { klubb: lagreKlubb(p) };
     case 'sponsor_ny': krev(p.kode, ['STYREKODE']); nySponsor(p); return { sponsorer: sponsorer() };
     case 'sponsor_slett': krev(p.kode, ['STYREKODE']); slettSponsor(p.id); return { sponsorer: sponsorer() };
+    case 'nyhet_lagre': krev(p.kode, ['STYREKODE']); return lagreNyhet(p);
+    case 'nyhet_slett': krev(p.kode, ['STYREKODE']); slettNyhet(p.id); return { nyheter: nyheter(false), skribenter: skribenter(), kategorier: kategorier() };
+    case 'nyhet_bilde': krev(p.kode, ['STYREKODE']); return { bilde: nyhetsbilde(String(p.id || ''), false) };
+    case 'skribent_slett': krev(p.kode, ['STYREKODE']); slettSkribent(p.navn); return { skribenter: skribenter() };
     case 'melding_ny': krev(p.kode, ['STYREKODE']); nyMelding(p); return { meldinger: meldinger() };
     case 'melding_slett': krev(p.kode, ['STYREKODE']); slettMelding(p.id); return { meldinger: meldinger() };
     case 'turnering_lagre': krev(p.kode, ['STYREKODE']); lagreTurnering(p); return { turneringer: turneringer() };
@@ -684,7 +692,7 @@ const FELT = {
 };
 const TURNERINGSFELT = {
   vis: 'janei', navn: 'tekst', fra: 'dato', til: 'dato', dato_tekst: 'valgfri', sted: 'tekst', tekst: ['valgfrie_linjer', 6, 300],
-  priser: ['valgfri_tabell', 12, 90], pamelding: 'valgfri_lenke', plakat: 'valgfri_lenke', kontakt: 'valgfri', tlf: 'valgfri_tlf'
+  priser: ['valgfri_tabell', 12, 90], pamelding: 'valgfri_lenke', plakat: 'valgfri_lenke', oljeprofil: 'valgfri_lenke', kontakt: 'valgfri', tlf: 'valgfri_tlf'
 };
 function sjekkFelt(navn, verdi, regler) {
   const [type, antall, lengde] = [].concat((regler || FELT)[navn]);
@@ -769,6 +777,102 @@ function slettSponsor(id) {
   const nr = rader('Sponsorer').findIndex(r => String(r[0]) === id);
   if (nr < 0) throw new Error('Fant ikke sponsoren');
   ark('Sponsorer').deleteRow(nr + 2);
+}
+
+
+// ---------- Nyheter skrevet på nettsiden ----------
+// Saken lagres i arket «Nyheter» (bildet delt på opptil fem celler). Nettsiden bygges på nytt av GitHub, som henter publiserte saker herfra.
+// Vil dere at publisering starter byggingen med en gang, legg to verdier i Script properties: GITHUB_TOKEN (fine-grained token med
+// «Actions: Read and write» for bare dette repoet) og GITHUB_REPO (for eksempel solorbowlingklubb/solorbk). Uten dem tar det opptil tre timer.
+const STANDARD_SKRIBENTER = ['Solør Bowlingklubb', 'Styret'];
+const STANDARD_KATEGORIER = ['Klubbnytt', 'Ligarunde', "5'er Cup", 'Turnering', 'Ungdom', 'Veteran'];
+const BILDE_CELLE = 45000, BILDE_MAKS = 5 * BILDE_CELLE;
+function skribenter() {
+  const lagret = PropertiesService.getScriptProperties().getProperty('SKRIBENTER');
+  const egne = lagret ? JSON.parse(lagret) : [];
+  return { standard: STANDARD_SKRIBENTER, egne: egne };
+}
+function slettSkribent(navn) {
+  const egne = skribenter().egne.filter(n => n !== String(navn));
+  PropertiesService.getScriptProperties().setProperty('SKRIBENTER', JSON.stringify(egne));
+}
+function kategorier() {
+  const brukt = rader('Nyheter').filter(r => r[1]).map(r => JSON.parse(r[1]).kategori);
+  return STANDARD_KATEGORIER.concat(brukt.filter(k => STANDARD_KATEGORIER.indexOf(k) < 0).filter((k, i, a) => a.indexOf(k) === i));
+}
+function nyheter(bareOffentlige) {
+  return rader('Nyheter').filter(r => r[1]).map(r => Object.assign(JSON.parse(r[1]), { tekst: String(r[2]).replace(/^'/, '') }))
+    .filter(n => !bareOffentlige || n.status === 'publisert')
+    .sort((a, b) => (b.dato + b.id).localeCompare(a.dato + a.id));
+}
+function nyhetsrad(id) {
+  const nr = rader('Nyheter').findIndex(r => String(r[0]) === id);
+  if (nr < 0) throw new Error('Fant ikke saken');
+  return nr + 2;
+}
+function nyhetsbilde(id, bareOffentlig) {
+  const r = rader('Nyheter').find(x => String(x[0]) === id);
+  if (!r) return '';
+  if (bareOffentlig && JSON.parse(r[1]).status !== 'publisert') return '';
+  return r.slice(3, 8).map(String).join('');
+}
+function lagreNyhet(p) {
+  const meta = { id: p.id || 'n' + Date.now() };
+  const eksisterende = p.id ? nyheter(false).find(n => n.id === p.id) : null;
+  if (p.id && !eksisterende) throw new Error('Fant ikke saken');
+  meta.tittel = ren(p.tittel, 120);
+  meta.ingress = String(p.ingress || '').replace(/\r/g, '').replace(/\n+/g, ' ').trim().slice(0, 400);
+  const tekst = String(p.tekst || '').replace(/\r/g, '').trim();
+  meta.kategori = ren(p.kategori, 30);
+  meta.skribent = ren(p.skribent, 60);
+  meta.storrelse = ['stor', 'normal', 'liten'].indexOf(p.storrelse) >= 0 ? p.storrelse : '';
+  meta.dato = /^\d{4}-\d\d-\d\d$/.test(p.dato || '') ? p.dato : idag();
+  meta.status = p.status === 'publisert' ? 'publisert' : 'utkast';
+  meta.bildetekst = ren(p.bildetekst, 160);
+  if (!meta.tittel) throw new Error('Skriv en overskrift');
+  if (!meta.kategori) throw new Error('Velg kategori');
+  if (!meta.skribent) throw new Error('Velg skribent');
+  if (meta.status === 'publisert' && !tekst && !meta.ingress) throw new Error('Skriv ingress eller hovedtekst');
+  if (tekst.length > 20000) throw new Error('Hovedteksten er for lang');
+  let bilde = '';
+  if (p.bilde === 'behold' || p.bilde === undefined) bilde = eksisterende ? nyhetsbilde(meta.id, false) : '';
+  else if (p.bilde && p.bilde !== 'fjern') {
+    if (p.bilde.length > BILDE_MAKS || !/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(p.bilde)) throw new Error('Ugyldig eller for stort bilde');
+    bilde = p.bilde;
+  }
+  meta.bilde = !!bilde;
+  const egne = skribenter().egne;      // nye skribenter huskes til neste gang
+  if (STANDARD_SKRIBENTER.indexOf(meta.skribent) < 0 && egne.indexOf(meta.skribent) < 0) {
+    if (egne.length >= 12) throw new Error('Slett en skribent før du legger til flere');
+    PropertiesService.getScriptProperties().setProperty('SKRIBENTER', JSON.stringify(egne.concat(meta.skribent)));
+  }
+  const celler = [];
+  for (let i = 0; i < 5; i++) celler.push("'" + bilde.slice(i * BILDE_CELLE, (i + 1) * BILDE_CELLE));
+  const rad = [meta.id, JSON.stringify(meta), "'" + tekst].concat(celler);
+  if (eksisterende) ark('Nyheter').getRange(nyhetsrad(meta.id), 1, 1, 8).setValues([rad]);
+  else {
+    if (nyheter(false).length >= 300) throw new Error('Slett gamle saker først');
+    ark('Nyheter').appendRow(rad);
+  }
+  const berørt = meta.status === 'publisert' || (eksisterende && eksisterende.status === 'publisert');
+  return { nyheter: nyheter(false), skribenter: skribenter(), kategorier: kategorier(), id: meta.id, bygg: berørt ? startBygging() : 'ingen' };
+}
+function slettNyhet(id) {
+  const n = nyheter(false).find(x => x.id === id);
+  ark('Nyheter').deleteRow(nyhetsrad(id));
+  if (n && n.status === 'publisert') startBygging();
+}
+function startBygging() {   // ber GitHub bygge nettsiden på nytt. Uten token tar det neste planlagte kjøring.
+  const egenskaper = PropertiesService.getScriptProperties();
+  const token = egenskaper.getProperty('GITHUB_TOKEN'), repo = egenskaper.getProperty('GITHUB_REPO');
+  if (!token || !repo) return 'venter';
+  try {
+    const svar = UrlFetchApp.fetch('https://api.github.com/repos/' + repo + '/actions/workflows/kamper.yml/dispatches', {
+      method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+      headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
+      payload: JSON.stringify({ ref: egenskaper.getProperty('GITHUB_REF') || 'main' }) });
+    return svar.getResponseCode() === 204 ? 'startet' : 'venter';
+  } catch (feil) { console.error(feil); return 'venter'; }
 }
 
 // ---------- Skjemaer ----------

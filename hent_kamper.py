@@ -11,6 +11,8 @@ SESONG = 2026   # 2026 = sesongen 2026/2027. Endre hver høst, sammen med liga-I
 LIGAER = {1672: "Eliteserien herrer", 1677: "2. div. avd. B", 1684: "3. div. Øst 1 avd. B",
           1704: "1. div. ungdom", 1689: "2. div. veteran", 1690: "3. div. veteran"}
 BASE = "https://data.bowling.no/ligaspill/resultater/"
+# Adressen til Google-tjenesten (slutter på /exec). Nyheter skrevet på nettsiden (Admin, Skriv nyheter) hentes herfra.
+SKJEMA_URL = "https://script.google.com/macros/s/AKfycbzxj5UM7Uml9COhJMgwNq8MR7h3cA0NWbpW_RREI5rtgM-kqm3AkcheTsHhVM2jFC97Pg/exec"
 LAG = re.compile(r"^Solør( BK)?( \d)?$")
 
 class Rader(HTMLParser):
@@ -410,6 +412,38 @@ def hent_kampdetaljer(kamper):
     lagre("site/kampdetaljer.json", {"kamper": ut})
     print(f"Kampdetaljer: {nye} nye, {len(ut)} totalt")
 
+def hent_json(url):
+    """Google-tjenesten svarer via en videresending; urllib følger den."""
+    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=60) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+def hent_adminnyheter():
+    """Publiserte saker fra Google-tjenesten -> site/nyheter_admin.json og site/bilder/ny-<id>.jpg. Ved feil beholdes forrige fil."""
+    import base64
+    if not SKJEMA_URL: return
+    svar = hent_json(SKJEMA_URL + "?del=nyheter")
+    if not svar.get("ok"): raise RuntimeError("Google-tjenesten svarte ikke ok")
+    ut = []
+    for n in svar["nyheter"]:
+        n = {k: n.get(k, "") for k in ("id", "tittel", "ingress", "tekst", "kategori", "skribent", "storrelse", "dato", "bildetekst", "bilde")}
+        if not re.fullmatch(r"n\d{6,16}", str(n["id"])): continue
+        fil = f"ny-{n['id']}.jpg"
+        if n["bilde"]:
+            try:
+                b = hent_json(SKJEMA_URL + "?del=nyhetsbilde&id=" + n["id"]).get("bilde", "")
+                if b.startswith("data:image/jpeg;base64,"):
+                    with open("site/bilder/" + fil, "wb") as f: f.write(base64.b64decode(b.split(",", 1)[1]))
+                elif not os.path.exists("site/bilder/" + fil): n["bilde"] = ""
+            except Exception as feil:
+                print(f"ADVARSEL: kunne ikke hente bildet til {n['id']}: {feil}")
+                if not os.path.exists("site/bilder/" + fil): n["bilde"] = ""
+        n["bilde"] = fil if n["bilde"] else ""
+        ut.append(n)
+    for f in os.listdir("site/bilder"):    # slettede og avpubliserte saker mister bildet
+        if f.startswith("ny-") and f.endswith(".jpg") and f not in {n["bilde"] for n in ut}: os.remove("site/bilder/" + f)
+    lagre("site/nyheter_admin.json", {"nyheter": ut})
+    print(f"Nyheter fra nettsiden: {len(ut)} publiserte")
+
 def main():
     try:
         with open("site/kamper.json", encoding="utf-8") as f: gamle = {k["id"]: k for k in json.load(f)["kamper"]}
@@ -445,6 +479,8 @@ def main():
         try: hent_kampdetaljer(alle)
         except Exception as feil: print(f"ADVARSEL: kunne ikke hente kampdetaljer: {feil}")
 
+    try: hent_adminnyheter()
+    except Exception as feil: print(f"ADVARSEL: kunne ikke hente nyheter fra Google (beholder forrige): {feil}")
     try:  # tilleggsinfo: skal ikke stoppe resten av oppdateringen
         antall = tolk_pameldte(hent(PAMELDTE_URL))
         if antall["spillere"]: lagre("site/turnering.json", antall)

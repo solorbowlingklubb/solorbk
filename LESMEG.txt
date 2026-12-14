@@ -91,3 +91,14 @@ DELING PÅ FACEBOOK
 - Alle andre sider deles med hallbildet. Vil du ha et annet bilde for en side, legg bildet i site/bilder og skriv det i innhold/delingsbilder.json, f.eks. {"turneringer": "bilder/solor-open-logo.png"}.
 - Delingsbilder krever full nettadresse; det fikser GitHub-jobben selv. Når solorbk.no virker, bytter vi adressen i bygg.py (NETTADRESSE).
 - Facebook husker gamle forhåndsvisninger. Etter endringer: https://developers.facebook.com/tools/debug/ → lim inn lenken → «Scrape Again».
+
+NYHETER SKREVET PÅ NETTSIDEN (Admin, Skriv nyheter)
+- Styret skriver saker med kategori, skribent, overskrift, ingress, hovedtekst, bilde og størrelse. Utkast ser bare styret.
+- Sakene lagres i Google-regnearket (arket Nyheter). GitHub-jobben henter publiserte saker og bygger dem inn i siden, med egen delingsside for Facebook.
+- Skribenter: Solør Bowlingklubb og Styret er faste. Nye navn huskes og kan fjernes igjen under «Skribenter og kategorier».
+- For at publisering skal starte byggingen med en gang (i stedet for å vente på neste planlagte kjøring, senest tre timer):
+  1. GitHub, profilbildet, Settings, Developer settings, Personal access tokens, Fine-grained tokens, Generate new token.
+  2. Velg bare repoet solorbk. Under Repository permissions: Actions = Read and write. Opprett og kopier tokenet.
+  3. Apps Script, Prosjektinnstillinger, Script properties, Legg til: GITHUB_TOKEN = tokenet, og GITHUB_REPO = solorbowlingklubb/solorbk (grenen er main; en annen gren settes i GITHUB_REF).
+  Tokenet lagres bare hos Google og står aldri i filene på GitHub.
+- Turneringsskjemaet har fått felt for oljeprofil.

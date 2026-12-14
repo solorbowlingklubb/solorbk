@@ -228,10 +228,51 @@ $('melding-form').addEventListener('submit',async ev=>{ev.preventDefault();const
 $('melding-liste').addEventListener('click',async ev=>{const id=ev.target.dataset.meldingSlett;if(!id)return;if(ev.target.textContent!=='Bekreft sletting'){ev.target.textContent='Bekreft sletting';return}
   try{meldingListe((await api({handling:'melding_slett',kode,id})).meldinger);$('melding-status').textContent='Slettet.'}catch(feil){$('melding-status').textContent=feil.message}});
 const dokListe=d=>$('styre-liste').innerHTML=d.length?d.map(x=>`<li class="valgt"><span><button type="button" class="lenke" data-dok="${e(x.id)}">${e(x.navn)}</button> <span class="when">${x.synlig==='medlem'?'Alle medlemmer':'Bare styret'}</span></span><button type="button" data-slett="${e(x.id)}">Slett</button></li>`).join(''):'<li>Ingen dokumenter ennå.</li>';
+// ---- Skriv nyheter ----
+let nyhetene=[],skrib={standard:[],egne:[]},kats=[],nyBilde='behold';
+const nf=$('nyhet-form'),nst=$('nyhet-status');
+const krympNyhet=fil=>new Promise((ok,nei)=>{const u=URL.createObjectURL(fil),b=new Image();
+  b.onerror=()=>nei(new Error('Kunne ikke lese bildet'));
+  b.onload=()=>{for(let maks=1400;maks>=700;maks=Math.round(maks*.85)){const s=Math.min(1,maks/b.width),c=document.createElement('canvas');
+      c.width=Math.max(1,Math.round(b.width*s));c.height=Math.max(1,Math.round(b.height*s));const t=c.getContext('2d');t.fillStyle='#fff';t.fillRect(0,0,c.width,c.height);t.drawImage(b,0,0,c.width,c.height);
+      for(let q=.82;q>=.5;q-=.08){const d=c.toDataURL('image/jpeg',q);if(d.length<=222000){URL.revokeObjectURL(u);return ok(d)}}}
+    nei(new Error('Bildet ble for stort. Prøv et mindre bilde.'))};
+  b.src=u});
+const valgListe=(sel,liste,ny,tekst,valgt)=>{const alle=[...new Set(liste)];sel.innerHTML=alle.map(x=>`<option value="${e(x)}"${x===valgt?' selected':''}>${e(x)}</option>`).join('')+`<option value="__ny">${tekst}</option>`;
+  if(valgt&&!alle.includes(valgt)){sel.value='__ny';ny.value=valgt}ny.hidden=sel.value!=='__ny'};
+const nyhetValg=(k,s)=>{valgListe(nf.kategori,kats,nf.kategori_ny,'Ny kategori …',k||nf.kategori.value);valgListe(nf.skribent,[...skrib.standard,...skrib.egne],nf.skribent_ny,'Legg til ny skribent …',s||nf.skribent.value||skrib.standard[0])};
+const nyhetFyll=d=>{nyhetene=d.nyheter||nyhetene;skrib=d.skribenter||skrib;kats=d.kategorier||kats;
+  const k=nf.kategori.value!=='__ny'?nf.kategori.value:'',s=nf.skribent.value!=='__ny'?nf.skribent.value:'';nyhetValg(k,s);
+  $('nyhet-liste').innerHTML=nyhetene.length?nyhetene.map(n=>`<li class="valgt"><span><strong>${e(n.tittel)}</strong> <span class="merke ${n.status}">${n.status==='publisert'?'Publisert':'Utkast'}</span><span class="when">${e(n.kategori)} · ${e(lang(n.dato))} · ${e(n.skribent)}</span></span><button type="button" data-nrediger="${e(n.id)}">Rediger</button><button type="button" data-npub="${e(n.id)}">${n.status==='publisert'?'Ta ned':'Publiser'}</button><button type="button" data-nslett="${e(n.id)}">Slett</button></li>`).join(''):'<li>Ingen saker ennå.</li>';
+  $('skribent-liste').innerHTML=skrib.egne.length?skrib.egne.map(n=>`<li class="valgt"><span>${e(n)}</span><button type="button" data-nskrslett="${e(n)}">Fjern</button></li>`).join(''):'<li>Ingen egne skribenter ennå.</li>'};
+const nyhetTom=()=>{nf.reset();nf.id.value='';nyBilde='behold';$('nyhet-bildevis').hidden=true;$('nyhet-forhaandsbilde').removeAttribute('src');nf.dato.value=idag();$('nyhet-tittel-skjema').textContent='Ny sak';$('nyhet-forhaandsvisning').hidden=true;nyhetValg('',skrib.standard[0])};
+nf.kategori.addEventListener('change',()=>{nf.kategori_ny.hidden=nf.kategori.value!=='__ny';if(!nf.kategori_ny.hidden)nf.kategori_ny.focus()});
+nf.skribent.addEventListener('change',()=>{nf.skribent_ny.hidden=nf.skribent.value!=='__ny';if(!nf.skribent_ny.hidden)nf.skribent_ny.focus()});
+nf.bildefil.addEventListener('change',async()=>{const f=nf.bildefil.files[0];if(!f)return;nst.textContent='Gjør bildet klart ...';
+  try{nyBilde=await krympNyhet(f);$('nyhet-forhaandsbilde').src=nyBilde;$('nyhet-bildevis').hidden=false;nst.textContent=''}catch(feil){nst.textContent=feil.message;nf.bildefil.value=''}});
+$('nyhet-fjernbilde').addEventListener('click',()=>{nyBilde='fjern';nf.bildefil.value='';$('nyhet-bildevis').hidden=true});
+const nyhetVerdier=()=>({tittel:nf.tittel.value.trim(),ingress:nf.ingress.value.trim(),tekst:nf.tekst.value.trim(),kategori:(nf.kategori.value==='__ny'?nf.kategori_ny.value:nf.kategori.value).trim(),
+  skribent:(nf.skribent.value==='__ny'?nf.skribent_ny.value:nf.skribent.value).trim(),storrelse:nf.storrelse.value,dato:nf.dato.value||idag(),bildetekst:nf.bildetekst.value.trim()});
+const nyhetHtml=(n,bilde)=>`<article class="sak s-stor" style="--kat:#5bc2e7">${bilde?`<div class="sbilde"><img src="${e(bilde)}" alt=""></div>`:''}<div class="stekst"><p class="kattopp"><span class="kat">${e(n.kategori||'Kategori')}</span><span class="when">${e(lang(n.dato))} · ${e(n.skribent)}</span></p><h3><a class="tittel">${e(n.tittel||'Overskrift')}</a></h3>${n.ingress?`<p class="ingress">${e(n.ingress)}</p>`:''}${n.tekst.split(/\n\s*\n/).filter(x=>x.trim()).map(a=>a.startsWith('## ')?`<h3 class="mellom">${e(a.slice(3))}</h3>`:`<p>${e(a).replace(/\n/g,'<br>')}</p>`).join('')}</div></article>`;
+$('nyhet-vis').addEventListener('click',()=>{const v=nyhetVerdier(),ut=$('nyhet-forhaandsvisning');ut.innerHTML='<p class="when">Slik ser saken ut. Utseendet på siden kan avvike litt.</p>'+nyhetHtml(v,nyBilde&&nyBilde!=='fjern'&&nyBilde!=='behold'?nyBilde:$('nyhet-forhaandsbilde').getAttribute('src')||'');ut.hidden=false;ut.scrollIntoView()});
+const nyhetLagre=async(status,n)=>{const v=n||nyhetVerdier();nst.textContent='Lagrer ...';
+  try{const d=await api({...v,handling:'nyhet_lagre',kode,id:n?n.id:nf.id.value,status,bilde:n?'behold':nyBilde});nyhetFyll(d);
+    const m=status==='utkast'?'Lagret som utkast. Bare styret ser det.':d.bygg==='startet'?'Publisert. Nettsiden bygges nå, og saken er synlig om et par minutter.':d.bygg==='venter'?'Publisert. Saken kommer på nettsiden neste gang den bygges, senest om tre timer.':'Lagret.';
+    if(!n)nyhetTom();nst.textContent=m;$('nyhet-liste-status').textContent=n?m:''}
+  catch(feil){nst.textContent='Ikke lagret. '+feil.message}};
+document.querySelectorAll('[data-nyhet]').forEach(k=>k.addEventListener('click',()=>nyhetLagre(k.dataset.nyhet)));
+$('nyhet-ny').addEventListener('click',nyhetTom);
+$('nyhet-liste').addEventListener('click',async ev=>{const k=ev.target,d=k.dataset,n=nyhetene.find(x=>x.id===(d.nrediger||d.npub||d.nslett));if(!n)return;
+  if(d.nrediger){nyhetTom();nf.id.value=n.id;nf.tittel.value=n.tittel;nf.ingress.value=n.ingress;nf.tekst.value=n.tekst;nf.storrelse.value=n.storrelse;nf.dato.value=n.dato;nf.bildetekst.value=n.bildetekst||'';nyhetValg(n.kategori,n.skribent);$('nyhet-tittel-skjema').textContent='Rediger sak';nf.scrollIntoView();
+    if(n.bilde){try{const b=(await api({handling:'nyhet_bilde',kode,id:n.id})).bilde;if(b){$('nyhet-forhaandsbilde').src=b;$('nyhet-bildevis').hidden=false}}catch(f){}}}
+  if(d.npub)nyhetLagre(n.status==='publisert'?'utkast':'publisert',n);
+  if(d.nslett){if(k.textContent!=='Bekreft sletting'){k.textContent='Bekreft sletting';return}
+    try{nyhetFyll(await api({handling:'nyhet_slett',kode,id:n.id}));$('nyhet-liste-status').textContent='Slettet.'}catch(f){$('nyhet-liste-status').textContent=f.message}}});
+$('skribent-liste').addEventListener('click',async ev=>{const n=ev.target.dataset.nskrslett;if(!n)return;try{nyhetFyll(await api({handling:'skribent_slett',kode,navn:n}))}catch(f){$('nyhet-liste-status').textContent=f.message}});
 $('admin-inn').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,ut=f.querySelector('.status');ut.textContent='Logger inn ...';
   try{const k=f.kode.value,d=await api({handling:'admin_hent',kode:k});kode=k;f.reset();ut.textContent='';f.hidden=true;f.closest('.portal').querySelectorAll(':scope>p').forEach(p=>p.hidden=true);$('admin-innhold').hidden=false;
     if(d.rolle==='uk'){uk=d.uk;$('uk-verktoy').hidden=false;$('uk-runde').innerHTML=valg(uk.runder,neste(uk.runder));velgRunde(neste(uk.runder))}
-    else{$('styre-verktoy').hidden=false;meldingListe(d.meldinger||[]);dokListe(d.dokumenter);styreTegn(d);klubbFyll(d.klubb);sponsorListe(d.sponsorer);turnListe(d.turneringer);$('kort-form').kjopt.value=idag();$('kort-form').kjopt.max=idag()}}
+    else{$('styre-verktoy').hidden=false;meldingListe(d.meldinger||[]);nyhetFyll(d);nyhetTom();dokListe(d.dokumenter);styreTegn(d);klubbFyll(d.klubb);sponsorListe(d.sponsorer);turnListe(d.turneringer);$('kort-form').kjopt.value=idag();$('kort-form').kjopt.max=idag()}}
   catch(feil){ut.textContent=feil.message}});
 $('admin-ut').addEventListener('click',()=>location.reload());
 $('uk-runde').addEventListener('change',ev=>velgRunde(+ev.target.value));

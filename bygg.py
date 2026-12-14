@@ -3,6 +3,7 @@
 Nyheter: nyheter/ÅÅÅÅ-MM-DD-navn.txt. Første linje er tittel, tom linje mellom avsnitt.
 Filer i nyheter/utkast/ publiseres ikke."""
 import glob, os, sys, json, base64, re, urllib.parse, datetime as dt
+import hent_kamper as HK
 from html import escape as e, unescape
 
 SIDER = [("index","Forside"),("nyheter","Nyheter"),("turneringer","Turneringer"),("bli-med","Bli med"),("ny-i-klubben","Ny i klubben"),("ungdom","Ungdom"),
@@ -12,7 +13,7 @@ SIDER = [("index","Forside"),("nyheter","Nyheter"),("turneringer","Turneringer")
 MEDLEMSDELER = [("laguttak","Laguttak","Hvem som spiller neste runde"),("lagleder","Lagleder og egenandeler","Info til lagledere"),("kalender","Kalender","Turneringer og aktivitet i kretsen"),("forfall","Meld forfall","Si fra hvis du ikke kan spille"),
                 ("snitt","Snittliste","Topp 10 og resten av klubben"),("ranking","Ranking","Klubbens spillere på landsrankingen"),("statistikk","Statistikk (test)","Under utvikling: topplister og spillerprofiler"),("merker","Merker (test)","Under utvikling: merker og hvem som har dem"),("manedskort","Månedskort","Betal med Vipps"),
                 ("skjema","Skjema","Kjøregodtgjørelse, utlegg og andre skjema"),("dokumenter","Dokumenter","Filer fra styret")]
-STYREDELER = [("melding","Melding fra styret","Skriv til medlemmene på oversikten"),("manedskort","Månedskort","Hvem har kort, og når går det ut"),("lisens","Lisens","Betalt og ikke betalt til NBF"),
+STYREDELER = [("nyheter","Skriv nyheter","Artikler med bilde og kategori"),("melding","Melding fra styret","Skriv til medlemmene på oversikten"),("manedskort","Månedskort","Hvem har kort, og når går det ut"),("lisens","Lisens","Betalt og ikke betalt til NBF"),
               ("klubbinfo","Klubbinfo og styre","Kontakt og styresammensetning"),("priser","Kontingent og priser","Kontingent og treningspriser"),
               ("ungdom","Ungdom","Tider, sted og pris"),("turneringer","Turneringer","Legg til og rediger"),
               ("sponsorer","Sponsorer","Logoer og lenker"),("dokumenter","Dokumenter","Last opp og del")]
@@ -40,7 +41,7 @@ def slugg(t):
 def sak_html(s, kort=False):
     """En sak som avisoppslag. Tittel og bilde er lenker: på forsiden til saken på nyhetssiden, der de åpner saken."""
     st = "front" if kort else s["storrelse"]
-    første = s["blokker"][0] if s["blokker"] and s["blokker"][0].startswith("<p>") else ""
+    første = s["blokker"][0] if s["blokker"] and s["blokker"][0].startswith("<p") else ""
     rest = s["blokker"][1:] if første else s["blokker"]
     lenket = kort or bool(rest)
     href = f'nyheter.html#sak-{s["slug"]}'
@@ -74,6 +75,27 @@ if(filter)filter.addEventListener('click',ev=>{const b=ev.target.closest('button
 const tilHash=()=>{const m=location.hash.match(/(sak-[\w-]+)$/),a=m&&document.getElementById(m[1]);if(a&&avis.contains(a)){a.hidden=false;åpne(a,true);a.scrollIntoView()}};
 addEventListener('hashchange',tilHash);addEventListener('load',tilHash);tilHash();})();"""
 
+def blokk(a):
+    if a.startswith("### "): return f"<h4>{e(a[4:])}</h4>"
+    if a.startswith("## "): return f'<h3 class="mellom">{e(a[3:])}</h3>'
+    return "<p>" + e(a).replace("\n", "<br>") + "</p>"
+
+def adminnyheter():
+    """Saker skrevet under Admin, Skriv nyheter. hent_kamper.py henter dem fra Google-tjenesten til site/nyheter_admin.json."""
+    try: liste = json.loads(les("site/nyheter_admin.json"))["nyheter"]
+    except (OSError, ValueError, KeyError): return []
+    saker = []
+    for n in liste:
+        d = dt.date.fromisoformat(n["dato"])
+        blokker = [a.strip() for a in n["tekst"].replace("\r", "").split("\n\n") if a.strip()]
+        ingress = [f'<p class="ingress">{e(n["ingress"])}</p>'] if n["ingress"] else []
+        bilde = f'<img src="bilder/{e(n["bilde"])}" alt="{e(n.get("bildetekst", ""))}">' if n["bilde"] else ""
+        st = n["storrelse"] if n["storrelse"] in ("stor", "normal", "liten") else None
+        saker.append({"fil": f'{n["dato"]}-{n["id"]}', "utkast": False, "kat": n["kategori"], "farge": katfarge(n["kategori"]), "tittel": n["tittel"],
+            "slug": slugg(n["tittel"])[:40].strip("-") + "-" + n["id"], "storrelse": st, "dato": f"{d.day}. {MND[d.month-1]} {d.year}",
+            "av": f' · {e(n["skribent"])}' if n["skribent"] else "", "merke": "", "bilde": bilde, "blokker": ingress + [blokk(a) for a in blokker]})
+    return saker
+
 def nyheter(utkast=False):
     filer = glob.glob("nyheter/*.txt") + (glob.glob("nyheter/utkast/*.txt") if utkast else [])
     saker = []
@@ -85,15 +107,12 @@ def nyheter(utkast=False):
         meta = {}
         while resten and (m := re.match(r"(Bilde|Av|St[øo]rrelse):\s*(.+)", resten[0])): meta[m[1].lower().replace("o", "ø") if m[1].lower().startswith("st") else m[1]] = m[2].strip(); resten.pop(0)
         blokker = [a.strip() for a in "\n".join(resten).split("\n\n") if a.strip()]
-        def blokk(a):
-            if a.startswith("### "): return f"<h4>{e(a[4:])}</h4>"
-            if a.startswith("## "): return f'<h3 class="mellom">{e(a[3:])}</h3>'
-            return "<p>" + e(a).replace("\n", "<br>") + "</p>"
         st = meta.get("størrelse", "").lower()
         saker.append({"fil": os.path.basename(f), "utkast": "utkast" in f, "kat": kategori, "farge": katfarge(kategori), "tittel": tittel,
             "slug": slugg(os.path.basename(f)[11:-4]), "storrelse": st if st in ("stor", "normal", "liten") else None,
             "dato": f"{d.day}. {MND[d.month-1]} {d.year}", "av": f' · {e(meta["Av"])}' if "Av" in meta else "", "merke": "Utkast · " if "utkast" in f else "",
             "bilde": f'<img src="bilder/{e(meta["Bilde"])}" alt="">' if "Bilde" in meta else "", "blokker": list(map(blokk, blokker))})
+    saker += adminnyheter()
     for a in autonyheter():
         avs = [f"<p>{e(t)}</p>" for t in a["tekst"][:-1]] + [f'<p class="when">{e(a["tekst"][-1])}</p>']
         saker.append({"fil": a["dato"] + "-" + a["id"], "utkast": False, "kat": "Resultater", "farge": katfarge("Resultater"), "tittel": a["tittel"], "slug": slugg(a["id"]),
@@ -148,7 +167,7 @@ if not NETTADRESSE and os.environ.get("GITHUB_REPOSITORY"):
 BESKRIVELSE = "Bowlingklubb på Flisa. Kamper, tabeller, snitt, ungdomsidrett og turneringer."
 
 # Adressen til Google-tjenesten (slutter på /exec). Tom = skjemaene kan ikke sendes.
-SKJEMA_URL = "https://script.google.com/macros/s/AKfycbzxj5UM7Uml9COhJMgwNq8MR7h3cA0NWbpW_RREI5rtgM-kqm3AkcheTsHhVM2jFC97Pg/exec"
+SKJEMA_URL = HK.SKJEMA_URL
 
 def skjema_html(kontakt):
     """kontakt=True gir det åpne kontaktskjemaet, ellers medlemsskjemaene."""
@@ -272,7 +291,7 @@ def portalsider():
         '<ul id="turn-admin"></ul><p id="turn-status" role="status"></p><form id="turn-form" class="skjema"><h4 id="turn-tittel">Ny turnering</h4><input type="hidden" name="id">'
         + tf("navn", "Navn", valgfri=False) + tf("fra", "Første dag", "date", False) + tf("til", "Siste dag (skjules etter denne)", "date", False)
         + tf("dato_tekst", "Datoer slik de skal stå (valgfritt)") + tf("sted", "Sted", valgfri=False) + tf("tekst", "Puljer og annen informasjon", rader=4)
-        + tf("priser", "Startkontingent, én per linje: Tekst: pris", rader=4) + tf("pamelding", "Lenke til påmelding", "url") + tf("plakat", "Lenke til plakat", "url")
+        + tf("priser", "Startkontingent, én per linje: Tekst: pris", rader=4) + tf("pamelding", "Lenke til påmelding", "url") + tf("plakat", "Lenke til plakat", "url") + tf("oljeprofil", "Lenke til oljeprofil (bilde eller PDF)", "url")
         + tf("kontakt", "Kontaktperson") + tf("tlf", "Telefon", "tel")
         + '<label for="turn-vis">Vis turneringen</label><select id="turn-vis" name="vis"><option value="ja">Ja</option><option value="nei">Nei</option></select>'
         '<button class="btn">Lagre turneringen</button> <button type="button" class="lenke" id="turn-ny">Tøm skjemaet</button><p class="status" role="status"></p></form>')
@@ -281,12 +300,33 @@ def portalsider():
         '<label for="sponsor-logo">Logo (PNG eller JPG)</label><input id="sponsor-logo" name="logo" type="file" accept="image/png,image/jpeg,image/webp" required>'
         '<label for="sponsor-hoved">Plassering</label><select id="sponsor-hoved" name="hoved"><option value="nei">Sponsor</option><option value="ja">Hovedsponsor</option></select>'
         '<button class="btn">Legg til</button><p class="status" role="status"></p></form><ul id="sponsor-liste"></ul><p id="sponsor-status" role="status"></p>')
+    nyhet = ('<p>Skriv saker som vises på Nyheter og på forsiden. Utkast ser bare styret. En publisert sak kommer på nettsiden når siden bygges på nytt, ofte i løpet av et par minutter.</p>'
+        '<form id="nyhet-form" class="skjema skriv" novalidate><input type="hidden" name="id">'
+        '<h4 id="nyhet-tittel-skjema">Ny sak</h4>'
+        '<div class="rad2"><div><label for="nyhet-kategori">Kategori</label><select id="nyhet-kategori" name="kategori"></select>'
+        '<input id="nyhet-kategori-ny" name="kategori_ny" maxlength="30" placeholder="Navn på ny kategori" hidden></div>'
+        '<div><label for="nyhet-skribent">Skribent</label><select id="nyhet-skribent" name="skribent"></select>'
+        '<input id="nyhet-skribent-ny" name="skribent_ny" maxlength="60" placeholder="Navn på ny skribent (huskes)" hidden></div></div>'
+        '<label for="nyhet-overskrift">Overskrift</label><input id="nyhet-overskrift" name="tittel" maxlength="120">'
+        '<label for="nyhet-ingress">Ingress <span class="when">Én til to setninger som vises under overskriften</span></label><textarea id="nyhet-ingress" name="ingress" rows="3" maxlength="400"></textarea>'
+        '<label for="nyhet-tekst">Hovedtekst <span class="when">Tom linje gir nytt avsnitt. Skriv ## foran en mellomtittel.</span></label><textarea id="nyhet-tekst" name="tekst" rows="14" maxlength="20000"></textarea>'
+        '<div class="bildevalg"><div><label for="nyhet-bilde">Bilde</label><input id="nyhet-bilde" name="bildefil" type="file" accept="image/png,image/jpeg,image/webp"></div>'
+        '<div><label for="nyhet-bildetekst">Bildetekst (beskriver bildet)</label><input id="nyhet-bildetekst" name="bildetekst" maxlength="160"></div></div>'
+        '<p id="nyhet-bildevis" hidden><img alt="" id="nyhet-forhaandsbilde"> <button type="button" class="lenke" id="nyhet-fjernbilde">Fjern bildet</button></p>'
+        '<div class="rad2"><div><label for="nyhet-storrelse">Størrelse på overskriften</label><select id="nyhet-storrelse" name="storrelse"><option value="">Automatisk</option><option value="stor">Stor, over hele bredden</option><option value="normal">Normal</option><option value="liten">Liten</option></select></div>'
+        '<div><label for="nyhet-dato">Dato</label><input id="nyhet-dato" name="dato" type="date"></div></div>'
+        '<div class="knapperad"><button type="button" class="btn" data-nyhet="publisert">Publiser</button><button type="button" class="btn sek" data-nyhet="utkast">Lagre som utkast</button>'
+        '<button type="button" class="btn sek" id="nyhet-vis">Forhåndsvis</button><button type="button" class="lenke" id="nyhet-ny">Tøm skjemaet</button></div>'
+        '<p class="status" id="nyhet-status" role="status"></p></form>'
+        '<div id="nyhet-forhaandsvisning" class="avis forhaand" hidden></div>'
+        '<h4>Sakene dine</h4><ul id="nyhet-liste" class="sakliste"></ul><p id="nyhet-liste-status" role="status"></p>'
+        '<details class="merknad"><summary>Skribenter og kategorier</summary><p>Standard skribenter er Solør Bowlingklubb og Styret. Skriver du et nytt navn, huskes det til neste gang. Her kan du fjerne navn du har lagt til selv.</p><ul id="skribent-liste" class="sakliste"></ul></details>')
     melding = ('<p>Meldingen vises øverst på oversikten til medlemmene. Når dere publiserer en ny melding, flyttes den forrige til arkivet.</p>'
                '<form id="melding-form" class="skjema"><label for="melding-tittel">Overskrift</label><input id="melding-tittel" name="tittel" maxlength="100" required>'
                '<label for="melding-tekst">Melding</label><textarea id="melding-tekst" name="tekst" rows="8" maxlength="3000" required></textarea>'
                '<button class="btn">Publiser melding</button><p class="status" role="status"></p></form>'
                '<h4>Tidligere meldinger</h4><ul id="melding-liste"></ul><p id="melding-status" role="status"></p>')
-    deler = {"melding": melding, "manedskort": kort, "lisens": lisens, "klubbinfo": klubb, "priser": priser, "ungdom": ungdom, "turneringer": turnering, "sponsorer": sponsor, "dokumenter": dokstyre}
+    deler = {"nyheter": nyhet, "melding": melding, "manedskort": kort, "lisens": lisens, "klubbinfo": klubb, "priser": priser, "ungdom": ungdom, "turneringer": turnering, "sponsorer": sponsor, "dokumenter": dokstyre}
     styre = ('<div id="styre-verktoy" hidden>' + del_("", fliser([("admin/"+i,t,f) for i,t,f in STYREDELER]))
              + "".join(del_(i, deler[i]) for i,_,_ in STYREDELER) + '</div>')
     admin = (f'<section class="portal"><h2>Admin</h2>{av}<p>UK og styret har hver sin kode.</p>' + innlogging("admin-inn", "UK-kode eller styrekode")
@@ -425,7 +465,6 @@ def styrerader():
 def innhold(utkast):
     open("site/rapporter.json", "w", encoding="utf-8").write(les("innhold/rapporter.json"))   # turneringsrapporter Google henter serier fra
     saker = nyheter(utkast)
-    import hent_kamper as HK
     ligaer = [[i, n, HK.AVDELING[i]] for i, n in HK.LIGAER.items()]
     # forsiden viser nyeste publiserte sak, utkast bare hvis ingenting er publisert
     publisert = [s for s in saker if not s[0]]
@@ -520,7 +559,7 @@ def delingssider(saker):
         if x["utkast"]: continue
         m = re.search(r'src="(bilder/[^"]+)"', x["bilde"] or "")
         bilde = m[1] if m else delingsbilder().get("nyheter") or STANDARDBILDE
-        første = next((b for b in x["blokker"] if b.startswith("<p>")), "")
+        første = next((b for b in x["blokker"] if b.startswith("<p")), "")
         tekst = unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", første))).strip()
         besk = (tekst[:197].rsplit(" ", 1)[0] + "…") if len(tekst) > 200 else (tekst or BESKRIVELSE)
         adr = (NETTADRESSE + f"sak/{x['slug']}.html") if NETTADRESSE else None
