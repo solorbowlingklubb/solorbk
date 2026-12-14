@@ -319,3 +319,4 @@ footer{background:radial-gradient(800px 260px at 10% 0,#14394d 0,#14394d00 70%),
 .sak.åpen h3{font-size:clamp(2rem,4.2vw,3rem);line-height:1.04}
 .sak.åpen .stekst>p:not(.kattopp):not(.del){font-size:1.05rem;line-height:1.75}
 .sak.åpen .ingress{font-size:1.2rem}
+.sak h3.mellom,.sak.s-stor h3.mellom,.sak.åpen h3.mellom{font-size:1.5rem;line-height:1.15;margin:1.4em 0 .4em}
