@@ -6,7 +6,7 @@ import glob, os, sys, json, base64, re, urllib.parse, datetime as dt
 import hent_kamper as HK
 from html import escape as e, unescape
 
-SIDER = [("index","Forside"),("nyheter","Nyheter"),("turneringer","Turneringer"),("bli-med","Bli med"),("ny-i-klubben","Ny i klubben"),("ungdom","Ungdom"),
+SIDER = [("index","Forside"),("nyheter","Nyheter"),("liga","Liga"),("bildegalleri","Bildegalleri"),("turneringer","Turneringer"),("bli-med","Bli med"),("ny-i-klubben","Ny i klubben"),("ungdom","Ungdom"),
          ("medlemskap","Medlemskap og priser"),("klubben","Om klubben"),("sponsorer","Sponsorer"),("kontakt","Kontakt"),("trygghet","Trygghet og personvern"),
          ("medlem","Medlemsside"),("admin","Admin")]
 # Underpunktene på medlemsside og adminside
@@ -18,12 +18,12 @@ STYREDELER = [("nyheter","Skriv nyheter","Artikler med bilde og kategori"),("mel
               ("ungdom","Ungdom","Tider, sted og pris"),("turneringer","Turneringer","Legg til og rediger"),
               ("sponsorer","Sponsorer","Logoer og lenker"),("dokumenter","Dokumenter","Last opp og del")]
 # Menyen: (nøkkel, tekst) er en lenke, (tekst, [..]) er en gruppe. "side/del" peker på en del av en side.
-MENY = [("index","Forside"),("nyheter","Nyheter"),("index/kamper","Liga"),("turneringer","Turneringer"),
+MENY = [("index","Forside"),("nyheter","Nyheter"),("liga","Liga"),("turneringer","Turneringer"),
         ("Bli med",[("bli-med","Oversikt"),("ny-i-klubben","Ny i klubben"),("ungdom","Ungdom"),("medlemskap","Medlemskap og priser")]),
-        ("Klubben",[("klubben","Om klubben"),("sponsorer","Sponsorer"),("kontakt","Kontakt"),("trygghet","Trygghet og personvern")]),
+        ("Klubben",[("klubben","Om klubben"),("bildegalleri","Bildegalleri"),("sponsorer","Sponsorer"),("kontakt","Kontakt"),("trygghet","Trygghet og personvern")]),
         ("Medlem",[("medlem","Oversikt")]+[("medlem/"+i,t) for i,t,_ in MEDLEMSDELER]),
         ("Admin",[("admin","Oversikt")]+[("admin/"+i,t) for i,t,_ in STYREDELER])]
-FORELDER = {"nyheter":"index","turneringer":"index","bli-med":"index","ny-i-klubben":"bli-med","ungdom":"bli-med","medlemskap":"bli-med",
+FORELDER = {"nyheter":"index","liga":"index","bildegalleri":"klubben","turneringer":"index","bli-med":"index","ny-i-klubben":"bli-med","ungdom":"bli-med","medlemskap":"bli-med",
             "klubben":"index","sponsorer":"klubben","kontakt":"klubben","trygghet":"klubben","medlem":"index","admin":"index"}
 MND = "januar februar mars april mai juni juli august september oktober november desember".split()
 import zlib
@@ -213,7 +213,6 @@ def stikart():
     """{nøkkel: [navn i stien, nøkkelen over]}"""
     navn = {**dict(SIDER), "medlem": "Medlem"}
     kart = {"index": ["Forside", ""], **{k: [navn[k], f] for k, f in FORELDER.items()}}
-    kart["index/kamper"] = ["Liga", "index"]
     for i,t,_ in MEDLEMSDELER: kart["medlem/"+i] = [t, "medlem"]
     for i,t,_ in STYREDELER: kart["admin/"+i] = [t, "admin"]
     for i,t,_ in skjema_html(False): kart["medlem/skjema/"+i] = [t, "medlem/skjema"]
@@ -381,6 +380,8 @@ FELLES = r"""const e=t=>String(t??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+
 const lang=d=>new Date(d+'T12:00').toLocaleDateString('nb-NO',{day:'numeric',month:'long',year:'numeric'});
 """
 KAMPJS = r"""(()=>{
+const $=id=>document.getElementById(id)||document.createElement("div");
+const LF=["#b3202e","#0a678f","#2a7a56","#e87423","#7b3fb0","#8a6d0b"],farge=n=>LF[Math.max(0,LIGAER.findIndex(x=>x[1]===n))%LF.length];
 const nå=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Oslo'});
 const tid=k=>(k.dato||'')+(k.tid||'')+k.id;
 const AVD={};LIGAER.forEach(([id,n,a])=>AVD[n]=[id,a]);
@@ -406,28 +407,30 @@ const åpneKamp=id=>{const k=KAMPER.kamper.find(x=>x.id===id),d=DET[id];if(!k||!
  dialog.showModal()};
 document.addEventListener('click',ev=>{const a=ev.target.closest('[data-kampvis]');if(a){ev.preventDefault();åpneKamp(a.dataset.kampvis)}
  else if(ev.target===dialog)dialog.close()});
-document.getElementById('ligaer').innerHTML=LIGAER.map(([id,navn])=>{
+$('ligaer').innerHTML=LIGAER.map(([id,navn])=>{
  const alle=KAMPER.kamper.filter(k=>k.liga===navn&&!k['strøket']);
  const kom=alle.filter(k=>!k.pinner&&k.dato>=nå).sort((a,b)=>tid(a).localeCompare(tid(b)));
  const snart=kom.filter(k=>Date.parse(k.dato)-Date.parse(kom[0].dato)<=2*864e5), senere=kom.slice(snart.length);
  const spilt=alle.filter(k=>k.pinner).sort((a,b)=>tid(b).localeCompare(tid(a))).slice(0,3);
- return `<div class="card liga"><h3>${e(navn)}</h3><div class="to"><div>`
+ return `<div class="card liga" style="--lf:${farge(navn)}"><h3>${e(navn)}</h3><div class="to"><div>`
   +(snart.length?'<h4>Neste kamper</h4>'+liste(snart):'<p>Ingen kamper hentet ennå.</p>')
   +(senere.length?`<details><summary>${senere.length} senere kamper</summary>${liste(senere)}</details>`:'')
   +`</div><div><h4>Tabell</h4>${tabell(navn)}<p><a href="https://data2.bowling.no/liga/sesong/${SESONG}/${AVD[navn][1]}/${id}">Full tabell og resultater</a></p></div></div></div>`}).join('');
 const lag=Object.entries(TABELLER.tabeller).flatMap(([n,t])=>t.filter(r=>/^Solør/.test(r.lag)).map(r=>({n,...r})));
-document.getElementById('status').innerHTML=lag.map(r=>`<div class="card brikke"><span class="when">${e(r.n)}</span><b>${e(r.pl)}. plass</b>${e(r.lag)} · ${e(r.kampp)} kamppoeng</div>`).join('');
+$('status').innerHTML=lag.map(r=>`<div class="card brikke ligabrikke" style="--lf:${farge(r.n)}"><span class="when">${e(r.n)}</span><b>${e(r.pl)}. plass</b>${e(r.lag)} · ${e(r.kampp)} kamppoeng</div>`).join('');
 const spilte=KAMPER.kamper.filter(k=>k.pinner).sort((a,b)=>tid(b).localeCompare(tid(a)));
-const antall={};
-document.getElementById('siste').innerHTML=spilte.filter(k=>(antall[k.liga]=(antall[k.liga]||0)+1)<=3).map(k=>`<div class="card"><span class="when">${e(k.liga)}</span><ul>${rad(k)}</ul></div>`).join('')||'<p>Ingen resultater ennå.</p>';
+const sisteRunde=[];LIGAER.forEach(([id,n])=>{const sp=spilte.filter(k=>k.liga===n);if(!sp.length)return;
+ const r=Math.max(...sp.map(k=>k.runde||0));let g=r?sp.filter(k=>k.runde===r):sp.filter(k=>sp[0].dato&&k.dato&&Date.parse(sp[0].dato)-Date.parse(k.dato)<=3*864e5);
+ if(!g.length)g=sp.slice(0,2);sisteRunde.push([n,r,g])});
+$('siste').innerHTML=sisteRunde.map(([n,r,g])=>`<div class="card ligakort" style="--lf:${farge(n)}"><span class="ligamerke">${e(n)}${r?' · runde '+r:''}</span><ul>${g.map(rad).join('')}</ul></div>`).join('')||'<p>Ingen resultater ennå.</p>';
 const fakta=[], tusen=n=>n.toLocaleString('nb-NO');
 const lagsum=spilte.flatMap(k=>{const p=k.pinner.split('–').map(Number);return [[k.hjemme,k.borte,p[0],k.liga],[k.borte,k.hjemme,p[1],k.liga]]}).filter(x=>/^Solør/.test(x[0])).sort((a,b)=>b[2]-a[2])[0];
 if(lagsum)fakta.push([tusen(lagsum[2]),'pinner er høyeste lagresultat Solør har spilt denne sesongen, i kampen mot '+lagsum[1]+' ('+lagsum[3]+')']);
 const medPoeng=spilte.filter(k=>k.poeng).map(k=>{const p=k.poeng.split('–').map(x=>parseFloat(x.replace(',','.')));return /^Solør/.test(k.hjemme)?p[0]-p[1]:p[1]-p[0]});
 if(medPoeng.length)fakta.push([medPoeng.filter(d=>d>0).length+' av '+medPoeng.length,'registrerte kamper med poeng har Solør vunnet']);
-document.getElementById('visste').innerHTML=fakta.map(([t,x])=>`<div class="card brikke"><b>${e(t)}</b>${e(x)}</div>`).join('');
-document.getElementById('pameldte').innerHTML=`<strong>${e(PAMELDTE.spillere)} spillere fra Solør</strong> er påmeldt, med ${e(PAMELDTE.starter)} starter (per ${e(lang(PAMELDTE.oppdatert))}).`;
-document.getElementById('oppdatert').textContent='Hentet fra data.bowling.no '+lang(KAMPER.oppdatert);
+$('visste').innerHTML=fakta.map(([t,x])=>`<div class="card brikke"><b>${e(t)}</b>${e(x)}</div>`).join('');
+$('pameldte').innerHTML=`<strong>${e(PAMELDTE.spillere)} spillere fra Solør</strong> er påmeldt, med ${e(PAMELDTE.starter)} starter (per ${e(lang(PAMELDTE.oppdatert))}).`;
+$('oppdatert').textContent='Hentet fra data.bowling.no '+lang(KAMPER.oppdatert);
 })();"""
 def data(navn, fil):
     return f"const {navn}={les(fil).replace('<', chr(92)+'u003c')};\n"
@@ -470,28 +473,29 @@ def innhold(utkast):
     ligaer = [[i, n, HK.AVDELING[i]] for i, n in HK.LIGAER.items()]
     # forsiden viser nyeste publiserte sak, utkast bare hvis ingenting er publisert
     publisert = [s for s in saker if not s[0]]
-    nyeste = (publisert or saker)[0][2] if saker else "<p>Ingen nyheter er publisert ennå.</p>"
+    nyeste = '<div class="sistenytt">' + "".join(x[2] for x in (publisert or saker)[:2]) + '</div>' if saker else "<p>Ingen nyheter er publisert ennå.</p>"
     turnering = ('<section id="kommende" hidden><h2>Kommende turnering</h2><div class="card"><a id="k-logo" class="turnlogo" href="turneringer.html" hidden><img src="bilder/solor-open-logo.png" alt="Solør Open 2026 by WB Bowling, 10.–20. desember" width="900" height="462"></a><h3 id="k-navn"></h3><p id="k-info"></p>'
-                 f'<p id="pameldte" data-adresse="{PAMELDING}"></p><p><a class="btn" id="k-pamelding">Meld deg på</a></p>'
-                 '<p><a href="turneringer.html" id="k-alle">Priser og puljer</a></p></div></section>')
+                 f'<p id="pameldte" data-adresse="{PAMELDING}"></p><p class="btns"><a class="btn" id="k-pamelding">Meld deg på</a><a class="btn alt" href="turneringer.html" id="k-alle">Turneringsside</a></p></div></section>')
     prøv = ('<section><h2>Prøv selv</h2><p>Barn og unge fra 6 til 18 år kan komme på ungdomsidrett: <strong data-klubb="ungdom_nar"></strong>, <span data-klubb="ungdom_hvor"></span>.</p>'
             '<p>Første gang på arrangert trening er gratis. Kontakt <span data-klubb="kontakt_navn"></span> på telefon <a data-klubb="kontakt_tlf"></a>.</p>'
-            '<p><a href="ny-i-klubben.html">Les mer for deg som er ny</a></p>'
-            '<p><a class="btn" href="https://medlemskap.nif.no/493534">Bli medlem</a></p></section>')
-    fotostripe = '<section><h2>Laget vårt</h2><div class="fotostripe"><a href="klubben.html#bilder"><img src="bilder/klubb-5.jpg" loading="lazy" alt="Spiller kaster i ligakamp mot BK Vepsa"></a><a href="klubben.html#bilder"><img src="bilder/klubb-6.jpg" loading="lazy" alt="Kamp i Bowlinghallen Solør"></a><a href="klubben.html#bilder"><img src="bilder/klubb-4.jpg" loading="lazy" alt="Spiller med kule foran det norske flagget"></a></div><p><a href="klubben.html#bilder">Flere bilder</a></p></section>'
-    forside = (les("innhold/omraade.html").replace('href="#ungdom"','href="ungdom.html"') + turnering + f'<section><h2>Siste nytt</h2>{nyeste}<p><a href="nyheter.html">Alle nyheter</a></p></section>'
+            '<p class="btns"><a class="btn" href="https://medlemskap.nif.no/493534">Bli medlem</a><a class="btn alt" href="ny-i-klubben.html">Les mer for deg som er ny</a></p></section>')
+    ligaguide = ('<section class="ligaguide"><h2>Liga</h2><p>Kamper, tabeller og resultater for alle lagene våre, i alle divisjonene, finner du på ligasiden.</p>'
+                 '<p class="alle"><a class="btn" href="liga.html">Gå til ligasiden</a></p></section>')
+    forside = (les("innhold/omraade.html").replace("__EMBED__", "https://www.google.com/maps?q=" + urllib.parse.quote_plus(json.loads(les("innhold/klubbinfo.json"))["adresse"]) + "&z=16&output=embed") + turnering + f'<section><h2>Siste nytt</h2>{nyeste}<p class="alle"><a class="btn" href="nyheter.html">Alle nyheter</a></p></section>'
+               + prøv +
                '<section><h2>Slik ligger vi an</h2><div class="grid" id="status"></div></section>'
-               '<section><h2>Siste resultater</h2><div class="grid" id="siste"></div></section>'
+               '<section><h2>Siste resultater</h2><p class="when" id="oppdatert"></p><div class="grid" id="siste"></div></section>'
                '<section><h2>Visste du at</h2><div class="grid" id="visste"></div></section>'
-               + fotostripe + '<section id="kamper"><h2>Liga</h2><p class="when" id="oppdatert"></p><div id="ligaer"></div>'
-               '</section>'
-               + prøv)
+               + ligaguide)
     gamle = re.search(r"<div><h3>Tidligere nyheter</h3>.*?</div>", les("innhold/klubben.html"), re.S)
     klubbhele = klubbside().replace(gamle[0] if gamle else "\0", "")
     skille = klubbhele.index('<section id="trygghet">')
     klubb_uten, trygghet = klubbhele[:skille], klubbhele[skille:].replace(' id="trygghet"', "")
+    KD = data("KAMPER","site/kamper.json") + data("PAMELDTE","site/turnering.json") + data("TABELLER","site/tabeller.json") + f"const LIGAER={json.dumps(ligaer,ensure_ascii=False)};\nconst SESONG={HK.SESONG};\n" + data("KAMPDETALJER","site/kampdetaljer.json") + KAMPJS
     sider = {
-      "index": (forside, data("KAMPER","site/kamper.json") + data("PAMELDTE","site/turnering.json") + data("TABELLER","site/tabeller.json") + f"const LIGAER={json.dumps(ligaer,ensure_ascii=False)};\nconst SESONG={HK.SESONG};\n" + data("KAMPDETALJER","site/kampdetaljer.json") + KAMPJS),
+      "index": (forside, KD),
+      "liga": ('<section id="kamper"><h2>Liga</h2><p class="when" id="oppdatert"></p><div id="ligaer"></div></section>', KD),
+      "bildegalleri": (les("innhold/bildegalleri.html"), ""),
       "nyheter": (f'<section><h2>Nyheter</h2>{katfilter(saker)}<div class="avis">{"".join(x[1] for x in saker) or "<p>Ingen nyheter er publisert ennå.</p>"}</div>{gamle[0] if gamle else ""}</section>', NYHETERJS),
       "ny-i-klubben": (les("innhold/nyiklubben.html"), ""),
       "kontakt": (f'<section><h2>Kontakt oss</h2>{"" if SKJEMA_URL else IKKE_KOBLET}{skjema_html(True)}</section>', ""),
@@ -604,7 +608,7 @@ def forhåndsvis():
     sider = innhold(True); hero = les("innhold/hero.html").replace('href="#ungdom"','href="ungdom.html"')
     kropp = "".join(f'<div data-side="{n}">{k}</div>' for n,(k,_) in sider.items())
     url = SKJEMA_URL or "demo:"
-    js = "".join(s for n,(_,s) in sider.items()) + data("TERMINLISTE","site/terminliste.json") + portal_js(url)
+    js = "".join(dict.fromkeys(s for n,(_,s) in sider.items())) + data("TERMINLISTE","site/terminliste.json") + portal_js(url)
     if not SKJEMA_URL:
         # demo med oppdiktede dokumenter og lokale data fra mappen privat/ (publiseres aldri)
         medl = [l.split(",") for l in les("privat/medlemmer.csv").strip().split("\n")[1:]]

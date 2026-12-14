@@ -385,8 +385,51 @@ input,select,textarea,button{font-family:inherit}
 .solorkart .hall polygon{fill:#e87423;stroke:#fff;stroke-width:2.5;stroke-linejoin:round;filter:drop-shadow(0 2px 3px #0006);cursor:pointer}
 .solorkart .hn{font-size:17px}
 @media(max-width:800px){.omraade{grid-template-columns:1fr}.omraade-kart{max-width:380px}}
+
+/* Siste nytt på forsiden: to saker side om side */
+.sistenytt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;align-items:start}
+.sistenytt .sak.s-front{max-width:none;grid-column:auto}
+.sistenytt .sak.s-front h3{font-size:1.5rem}
+.sistenytt .sak.s-front .sbilde img{width:100%;height:auto;display:block}
+.alle{margin:28px 0 0}
+@media(max-width:760px){.sistenytt{grid-template-columns:1fr}}
+.sistenytt{align-items:stretch}
+
+/* Her holder vi til: tettere og tydeligere */
+main>section.omraade,main>div>section.omraade{padding-block:22px}
+.omraade{gap:32px}
+.omraade-tekst h2{margin-top:0}
+.omraade-tekst p{font-size:1.4rem;line-height:1.55;max-width:32ch;color:var(--ink)}
+.omraade-tekst .btns{margin:18px 0 14px}
+.omraade-tekst .kartforklaring{font-size:1rem;max-width:44ch;color:var(--muted)}
+.omraade-kart{position:relative;max-width:420px}
+.solorkart .hall{cursor:pointer}.solorkart .hall:focus-visible polygon{stroke:#111418;stroke-width:3}
+.kartzoom{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--card);border-radius:12px;overflow:hidden;box-shadow:var(--sk,0 6px 24px #0003)}
+.kartzoom[hidden]{display:none}
+.kartzoom iframe{flex:1;width:100%;border:0;min-height:0}
+.kartknapper{display:flex;flex-wrap:wrap;gap:10px;padding:10px;background:var(--card)}
+.kartknapper .btn{margin:0;font-size:.95rem;padding:8px 14px}
+@media(max-width:800px){.omraade-kart{max-width:420px}.omraade-tekst p{font-size:1.25rem}}
+
+/* Divisjoner skilles med farge */
+.ligakort,.card.liga,.ligabrikke{border-left:8px solid var(--lf,#0a678f)!important}
+.ligamerke{display:inline-block;background:var(--lf,#0a678f);color:#fff;font:700 .8rem "League Spartan",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;padding:3px 11px;border-radius:99px;margin-bottom:8px}
+.card.liga h3{color:var(--lf,inherit);border-bottom:3px solid var(--lf,#0a678f);padding-bottom:6px;margin-top:0}
+.ligabrikke .when{display:inline-block;background:#ffffff26;border-radius:99px;padding:1px 10px}
+.ligaguide .alle{margin-top:18px}
+
+/* Omriss-knapper: mørke på lys bakgrunn, hvite på mørk */
+main .btn.alt{color:var(--ink);border-color:var(--ink);background:transparent}
+main .btn.alt:hover,main .btn.alt:focus-visible{background:var(--ink);color:#fff}
+#kommende .card .btn.alt{color:var(--ink);border-color:var(--ink)}
+.toppbilde .btn.alt,header .btn.alt{color:#fff;border-color:#fff}
+.omraade-tekst .btns,#kommende .btns,.btns{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.kartknapper .btn.alt{color:var(--ink);border-color:var(--ink)}
+.solorkart .treff{fill:transparent;stroke:none}
+.solorkart{overflow:hidden}
+.omraade-kart.zoomer .kn{display:none}
 </style></head><body>
-<header><div class="wrap"><nav aria-label="Hovedmeny"><a class="brand" href="index.html"><img src="bilder/logo.png" alt="Solør Bowlingklubb"></a><div class="meny"><button type="button" class="menyknapp" aria-expanded="false" aria-controls="menyliste">Meny</button><div class="menyliste" id="menyliste"><a href="index.html">Forside</a><a href="nyheter.html">Nyheter</a><a href="index.html#kamper">Liga</a><a href="turneringer.html">Turneringer</a><div class="gruppe"><div class="gtopp"><a href="bli-med.html">Bli med</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Bli med"></button></div><div class="under"><a href="ny-i-klubben.html">Ny i klubben</a><a href="ungdom.html">Ungdom</a><a href="medlemskap.html">Medlemskap og priser</a></div></div><div class="gruppe"><div class="gtopp"><a href="klubben.html">Klubben</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Klubben"></button></div><div class="under"><a href="klubben.html">Om klubben</a><a href="sponsorer.html">Sponsorer</a><a href="kontakt.html">Kontakt</a><a href="trygghet.html">Trygghet og personvern</a></div></div><div class="gruppe"><div class="gtopp"><a href="medlem.html">Medlem</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Medlem"></button></div><div class="under"><a href="medlem.html#laguttak">Laguttak</a><a href="medlem.html#lagleder">Lagleder og egenandeler</a><a href="medlem.html#kalender">Kalender</a><a href="medlem.html#forfall">Meld forfall</a><a href="medlem.html#snitt">Snittliste</a><a href="medlem.html#ranking">Ranking</a><a href="medlem.html#statistikk">Statistikk (test)</a><a href="medlem.html#merker">Merker (test)</a><a href="medlem.html#manedskort">Månedskort</a><a href="medlem.html#skjema">Skjema</a><a href="medlem.html#dokumenter">Dokumenter</a></div></div><div class="gruppe"><div class="gtopp"><a href="admin.html" class="admin">Admin</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Admin"></button></div><div class="under"><a href="admin.html#nyheter">Skriv nyheter</a><a href="admin.html#melding">Melding fra styret</a><a href="admin.html#manedskort">Månedskort</a><a href="admin.html#lisens">Lisens</a><a href="admin.html#klubbinfo">Klubbinfo og styre</a><a href="admin.html#priser">Kontingent og priser</a><a href="admin.html#ungdom">Ungdom</a><a href="admin.html#turneringer">Turneringer</a><a href="admin.html#sponsorer">Sponsorer</a><a href="admin.html#dokumenter">Dokumenter</a></div></div></div></div></nav></div><div class="stripe"></div></header>
+<header><div class="wrap"><nav aria-label="Hovedmeny"><a class="brand" href="index.html"><img src="bilder/logo.png" alt="Solør Bowlingklubb"></a><div class="meny"><button type="button" class="menyknapp" aria-expanded="false" aria-controls="menyliste">Meny</button><div class="menyliste" id="menyliste"><a href="index.html">Forside</a><a href="nyheter.html">Nyheter</a><a href="liga.html">Liga</a><a href="turneringer.html">Turneringer</a><div class="gruppe"><div class="gtopp"><a href="bli-med.html">Bli med</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Bli med"></button></div><div class="under"><a href="ny-i-klubben.html">Ny i klubben</a><a href="ungdom.html">Ungdom</a><a href="medlemskap.html">Medlemskap og priser</a></div></div><div class="gruppe"><div class="gtopp"><a href="klubben.html">Klubben</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Klubben"></button></div><div class="under"><a href="klubben.html">Om klubben</a><a href="bildegalleri.html">Bildegalleri</a><a href="sponsorer.html">Sponsorer</a><a href="kontakt.html">Kontakt</a><a href="trygghet.html">Trygghet og personvern</a></div></div><div class="gruppe"><div class="gtopp"><a href="medlem.html">Medlem</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Medlem"></button></div><div class="under"><a href="medlem.html#laguttak">Laguttak</a><a href="medlem.html#lagleder">Lagleder og egenandeler</a><a href="medlem.html#kalender">Kalender</a><a href="medlem.html#forfall">Meld forfall</a><a href="medlem.html#snitt">Snittliste</a><a href="medlem.html#ranking">Ranking</a><a href="medlem.html#statistikk">Statistikk (test)</a><a href="medlem.html#merker">Merker (test)</a><a href="medlem.html#manedskort">Månedskort</a><a href="medlem.html#skjema">Skjema</a><a href="medlem.html#dokumenter">Dokumenter</a></div></div><div class="gruppe"><div class="gtopp"><a href="admin.html" class="admin">Admin</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Admin"></button></div><div class="under"><a href="admin.html#nyheter">Skriv nyheter</a><a href="admin.html#melding">Melding fra styret</a><a href="admin.html#manedskort">Månedskort</a><a href="admin.html#lisens">Lisens</a><a href="admin.html#klubbinfo">Klubbinfo og styre</a><a href="admin.html#priser">Kontingent og priser</a><a href="admin.html#ungdom">Ungdom</a><a href="admin.html#turneringer">Turneringer</a><a href="admin.html#sponsorer">Sponsorer</a><a href="admin.html#dokumenter">Dokumenter</a></div></div></div></div></nav></div><div class="stripe"></div></header>
 <main class="wrap"><nav class="sti" aria-label="Du er her" hidden></nav><section><h2>Trygghet og personvern</h2>
 <p>Klubben følger <a href="https://www.solorbk.no/_files/ugd/88839a_2b7a55eb05e04c738fc579fadb50f4eb.pdf">Lov for Solør Bowlingklubb</a>, som bygger på Norges idrettsforbunds lovnorm. Den ble sist endret 26. februar 2026.</p>
 <h3>Medlemsopplysninger</h3>
@@ -605,7 +648,7 @@ function visTurneringer(egne){
  document.getElementById('k-logo').hidden=!/Solør Open/i.test(t.navn);
  document.getElementById('k-info').textContent=datoer(t)+' · '+t.sted;
  const p=document.getElementById('k-pamelding'), adresse=https(t.pamelding)||https(t.url);p.hidden=!adresse;p.href=adresse;p.textContent=https(t.pamelding)?'Meld deg på':'Se i terminlisten';
- document.getElementById('k-alle').textContent=l.length>1?`Alle ${l.length} turneringer`:'Se turneringen: priser, puljer og resultater';
+ document.getElementById('k-alle').textContent=l.length>1?`Alle ${l.length} turneringer`:'Turneringsside';
  const antall=document.getElementById('pameldte');antall.hidden=antall.dataset.adresse!==t.pamelding;
 }
 const ring=t=>{const n=t.replace(/[^\d+]/g,'');return 'tel:'+(n.length===8?'+47':'')+n};
@@ -658,7 +701,7 @@ if(KLUBB_URL){
     else if(e.key==='Tab'){e.preventDefault();ov.querySelector('.lb-x').focus()}});
 })();
 
-const STI={"index": ["Forside", ""], "nyheter": ["Nyheter", "index"], "turneringer": ["Turneringer", "index"], "bli-med": ["Bli med", "index"], "ny-i-klubben": ["Ny i klubben", "bli-med"], "ungdom": ["Ungdom", "bli-med"], "medlemskap": ["Medlemskap og priser", "bli-med"], "klubben": ["Om klubben", "index"], "sponsorer": ["Sponsorer", "klubben"], "kontakt": ["Kontakt", "klubben"], "trygghet": ["Trygghet og personvern", "klubben"], "medlem": ["Medlem", "index"], "admin": ["Admin", "index"], "index/kamper": ["Liga", "index"], "medlem/laguttak": ["Laguttak", "medlem"], "medlem/lagleder": ["Lagleder og egenandeler", "medlem"], "medlem/kalender": ["Kalender", "medlem"], "medlem/forfall": ["Meld forfall", "medlem"], "medlem/snitt": ["Snittliste", "medlem"], "medlem/ranking": ["Ranking", "medlem"], "medlem/statistikk": ["Statistikk (test)", "medlem"], "medlem/merker": ["Merker (test)", "medlem"], "medlem/manedskort": ["Månedskort", "medlem"], "medlem/skjema": ["Skjema", "medlem"], "medlem/dokumenter": ["Dokumenter", "medlem"], "admin/nyheter": ["Skriv nyheter", "admin"], "admin/melding": ["Melding fra styret", "admin"], "admin/manedskort": ["Månedskort", "admin"], "admin/lisens": ["Lisens", "admin"], "admin/klubbinfo": ["Klubbinfo og styre", "admin"], "admin/priser": ["Kontingent og priser", "admin"], "admin/ungdom": ["Ungdom", "admin"], "admin/turneringer": ["Turneringer", "admin"], "admin/sponsorer": ["Sponsorer", "admin"], "admin/dokumenter": ["Dokumenter", "admin"], "medlem/skjema/kjoring_liga": ["Kjøregodtgjørelse, ligaspill", "medlem/skjema"], "medlem/skjema/kjoring_annet": ["Kjøregodtgjørelse, annet", "medlem/skjema"], "medlem/skjema/femmercup": ["5'er Cup, rapportering", "medlem/skjema"], "medlem/skjema/egenandel": ["Egenandel, ligaspill", "medlem/skjema"]};
+const STI={"index": ["Forside", ""], "nyheter": ["Nyheter", "index"], "liga": ["Liga", "index"], "bildegalleri": ["Bildegalleri", "klubben"], "turneringer": ["Turneringer", "index"], "bli-med": ["Bli med", "index"], "ny-i-klubben": ["Ny i klubben", "bli-med"], "ungdom": ["Ungdom", "bli-med"], "medlemskap": ["Medlemskap og priser", "bli-med"], "klubben": ["Om klubben", "index"], "sponsorer": ["Sponsorer", "klubben"], "kontakt": ["Kontakt", "klubben"], "trygghet": ["Trygghet og personvern", "klubben"], "medlem": ["Medlem", "index"], "admin": ["Admin", "index"], "medlem/laguttak": ["Laguttak", "medlem"], "medlem/lagleder": ["Lagleder og egenandeler", "medlem"], "medlem/kalender": ["Kalender", "medlem"], "medlem/forfall": ["Meld forfall", "medlem"], "medlem/snitt": ["Snittliste", "medlem"], "medlem/ranking": ["Ranking", "medlem"], "medlem/statistikk": ["Statistikk (test)", "medlem"], "medlem/merker": ["Merker (test)", "medlem"], "medlem/manedskort": ["Månedskort", "medlem"], "medlem/skjema": ["Skjema", "medlem"], "medlem/dokumenter": ["Dokumenter", "medlem"], "admin/nyheter": ["Skriv nyheter", "admin"], "admin/melding": ["Melding fra styret", "admin"], "admin/manedskort": ["Månedskort", "admin"], "admin/lisens": ["Lisens", "admin"], "admin/klubbinfo": ["Klubbinfo og styre", "admin"], "admin/priser": ["Kontingent og priser", "admin"], "admin/ungdom": ["Ungdom", "admin"], "admin/turneringer": ["Turneringer", "admin"], "admin/sponsorer": ["Sponsorer", "admin"], "admin/dokumenter": ["Dokumenter", "admin"], "medlem/skjema/kjoring_liga": ["Kjøregodtgjørelse, ligaspill", "medlem/skjema"], "medlem/skjema/kjoring_annet": ["Kjøregodtgjørelse, annet", "medlem/skjema"], "medlem/skjema/femmercup": ["5'er Cup, rapportering", "medlem/skjema"], "medlem/skjema/egenandel": ["Egenandel, ligaspill", "medlem/skjema"]};
 const FIL="trygghet";
 const FORHÅNDSVISNING=false;
 // Meny, stien øverst på undersidene og visning av underpunkter. STI, FIL og FORHÅNDSVISNING settes av bygg.py.

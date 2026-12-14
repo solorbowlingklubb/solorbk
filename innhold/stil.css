@@ -383,3 +383,46 @@ input,select,textarea,button{font-family:inherit}
 .solorkart .hall polygon{fill:#e87423;stroke:#fff;stroke-width:2.5;stroke-linejoin:round;filter:drop-shadow(0 2px 3px #0006);cursor:pointer}
 .solorkart .hn{font-size:17px}
 @media(max-width:800px){.omraade{grid-template-columns:1fr}.omraade-kart{max-width:380px}}
+
+/* Siste nytt på forsiden: to saker side om side */
+.sistenytt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;align-items:start}
+.sistenytt .sak.s-front{max-width:none;grid-column:auto}
+.sistenytt .sak.s-front h3{font-size:1.5rem}
+.sistenytt .sak.s-front .sbilde img{width:100%;height:auto;display:block}
+.alle{margin:28px 0 0}
+@media(max-width:760px){.sistenytt{grid-template-columns:1fr}}
+.sistenytt{align-items:stretch}
+
+/* Her holder vi til: tettere og tydeligere */
+main>section.omraade,main>div>section.omraade{padding-block:22px}
+.omraade{gap:32px}
+.omraade-tekst h2{margin-top:0}
+.omraade-tekst p{font-size:1.4rem;line-height:1.55;max-width:32ch;color:var(--ink)}
+.omraade-tekst .btns{margin:18px 0 14px}
+.omraade-tekst .kartforklaring{font-size:1rem;max-width:44ch;color:var(--muted)}
+.omraade-kart{position:relative;max-width:420px}
+.solorkart .hall{cursor:pointer}.solorkart .hall:focus-visible polygon{stroke:#111418;stroke-width:3}
+.kartzoom{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--card);border-radius:12px;overflow:hidden;box-shadow:var(--sk,0 6px 24px #0003)}
+.kartzoom[hidden]{display:none}
+.kartzoom iframe{flex:1;width:100%;border:0;min-height:0}
+.kartknapper{display:flex;flex-wrap:wrap;gap:10px;padding:10px;background:var(--card)}
+.kartknapper .btn{margin:0;font-size:.95rem;padding:8px 14px}
+@media(max-width:800px){.omraade-kart{max-width:420px}.omraade-tekst p{font-size:1.25rem}}
+
+/* Divisjoner skilles med farge */
+.ligakort,.card.liga,.ligabrikke{border-left:8px solid var(--lf,#0a678f)!important}
+.ligamerke{display:inline-block;background:var(--lf,#0a678f);color:#fff;font:700 .8rem "League Spartan",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;padding:3px 11px;border-radius:99px;margin-bottom:8px}
+.card.liga h3{color:var(--lf,inherit);border-bottom:3px solid var(--lf,#0a678f);padding-bottom:6px;margin-top:0}
+.ligabrikke .when{display:inline-block;background:#ffffff26;border-radius:99px;padding:1px 10px}
+.ligaguide .alle{margin-top:18px}
+
+/* Omriss-knapper: mørke på lys bakgrunn, hvite på mørk */
+main .btn.alt{color:var(--ink);border-color:var(--ink);background:transparent}
+main .btn.alt:hover,main .btn.alt:focus-visible{background:var(--ink);color:#fff}
+#kommende .card .btn.alt{color:var(--ink);border-color:var(--ink)}
+.toppbilde .btn.alt,header .btn.alt{color:#fff;border-color:#fff}
+.omraade-tekst .btns,#kommende .btns,.btns{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.kartknapper .btn.alt{color:var(--ink);border-color:var(--ink)}
+.solorkart .treff{fill:transparent;stroke:none}
+.solorkart{overflow:hidden}
+.omraade-kart.zoomer .kn{display:none}
