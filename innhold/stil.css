@@ -430,3 +430,4 @@ main .btn.alt:hover,main .btn.alt:focus-visible{background:var(--ink);color:#fff
 .bunnlenker{font-size:.9rem;opacity:.85}
 
 .testvarsel p.liten{font-size:.9rem;opacity:.85}.testvarsel p b{font-weight:700}
+.fliser a[href$="rapporter"]{--i:"📊"}

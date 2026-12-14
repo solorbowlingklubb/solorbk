@@ -269,7 +269,8 @@ def portalsider():
       '<details><summary>Legg til en runde som mangler</summary><input id="uk-nyrunde" type="number" min="1" max="30" aria-label="Rundenummer"><button type="button" class="btn" id="uk-ny">Legg til</button></details></div>'
       '<div id="uk-info"></div><p class="when">Merk av i sirkelen for lagleder.</p><div class="grid" id="uk-lag"></div>'
       '<div class="skjema"><button type="button" class="btn" data-lagre="nei">Lagre utkast</button> <button type="button" class="btn" data-lagre="ja">Publiser laget</button><p id="uk-status" role="status"></p></div>'
-      '<h3>Uttak gjennom sesongen</h3><p class="when">Antall publiserte runder hver spiller er tatt ut på hvert lag.</p><div id="uk-oversikt"></div></div>')
+      '<h3>Uttak gjennom sesongen</h3><p class="when">Antall publiserte runder hver spiller er tatt ut på hvert lag.</p><div id="uk-oversikt"></div>'
+      '<h3>Dokumenter og guider</h3><ul id="uk-dok-liste"></ul><p id="uk-dok-status" role="status"></p></div>')
     tabell = lambda i, hoder: f'<div class="rull"><table class="stilling register"><thead><tr>{"".join(f"<th>{h}</th>" for h in hoder)}</tr></thead><tbody id="{i}"></tbody></table></div>'
     kort = ('<p id="kort-sum"></p><form id="kort-form" class="skjema"><label for="kort-navn">Navn</label><input id="kort-navn" name="navn" list="kort-navnliste" maxlength="80" autocomplete="off" required><datalist id="kort-navnliste"></datalist>'
       '<label for="kort-epost">E-post til påminnelse (egen eller foresattes)</label><input id="kort-epost" name="epost" type="email" maxlength="120" autocomplete="off">'
@@ -279,7 +280,7 @@ def portalsider():
     lisens = '<p id="lisens-sum"></p><p id="lisens-status" role="status"></p>' + tabell("lisens-liste", ["Navn", "Lisens til NBF"])
     dokstyre = ('<form id="dok-last" class="card skjema"><label for="dok-fil">Fil (PDF, Word, Excel eller bilde, høyst 5 MB)</label>'
       '<input id="dok-fil" name="fil" type="file" accept=".pdf,.docx,.xlsx,.png,.jpg,.jpeg" required><label for="dok-synlig">Hvem kan se den?</label>'
-      '<select id="dok-synlig" name="synlig"><option value="styre">Bare styret</option><option value="medlem">Alle medlemmer</option></select>'
+      '<select id="dok-synlig" name="synlig"><option value="styre">Bare styret</option><option value="uk">Bare uttakskomiteen og styret</option><option value="medlem">Alle medlemmer</option></select>'
       '<button class="btn">Last opp</button><p class="status" role="status"></p></form><ul id="styre-liste"></ul><p id="styre-status" role="status"></p>')
     def felt(n, t, type="text", valgfri=False, rader=0):
         a = f'id="klubb-{n}" name="{n}"' + ("" if valgfri else " required")

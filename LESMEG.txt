@@ -126,3 +126,9 @@ RYDDING ETTER FEIL I SERIER (BETA 1.3)
 1. Lim inn ny google-skjema.gs og lag ny versjon av distribusjonen.
 2. Kjør funksjonen rydLigaserier én gang. Den sletter ligaseriene og arket Tidligere, og beholder turneringsserier og
    registreringer for dagens spillere. 3. Kjør oppdaterSerier og oppdaterHistorikk (kjører også av seg selv hver natt/time).
+
+GUIDER (Medlemsguide, UK-guide, Styreguide)
+- Guidene inneholder ingen koder og skal IKKE ligge på nettsiden eller GitHub. De lastes opp under Admin, Dokumenter:
+  Medlemsguiden til «Alle medlemmer», UK-guiden til «Bare uttakskomiteen og styret», Styreguiden til «Bare styret».
+- Samme filnavn til samme gruppe erstatter den gamle filen. Slik oppdateres en guide når siden endres.
+- Kilden ligger utenfor nettsidemappen (guider_kilde/). Bildene tas fra forhåndsvisningen.

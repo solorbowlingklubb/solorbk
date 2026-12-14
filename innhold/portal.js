@@ -232,7 +232,7 @@ $('melding-form').addEventListener('submit',async ev=>{ev.preventDefault();const
   try{meldingListe((await api({handling:'melding_ny',kode,tittel:f.tittel.value,tekst:f.tekst.value})).meldinger);f.reset();ut.textContent='Publisert. Meldingen vises nå øverst på medlemssidens oversikt.'}catch(feil){ut.textContent='Ikke publisert. '+feil.message}});
 $('melding-liste').addEventListener('click',async ev=>{const id=ev.target.dataset.meldingSlett;if(!id)return;if(ev.target.textContent!=='Bekreft sletting'){ev.target.textContent='Bekreft sletting';return}
   try{meldingListe((await api({handling:'melding_slett',kode,id})).meldinger);$('melding-status').textContent='Slettet.'}catch(feil){$('melding-status').textContent=feil.message}});
-const dokListe=d=>$('styre-liste').innerHTML=d.length?d.map(x=>`<li class="valgt"><span><button type="button" class="lenke" data-dok="${e(x.id)}">${e(x.navn)}</button> <span class="when">${x.synlig==='medlem'?'Alle medlemmer':'Bare styret'}</span></span><button type="button" data-slett="${e(x.id)}">Slett</button></li>`).join(''):'<li>Ingen dokumenter ennå.</li>';
+const dokListe=d=>$('styre-liste').innerHTML=d.length?d.map(x=>`<li class="valgt"><span><button type="button" class="lenke" data-dok="${e(x.id)}">${e(x.navn)}</button> <span class="when">${x.synlig==='medlem'?'Alle medlemmer':x.synlig==='uk'?'UK og styret':'Bare styret'}</span></span><button type="button" data-slett="${e(x.id)}">Slett</button></li>`).join(''):'<li>Ingen dokumenter ennå.</li>';
 // ---- Skriv nyheter ----
 let nyhetene=[],skrib={standard:[],egne:[]},kats=[],nyBilde='behold';
 const nf=$('nyhet-form'),nst=$('nyhet-status');
@@ -276,9 +276,10 @@ $('nyhet-liste').addEventListener('click',async ev=>{const k=ev.target,d=k.datas
 $('skribent-liste').addEventListener('click',async ev=>{const n=ev.target.dataset.nskrslett;if(!n)return;try{nyhetFyll(await api({handling:'skribent_slett',kode,navn:n}))}catch(f){$('nyhet-liste-status').textContent=f.message}});
 $('admin-inn').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,ut=f.querySelector('.status');ut.textContent='Logger inn ...';
   try{const k=f.kode.value,d=await api({handling:'admin_hent',kode:k});kode=k;f.reset();ut.textContent='';f.hidden=true;f.closest('.portal').querySelectorAll(':scope>p').forEach(p=>p.hidden=true);$('admin-innhold').hidden=false;
-    if(d.rolle==='uk'){uk=d.uk;$('uk-verktoy').hidden=false;$('uk-runde').innerHTML=valg(uk.runder,neste(uk.runder));velgRunde(neste(uk.runder))}
+    if(d.rolle==='uk'){uk=d.uk;$('uk-verktoy').hidden=false;$('uk-dok-liste').innerHTML=(uk.dokumenter||[]).length?uk.dokumenter.map(x=>`<li><button type="button" class="lenke" data-dok="${e(x.id)}">${e(x.navn)}</button></li>`).join(''):'<li>Ingen dokumenter er lagt ut ennå.</li>';$('uk-runde').innerHTML=valg(uk.runder,neste(uk.runder));velgRunde(neste(uk.runder))}
     else{$('styre-verktoy').hidden=false;meldingListe(d.meldinger||[]);nyhetFyll(d);nyhetTom();dokListe(d.dokumenter);styreTegn(d);klubbFyll(d.klubb);sponsorListe(d.sponsorer);rapportListe(d.rapporter||[]);turnListe(d.turneringer);$('kort-form').kjopt.value=idag();$('kort-form').kjopt.max=idag()}}
   catch(feil){ut.textContent=feil.message}});
+$('uk-dok-liste').addEventListener('click',ev=>{if(ev.target.dataset.dok)lastNed(kode,ev.target.dataset.dok,$('uk-dok-status'))});
 $('admin-ut').addEventListener('click',()=>location.reload());
 $('uk-runde').addEventListener('change',ev=>velgRunde(+ev.target.value));
 $('uk-ny').addEventListener('click',()=>{const n=+$('uk-nyrunde').value;if(!(n>=1&&n<=30))return;

@@ -674,7 +674,7 @@ function ukData() {
   rader('Forfall').forEach(r => siste[r[0] + '|' + r[1]] = { runde: Number(r[0]), navn: r[1], kan: r[2], tid: r[3] instanceof Date ? r[3].toISOString() : String(r[3]) });
   const uttak = {};
   rader('Uttak').forEach(r => uttak[r[0]] = { utkast: r[1] ? JSON.parse(r[1]) : null, publisert: r[2] ? JSON.parse(r[2]) : null });
-  return { runder: runder(), uttak: uttak, forfall: Object.keys(siste).map(k => siste[k]), medlemmer: medlemmer() };
+  return { dokumenter: dokumenter().filter(d => d.synlig === 'uk' || d.synlig === 'medlem'), runder: runder(), uttak: uttak, forfall: Object.keys(siste).map(k => siste[k]), medlemmer: medlemmer() };
 }
 function lagre(d, publiser) {
   const runde = Number(d.runde);
@@ -718,10 +718,13 @@ function kvittering(p) {
 function lastOpp(p) {
   const navn = ren(p.navn, 120), type = FILTYPER[navn.split('.').pop().toLowerCase()];
   if (!type) throw new Error('Bare PDF, Word, Excel og bilder');
+  const synlig = p.synlig === 'medlem' ? 'medlem' : p.synlig === 'uk' ? 'uk' : 'styre';
+  // samme filnavn og samme gruppe erstatter den gamle versjonen (slik at en oppdatert guide ikke blir liggende to ganger)
+  dokumenter().filter(d => d.navn === navn && d.synlig === synlig).forEach(d => { try { slett(d.id); } catch (feil) { /* ignorer */ } });
   if (!p.data || p.data.length > 7000000) throw new Error('Filen er tom eller over 5 MB');
   const mappe = DriveApp.getFolderById(PropertiesService.getScriptProperties().getProperty('MAPPEID'));
   const fil = mappe.createFile(Utilities.newBlob(Utilities.base64Decode(p.data), type, navn));
-  ark('Dokumenter').appendRow([fil.getId(), navn, p.synlig === 'medlem' ? 'medlem' : 'styre',
+  ark('Dokumenter').appendRow([fil.getId(), navn, synlig,
     "'" + Utilities.formatDate(new Date(), 'Europe/Oslo', 'yyyy-MM-dd')]);
 }
 function finnDok(id) {   // bare filer som står i listen kan hentes eller slettes
@@ -731,7 +734,7 @@ function finnDok(id) {   // bare filer som står i listen kan hentes eller slett
 }
 function dokHent(p, rolle) {
   const d = finnDok(p.id).dok;
-  if (d.synlig !== 'medlem' && rolle !== 'STYREKODE') throw new Error('Ikke tilgang');
+  if (rolle !== 'STYREKODE' && d.synlig !== 'medlem' && !(d.synlig === 'uk' && rolle === 'UKKODE')) throw new Error('Ikke tilgang');
   const blob = DriveApp.getFileById(d.id).getBlob();
   return { navn: d.navn, type: blob.getContentType(), data: Utilities.base64Encode(blob.getBytes()) };
 }
