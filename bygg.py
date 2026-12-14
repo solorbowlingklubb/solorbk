@@ -25,9 +25,10 @@ MENY = [("index","Forside"),("nyheter","Nyheter"),("liga","Liga"),("turneringer"
 FORELDER = {"nyheter":"index","liga":"index","bildegalleri":"klubben","turneringer":"index","bli-med":"index","ny-i-klubben":"bli-med","ungdom":"bli-med","medlemskap":"bli-med",
             "klubben":"index","sponsorer":"klubben","kontakt":"klubben","trygghet":"klubben","medlem":"index","admin":"index"}
 # Versjon av Statistikk og Merker (BETA). Øk med 0.1 for hver endring på de to sidene, og noter det i LESMEG.txt.
-STAT_VERSJON = "1.2"
+STAT_VERSJON = "1.3"
 # Kort forklaring som vises under BETA-navnet. Oppdater «nytt» for hver versjon, og «hva» hvis sidene får ny funksjon.
-STAT_NYTT = ("Serier fra turneringer hentes nå automatisk, også innledende runder og finaler, så statistikken og merkene bygger på flere serier enn før. "
+STAT_NYTT = ("Rettet en feil der spillere fra motstanderlag (for eksempel Drammen Tigers) kunne havne i statistikken. Laget velges nå etter lagnavnet på kampsiden. "
+             "I BETA 1.2: serier fra turneringer hentes nå automatisk, også innledende runder og finaler, så statistikken og merkene bygger på flere serier enn før. "
              "Tidligere i BETA 1.1: Maraton, Pinnebanken og Lagets klippe telles per sesong, og merker som bruker snitt sammenligner med snittet spilleren hadde tidligere samme sesong.")
 STAT_HVA = ("Her ser du tall og merker for medlemmene i klubben. Tallene bygger på resultater som allerede er offentlige på bowling.no, og oppdateres automatisk hver natt.")
 def stat_varsel():

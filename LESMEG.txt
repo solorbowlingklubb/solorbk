@@ -112,6 +112,8 @@ Hver gang vi endrer noe på de to sidene, økes det med 0.1 (1.1, 1.2 ...). Endr
        Merker som bygger på snitt (Over evne, Sterk finish, Tre på rad, Snittmaskinen) bruker snittet
        spilleren hadde før kampen (serier tidligere i samme sesong, minst 9), ellers dagens snitt.
   1.2  Turneringsserier hentes automatisk (innledende, mellomspill, finale). Forklaring under BETA-navnet.
+  1.3  Feilretting: motstanderes spillere kunne havne i Solørs serier (når Solør hadde under tre spillere på kampsiden ble feil tabell brukt).
+       Nå velges laget etter lagnavnet. Kjør rydLigaserier én gang i Apps Script for å fjerne feilen i arket (se under).
 FORKLARING UNDER BETA-NAVNET: tekstene STAT_HVA og STAT_NYTT i bygg.py vises under overskriften. Oppdater STAT_NYTT
 ved hver ny versjon, så besøkende forstår hva som er nytt og hva siden gjør.
 
@@ -119,3 +121,8 @@ TURNERINGSRAPPORTER (Admin > Turneringsrapporter)
 Styret limer inn lenke, navn og dato for en resultatrapport fra bowlingres.no. Google henter da serier for Solør-spillerne
 (til statistikk og merker) med en gang, og resten tas med den nattlige kjøringen. Bare adresser som starter med
 https://www.bowlingres.no/turneringer/ godtas. Lagres i regnearket (fanen Rapporter), aldri på nettsiden.
+
+RYDDING ETTER FEIL I SERIER (BETA 1.3)
+1. Lim inn ny google-skjema.gs og lag ny versjon av distribusjonen.
+2. Kjør funksjonen rydLigaserier én gang. Den sletter ligaseriene og arket Tidligere, og beholder turneringsserier og
+   registreringer for dagens spillere. 3. Kjør oppdaterSerier og oppdaterHistorikk (kjører også av seg selv hver natt/time).

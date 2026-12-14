@@ -149,9 +149,9 @@ function oppdaterSerier() {
     try {
       const url = 'https://data2.bowling.no/liga/sesong/' + SESONG + '/' + LIGASTI[k.liga] + '/kamp/' + k.id;
       const kamp = tolkKamp(UrlFetchApp.fetch(url).getContentText());
-      const hjemme = /^Solør/.test(k.hjemme), p = String(k.poeng).split('–').map(x => Number(String(x).replace(',', '.')));
+      const hjemme = /^Solør/.test(k.hjemme), side = solsiden(kamp, hjemme), p = String(k.poeng).split('–').map(x => Number(String(x).replace(',', '.')));
       const mine = hjemme ? p[0] : p[1], deres = hjemme ? p[1] : p[0];
-      const sol = hjemme ? kamp.hjemme : kamp.borte, mot = hjemme ? kamp.borte : kamp.hjemme;
+      const sol = side.sol, mot = side.mot;
       if (!sol.length) { console.log('Fant ingen spillere i kamp ' + k.id); return; }
       const motbeste = mot.reduce((m, x) => Math.max(m, x.sum), 0);
       sol.forEach(x => a.appendRow([String(k.id), "'" + (kamp.dato || k.dato || ''), "'" + (kamp.tid || k.tid || ''), k.liga, k.runde || '', hjemme ? k.borte : k.hjemme,
@@ -228,7 +228,7 @@ function oppdaterHistorikk() {
       del.forEach((k, j) => {
         try {
           const kamp = tolkKamp(sider[j]);
-          const hjemme = /^Solør/i.test(k.hjemme), sol = hjemme ? kamp.hjemme : kamp.borte, mot = hjemme ? kamp.borte : kamp.hjemme;
+          const hjemme = /^Solør/i.test(k.hjemme), side = solsiden(kamp, hjemme), sol = side.sol, mot = side.mot;
           if (!sol.length) return;
           const mine = hjemme ? k.pH : k.pB, deres = hjemme ? k.pB : k.pH, motbeste = mot.reduce((m, x) => Math.max(m, x.sum), 0);
           sol.forEach(x => {
@@ -245,6 +245,11 @@ function oppdaterHistorikk() {
   }
   if (ferdig.length >= SESONG - FRA_AAR) console.log('Historikk ferdig for alle sesonger.');
 }
+function solsiden(kamp, hjemmeFlagg) {   // velger Solørs spillere ut fra lagnavnet på kampsiden (flagget brukes bare hvis navnene mangler)
+  const h = /^Solør/i.test(kamp.hjemmenavn || ''), b = /^Solør/i.test(kamp.bortenavn || '');
+  const hjemme = (h !== b) ? h : hjemmeFlagg;
+  return { hjemme: hjemme, sol: hjemme ? kamp.hjemme : kamp.borte, mot: hjemme ? kamp.borte : kamp.hjemme };
+}
 function tolkKamp(html) {   // to spillertabeller: hjemmelaget først. En rad er [id] navn serie1 .. serieN sum, der summen stemmer
   html = html.replace(/<!--[\s\S]*?-->/g, '').replace(/<script[\s\S]*?<\/script>/g, '');
   const ut = { hjemme: [], borte: [], dato: '', tid: '' };
@@ -254,13 +259,10 @@ function tolkKamp(html) {   // to spillertabeller: hjemmelaget først. En rad er
     const g = html.match(/Kampen ble spilt[\s\S]{0,40}?(\d{1,2})\.\s*(\d{1,2})\s+(\d{4})(?:\s*kl\.?\s*(\d\d:\d\d))?/);
     if (g) { ut.dato = g[3] + '-' + ('0' + g[2]).slice(-2) + '-' + ('0' + g[1]).slice(-2); ut.tid = g[4] || ''; }
   }
-  const lagnavn = (html.match(/<h3>[^<]*?:\s*\d+<\/h3>/g) || []).map(x => x.replace(/<[^>]+>/g, '').replace(/:\s*\d+$/, '').trim());
-  ut.hjemmenavn = lagnavn[0] || ''; ut.bortenavn = lagnavn[1] || '';
-  const lag = [];
-  (html.match(/<table[\s\S]*?<\/table>/g) || []).forEach(tabell => {
+  const tabellspillere = (del, minst) => {
     const spillere = [];
-    (tabell.match(/<tr[\s\S]*?<\/tr>/g) || []).forEach(rad => {
-      const c = (rad.match(/<t[dh][^>]*>[\s\S]*?<\/t[dh]>/g) || []).map(x => x.replace(/<[^>]+>/g, ' ').replace(/&nbsp;|\u00a0/g, ' ').replace(/\s+/g, ' ').trim());
+    (del.match(/<table[\s\S]*?<\/table>/g) || []).forEach(tabell => (tabell.match(/<tr[\s\S]*?<\/tr>/g) || []).forEach(rad => {
+      const c = (rad.match(/<t[dh][^>]*>[\s\S]*?<\/t[dh]>/g) || []).map(x => x.replace(/<[^>]+>/g, ' ').replace(/&nbsp;| /g, ' ').replace(/\s+/g, ' ').trim());
       const n = c.length;
       if (n < 4 || !/^\d+$/.test(c[n - 1])) return;
       for (let k = Math.min(8, n - 2); k >= 2; k--) {
@@ -276,13 +278,44 @@ function tolkKamp(html) {   // to spillertabeller: hjemmelaget først. En rad er
         spillere.push({ id: id, navn: navn, spill: spilt, sum: Number(c[n - 1]) });
         break;
       }
-    });
-    if (spillere.length >= 3) lag.push(spillere);
-  });
+    }));
+    return spillere.length >= minst ? spillere : [];
+  };
+  // Hvert lag har en overskrift «Lagnavn: poeng» rett før spillertabellen. Tabellene knyttes til lagnavnet, så vi aldri tar feil lag.
+  const biter = html.split(/(<h[23][^>]*>[^<]*?:\s*\d+<\/h[23]>)/);
+  const lagene = [];
+  for (let b = 1; b < biter.length; b += 2) lagene.push({ navn: biter[b].replace(/<[^>]+>/g, '').replace(/:\s*\d+$/, '').trim(), spillere: tabellspillere(biter[b + 1] || '', 1) });
+  if (lagene.length === 2) {
+    ut.hjemmenavn = lagene[0].navn; ut.bortenavn = lagene[1].navn;
+    ut.hjemme = lagene[0].spillere; ut.borte = lagene[1].spillere;
+    return ut;
+  }
+  ut.hjemmenavn = ''; ut.bortenavn = '';
+  const lag = [];
+  (html.match(/<table[\s\S]*?<\/table>/g) || []).forEach(tabell => { const sp = tabellspillere(tabell, 3); if (sp.length) lag.push(sp); });
   ut.hjemme = lag[0] || []; ut.borte = lag[1] || [];
   return ut;
 }
 
+// Engangsrydding etter feil der motstanderes spillere havnet i Serier: sletter alle ligaserier og tidligere spillere, så de hentes på nytt (rett lag).
+// Turneringsserier (nøkkel T:...) beholdes. Kjør denne ÉN gang etter at ny kode er limt inn, deretter oppdaterSerier og oppdaterHistorikk (de kjører også av seg selv).
+function rydLigaserier() {
+  const a = ark('Serier'), alle = a.getDataRange().getValues();
+  const beholdt = alle.slice(1).filter(r => String(r[0]).indexOf('T:') === 0);
+  if (a.getLastRow() > 1) a.deleteRows(2, a.getLastRow() - 1);
+  if (beholdt.length) a.getRange(2, 1, beholdt.length, 13).setValues(beholdt);
+  const t = ark('Tidligere');
+  if (t.getLastRow() > 1) t.deleteRows(2, t.getLastRow() - 1);
+  const egne = {};
+  rader('Snitt').forEach(r => egne[String(r[0])] = true);
+  rader('Medlemmer').forEach(r => { if (r[2]) egne[String(r[2])] = true; });
+  const reg = ark('Registreringer'), rr = reg.getDataRange().getValues().slice(1).filter(r => egne[String(r[0])]);
+  if (reg.getLastRow() > 1) reg.deleteRows(2, reg.getLastRow() - 1);
+  if (rr.length) reg.getRange(2, 1, rr.length, 11).setValues(rr);
+  PropertiesService.getScriptProperties().deleteProperty('HIST_FERDIG');
+  CacheService.getScriptCache().remove('regdata');
+  return { turneringsrader: beholdt.length, registreringerBeholdt: rr.length };
+}
 // Alle registreringer (turneringer og ligakamper) per spiller og sesong fra snittsiden hos forbundet, helt tilbake til 2002.
 // Henter parallelt og stopper etter ca. fire minutter. Kjøres hver time til alt er hentet, og fornyer så bare inneværende sesong hver natt.
 function oppdaterRegistreringer() {
