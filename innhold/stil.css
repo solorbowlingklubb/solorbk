@@ -310,3 +310,12 @@ footer{background:radial-gradient(800px 260px at 10% 0,#14394d 0,#14394d00 70%),
 .sti a{font-weight:600}
 .nyside{border-radius:var(--rad)}
 @media(prefers-reduced-motion:reduce){.btn,.sak,.fliser a,.sponsorer img{transition:none}.btn:hover,.sak.lenket:hover,.fliser a:hover{transform:none}}
+
+/* Åpnet sak: stort bilde øverst, så kategori, overskrift og tekst under, i lesbar bredde */
+.sak.åpen,.sak.åpen.s-stor:has(.sbilde),.sak.åpen:has(.sbilde){display:block}
+.sak.åpen .sbilde{margin:0 0 22px}
+.sak.åpen .sbilde img{width:100%;height:auto;max-height:600px;object-fit:cover;object-position:center 30%;display:block}
+.sak.åpen .stekst{max-width:760px;margin-inline:auto;padding:0 22px 26px}
+.sak.åpen h3{font-size:clamp(2rem,4.2vw,3rem);line-height:1.04}
+.sak.åpen .stekst>p:not(.kattopp):not(.del){font-size:1.05rem;line-height:1.75}
+.sak.åpen .ingress{font-size:1.2rem}

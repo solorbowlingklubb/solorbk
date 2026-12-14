@@ -30,7 +30,8 @@ import zlib
 les = lambda f: open(f, encoding="utf-8").read()
 
 # Kategorifarger på nyhetssiden. Nye kategorier får en fast farge fra reservelisten.
-KATFARGER = {"klubbnytt": "#0a678f", "resultater": "#1f7a4d", "eliteserien": "#b3202e", "turnering": "#d9730d", "ungdom": "#7b3fb0",
+KATALIAS = {"ligarunde": "Liga", "eliteserien": "Liga"}   # felles kategori for ligasaker
+KATFARGER = {"klubbnytt": "#0a678f", "resultater": "#1f7a4d", "liga": "#b3202e", "turnering": "#d9730d", "ungdom": "#7b3fb0",
              "5'er cup": "#c2185b", "veteran": "#7a6420", "møter": "#3c4a57", "solør open": "#0b7285", "sosialt": "#a8431f"}
 RESERVE = ["#2f6f9f", "#8a3b8f", "#9a5b13", "#3b7a57", "#a13d63", "#4a5fb0"]
 def katfarge(k):
@@ -91,7 +92,7 @@ def adminnyheter():
         ingress = [f'<p class="ingress">{e(n["ingress"])}</p>'] if n["ingress"] else []
         bilde = f'<img src="bilder/{e(n["bilde"])}" alt="{e(n.get("bildetekst", ""))}">' if n["bilde"] else ""
         st = n["storrelse"] if n["storrelse"] in ("stor", "normal", "liten") else None
-        saker.append({"fil": f'{n["dato"]}-{n["id"]}', "utkast": False, "kat": n["kategori"], "farge": katfarge(n["kategori"]), "tittel": n["tittel"],
+        saker.append({"fil": f'{n["dato"]}-{n["id"]}', "utkast": False, "kat": KATALIAS.get(n["kategori"].lower(), n["kategori"]), "farge": katfarge(KATALIAS.get(n["kategori"].lower(), n["kategori"])), "tittel": n["tittel"],
             "slug": slugg(n["tittel"])[:40].strip("-") + "-" + n["id"], "storrelse": st, "dato": f"{d.day}. {MND[d.month-1]} {d.year}",
             "av": f' · {e(n["skribent"])}' if n["skribent"] else "", "merke": "", "bilde": bilde, "blokker": ingress + [blokk(a) for a in blokker]})
     return saker
@@ -103,6 +104,7 @@ def nyheter(utkast=False):
         tittel, *resten = les(f).strip().split("\n")
         kategori = "Klubbnytt"
         if m := re.match(r"\[(.+?)\]\s*(.+)", tittel): kategori, tittel = m[1], m[2]
+        kategori = KATALIAS.get(kategori.lower(), kategori)
         d = dt.date.fromisoformat(os.path.basename(f)[:10])
         meta = {}
         while resten and (m := re.match(r"(Bilde|Av|St[øo]rrelse):\s*(.+)", resten[0])): meta[m[1].lower().replace("o", "ø") if m[1].lower().startswith("st") else m[1]] = m[2].strip(); resten.pop(0)

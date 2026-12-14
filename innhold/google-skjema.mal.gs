@@ -785,7 +785,7 @@ function slettSponsor(id) {
 // Vil dere at publisering starter byggingen med en gang, legg to verdier i Script properties: GITHUB_TOKEN (fine-grained token med
 // «Actions: Read and write» for bare dette repoet) og GITHUB_REPO (for eksempel solorbowlingklubb/solorbk). Uten dem tar det opptil tre timer.
 const STANDARD_SKRIBENTER = ['Solør Bowlingklubb', 'Styret'];
-const STANDARD_KATEGORIER = ['Klubbnytt', 'Ligarunde', "5'er Cup", 'Turnering', 'Ungdom', 'Veteran'];
+const STANDARD_KATEGORIER = ['Klubbnytt', 'Liga', "5'er Cup", 'Turnering', 'Ungdom', 'Veteran'];
 const BILDE_CELLE = 45000, BILDE_MAKS = 5 * BILDE_CELLE;
 function skribenter() {
   const lagret = PropertiesService.getScriptProperties().getProperty('SKRIBENTER');
