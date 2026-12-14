@@ -111,3 +111,8 @@ Hver gang vi endrer noe på de to sidene, økes det med 0.1 (1.1, 1.2 ...). Endr
   1.1  Maraton, Pinnebanken og Lagets klippe teller nå per sesong (kan tjenes igjen hver sesong).
        Merker som bygger på snitt (Over evne, Sterk finish, Tre på rad, Snittmaskinen) bruker snittet
        spilleren hadde før kampen (serier tidligere i samme sesong, minst 9), ellers dagens snitt.
+
+TURNERINGSRAPPORTER (Admin > Turneringsrapporter)
+Styret limer inn lenke, navn og dato for en resultatrapport fra bowlingres.no. Google henter da serier for Solør-spillerne
+(til statistikk og merker) med en gang, og resten tas med den nattlige kjøringen. Bare adresser som starter med
+https://www.bowlingres.no/turneringer/ godtas. Lagres i regnearket (fanen Rapporter), aldri på nettsiden.

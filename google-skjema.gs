@@ -801,16 +801,59 @@ function oppdaterTurneringer() {
   rader('Snitt').forEach(r => navn[String(r[1]).toLowerCase()] = String(r[0]));
   const a = ark('Serier');
   liste.forEach(rap => {
-    const nøkkel = 'T:' + String(rap.url).replace(/^.*\/turneringer\//, '').replace(/[^A-Za-z0-9]+/g, '-');
-    if (har[nøkkel]) return;
-    try {
-      const funnet = tolkRapport(UrlFetchApp.fetch(rap.url).getContentText());
-      funnet.forEach(x => a.appendRow([nøkkel, "'" + rap.dato, "'", ren(rap.navn, 80), x.plass, ren('Klasse ' + x.klasse + ', ' + x.antall + ' spillere', 60), '', 0,
-        navn[x.navn.toLowerCase()] || '', ren(x.navn, 80), "'" + x.spill.join(','), x.sum, 't']));
-    } catch (feil) { console.log('Rapport ' + rap.url + ': ' + feil); }
+    let adresser = [{ url: rap.url, seg: '' }];
+    if (/\/turneringer\/\d{4}\/[A-Za-z0-9_\-]+\/?$/.test(rap.url)) {   // hele turneringen: finn alle segmentene selv
+      adresser = [];
+      const grunn = rap.url.replace(/\/$/, '');
+      ['/resultater', '/deltagere'].forEach(del => {
+        try {
+          const html = UrlFetchApp.fetch(grunn + del).getContentText();
+          (html.match(/report\/segment\/\d+/g) || []).forEach(m => {
+            const id = m.replace(/\D/g, '');
+            if (!adresser.some(x => x.seg === id)) adresser.push({ url: grunn + '/report/segment/' + id + '/standard', seg: id });
+          });
+        } catch (feil) { console.log('Turnering ' + grunn + del + ': ' + feil); }
+      });
+    }
+    adresser.forEach(ad => {
+      const nøkkel = 'T:' + String(ad.url).replace(/^.*\/turneringer\//, '').replace(/[^A-Za-z0-9]+/g, '-');
+      if (har[nøkkel]) return;
+      try {
+        const funnet = tolkRapport(UrlFetchApp.fetch(ad.url).getContentText());
+        funnet.forEach(x => a.appendRow([nøkkel, "'" + rap.dato, "'", ren(rap.navn + (x.segment ? ' – ' + x.segment : ''), 80), x.plass, ren((x.klasse ? 'Klasse ' + x.klasse + ', ' : '') + x.antall + ' spillere', 60), '', 0,
+          navn[x.navn.toLowerCase()] || '', ren(x.navn, 80), "'" + x.spill.join(','), x.sum, 't']));
+      } catch (feil) { console.log('Rapport ' + ad.url + ': ' + feil); }
+    });
   });
 }
-function tolkRapport(html) {   // en tabell per klasse; Solør-rader har klubb «Solør …» og serier fulgt av sum, snitt og total
+function tolkRapport(html) {   // nytt format (BowlingRes 2026): en <tbody> per spiller, flere serierader for innledende
+  html = html.replace(/<!--[\s\S]*?-->/g, '');
+  const seg = ((html.match(/>\s*([^<>]{3,120}?) - ([^<>]{3,80}?)\s*</) || [])[2] || '').trim();
+  const ut = [];
+  html.split(/(<table[\s\S]*?<\/table>)/).forEach((del, i, alle) => {
+    if (!/^<table/.test(del)) return;
+    const h = (alle[i - 1] || '').match(/<h2[^>]*>([\s\S]*?)<\/h2>/g);
+    const klasse = h ? h[h.length - 1].replace(/<[^>]+>/g, '').trim() : '';
+    const spillere = (del.match(/<tbody[\s\S]*?<\/tbody>/g) || []);
+    spillere.forEach(tb => {
+      const rader_ = tb.match(/<tr[\s\S]*?<\/tr>/g) || [];
+      if (!rader_.length) return;
+      const celler = rader_[0].match(/<td[\s\S]*?<\/td>/g) || [];
+      const nc = celler.find(c => /<div/.test(c));
+      if (!nc) return;
+      const klubb = (nc.match(/<div[^>]*>([\s\S]*?)<\/div>/) || [])[1].replace(/<[^>]+>/g, '').trim();
+      if (!/Solør/.test(klubb)) return;
+      const navn = nc.replace(/<div[\s\S]*?<\/div>/, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+      const spill = [];
+      rader_.forEach(r => { const re = /<span[^>]*>\s*(\d{1,3})\s*<\/span>/g; let m; while ((m = re.exec(r))) spill.push(Number(m[1])); });
+      const plass = Number(celler[0].replace(/<[^>]+>/g, '').trim());
+      if (spill.length < 1 || !navn) return;
+      ut.push({ plass: plass || 0, klasse: klasse, antall: spillere.length, navn: navn, spill: spill, sum: spill.reduce((p, q) => p + q, 0), segment: seg });
+    });
+  });
+  return ut.length ? ut : tolkRapportGammel(html);
+}
+function tolkRapportGammel(html) {   // en tabell per klasse; Solør-rader har klubb «Solør …» og serier fulgt av sum, snitt og total
   html = html.replace(/<!--[\s\S]*?-->/g, '').replace(/<script[\s\S]*?<\/script>/g, '');
   const ut = [];
   let klasse = '';

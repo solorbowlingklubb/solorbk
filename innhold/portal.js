@@ -201,6 +201,11 @@ const krymp=fil=>new Promise((ok,nei)=>{const u=URL.createObjectURL(fil),b=new I
       const d=c.toDataURL('image/jpeg',.85);if(d.length<=45000){URL.revokeObjectURL(u);return ok(d)}}
     nei(new Error('Bildet ble for stort'))};
   b.src=u});
+const rapportListe=l=>{$('rapport-liste').innerHTML=l.length?l.map(x=>`<li class="valgt"><span><strong>${e(x.navn)}</strong> <span class="when">${e(x.dato)}</span><br><a href="${e(x.url)}" rel="noopener">${e(x.url.replace('https://www.bowlingres.no/turneringer/',''))}</a></span><button type="button" data-rapport="${e(x.id)}">Slett</button></li>`).join(''):'<li class="when">Ingen rapporter lagt inn her ennå.</li>'};
+$('rapport-form').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,ut=f.querySelector('.status');ut.textContent='Lagrer og henter serier ...';
+  try{rapportListe((await api({handling:'rapport_lagre',kode,navn:f.navn.value,dato:f.dato.value,url:f.url.value})).rapporter);f.reset();ut.textContent='Lagt til. Seriene hentes nå, og resten kommer med den nattlige kjøringen.'}catch(feil){ut.textContent=feil.message}});
+$('rapport-liste').addEventListener('click',async ev=>{const id=ev.target.dataset.rapport;if(!id)return;if(ev.target.textContent!=='Bekreft sletting'){ev.target.textContent='Bekreft sletting';return}
+  try{rapportListe((await api({handling:'rapport_slett',kode,id})).rapporter);$('rapport-status').textContent='Slettet. Serier som allerede er hentet blir liggende i regnearket.'}catch(f){$('rapport-status').textContent=f.message}});
 $('sponsor-form').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,ut=f.querySelector('.status');ut.textContent='Laster opp ...';
   try{const bilde=await krymp(f.logo.files[0]);sponsorListe((await api({handling:'sponsor_ny',kode,navn:f.navn.value,nettside_url:f.nettside_url.value,hoved:f.hoved.value,bilde})).sponsorer);f.reset();ut.textContent='Lagt til.'}
   catch(feil){ut.textContent=feil.message}});
@@ -272,7 +277,7 @@ $('skribent-liste').addEventListener('click',async ev=>{const n=ev.target.datase
 $('admin-inn').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,ut=f.querySelector('.status');ut.textContent='Logger inn ...';
   try{const k=f.kode.value,d=await api({handling:'admin_hent',kode:k});kode=k;f.reset();ut.textContent='';f.hidden=true;f.closest('.portal').querySelectorAll(':scope>p').forEach(p=>p.hidden=true);$('admin-innhold').hidden=false;
     if(d.rolle==='uk'){uk=d.uk;$('uk-verktoy').hidden=false;$('uk-runde').innerHTML=valg(uk.runder,neste(uk.runder));velgRunde(neste(uk.runder))}
-    else{$('styre-verktoy').hidden=false;meldingListe(d.meldinger||[]);nyhetFyll(d);nyhetTom();dokListe(d.dokumenter);styreTegn(d);klubbFyll(d.klubb);sponsorListe(d.sponsorer);turnListe(d.turneringer);$('kort-form').kjopt.value=idag();$('kort-form').kjopt.max=idag()}}
+    else{$('styre-verktoy').hidden=false;meldingListe(d.meldinger||[]);nyhetFyll(d);nyhetTom();dokListe(d.dokumenter);styreTegn(d);klubbFyll(d.klubb);sponsorListe(d.sponsorer);rapportListe(d.rapporter||[]);turnListe(d.turneringer);$('kort-form').kjopt.value=idag();$('kort-form').kjopt.max=idag()}}
   catch(feil){ut.textContent=feil.message}});
 $('admin-ut').addEventListener('click',()=>location.reload());
 $('uk-runde').addEventListener('change',ev=>velgRunde(+ev.target.value));
