@@ -59,3 +59,35 @@ meny.querySelectorAll('.pil').forEach(p=>p.addEventListener('click',()=>{const g
 document.addEventListener('click',ev=>{if(!meny.contains(ev.target)||ev.target.closest('a'))lukk()});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&meny.classList.contains('open')){lukk();knapp.focus()}});
 })();
+
+// Veiviser: fast knapp nede i hjørnet som hjelper besøkende til riktig side. Ingen AI og ingen kostnad. Valgene står i innhold/veiviser.json.
+(()=>{
+if(typeof VEIVISER==='undefined')return;
+const forrå=FORHÅNDSVISNING?'#':'', pre=!FORHÅNDSVISNING&&/\/sak\//.test(location.pathname)?'../':'';
+const href=k=>FORHÅNDSVISNING?'#'+k:pre+k+'.html';
+const skjul=()=>{const [s]=nåværende2();return s==='medlem'||s==='admin'};
+const nåværende2=()=>{if(!FORHÅNDSVISNING)return [FIL];return [(location.hash.slice(1)||'index').split('/')[0]]};
+const e=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const boks=document.createElement('div');boks.className='veiviser';boks.hidden=true;
+boks.innerHTML='<div class="vv-panel" id="vv-panel" role="dialog" aria-label="Veiviser" hidden><div class="vv-hode"><strong id="vv-tittel"></strong><button type="button" class="vv-lukk" aria-label="Lukk">×</button></div><div class="vv-innhold" id="vv-innhold"></div></div>'
+ +'<div class="vv-snakk" id="vv-snakk" hidden>Ny her? Jeg hjelper deg til riktig side.</div>'
+ +'<button type="button" class="vv-knapp" id="vv-knapp" aria-expanded="false" aria-controls="vv-panel"><span aria-hidden="true">?</span> Trenger du hjelp?</button>';
+document.body.append(boks);
+const panel=boks.querySelector('#vv-panel'),knapp=boks.querySelector('#vv-knapp'),inn=boks.querySelector('#vv-innhold'),snakk=boks.querySelector('#vv-snakk');
+const start=()=>{boks.querySelector('#vv-tittel').textContent=VEIVISER.tittel;
+  inn.innerHTML='<ul class="vv-valg">'+VEIVISER.valg.map((v,i)=>`<li><button type="button" data-vv="${i}">${e(v.tekst)}</button></li>`).join('')+'</ul>'};
+const svar=i=>{const v=VEIVISER.valg[i];boks.querySelector('#vv-tittel').textContent=v.tekst;
+  inn.innerHTML=`<p>${e(v.svar)}</p><p class="vv-lenker">${v.lenker.map(([t,k])=>`<a class="btn" href="${href(k)}">${e(t)}</a>`).join('')}</p><p><button type="button" class="vv-tilbake">← Se andre valg</button></p>`};
+const åpne=()=>{start();panel.hidden=false;knapp.setAttribute('aria-expanded','true');snakk.hidden=true;try{localStorage.setItem('veiviser_sett','1')}catch{}};
+const lukk=()=>{panel.hidden=true;knapp.setAttribute('aria-expanded','false')};
+knapp.addEventListener('click',()=>panel.hidden?åpne():lukk());
+boks.addEventListener('click',ev=>{const b=ev.target.closest('[data-vv]');if(b)return svar(+b.dataset.vv);
+  if(ev.target.closest('.vv-tilbake'))return start();if(ev.target.closest('.vv-lukk'))return lukk();if(ev.target.closest('a'))lukk()});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!panel.hidden){lukk();knapp.focus()}});
+document.addEventListener('click',ev=>{if(!panel.hidden&&!ev.composedPath().includes(boks))lukk()});
+const oppdater=()=>{boks.hidden=skjul();if(boks.hidden)lukk()};
+addEventListener('hashchange',oppdater);oppdater();
+// vises én gang for nye besøkende, forsvinner av seg selv
+let sett=false;try{sett=!!localStorage.getItem('veiviser_sett')}catch{}
+if(!sett)setTimeout(()=>{if(panel.hidden&&!boks.hidden){snakk.hidden=false;setTimeout(()=>{snakk.hidden=true},9000)}},4000);
+})();

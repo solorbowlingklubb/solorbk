@@ -155,3 +155,9 @@ KALENDER OG E-POSTVARSLER
 - Kalenderfilen solor-bk.ics lages av hent_kamper.py (hver 3. time) og inneholder bare åpne opplysninger: Solørs kamper, egne turneringer, Solør-aktivitet i terminlisten og ungdomstrening. Aldri laguttak.
 - Medlemmer legger inn kalenderen fra medlemssiden (Kalender) og får påminnelser fra telefonen.
 - Varsler på e-post: medlemmer melder seg selv på under Medlem > Varsler på e-post. Adressene ligger bare i arket «Abonnenter». E-post sendes når UK publiserer et nytt/endret lag, når styret legger ut en melding og når en ny turnering lagres. Laguttaket står aldri i e-posten. Hver e-post har en lenke for å melde seg av. Krever at nyeste google-skjema.gs er limt inn og ny versjon utgitt.
+
+PERSONLIG KODE, KATEGORIER OG VEIVISER
+- Min profil: spilleren velger navnet sitt. Valgfri personlig kode (minst 4 tegn) lagres bare som saltet kontrollsum i arket «Profilkoder». Styret nullstiller under Admin > Medlemmer > Personlige koder. Koden låser Min profil; tallene i statistikken bygger på åpne resultater.
+- Medlemssiden og styresiden har hovedkategorier (MEDLEMSKAT og STYREKAT i bygg.py). Flisene er alfabetiske i hver kategori.
+- UK: «Kopier laget til ny kamp» gir samme spillere i en ny kamp for samme lag.
+- Veiviseren (knappen «Trenger du hjelp?») hentes fra innhold/veiviser.json. Ingen AI, ingen kostnad. Legg til eller endre valg i den filen.

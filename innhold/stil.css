@@ -454,3 +454,21 @@ main .btn.alt:hover,main .btn.alt:focus-visible{background:var(--ink);color:#fff
 .se-kode:hover,.se-kode:focus-visible{background:#5bc2e733}.se-kode .strek{display:none}.se-kode.vist .strek{display:block}
 #min-profil{margin-top:14px}
 .innlogging .forbli{display:flex;gap:8px;align-items:center;font-weight:400;margin:10px 0 2px}.innlogging .forbli input{width:auto}
+#min-lås,#min-kode{margin:14px 0}#min-kode h4{margin:0 0 6px}
+#pk-liste{list-style:none;padding:0}#pk-liste li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #0001}
+/* Veiviser */
+.veiviser{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:10px;max-width:calc(100vw - 28px)}
+.vv-knapp{font:700 1rem/1 'League Spartan',sans-serif;background:#111418;color:#fff;border:2px solid #5bc2e7;border-radius:999px;padding:13px 18px;min-height:48px;cursor:pointer;box-shadow:0 6px 18px #0005;display:inline-flex;gap:8px;align-items:center}
+.vv-knapp span{display:inline-flex;width:24px;height:24px;border-radius:50%;background:#5bc2e7;color:#111418;align-items:center;justify-content:center;font-weight:800}
+.vv-knapp:hover,.vv-knapp:focus-visible{background:#1d242b}
+.vv-panel{width:min(360px,calc(100vw - 28px));max-height:min(70vh,520px);overflow:auto;background:#fff;color:#111418;border-radius:14px;box-shadow:0 10px 34px #0006;border-top:5px solid #5bc2e7}
+.vv-hode{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 16px 6px;font-family:'League Spartan',sans-serif;font-size:1.1rem}
+.vv-lukk{background:transparent;border:0;font-size:1.7rem;line-height:1;cursor:pointer;min-width:44px;min-height:44px;color:inherit}
+.vv-innhold{padding:4px 16px 16px}.vv-valg{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.vv-valg button{width:100%;text-align:left;font:inherit;font-weight:600;padding:12px 14px;border:1.5px solid #11141833;border-radius:10px;background:#f4fafd;cursor:pointer;min-height:48px}
+.vv-valg button:hover,.vv-valg button:focus-visible{border-color:#5bc2e7;background:#e3f4fb}
+.vv-lenker{display:flex;flex-wrap:wrap;gap:8px}.vv-lenker .btn{margin:0}
+.vv-tilbake{background:transparent;border:0;color:#0a678f;font:inherit;text-decoration:underline;cursor:pointer;min-height:44px;padding:0}
+.vv-snakk{background:#fff;color:#111418;padding:10px 14px;border-radius:12px;box-shadow:0 6px 18px #0004;font-weight:600;max-width:240px;position:relative}
+@media(prefers-reduced-motion:no-preference){.vv-snakk{animation:vvInn .4s ease-out}@keyframes vvInn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}
+@media print{.veiviser{display:none}}

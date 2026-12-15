@@ -13,15 +13,35 @@ SIDER = [("index","Forside"),("nyheter","Nyheter"),("liga","Liga"),("bildegaller
 MEDLEMSDELER = [("laguttak","Laguttak","Hvem som spiller neste runde"),("lagleder","Lagleder og egenandeler","Info til lagledere"),("kalender","Kalender","Turneringer og aktivitet i kretsen"),("forfall","Meld forfall","Si fra hvis du ikke kan spille"),
                 ("snitt","Snittliste","Topp 10 og resten av klubben"),("ranking","Ranking","Klubbens spillere på landsrankingen"),("statistikk","Statistikk (beta)","Under utvikling: topplister og spillerprofiler"),("merker","Merker (beta)","Under utvikling: merker og hvem som har dem"),("minprofil","Min profil","Dine tall, merker og utvikling"),("varsler","Varsler på e-post","Laguttak, meldinger og turneringer"),("manedskort","Månedskort","Betal med Vipps"),
                 ("skjema","Skjema","Kjøregodtgjørelse, utlegg og andre skjema"),("dokumenter","Dokumenter","Filer fra styret")]
-STYREDELER = [("nyheter","Skriv nyheter","Artikler med bilde og kategori"),("melding","Melding fra styret","Skriv til medlemmene på oversikten"),("manedskort","Månedskort","Hvem har kort, og når går det ut"),("lisens","Lisens","Betalt og ikke betalt til NBF"),
+STYREDELER = [("nyheter","Skriv nyheter","Artikler med bilde og kategori"),("melding","Melding fra styret","Skriv til medlemmene på oversikten"),("manedskort","Månedskort","Hvem har kort, og når går det ut"),("lisens","Lisens","Betalt og ikke betalt til NBF"),("profilkoder","Personlige koder","Nullstill glemt kode"),
               ("klubbinfo","Klubbinfo og styre","Kontakt og styresammensetning"),("priser","Kontingent og priser","Kontingent og treningspriser"),
               ("ungdom","Ungdom","Tider, sted og pris"),("turneringer","Turneringer","Legg til og rediger"),("rapporter","Turneringsrapporter","Hent serier fra resultater"),
               ("sponsorer","Sponsorer","Logoer og lenker"),("dokumenter","Dokumenter","Last opp og del")]
+# Hovedkategorier (alfabetisk, og alfabetisk innenfor hver): (nøkkel, tittel, forklaring, [deler])
+MEDLEMSKAT = [("kamp","Kamper og laguttak","Runder, kalender og forfall",["forfall","kalender","lagleder","laguttak"]),
+              ("meg","Min side","Din profil og varsler",["minprofil","varsler"]),
+              ("penger","Skjema og penger","Skjema, månedskort og dokumenter",["dokumenter","manedskort","skjema"]),
+              ("stat","Statistikk og lister","Snitt, ranking, merker og topplister",["merker","ranking","snitt","statistikk"])]
+STYREKAT = [("klubb","Klubben og nettsiden","Kontakt, priser, ungdom og sponsorer",["klubbinfo","priser","sponsorer","ungdom"]),
+            ("medlemmer","Medlemmer","Lisens, månedskort, koder og dokumenter",["dokumenter","lisens","manedskort","profilkoder"]),
+            ("nytt","Nyheter og meldinger","Skriv til nettsiden og medlemmene",["melding","nyheter"]),
+            ("turnering","Turneringer","Turneringer og rapporter",["rapporter","turneringer"])]
+def kategori_fliser(kat, deler, prefiks):
+    """Flisene på oversikten: én per hovedkategori."""
+    return fliser([(f"{prefiks}/k-{k}", t, f) for k,t,f,_ in kat])
+def kategori_sider(kat, deler, prefiks):
+    """En side per hovedkategori med flisene for delene, sortert alfabetisk på tittel."""
+    d = {i: (t, f) for i,t,f in deler}
+    ut = ""
+    for k,t,f,liste in kat:
+        valg = sorted(((f"{prefiks}/{i}", d[i][0], d[i][1]) for i in liste), key=lambda x: x[1].lower().replace("å","zz").replace("ø","zy").replace("æ","zx"))
+        ut += del_(f"k-{k}", fliser(valg))
+    return ut
 # Menyen: (nøkkel, tekst) er en lenke, (tekst, [..]) er en gruppe. "side/del" peker på en del av en side.
 MENY = [("index","Forside"),("nyheter","Nyheter"),("liga","Liga"),("turneringer","Turneringer"),
         ("Bli med",[("bli-med","Oversikt"),("ny-i-klubben","Ny i klubben"),("ungdom","Ungdom"),("medlemskap","Medlemskap og priser")]),
         ("Klubben",[("klubben","Om klubben"),("bildegalleri","Bildegalleri"),("sponsorer","Sponsorer"),("kontakt","Kontakt"),("trygghet","Trygghet og personvern")]),
-        ("Medlem",[("medlem","Oversikt")]+[("medlem/"+i,t) for i,t,_ in MEDLEMSDELER])]
+        ("Medlem",[("medlem","Oversikt")]+[("medlem/k-"+k,t) for k,t,_,_ in MEDLEMSKAT])]
 FORELDER = {"nyheter":"index","liga":"index","bildegalleri":"klubben","turneringer":"index","bli-med":"index","ny-i-klubben":"bli-med","ungdom":"bli-med","medlemskap":"bli-med",
             "klubben":"index","sponsorer":"klubben","kontakt":"klubben","trygghet":"klubben","medlem":"index","admin":"index"}
 # Versjon av Statistikk og Merker (BETA). Øk med 0.1 for hver endring på de to sidene, og noter det i LESMEG.txt.
@@ -205,6 +225,10 @@ def skjema_html(kontakt):
 
 IKKE_KOBLET = "<p><strong>Ikke koblet til ennå.</strong></p>"
 
+def kodefelt(fid, tekst, auto="off"):
+    return (f'<label for="{fid}">{tekst}</label><span class="kodefelt"><input id="{fid}" type="password" autocomplete="{auto}" maxlength="40" required>'
+            f'<button type="button" class="se-kode" aria-label="Vis koden" aria-pressed="false" data-for="{fid}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="øye" d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle class="øye" cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path class="strek" d="M3 3l18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></span>')
+
 def innlogging(sid, tekst, forbli=False):
     return (f'<form id="{sid}" class="card skjema innlogging"><label for="{sid}-kode">{tekst}</label><span class="kodefelt"><input id="{sid}-kode" name="kode" type="password" autocomplete="current-password" required>'
             f'<button type="button" class="se-kode" aria-label="Vis koden" aria-pressed="false" data-for="{sid}-kode"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="øye" d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle class="øye" cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path class="strek" d="M3 3l18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></span>'
@@ -226,8 +250,12 @@ def stikart():
     """{nøkkel: [navn i stien, nøkkelen over]}"""
     navn = {**dict(SIDER), "medlem": "Medlem"}
     kart = {"index": ["Forside", ""], **{k: [navn[k], f] for k, f in FORELDER.items()}}
-    for i,t,_ in MEDLEMSDELER: kart["medlem/"+i] = [t, "medlem"]
-    for i,t,_ in STYREDELER: kart["admin/"+i] = [t, "admin"]
+    for k,t,_,liste in MEDLEMSKAT:
+        kart["medlem/k-"+k] = [t, "medlem"]
+        for i in liste: kart["medlem/"+i] = [dict((a,b) for a,b,_ in MEDLEMSDELER)[i], "medlem/k-"+k]
+    for k,t,_,liste in STYREKAT:
+        kart["admin/k-"+k] = [t, "admin"]
+        for i in liste: kart["admin/"+i] = [dict((a,b) for a,b,_ in STYREDELER)[i], "admin/k-"+k]
     for i,t,_ in skjema_html(False): kart["medlem/skjema/"+i] = [t, "medlem/skjema"]
     return kart
 
@@ -260,7 +288,13 @@ def portalsider():
                '<button class="btn">Lagre varsler</button> <button type="button" class="btn alt" id="varsel-av">Meld meg av</button><p class="status" role="status"></p></form>'
                '<p class="when">Du kan også melde deg av med lenken nederst i hver e-post. Adressen brukes bare til disse varslene.</p>')
     minprofil = ('<p class="when">Beta: tallene bygger på åpne resultater og kan være ufullstendige. Se <a href="medlem.html#statistikk">Statistikk</a> for mer.</p><div id="min-valg"><label for="min-spiller">Hvem er du?</label><select id="min-spiller"><option value="">Velg navnet ditt</option></select>'
-                 '<p class="when">Valget huskes på denne enheten, så profilen din åpner seg neste gang. Det lagres ikke noe på nettsiden.</p></div><div id="min-profil"></div>')
+                 '<p class="when">Valget huskes på denne enheten, så profilen din åpner seg neste gang.</p></div>'
+                 '<form id="min-lås" class="card skjema" hidden><p><strong>Profilen er låst med en personlig kode.</strong></p>' + kodefelt("min-lås-kode", "Personlig kode") +
+                 '<label class="forbli"><input type="checkbox" id="min-lås-forbli"> Husk på denne enheten</label><button class="btn">Åpne profilen</button><p class="status" role="status"></p><p class="when">Glemt koden? Be styret nullstille den.</p></form>'
+                 '<div id="min-profil"></div>'
+                 '<div id="min-kode" class="card skjema" hidden><h4 id="min-kode-tittel"></h4><p class="when" id="min-kode-tekst"></p>'
+                 '<form id="min-kode-form">' + '<div id="min-kode-gammel-boks">' + kodefelt("min-kode-gammel", "Nåværende personlige kode", "current-password") + '</div>' + kodefelt("min-kode-ny", "Ny personlig kode (minst 4 tegn)", "new-password") +
+                 '<button class="btn" id="min-kode-knapp"></button><p class="status" role="status"></p></form></div>')
     kvittering = ('<div class="card skjema"><h4>Slik får du månedskort</h4><ol class="steg"><li>Betal med Vipps til <strong>509233</strong>. Skriv «Månedskort» og navnet ditt i meldingen.</li>'
                   '<li>Last opp bilde av kvitteringen under og send den til styret.</li><li>Styret sjekker betalingen og registrerer kortet. Kortet gjelder fra det er registrert.</li></ol>'
                   '<form id="kvit-form"><label for="kvit-navn">Navn</label><input id="kvit-navn" name="navn" list="kvit-navnliste" maxlength="80" autocomplete="off" required><datalist id="kvit-navnliste"></datalist>'
@@ -272,7 +306,7 @@ def portalsider():
            )
     medlem = (f'<section class="portal"><h2>Medlemsside</h2>{av}<p>Logg inn med medlemskoden du har fått fra klubben.</p>' + innlogging("medlem-inn", "Medlemskode", True)
       + '<div id="medlem-innhold" hidden>'
-      + del_("", '<div id="melding-boks" class="melding" hidden></div>' + fliser([("medlem/"+i,t,f) for i,t,f in MEDLEMSDELER]))
+      + del_("", '<div id="melding-boks" class="melding" hidden></div>' + kategori_fliser(MEDLEMSKAT, MEDLEMSDELER, "medlem")) + kategori_sider(MEDLEMSKAT, MEDLEMSDELER, "medlem")
       + del_("laguttak", '<div id="uttak-side"></div>' + fliser([("medlem/lagleder","Lagleder og egenandeler","Info til lagledere"),("medlem/skjema/egenandel","Egenandel, ligaspill","Meld inn innbetalingen")])) + del_("lagleder", les("innhold/lagleder.html") + fliser([("medlem/skjema/egenandel","Egenandel, ligaspill","Meld inn innbetalingen"),("medlem/skjema/kjoring_liga","Kjøregodtgjørelse, ligaspill","Kilometer, bom og parkering")])) + del_("kalender", kalender) + del_("forfall", forfall) + del_("snitt", snitt) + del_("ranking", ranking) + del_("statistikk", statistikk) + del_("merker", merker) + del_("minprofil", minprofil) + del_("varsler", varsler) + del_("manedskort", les("innhold/vipps.html") + kvittering)
       + del_("skjema", "<p>Velg skjema. Det sendes til klubbens e-post gjennom en tjeneste hos Google.</p>" + fliser([("medlem/skjema/"+i,t,"") for i,t,_ in skjemaer]))
       + "".join(del_("skjema/"+i, f) for i,_,f in skjemaer)
@@ -291,6 +325,7 @@ def portalsider():
       '<p class="when">Kortet varer én måned. Påminnelse sendes på e-post dagen før det går ut.</p>'
       + tabell("kort-liste", ["Navn", "Kjøpt", "Utløper", "Dager igjen", "Påminnelse", "Valg"]))
     lisens = '<p id="lisens-sum"></p><p id="lisens-status" role="status"></p>' + tabell("lisens-liste", ["Navn", "Lisens til NBF"])
+    profilkoder = '<p>Spillere kan lage en personlig kode som låser «Min profil». Glemmer noen koden, nullstiller du den her. Spilleren kan da lage en ny.</p><p id="pk-status" role="status"></p><ul id="pk-liste" class="liste"></ul>'
     dokstyre = ('<form id="dok-last" class="card skjema"><label for="dok-fil">Fil (PDF, Word, Excel eller bilde, høyst 5 MB)</label>'
       '<input id="dok-fil" name="fil" type="file" accept=".pdf,.docx,.xlsx,.png,.jpg,.jpeg" required><label for="dok-synlig">Hvem kan se den?</label>'
       '<select id="dok-synlig" name="synlig"><option value="styre">Bare styret</option><option value="uk">Bare uttakskomiteen og styret</option><option value="medlem">Alle medlemmer</option></select>'
@@ -386,8 +421,8 @@ def portalsider():
                '<label for="melding-tekst">Melding</label><textarea id="melding-tekst" name="tekst" rows="8" maxlength="3000" required></textarea>'
                '<button class="btn">Publiser melding</button><p class="status" role="status"></p></form>'
                '<h4>Tidligere meldinger</h4><ul id="melding-liste"></ul><p id="melding-status" role="status"></p>')
-    deler = {"nyheter": nyhet, "melding": melding, "manedskort": kort, "lisens": lisens, "klubbinfo": klubb, "priser": priser, "ungdom": ungdom, "turneringer": turnering, "rapporter": rapport, "sponsorer": sponsor, "dokumenter": dokstyre}
-    styre = ('<div id="styre-verktoy" hidden>' + del_("", fliser([("admin/"+i,t,f) for i,t,f in STYREDELER]))
+    deler = {"nyheter": nyhet, "melding": melding, "manedskort": kort, "lisens": lisens, "profilkoder": profilkoder, "klubbinfo": klubb, "priser": priser, "ungdom": ungdom, "turneringer": turnering, "rapporter": rapport, "sponsorer": sponsor, "dokumenter": dokstyre}
+    styre = ('<div id="styre-verktoy" hidden>' + del_("", kategori_fliser(STYREKAT, STYREDELER, "admin")) + kategori_sider(STYREKAT, STYREDELER, "admin")
              + "".join(del_(i, deler[i]) for i,_,_ in STYREDELER) + '</div>')
     admin = (f'<section class="portal"><h2>Admin</h2>{av}<p>UK og styret har hver sin kode.</p>' + innlogging("admin-inn", "UK-kode eller styrekode")
       + f'<div id="admin-innhold" hidden>{uk}{styre}<p><button type="button" class="lenke" id="admin-ut">Logg ut</button></p></div></section>')
@@ -598,7 +633,7 @@ def meny_html():
     return "".join(ut)
 
 def navjs(fil, forhånd=False):
-    return f"const STI={json.dumps(stikart(),ensure_ascii=False)};\nconst FIL={json.dumps(fil)};\nconst FORHÅNDSVISNING={json.dumps(forhånd)};\n" + les("innhold/nav.js")
+    return f"const STI={json.dumps(stikart(),ensure_ascii=False)};\nconst FIL={json.dumps(fil)};\nconst FORHÅNDSVISNING={json.dumps(forhånd)};\nconst VEIVISER={les('innhold/veiviser.json')};\n" + les("innhold/nav.js")
 
 def delingsbilder():
     """Valgfri innhold/delingsbilder.json: {"turneringer": "bilder/x.jpg", "nyheter": "bilder/y.jpg"}. Andre sider får hallbildet."""

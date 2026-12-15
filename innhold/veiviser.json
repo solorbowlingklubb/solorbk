@@ -1,0 +1,111 @@
+{
+ "tittel": "Hva leter du etter?",
+ "valg": [
+  {
+   "tekst": "Jeg er ny og vil prøve bowling",
+   "svar": "Velkommen! Her finner du åpningstider, priser og hva du trenger med deg første gang.",
+   "lenker": [
+    [
+     "Ny i klubben",
+     "ny-i-klubben"
+    ],
+    [
+     "Kontakt klubben",
+     "kontakt"
+    ]
+   ]
+  },
+  {
+   "tekst": "Jeg vil bli medlem",
+   "svar": "Slik blir du medlem, og dette koster det.",
+   "lenker": [
+    [
+     "Medlemskap og priser",
+     "medlemskap"
+    ],
+    [
+     "Oversikt: bli med",
+     "bli-med"
+    ]
+   ]
+  },
+  {
+   "tekst": "Barn eller ungdom vil prøve",
+   "svar": "Klubben har ungdomstrening med faste tider. Se tider, sted og pris.",
+   "lenker": [
+    [
+     "Ungdom",
+     "ungdom"
+    ],
+    [
+     "Ny i klubben",
+     "ny-i-klubben"
+    ]
+   ]
+  },
+  {
+   "tekst": "Neste kamp og tabeller",
+   "svar": "Kamper, resultater og tabeller for lagene våre.",
+   "lenker": [
+    [
+     "Liga",
+     "liga"
+    ]
+   ]
+  },
+  {
+   "tekst": "Turneringer",
+   "svar": "Kommende turneringer med påmelding, og resultater mens de pågår.",
+   "lenker": [
+    [
+     "Turneringer",
+     "turneringer"
+    ]
+   ]
+  },
+  {
+   "tekst": "Siste nytt fra klubben",
+   "svar": "Nyheter og resultater fra klubben.",
+   "lenker": [
+    [
+     "Nyheter",
+     "nyheter"
+    ]
+   ]
+  },
+  {
+   "tekst": "Jeg er medlem og vil logge inn",
+   "svar": "Medlemssiden har laguttak, kalender, statistikk og din egen profil.",
+   "lenker": [
+    [
+     "Medlemssiden",
+     "medlem"
+    ]
+   ]
+  },
+  {
+   "tekst": "Kontakt klubben",
+   "svar": "Telefon, e-post og adresse. Du finner også skjema for å sende melding.",
+   "lenker": [
+    [
+     "Kontakt",
+     "kontakt"
+    ],
+    [
+     "Om klubben",
+     "klubben"
+    ]
+   ]
+  },
+  {
+   "tekst": "Trygghet og personvern",
+   "svar": "Slik tar klubben vare på barn, unge og personopplysninger.",
+   "lenker": [
+    [
+     "Trygghet og personvern",
+     "trygghet"
+    ]
+   ]
+  }
+ ]
+}

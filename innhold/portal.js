@@ -174,7 +174,7 @@ function tegn(){
   $('uk-lag').innerHTML=utkast.lag.map((l,i)=>`<div class="card skjema"><h4>${e(l.lag)}</h4><label for="kamp${i}">Kamp</label><input id="kamp${i}" data-kamp="${i}" list="kamper${i}" maxlength="80" placeholder="Velg eller skriv kampen" value="${e(l.kamp||'')}"><datalist id="kamper${i}">${kampforslag(l.lag).map(k=>`<option value="${e(k)}">`).join('')}</datalist><ul>${l.spillere.map((s,j)=>`<li class="valgt"><label><input type="radio" name="leder${i}" data-leder="${i}" value="${e(s)}"${s===l.lagleder?' checked':''}> ${e(s)}</label><button type="button" data-fjern="${i}:${j}" aria-label="Fjern ${e(s)}">Fjern</button></li>`).join('')}</ul>
     <select data-legg="${i}" aria-label="Legg til spiller på ${e(l.lag)}"><option value="">Legg til spiller</option>${uk.medlemmer.map(x=>x.navn).filter(s=>!l.spillere.includes(s)).map(s=>{const hvorfor=navnNei.includes(s)?'kan ikke':utenLisens.includes(s)?'ikke betalt lisens':'';return `<option value="${e(s)}"${hvorfor?' disabled':''}>${e(s)}${hvorfor?' ('+hvorfor+')':konf(s,l.lag)?' (står på et annet lag)':''}</option>`}).join('')}</select>
     <div class="valgt"><input data-annen="${i}" maxlength="80" placeholder="Spiller som ikke står på lista" aria-label="Annen spiller på ${e(l.lag)}"><button type="button" data-annen-legg="${i}">Legg til</button></div>
-    <input data-info="${i}" maxlength="300" placeholder="Oppmøte, avreise o.l." aria-label="Merknad for ${e(l.lag)}" value="${e(l.info)}"><p><button type="button" class="lenke" data-ny-kamp="${i}">Legg til kamp for ${e(l.lag)}</button>${utkast.lag.filter(x=>x.lag===l.lag).length>1?` <button type="button" class="lenke" data-fjern-kamp="${i}">Fjern denne kampen</button>`:''}</p></div>`).join('');
+    <input data-info="${i}" maxlength="300" placeholder="Oppmøte, avreise o.l." aria-label="Merknad for ${e(l.lag)}" value="${e(l.info)}"><p><button type="button" class="lenke" data-ny-kamp="${i}">Legg til kamp for ${e(l.lag)}</button> <button type="button" class="lenke" data-kopier-kamp="${i}"${l.spillere.length?'':' disabled'}>Kopier laget til ny kamp</button>${utkast.lag.filter(x=>x.lag===l.lag).length>1?` <button type="button" class="lenke" data-fjern-kamp="${i}">Fjern denne kampen</button>`:''}</p></div>`).join('');
   const t={};
   Object.values(uk.uttak).forEach(u=>{const sett=new Set();(u.publisert?u.publisert.lag:[]).forEach(l=>l.spillere.forEach(s=>{const k=s+'|'+l.lag;if(sett.has(k))return;sett.add(k);(t[s]??={})[l.lag]=(t[s][l.lag]||0)+1}))});
   const sum=s=>Object.values(t[s]).reduce((a,b)=>a+b,0), navn=Object.keys(t).sort((a,b)=>sum(b)-sum(a)||a.localeCompare(b,'nb'));
@@ -182,6 +182,7 @@ function tegn(){
 }
 const nodato=d=>d?d.split('-').reverse().join('.'):'';
 function styreTegn(d){
+  if($('pk-liste'))$('pk-liste').innerHTML=(d.profilkoder||[]).map(p=>`<li><span>${e(p.navn)} <span class="when">opprettet ${e(nodato(p.opprettet))}</span></span> <button type="button" data-pk="${e(p.id)}">Nullstill</button></li>`).join('')||'<li class="when">Ingen har laget personlig kode ennå.</li>';
   const utløpt=d.kort.filter(k=>k.dager<0).length;
   $('kort-sum').textContent=d.kort.length?`${d.kort.length-utløpt} gyldige, ${utløpt} utløpt`:'Ingen månedskort er registrert ennå.';
   $('kort-sum').className=utløpt?'varsel':'when';
@@ -197,14 +198,17 @@ function styreTegn(d){
   styre=d;
 }
 let styre=null;
-const styreKall=async(data,melding)=>{const ut=$('kort-status');ut.textContent='Lagrer ...';
-  try{styreTegn(await api({...data,kode}));ut.textContent=melding;varsel(data.handling==='kort_slett'?'Kortet er slettet':'Påminnelsen er sendt',melding);return true}catch(f){ut.textContent=f.message;return false}};
+const styreKall=async(data,melding,mål)=>{const ut=mål||$('kort-status');ut.textContent='Lagrer ...';
+  try{styreTegn(await api({...data,kode}));ut.textContent=melding;varsel(data.handling==='kort_slett'?'Kortet er slettet':data.handling==='profil_nullstill'?'Koden er nullstilt':'Påminnelsen er sendt',melding);return true}catch(f){ut.textContent=f.message;return false}};
 $('kort-form').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target;
   if(await styreKall({handling:'kort_lagre',navn:f.navn.value,epost:f.epost.value,kjopt:f.kjopt.value},'Registrert.')){f.reset();f.kjopt.value=idag()}});
 $('kort-liste').addEventListener('click',ev=>{const k=ev.target,d=k.dataset;
   if(d.forny){const f=$('kort-form'),x=styre.kort.find(y=>y.navn===d.forny);f.navn.value=x.navn;f.epost.value=x.epost;f.kjopt.value=idag();f.scrollIntoView({block:'center'});$('kort-status').textContent='Sjekk kjøpsdatoen og trykk Registrer.'}
   if(d.varsle)styreKall({handling:'kort_varsle',navn:d.varsle},'Påminnelsen er sendt til '+d.varsle+'.');
   if(d.fjernKort){if(k.textContent!=='Bekreft sletting'){k.textContent='Bekreft sletting';return}styreKall({handling:'kort_slett',navn:d.fjernKort},'Slettet.')}});
+$('pk-liste').addEventListener('click',ev=>{const k=ev.target.closest('[data-pk]');if(!k)return;
+  if(k.textContent!=='Bekreft nullstilling'){k.textContent='Bekreft nullstilling';return}
+  styreKall({handling:'profil_nullstill',id:k.dataset.pk},'Koden er nullstilt. Spilleren kan lage en ny.',$('pk-status'))});
 $('lisens-liste').addEventListener('change',async ev=>{const n=ev.target.dataset.lisens;if(n===undefined)return;const ut=$('lisens-status');ut.textContent='Lagrer ...';
   try{styreTegn(await api({handling:'lisens_sett',kode,navn:n,lisens:ev.target.value}));ut.textContent='Lagret.'}catch(f){ut.textContent=f.message}});
 document.querySelectorAll('.klubbskjema').forEach(f=>f.addEventListener('submit',async ev=>{ev.preventDefault();const ut=f.querySelector('.status');ut.textContent='Lagrer ...';
@@ -345,6 +349,9 @@ $('uk-lag').addEventListener('input',ev=>{const d=ev.target.dataset;if(d.info!==
 $('uk-lag').addEventListener('click',ev=>{const d=ev.target.dataset;
   if(d.nyKamp!==undefined){const lag=utkast.lag[d.nyKamp].lag;let siste=0;utkast.lag.forEach((x,j)=>{if(x.lag===lag)siste=j});
     utkast.lag.splice(siste+1,0,{lag,kamp:'',spillere:[],lagleder:'',info:''});tegn()}
+  if(d.kopierKamp!==undefined){const k=utkast.lag[d.kopierKamp];let siste=0;utkast.lag.forEach((x,j)=>{if(x.lag===k.lag)siste=j});
+    utkast.lag.splice(siste+1,0,{lag:k.lag,kamp:'',spillere:[...k.spillere],lagleder:k.lagleder,info:k.info});tegn();
+    const nyttKort=document.querySelector(`[data-kamp="${siste+1}"]`);if(nyttKort){nyttKort.focus();nyttKort.scrollIntoView({block:'center'})}}
   if(d.fjernKamp!==undefined&&utkast.lag.filter(x=>x.lag===utkast.lag[d.fjernKamp].lag).length>1){utkast.lag.splice(d.fjernKamp,1);tegn()}});
 $('uk-lag').addEventListener('click',ev=>{const i=ev.target.dataset.annenLegg;if(i===undefined)return;
   const navn=ev.target.parentElement.querySelector('input').value.replace(/\s+/g,' ').trim();

@@ -26,6 +26,7 @@ const ARK = {
   Registreringer: ['id', 'aar', 'sesong', 'dato', 'turnering', 'hall', 'segment', 'plass', 'pinner', 'serier', 'snitt'],
   Rankhist: ['dato', 'id', 'rang', 'poeng'],
   Tidligere: ['id', 'navn'], Rapporter: ['id', 'navn', 'dato', 'url'], Autoturn: ['id', 'navn', 'dato', 'url', 'forsok'],
+  Profilkoder: ['id', 'salt', 'hash', 'opprettet'],   // personlige koder (bare saltet kontrollsum, aldri selve koden)
   Abonnenter: ['token', 'navn', 'epost', 'uttak', 'meldinger', 'turneringer', 'opprettet'],   // e-postvarsler (bare synlig for scriptet)
   Turfiler: ['id', 'type', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10']   // plakat og oljeprofil lastet opp i admin (bilde eller PDF)
 };
@@ -558,6 +559,10 @@ function handling(p) {
   switch (p.handling) {
     case 'medlem_hent': { const rolle = krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); return Object.assign({ rolle }, medlemsdata()); }
     case 'spiller_reg': krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); return spillerReg(p);
+    case 'profil_lag': krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); return profilLag(p);
+    case 'profil_logg': krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); profilSjekk(p); return {};
+    case 'profil_endre': krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); return profilEndre(p);
+    case 'profil_nullstill': krev(p.kode, ['STYREKODE']); return profilNullstill(p);
     case 'varsel_meld': krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); return meldPåVarsler(p);
     case 'kvittering': krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); return kvittering(p);
     case 'forfall': krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); return forfall(p);
@@ -626,6 +631,7 @@ function dokumenter() {
 function medlemsdata() {   // aldri utkast, forfall eller styredokumenter
   const s = rader('Snitt'), rk = rader('Ranking');
   return {
+    profilkoder: rader('Profilkoder').map(r => String(r[0])),   // bare hvem som har en personlig kode, aldri kodene
     meldinger: meldinger(),
     ranking: { dato: rk.length ? dag(rk[0][5]) : '', spillere: rk.map(r => ({ id: String(r[0]), navn: String(r[1]), rang: String(r[2]).replace(/^'/, ''), endring: String(r[3]).replace(/^'/, ''), poeng: String(r[4]).replace(/^'/, '') })) },
     medlemmer: medlemmer().map(m => m.navn), runder: runder(),
@@ -764,7 +770,7 @@ function kortliste() {
   return rader('Kort').map((r, i) => ({ nr: i + 2, navn: String(r[0]), epost: String(r[1]), kjopt: dag(r[2]),
     utloper: dag(r[3]), varslet: dag(r[4]), dager: dagerTil(dag(r[3])) }));
 }
-function styreData() { return { kort: kortliste().sort((a, b) => a.dager - b.dager), medlemmer: medlemmer() }; }
+function styreData() { return { kort: kortliste().sort((a, b) => a.dager - b.dager), medlemmer: medlemmer(), profilkoder: profilkodeliste() }; }
 function finnKort(navn) {
   const k = kortliste().find(x => x.navn === navn);
   if (!k) throw new Error('Fant ikke kortet');
@@ -871,7 +877,9 @@ const TUR_BILDESTI = /^bilder\/[A-Za-z0-9_.\-]{1,80}\.(png|jpg|jpeg|webp)$/;   /
 function lagreTurnering(p) {
   const eksisterende = p.id ? turneringer().find(x => x.id === p.id) : null;
   if (p.id && !eksisterende) throw new Error('Fant ikke turneringen');
-  const t = { id: p.id || 't' + Date.now() };
+  let nyId = Date.now();
+  while (!p.id && turneringer().some(x => x.id === 't' + nyId)) nyId++;   // aldri samme id to ganger
+  const t = { id: p.id || 't' + nyId };
   Object.keys(TURNERINGSFELT).forEach(n => t[n] = sjekkFelt(n, p[n], TURNERINGSFELT));
   if (t.til < t.fra) throw new Error('Siste dag er før første dag');
   const live = tolkLive(p, t);
@@ -1259,4 +1267,65 @@ function sendTilAbonnenter(type, emne, tekst) {
       } catch (f) { console.error(f); }
     });
   } catch (f) { console.error(f); }
+}
+
+
+// ---------- Personlig kode (valgfri): hver spiller kan låse «Min profil». Lagres bare som saltet kontrollsum. Styret kan nullstille. ----------
+const PROFILKODE_MIN = 4, PROFILKODE_MAKS = 40, PROFIL_FORSOK = 5;
+function pfHex(b) { return b.map(x => ('0' + (x & 255).toString(16)).slice(-2)).join(''); }
+function pfHash(salt, kode) {   // mange runder gjør gjetting tregt
+  let h = salt + ':' + kode;
+  for (let i = 0; i < 300; i++) h = pfHex(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, h + ':' + salt));
+  return h;
+}
+function kjenteSpillere() {   // id -> navn, fra medlemslisten, snittlisten og tidligere spillere
+  const k = {};
+  ['Tidligere', 'Snitt', 'Medlemmer'].forEach(n => rader(n).forEach(r => { if (r[0] && r[1]) k[String(r[0])] = String(r[1]).replace(/^'/, ''); }));
+  return k;
+}
+function pfId(p) {
+  const id = String(p.id || '');
+  if (!/^[\w-]{1,20}$/.test(id) || !kjenteSpillere()[id]) throw new Error('Ukjent spiller');
+  return id;
+}
+function pfRad(id) { return rader('Profilkoder').findIndex(r => String(r[0]) === id); }
+function pfNyKode(v) {
+  const k = String(v || '');
+  if (k.length < PROFILKODE_MIN || k.length > PROFILKODE_MAKS) throw new Error('Koden må være minst ' + PROFILKODE_MIN + ' tegn');
+  return k;
+}
+function profilkodeliste() {
+  const k = kjenteSpillere();
+  return rader('Profilkoder').map(r => ({ id: String(r[0]), navn: k[String(r[0])] || String(r[0]), opprettet: dag(r[3]) }))
+    .sort((a, b) => a.navn.localeCompare(b.navn, 'nb'));
+}
+function profilLag(p) {
+  const id = pfId(p), ny = pfNyKode(p.ny);
+  if (pfRad(id) >= 0) throw new Error('Det finnes allerede en personlig kode for denne spilleren. Har du glemt den, be styret nullstille den.');
+  if (rader('Profilkoder').length >= 500) throw new Error('Listen er full. Si fra til styret.');
+  const salt = Utilities.getUuid().replace(/-/g, '');
+  ark('Profilkoder').appendRow([id, salt, pfHash(salt, ny), "'" + idag()]);
+  return { profilkoder: rader('Profilkoder').map(r => String(r[0])) };
+}
+function profilSjekk(p) {
+  const id = pfId(p), cache = CacheService.getScriptCache(), nokkel = 'pf' + id, feil = Number(cache.get(nokkel) || 0);
+  if (feil >= PROFIL_FORSOK) throw new Error('For mange forsøk. Vent en time, eller be styret nullstille koden.');
+  const i = pfRad(id);
+  if (i < 0) throw new Error('Spilleren har ingen personlig kode');
+  const r = rader('Profilkoder')[i];
+  if (pfHash(String(r[1]), String(p.pkode || '')) !== String(r[2])) { cache.put(nokkel, String(feil + 1), 3600); throw new Error('Feil personlig kode'); }
+  cache.remove(nokkel);
+}
+function profilEndre(p) {
+  profilSjekk({ id: p.id, pkode: p.gammel });
+  const id = pfId(p), ny = pfNyKode(p.ny), salt = Utilities.getUuid().replace(/-/g, ''), i = pfRad(id);
+  ark('Profilkoder').getRange(i + 2, 2, 1, 2).setValues([[salt, pfHash(salt, ny)]]);
+  return {};
+}
+function profilNullstill(p) {
+  const id = String(p.id || ''), i = pfRad(id);
+  if (i < 0) throw new Error('Spilleren har ingen personlig kode');
+  ark('Profilkoder').deleteRow(i + 2);
+  CacheService.getScriptCache().remove('pf' + id);
+  return Object.assign({ profilkoder: profilkodeliste() }, styreData());
 }

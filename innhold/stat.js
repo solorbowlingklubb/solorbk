@@ -183,8 +183,29 @@ function tegnStatistikk(m){
     $('min-spiller').innerHTML='<option value="">Velg navnet ditt</option>'+opt(alle)+(tid.length?`<optgroup label="Tidligere spillere">${opt(tid)}</optgroup>`:'');
     let min='';try{min=localStorage.getItem('minspiller')||''}catch{}
     if(min&&![...$('min-spiller').options].some(o=>o.value===min))min='';
-    $('min-spiller').value=min;profil(min,$('min-profil'));
-    $('min-spiller').onchange=()=>{const v=$('min-spiller').value;try{v?localStorage.setItem('minspiller',v):localStorage.removeItem('minspiller')}catch{}profil(v,$('min-profil'))};
+    $('min-spiller').value=min;
+    // Personlig kode er valgfri. Har spilleren en, må den tastes inn før profilen vises (kontrollen gjøres av Google, aldri her).
+    const harKode=id=>(m.profilkoder||[]).includes(id), nokkel=id=>'minlås_'+id;
+    const åpen=id=>{try{return sessionStorage.getItem(nokkel(id))==='1'||localStorage.getItem(nokkel(id))==='1'}catch{return false}};
+    const åpne=(id,varig)=>{try{sessionStorage.setItem(nokkel(id),'1');if(varig)localStorage.setItem(nokkel(id),'1')}catch{}};
+    const visMin=id=>{
+      $('min-lås').hidden=true;$('min-kode').hidden=true;$('min-profil').innerHTML='';
+      if(!id)return;
+      if(harKode(id)&&!åpen(id)){$('min-lås').hidden=false;$('min-lås').querySelector('.status').textContent='';return}
+      profil(id,$('min-profil'));
+      const har=harKode(id);$('min-kode').hidden=false;$('min-kode-gammel-boks').hidden=!har;$('min-kode-gammel').required=har;
+      $('min-kode-tittel').textContent=har?'Bytt personlig kode':'Lag personlig kode (valgfritt)';
+      $('min-kode-tekst').textContent=har?'Profilen din er låst med en personlig kode.':'Uten kode kan alle med medlemskoden åpne profilen din her. Med en egen kode må du taste den inn første gang på hver enhet.';
+      $('min-kode-knapp').textContent=har?'Bytt kode':'Lag kode';$('min-kode-form').querySelector('.status').textContent='';$('min-kode-form').reset();
+    };
+    $('min-spiller').onchange=()=>{const v=$('min-spiller').value;try{v?localStorage.setItem('minspiller',v):localStorage.removeItem('minspiller')}catch{}visMin(v)};
+    $('min-lås').onsubmit=async ev=>{ev.preventDefault();const id=$('min-spiller').value,ut=$('min-lås').querySelector('.status');ut.textContent='Sjekker ...';
+      try{await api({handling:'profil_logg',kode:medlemskode,id,pkode:$('min-lås-kode').value});åpne(id,$('min-lås-forbli').checked);$('min-lås').reset();visMin(id)}catch(f){ut.textContent=f.message}};
+    $('min-kode-form').onsubmit=async ev=>{ev.preventDefault();const id=$('min-spiller').value,ut=$('min-kode-form').querySelector('.status'),har=harKode(id);ut.textContent='Lagrer ...';
+      try{const d=await api(har?{handling:'profil_endre',kode:medlemskode,id,gammel:$('min-kode-gammel').value,ny:$('min-kode-ny').value}:{handling:'profil_lag',kode:medlemskode,id,ny:$('min-kode-ny').value});
+        if(!har){m.profilkoder=d.profilkoder||[...(m.profilkoder||[]),id]}åpne(id,false);varsel(har?'Koden er byttet':'Personlig kode laget',har?'Bruk den nye koden neste gang.':'Profilen din er nå låst med koden din. Husk den, eller be styret nullstille den.');visMin(id)}
+      catch(f){ut.textContent=f.message}};
+    visMin(min);
   }
   $('stat-innhold').onclick=ev=>{const b=ev.target.closest('[data-spiller]');if(b){visFane('spiller');$('stat-spiller').value=b.dataset.spiller;profil(b.dataset.spiller);$('stat-profil').scrollIntoView({behavior:'smooth',block:'start'})}};
   // merkekatalog
