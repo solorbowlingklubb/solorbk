@@ -83,7 +83,7 @@ function tegn(){
   $('uttak-side').innerHTML=(aktuell?visning(aktuell):'<p>Laget til neste runde er ikke publisert ennå.</p>')+(eldre.length?`<details><summary>Tidligere runder</summary>${eldre.map(visning).join('')}</details>`:'');
   const kommende=m.runder.filter(x=>x.dato>=idag());
   $('forfall-runde').innerHTML=valg(kommende,neste(kommende));fristtekst();
-  $('forfall-navnliste').innerHTML=m.medlemmer.map(s=>`<option value="${e(s)}">`).join('');
+  $('forfall-navnliste').innerHTML=m.medlemmer.map(s=>`<option value="${e(s)}">`).join('');if($('varsel-navnliste'))$('varsel-navnliste').innerHTML=$('forfall-navnliste').innerHTML;
   const rad=(s,i)=>`<tr><th scope="row">${i+1}. <a href="https://data2.bowling.no/snitt/spiller/${encodeURIComponent(s.id)}/2026">${e(s.navn)}</a></th><td>${e(s.serier)}</td><td>${e(s.snitt)}</td></tr>`, a=m.snitt.spillere.map(rad);
   $('snittdato').textContent=m.snitt.oppdatert?'Hentet fra data2.bowling.no '+lang(m.snitt.oppdatert):'Snittlisten er ikke hentet ennå.';
   $('rankdato').textContent=m.ranking&&m.ranking.dato?'Rankingliste per '+lang(m.ranking.dato):'Rankinglisten er ikke hentet ennå.';

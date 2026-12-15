@@ -1175,8 +1175,32 @@ function lagre(d, publiser) {
     ark('Uttak').getRange(u, 2).setValue(tekst);
     if (publiser) ark('Uttak').getRange(u, 3).setValue(tekst);
   } else ark('Uttak').appendRow([runde, tekst, publiser ? tekst : '']);
-  if (nytt) sendTilAbonnenter('uttak', 'Laget til runde ' + runde + ' er klart',
-    'Laguttaket for runde ' + runde + ' (' + rent.dato.split('-').reverse().join('.') + ') er lagt ut på medlemssidene.\n\nLogg inn og se hvem som spiller: ' + SIDE_URL + 'medlem.html');
+  if (nytt) sendUttaksvarsel(rent);
+}
+// Hver spiller får vite om han selv er tatt ut. Lagleder får hele laget. De andre får bare beskjed om at laget er klart.
+function navnNokkel(n) { return String(n || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+function sendUttaksvarsel(rent) {
+  try {
+    const dato = rent.dato.split('-').reverse().join('.'), lenke = '\n\nSe hele laguttaket på medlemssiden: ' + SIDE_URL + 'medlem.html';
+    let igjen = MailApp.getRemainingDailyQuota();
+    rader('Abonnenter').filter(r => r[3] === 'ja').forEach(r => {
+      if (igjen <= 0) return;
+      const mitt = navnNokkel(String(r[1]).replace(/^'/, ''));
+      const lag = mitt ? rent.lag.filter(l => l.spillere.some(s => navnNokkel(s) === mitt)) : [];
+      let emne = 'Laget til runde ' + rent.runde + ' er klart', tekst = 'Laguttaket for runde ' + rent.runde + ' (' + dato + ') er lagt ut.' + lenke;
+      if (lag.length) {
+        emne = 'Du er tatt ut: runde ' + rent.runde;
+        tekst = 'Du er tatt ut til runde ' + rent.runde + ' (' + dato + '):\n' + lag.map(l => '\n' + l.lag + (l.kamp ? ', ' + l.kamp : '')
+          + (navnNokkel(l.lagleder) === mitt ? '\nDu er lagleder. Laget:\n' + l.spillere.map(s => ' - ' + s).join('\n') : '')
+          + (l.lagleder && navnNokkel(l.lagleder) !== mitt ? '\nLagleder: ' + l.lagleder : '') + (l.info ? '\n' + l.info : '')).join('\n') + lenke;
+      }
+      try {
+        MailApp.sendEmail({ to: String(r[2]), name: 'Solør Bowlingklubb', replyTo: MOTTAKER, subject: emne,
+          body: tekst + '\n\n— Solør Bowlingklubb\nMeld deg av varslene: ' + avmeldingslenke(String(r[0])) });
+        igjen--;
+      } catch (f) { console.error(f); }
+    });
+  } catch (f) { console.error(f); }
 }
 
 // ---------- Kvittering for månedskort: sendes til styret på e-post, lagres ikke ----------

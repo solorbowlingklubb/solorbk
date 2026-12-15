@@ -161,3 +161,4 @@ PERSONLIG KODE, KATEGORIER OG VEIVISER
 - Medlemssiden og styresiden har hovedkategorier (MEDLEMSKAT og STYREKAT i bygg.py). Flisene er alfabetiske i hver kategori.
 - UK: «Kopier laget til ny kamp» gir samme spillere i en ny kamp for samme lag.
 - Veiviseren (knappen «Trenger du hjelp?») hentes fra innhold/veiviser.json. Ingen AI, ingen kostnad. Legg til eller endre valg i den filen.
+- Laguttak-e-post: spilleren som er tatt ut får lag og kamp (navnet matches mot navnet valgt i varselskjemaet), lagleder får hele laget, andre får bare «laget er klart».
