@@ -163,6 +163,12 @@ def hent_resultater():
     try:
         with open("site/resultater.json", encoding="utf-8") as f: gammel = {(r["tittel"], r["url"]): r for r in json.load(f).get("rapporter", [])}
     except (OSError, ValueError): gammel = {}
+    for side in ("/resultater", "/deltagere", ""):      # midlertidig diagnose
+        try:
+            h = hent(konf["lenke"] + side); print("DIAGSIDE", side, len(h))
+            for m in re.finditer(r"<a[^>]+report/segment/(\d+)[^>]*>(.*?)</a>", h, re.S): print("DIAGSEG", side, m[1], re.sub(r"<[^>]+>|\s+", " ", m[2]).strip()[:80])
+            for m in re.finditer(r"segment/(\d+)", h): print("DIAGRAW", side, m[1], re.sub(r"\s+", " ", h[max(0, m.start() - 200):m.start() + 100]))
+        except Exception as f: print("DIAGFEIL", side, f)
     rapporter = [dict(r) for r in konf["rapporter"]]
     eb = konf.get("early_bird") or {}
     if eb.get("url"): rapporter.append({"tittel": "Early Bird", "url": eb["url"], "fast": True})
