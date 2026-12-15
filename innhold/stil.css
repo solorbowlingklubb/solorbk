@@ -449,3 +449,8 @@ main .btn.alt:hover,main .btn.alt:focus-visible{background:var(--ink);color:#fff
 @media (prefers-reduced-motion:reduce){.varsel{animation:none}}
 .kal-abo{margin-bottom:18px} .kal-abo input[readonly]{width:min(100%,340px);font-size:.85rem} .kal-abo .btn{margin:0 6px 6px 0}
 #varsel-form .avhuk{border:0;padding:0;margin:12px 0} #varsel-form .avhuk legend{font-weight:700;padding:0;margin-bottom:6px} #varsel-form .avhuk label{display:inline-flex;gap:6px;align-items:center;margin:0 14px 6px 0;font-weight:400} #varsel-form .avhuk input{width:auto}
+.kodefelt{position:relative;display:block}.kodefelt input{width:100%;padding-right:48px}
+.se-kode{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:transparent;border:0;color:var(--ink,#111418);cursor:pointer;border-radius:8px}
+.se-kode:hover,.se-kode:focus-visible{background:#5bc2e733}.se-kode .strek{display:none}.se-kode.vist .strek{display:block}
+#min-profil{margin-top:14px}
+.innlogging .forbli{display:flex;gap:8px;align-items:center;font-weight:400;margin:10px 0 2px}.innlogging .forbli input{width:auto}

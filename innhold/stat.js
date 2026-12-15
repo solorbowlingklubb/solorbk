@@ -151,8 +151,8 @@ function tegnStatistikk(m){
   $('stat-spiller').innerHTML='<option value="">Velg spiller</option>'+opt(alle)+(tid.length?`<optgroup label="Tidligere spillere">${opt(tid)}</optgroup>`:'');
   const navnav=id=>(alle.concat(tid).find(x=>x.id===id)||{navn:id}).navn;
   let valgt='',regCache={};
-  async function profil(id){
-    const ut=$('stat-profil');valgt=id;if(!id){ut.innerHTML='';return}
+  async function profil(id,mål){
+    const ut=mål||$('stat-profil');if(!mål)valgt=id;if(!id){ut.innerHTML='';return}
     const s=S.find(x=>(x.id||x.navn)===id)||{id,navn:navnav(id),kamper:[],serier:0,pinner:0,snitt:0,beste:0,over200:0,merker:{}};
     const per=(reg.per||{})[id]||{},ses=Object.keys(per).sort(),rk=(m.ranking.spillere||[]).find(r=>r.id===id),ml=Object.entries(s.merker),hist=(m.rankhist||{})[id]||[];
     const sn=m.snitt.spillere.find(x=>x.id===id),liga=s.kamper.filter(k=>!k.turn);
@@ -165,19 +165,27 @@ function tegnStatistikk(m){
      `<h4>Merker (${ml.length})</h4>${ml.length?`<div class="chips">${ml.map(([i,l])=>`<button type="button" class="chip" data-merke="${i}">${e(Stat.NAVN[i])}${l.length>1?` <b>×${l.length}</b>`:''}</button>`).join('')}</div><div id="merke-detalj" class="merke-detalj" hidden></div>`:'<p class="when">Ingen merker ennå.</p>'}`+
      `<div class="faner liten" id="prof-faner"><button type="button" data-tab="liga" aria-selected="true">Ligakamper i år</button><button type="button" data-tab="reg" aria-selected="false">Alle registreringer</button></div>`+
      `<div id="prof-liga" class="rull"><table class="snitt"><thead><tr><th>Dato</th><td>Kamp</td><td>Serier</td><td>Sum</td><td>Snitt</td></tr></thead><tbody>${liga.slice().reverse().map(k=>`<tr><th scope="row">${e(kd(k.dato))}</th><td>${e(k.liga)} mot ${e(k.mot)}</td><td>${k.spill.join(' · ')}</td><td>${k.sum}</td><td>${fm(k.sum/k.spill.length)}</td></tr>`).join('')||'<tr><td colspan="5">Ingen ligakamper hentet ennå.</td></tr>'}</tbody></table></div><div id="prof-reg" hidden></div>`;
-    ut.onclick=ev=>{const c=ev.target.closest('[data-merke]');if(c){const i=c.dataset.merke,l=s.merker[i],d=$('merke-detalj');d.hidden=false;d.innerHTML=`<strong>${e(Stat.NAVN[i])}</strong><p class="when">${e(Stat.KAT.find(k=>k[0]===i)[3])}</p><ul>${l.map(x=>`<li>${e(x.tekst)} <span class="when">${e(lang(x.dato))}</span></li>`).join('')}</ul>`;return}
-      const t=ev.target.closest('[data-tab]');if(t){document.querySelectorAll('#prof-faner [data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b===t)));$('prof-liga').hidden=t.dataset.tab!=='liga';$('prof-reg').hidden=t.dataset.tab!=='reg';if(t.dataset.tab==='reg')lastReg(id)}};
+    ut.onclick=ev=>{const c=ev.target.closest('[data-merke]');if(c){const i=c.dataset.merke,l=s.merker[i],d=ut.querySelector('#merke-detalj');d.hidden=false;d.innerHTML=`<strong>${e(Stat.NAVN[i])}</strong><p class="when">${e(Stat.KAT.find(k=>k[0]===i)[3])}</p><ul>${l.map(x=>`<li>${e(x.tekst)} <span class="when">${e(lang(x.dato))}</span></li>`).join('')}</ul>`;return}
+      const t=ev.target.closest('[data-tab]');if(t){ut.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b===t)));ut.querySelector('#prof-liga').hidden=t.dataset.tab!=='liga';ut.querySelector('#prof-reg').hidden=t.dataset.tab!=='reg';if(t.dataset.tab==='reg')lastReg(id,ut)}};
   }
-  async function lastReg(id){
-    const d=$('prof-reg');if(!d)return;
+  async function lastReg(id,ut){
+    const d=ut.querySelector('#prof-reg');if(!d)return;
     if(!regCache[id]){d.innerHTML='<p class="when">Henter ...</p>';try{regCache[id]=(await api({handling:'spiller_reg',kode:medlemskode,id})).rader}catch(f){d.innerHTML=`<p>${e(f.message)}</p>`;return}}
     const rr=regCache[id],ses=[...new Set(rr.map(r=>r[0]))].sort().reverse();
     if(!rr.length){d.innerHTML='<p class="when">Ingen registreringer er hentet for denne spilleren ennå.</p>';return}
     const vis=v=>{const l=rr.filter(r=>r[0]===v);d.querySelector('tbody').innerHTML=l.map(r=>`<tr><th scope="row">${e(kd(r[1]))}</th><td>${e(r[2])}, ${e(r[4])}<br><span class="when">${e(r[3])}</span></td><td>${r[5]===''?'':r[5]+'.'}</td><td>${r[6]}</td><td>${r[7]}</td><td>${e(String(r[8]).replace('.',','))}</td></tr>`).join('');d.querySelector('.sumlinje').textContent=`${l.reduce((a,r)=>a+r[7],0)} serier, ${l.reduce((a,r)=>a+r[6],0).toLocaleString('nb-NO')} pinner`};
-    d.innerHTML=`<label for="prof-sesong">Sesong</label> <select id="prof-sesong">${ses.map(x=>`<option>${e(x)}</option>`).join('')}</select> <span class="sumlinje when"></span><div class="rull"><table class="snitt"><thead><tr><th>Dato</th><td>Hva</td><td>Plass</td><td>Pinner</td><td>Serier</td><td>Snitt</td></tr></thead><tbody></tbody></table></div>`;
-    $('prof-sesong').onchange=ev=>vis(ev.target.value);vis(ses[0]);
+    d.innerHTML=`<label>Sesong <select id="prof-sesong">${ses.map(x=>`<option>${e(x)}</option>`).join('')}</select></label> <span class="sumlinje when"></span><div class="rull"><table class="snitt"><thead><tr><th>Dato</th><td>Hva</td><td>Plass</td><td>Pinner</td><td>Serier</td><td>Snitt</td></tr></thead><tbody></tbody></table></div>`;
+    d.querySelector('#prof-sesong').onchange=ev=>vis(ev.target.value);vis(ses[0]);
   }
   $('stat-spiller').onchange=()=>profil($('stat-spiller').value);
+  // Min profil: samme profil, åpnes på navnet som er husket på denne enheten
+  if($('min-spiller')){
+    $('min-spiller').innerHTML='<option value="">Velg navnet ditt</option>'+opt(alle)+(tid.length?`<optgroup label="Tidligere spillere">${opt(tid)}</optgroup>`:'');
+    let min='';try{min=localStorage.getItem('minspiller')||''}catch{}
+    if(min&&![...$('min-spiller').options].some(o=>o.value===min))min='';
+    $('min-spiller').value=min;profil(min,$('min-profil'));
+    $('min-spiller').onchange=()=>{const v=$('min-spiller').value;try{v?localStorage.setItem('minspiller',v):localStorage.removeItem('minspiller')}catch{}profil(v,$('min-profil'))};
+  }
   $('stat-innhold').onclick=ev=>{const b=ev.target.closest('[data-spiller]');if(b){visFane('spiller');$('stat-spiller').value=b.dataset.spiller;profil(b.dataset.spiller);$('stat-profil').scrollIntoView({behavior:'smooth',block:'start'})}};
   // merkekatalog
   const grupper=[...new Set(Stat.KAT.map(k=>k[2]))];

@@ -556,7 +556,7 @@ function doPost(e) {
 
 function handling(p) {
   switch (p.handling) {
-    case 'medlem_hent': krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); return medlemsdata();
+    case 'medlem_hent': { const rolle = krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); return Object.assign({ rolle }, medlemsdata()); }
     case 'spiller_reg': krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); return spillerReg(p);
     case 'varsel_meld': krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); return meldPåVarsler(p);
     case 'kvittering': krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); return kvittering(p);

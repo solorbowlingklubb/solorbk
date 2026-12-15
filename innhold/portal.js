@@ -93,17 +93,19 @@ function tegn(){
   $('dok-liste').innerHTML=m.dokumenter.length?m.dokumenter.map(d=>`<li><button type="button" class="lenke" data-dok="${e(d.id)}">${e(d.navn)}</button></li>`).join(''):'<li>Ingen dokumenter er lagt ut ennå.</li>';
 }
 // Medlemskoden huskes i denne fanen, så man slipper å logge inn på nytt etter en tur innom andre sider.
-const husk=k=>{try{k===null?sessionStorage.removeItem('medlemskode'):sessionStorage.setItem('medlemskode',k)}catch{}if(window.medlemsmeny)window.medlemsmeny()};
+// «Forbli pålogget» (bare med medlemskoden, aldri UK- eller styrekoden) huskes i 30 dager på denne enheten.
+const langKode=()=>{try{const o=JSON.parse(localStorage.getItem('medlemskode_lang')||'null');if(o&&o.k&&o.til>Date.now())return o.k;localStorage.removeItem('medlemskode_lang')}catch{}return ''};
+const husk=(k,lenge)=>{try{if(k===null){sessionStorage.removeItem('medlemskode');localStorage.removeItem('medlemskode_lang')}else{sessionStorage.setItem('medlemskode',k);if(lenge)localStorage.setItem('medlemskode_lang',JSON.stringify({k,til:Date.now()+30*864e5}))}}catch{}if(window.medlemsmeny)window.medlemsmeny()};
 async function loggInn(kode,stille){
   const f=$('medlem-inn'),ut=f.querySelector('.status');if(!stille)ut.textContent='Logger inn ...';
-  try{m=await api({handling:'medlem_hent',kode});medlemskode=kode;husk(kode);f.reset();ut.textContent='';f.hidden=true;f.closest('.portal').querySelectorAll(':scope>p').forEach(p=>p.hidden=true);$('medlem-innhold').hidden=false;tegn()}
+  try{m=await api({handling:'medlem_hent',kode});medlemskode=kode;husk(kode,!!(f.forbli&&f.forbli.checked&&m.rolle==='MEDLEMSKODE'));f.reset();ut.textContent='';f.hidden=true;f.closest('.portal').querySelectorAll(':scope>p').forEach(p=>p.hidden=true);$('medlem-innhold').hidden=false;tegn()}
   catch(feil){if(stille){f.hidden=false;f.closest('.portal').querySelectorAll(':scope>p').forEach(p=>p.hidden=false);$('medlem-innhold').hidden=true;dispatchEvent(new Event('hashchange'))}
     ut.textContent=feil.message;if(/kode/i.test(feil.message))husk(null)}
 }
 $('medlem-inn').addEventListener('submit',ev=>{ev.preventDefault();loggInn(ev.target.kode.value)});
 $('medlem-ut').addEventListener('click',()=>{husk(null);location.reload()});
 // bare på selve medlemssiden, ikke der den ligger skjult
-try{const k=sessionStorage.getItem('medlemskode');if(k&&SKJEMA_URL&&!$('medlem-inn').closest('div[hidden]:not([data-side])')){
+try{const k=sessionStorage.getItem('medlemskode')||langKode();if(k&&SKJEMA_URL&&!$('medlem-inn').closest('div[hidden]:not([data-side])')){
   // vis valgene med en gang. Dataene fylles inn når Google har svart, og feiler det, vises innloggingen igjen
   const f=$('medlem-inn');f.hidden=true;f.closest('.portal').querySelectorAll(':scope>p').forEach(p=>p.hidden=true);$('medlem-innhold').hidden=false;dispatchEvent(new Event('hashchange'));
   loggInn(k,true)}}catch{}
@@ -116,6 +118,9 @@ $('forfall-form').addEventListener('submit',async ev=>{ev.preventDefault();const
   try{await api({handling:'forfall',kode:medlemskode,navn,runde:f.runde.value,kan});
     ut.textContent=kan==='ja'?'Registrert: du kan spille likevel.':'Registrert: du kan ikke spille runden.';varsel('Registrert',kan==='ja'?'Du kan spille runden likevel.':'Du kan ikke spille runden.')}
   catch(feil){ut.textContent='Ikke registrert. '+feil.message}});
+// ---- Øye-knapp: vis eller skjul koden mens man skriver
+document.addEventListener('click',ev=>{const b=ev.target.closest('.se-kode');if(!b)return;const i=document.getElementById(b.dataset.for);if(!i)return;
+  const vis=i.type==='password';i.type=vis?'text':'password';b.setAttribute('aria-pressed',String(vis));b.setAttribute('aria-label',vis?'Skjul koden':'Vis koden');b.classList.toggle('vist',vis);i.focus()});
 // ---- Kalenderabonnement og e-postvarsler
 {const sti=new URL('solor-bk.ics',location.href),web='webcal://'+sti.host+sti.pathname;
  if($('kal-abo-webcal')){$('kal-abo-webcal').href=web;$('kal-abo-google').href='https://calendar.google.com/calendar/r?cid='+encodeURIComponent(web);$('kal-abo-url').value=sti.href;
@@ -323,12 +328,12 @@ $('nyhet-liste').addEventListener('click',async ev=>{const k=ev.target,d=k.datas
     try{nyhetFyll(await api({handling:'nyhet_slett',kode,id:n.id}));$('nyhet-liste-status').textContent='Slettet.';varsel('Nyheten er slettet','')}catch(f){$('nyhet-liste-status').textContent=f.message}}});
 $('skribent-liste').addEventListener('click',async ev=>{const n=ev.target.dataset.nskrslett;if(!n)return;try{nyhetFyll(await api({handling:'skribent_slett',kode,navn:n}))}catch(f){$('nyhet-liste-status').textContent=f.message}});
 $('admin-inn').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,ut=f.querySelector('.status');ut.textContent='Logger inn ...';
-  try{const k=f.kode.value,d=await api({handling:'admin_hent',kode:k});kode=k;f.reset();ut.textContent='';f.hidden=true;f.closest('.portal').querySelectorAll(':scope>p').forEach(p=>p.hidden=true);$('admin-innhold').hidden=false;
+  try{const k=f.kode.value,d=await api({handling:'admin_hent',kode:k});kode=k;try{sessionStorage.setItem('medlemskode',k)}catch{}if(window.medlemsmeny)window.medlemsmeny();f.reset();ut.textContent='';f.hidden=true;f.closest('.portal').querySelectorAll(':scope>p').forEach(p=>p.hidden=true);$('admin-innhold').hidden=false;
     if(d.rolle==='uk'){uk=d.uk;$('uk-verktoy').hidden=false;$('uk-dok-liste').innerHTML=(uk.dokumenter||[]).length?uk.dokumenter.map(x=>`<li><button type="button" class="lenke" data-dok="${e(x.id)}">${e(x.navn)}</button></li>`).join(''):'<li>Ingen dokumenter er lagt ut ennå.</li>';$('uk-runde').innerHTML=valg(uk.runder,neste(uk.runder));velgRunde(neste(uk.runder))}
     else{$('styre-verktoy').hidden=false;meldingListe(d.meldinger||[]);nyhetFyll(d);nyhetTom();dokListe(d.dokumenter);styreTegn(d);klubbFyll(d.klubb);sponsorListe(d.sponsorer);rapportListe(d.rapporter||[]);turnListe(d.turneringer);$('kort-form').kjopt.value=idag();$('kort-form').kjopt.max=idag()}}
   catch(feil){ut.textContent=feil.message}});
 $('uk-dok-liste').addEventListener('click',ev=>{if(ev.target.dataset.dok)lastNed(kode,ev.target.dataset.dok,$('uk-dok-status'))});
-$('admin-ut').addEventListener('click',()=>location.reload());
+$('admin-ut').addEventListener('click',()=>{try{sessionStorage.removeItem('medlemskode');localStorage.removeItem('medlemskode_lang')}catch{}location.reload()});
 $('uk-runde').addEventListener('change',ev=>velgRunde(+ev.target.value));
 $('uk-ny').addEventListener('click',()=>{const n=+$('uk-nyrunde').value;if(!(n>=1&&n<=30))return;
   if(!uk.runder.some(x=>x.runde===n)){uk.runder.push({runde:n,dato:idag()});uk.runder.sort((a,b)=>a.runde-b.runde)}

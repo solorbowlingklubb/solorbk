@@ -38,7 +38,7 @@ function vis(){
   if(mål)mål.scrollIntoView();else scrollTo(0,0);
 }
 // Nedtrekket under «Medlem» vises først når man er logget inn i denne fanen
-window.medlemsmeny=()=>{let inne=false;try{inne=!!sessionStorage.getItem('medlemskode')}catch{}
+window.medlemsmeny=()=>{let inne=false;try{inne=!!sessionStorage.getItem('medlemskode');if(!inne){const o=JSON.parse(localStorage.getItem('medlemskode_lang')||'null');inne=!!(o&&o.k&&o.til>Date.now())}}catch{}
  document.querySelectorAll('[data-innlogget]').forEach(x=>x.hidden=!inne);document.querySelectorAll('[data-utlogget]').forEach(x=>x.hidden=inne)};
 window.medlemsmeny();
 addEventListener('hashchange',vis);addEventListener('popstate',vis);vis();
