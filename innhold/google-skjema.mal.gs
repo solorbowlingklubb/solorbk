@@ -646,6 +646,7 @@ function medlemsdata() {   // aldri utkast, forfall eller styredokumenter
     dokumenter: dokumenter().filter(d => d.synlig === 'medlem'),
     reg: registreringsdata(),
     tidligere: rader('Tidligere').filter(r => r[0]).map(r => ({ id: String(r[0]), navn: String(r[1]) })),
+    medlemsid: rader('Medlemmer').filter(r => r[0] && r[1]).map(r => ({ id: String(r[0]), navn: String(r[1]).replace(/^'/, '') })),   // så alle medlemmer finner navnet sitt i Min profil
     rankhist: rankhist(),
     serier: rader('Serier').map(r => [String(r[0]), dag(r[1]), String(r[2]).replace(/^'/, ''), String(r[3]), Number(r[4]) || 0, String(r[5]), String(r[6]), Number(r[7]), String(r[8]), String(r[9]), String(r[10]).replace(/^'/, ''), Number(r[11]), String(r[12])])
   };

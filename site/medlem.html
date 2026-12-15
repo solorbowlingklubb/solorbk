@@ -1346,9 +1346,9 @@ function tegnStatistikk(m){
   // spillervelger
   const alle=[...S.map(s=>({id:s.id||s.navn,navn:s.navn}))];
   m.snitt.spillere.forEach(s=>{if(!alle.some(x=>x.id===s.id))alle.push({id:s.id,navn:s.navn})});
-  const tid=(m.tidligere||[]).filter(t=>!alle.some(x=>x.id===t.id));
+  const tid=[...(m.medlemsid||[]),...(m.tidligere||[])].filter((t,i,a)=>!alle.some(x=>x.id===t.id)&&a.findIndex(y=>y.id===t.id)===i);
   const sort=l=>l.slice().sort((a,b)=>a.navn.localeCompare(b.navn,'nb')),opt=l=>sort(l).map(s=>`<option value="${e(s.id)}">${e(s.navn)}</option>`).join('');
-  $('stat-spiller').innerHTML='<option value="">Velg spiller</option>'+opt(alle)+(tid.length?`<optgroup label="Tidligere spillere">${opt(tid)}</optgroup>`:'');
+  $('stat-spiller').innerHTML='<option value="">Velg spiller</option>'+opt(alle)+(tid.length?`<optgroup label="Øvrige medlemmer og tidligere spillere">${opt(tid)}</optgroup>`:'');
   const navnav=id=>(alle.concat(tid).find(x=>x.id===id)||{navn:id}).navn;
   let valgt='',regCache={};
   async function profil(id,mål){
