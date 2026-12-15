@@ -62,7 +62,7 @@ window.lagLive=(boks,K,R)=>{
  };
  const AV={Menn:avgjor('Menn'),Kvinner:avgjor('Kvinner')};
   const tabell=(t,tittel)=>{const n=t.hode.length,kj=kjonn(t),a=kj&&AV[kj],singel=tittel===HOVED,early=tittel==='Early Bird',cut=singel&&a?a.cut:null;
-  const nk=navnKol(t),turbo=(singel&&kj&&K.turbo&&K.turbo[kj])||[];
+  const nk=navnKol(t),turbo=((singel||tittel==='Alle starter')&&kj&&K.turbo&&K.turbo[kj])||[];   // understreking også i «Alle starter», der turbo kan være kjøpt i starter som ikke teller
   const skille=tekst=>`<tr class="skille"><td colspan="${n}">${e(tekst)}</td></tr>`;
   let rader='',par=[],delNr=0;
   const lead=Math.max(t.hode.indexOf('1'),0);   // dobbel: spillerradene har bare seriene, sum og snitt
