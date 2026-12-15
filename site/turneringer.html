@@ -487,6 +487,11 @@ main .btn.alt:hover,main .btn.alt:focus-visible{background:var(--ink);color:#fff
 .trinn>summary small{flex-basis:100%;margin-left:42px;font:400 .85rem "Source Sans 3",system-ui,sans-serif;color:var(--muted,#55646f)}
 .tnr{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:#5bc2e7;color:#111418;font-weight:800}
 .trinninn{padding:2px 14px 14px;border-top:1px solid var(--line)}
+
+.turbo{text-decoration:none;display:inline-block;min-width:2.2em;padding:0 5px;border-radius:4px;background:#1f7a4d;color:#fff;font-weight:800;text-align:center;box-shadow:0 0 0 1px #1f7a4d}
+.rtab tr.start2 td{font-weight:400;font-style:italic;color:var(--muted)}.rtab tr.start2 td.t{font-weight:400}
+.rtab tr.start2 td .turbo{font-weight:800;font-style:normal;color:#fff}
+.turboforklaring{margin:4px 0 8px;font-size:.88rem;color:var(--muted)}.turboforklaring .turbo{margin-right:6px;font-size:.85rem}
 </style></head><body>
 <header><div class="wrap"><nav aria-label="Hovedmeny"><a class="brand" href="index.html"><img src="bilder/logo.png" alt="Solør Bowlingklubb"></a><div class="meny"><button type="button" class="menyknapp" aria-expanded="false" aria-controls="menyliste">Meny</button><div class="menyliste" id="menyliste"><a href="index.html">Forside</a><a href="nyheter.html">Nyheter</a><a href="liga.html">Liga</a><a href="turneringer.html">Turneringer</a><div class="gruppe"><div class="gtopp"><a href="bli-med.html">Bli med</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Bli med"></button></div><div class="under"><a href="ny-i-klubben.html">Ny i klubben</a><a href="ungdom.html">Ungdom</a><a href="medlemskap.html">Medlemskap og priser</a></div></div><div class="gruppe"><div class="gtopp"><a href="klubben.html">Klubben</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Klubben"></button></div><div class="under"><a href="klubben.html">Om klubben</a><a href="bildegalleri.html">Bildegalleri</a><a href="sponsorer.html">Sponsorer</a><a href="kontakt.html">Kontakt</a><a href="trygghet.html">Trygghet og personvern</a></div></div><a href="medlem.html" data-utlogget>Medlem</a><div class="gruppe" hidden data-innlogget><div class="gtopp"><a href="medlem.html">Medlem</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Medlem"></button></div><div class="under"><a href="medlem.html#k-kamp">Kamper og laguttak</a><a href="medlem.html#k-meg">Min side</a><a href="medlem.html#k-penger">Skjema og penger</a><a href="medlem.html#k-stat">Statistikk og lister</a></div></div></div></div></nav></div><div class="stripe"></div></header>
 <main class="wrap"><nav class="sti" aria-label="Du er her" hidden></nav><section id="turnering"><h2>Turneringer</h2>
@@ -648,9 +653,11 @@ window.lagLive=(boks,K,R)=>{
    if(cut&&p!=null){if(cut.direkte&&p===cut.direkte+1)rader+=skille(`Over streken: topp ${cut.direkte}, rett til mellomspill 2`);if(p===cut.topp+1)rader+=skille(`Cut: topp ${cut.topp} er kvalifisert. Under streken gjelder bare gate way`)}
    const klasse=!a?'':singel?(a.iEb.has(k)?'gateeb':a.iTurbo.has(k)?'gate':''):early?(a.iEb.has(k)?'gateeb':a.iTopp.has(k)?'itopp':''):'';
    const tag=!a?'':singel?(a.iEb.has(k)?'<span class="vei eb">Early Bird</span>':a.iTurbo.has(k)?'<span class="vei tu">Turbo</span>':''):early?(a.iEb.has(k)?'<span class="vei eb">Videre</span>':a.iTopp.has(k)?'<span class="vei top">Topp '+a.cut.topp+' nå</span>':''):'';
-   rader+=`<tr class="${klasse}">${r.map((c,j)=>{const turboKol=turbo.some(s=>t.hode[j]===String(s)||t.hode[j]==='Serie '+s);
+   const ekstra=p==null&&!navn&&t.rader.length&&r.some(c=>tall.test(rens(c))&&rens(c).trim())?' start2':'';
+   rader+=`<tr class="${(klasse+ekstra).trim()}">${r.map((c,j)=>{const turboKol=turbo.some(s=>t.hode[j]===String(s)||t.hode[j]==='Serie '+s);
      const tx=e(j===nk?navn:rens(c));return `<td${tall.test(rens(c))?' class="t"':''}>${turboKol&&fett(c)?`<span class="turbo" title="Turbo">${tx}</span>`:tx}${j===nk?tag:''}</td>`}).join('')}</tr>`});
-  return `<h4>${e(t.overskrift)}</h4><div class="rtab"><table><thead><tr>${t.hode.map((h,i)=>`<th scope="col"${t.rader[0]&&t.rader[0][i]!=null&&tall.test(rens(t.rader[0][i]))?' class="t"':''}>${e(h)}</th>`).join('')}</tr></thead><tbody>${rader}</tbody></table></div>`};
+  const forkl=turbo.length&&(singel||tittel==='Alle starter')?`<p class="turboforklaring"><span class="turbo">123</span> Turbo-serie: serie ${turbo.join(' og ')}. Teller i gate way turbo, også når den er spilt i en start som ikke teller på hovedlista (den svakere raden).</p>`:'';
+  return `<h4>${e(t.overskrift)}</h4>${forkl}<div class="rtab"><table><thead><tr>${t.hode.map((h,i)=>`<th scope="col"${t.rader[0]&&t.rader[0][i]!=null&&tall.test(rens(t.rader[0][i]))?' class="t"':''}>${e(h)}</th>`).join('')}</tr></thead><tbody>${rader}</tbody></table></div>`};
  // Oversikt over hvem som er videre, øverst over resultatlistene
  const iDagStr=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Oslo'});
  const videre=kj=>{const a=AV[kj];if(!a)return '';
@@ -675,7 +682,7 @@ window.lagLive=(boks,K,R)=>{
   if(tT)l.push(`Gate way turbo: av dem som er igjen utenfor topp-grensen går ${tT} videre, med høyest turboserie (${ts.join(', ')}) i noen av startene sine, ikke bare den starten som teller på hovedlista. Hcp medregnet: på BowlingRes gjelder hcp seks serier, så tillegget er hcp ÷ 6. Bare den beste av turboseriene til hver spiller teller.`);
   if(ebT||tT)l.push('Hver spiller kan bare gå videre på én vei. Early Bird regnes først, deretter turbo.');
   const dp=K.desperado||{};if(dp.Menn||dp.Kvinner){const t=[dp.Menn?`${dp.Menn} herrer`:'',dp.Kvinner?`${dp.Kvinner} dame${dp.Kvinner>1?'r':''}`:''].filter(Boolean).join(' og ');l.push(`Desperado${dp.dato?' '+new Date(dp.dato+'T12:00').toLocaleDateString('nb-NO',{weekday:'long',day:'numeric',month:'long'}):''}: ${t} går videre fra Desperado. De som får plassene, avgjøres der.`)}
-  if(ts.length)l.push(`Serier med turbo er understreket i tabellen.`);
+  if(ts.length)l.push(`Serier med turbo er markert med grønn bakgrunn i tabellen.`);
   if(EB&&EB.fra)l.push(`Early Bird ble spilt ${dd(EB.fra)}–${dd(EB.til)}`.replace(/\.$/,'')+'.');
   if(K.merknad)l.push(K.merknad);return l};
  const d=R.dato?R.dato.slice(8)+'.'+R.dato.slice(5,7)+'.':'';

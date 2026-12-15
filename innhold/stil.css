@@ -485,3 +485,8 @@ main .btn.alt:hover,main .btn.alt:focus-visible{background:var(--ink);color:#fff
 .trinn>summary small{flex-basis:100%;margin-left:42px;font:400 .85rem "Source Sans 3",system-ui,sans-serif;color:var(--muted,#55646f)}
 .tnr{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:#5bc2e7;color:#111418;font-weight:800}
 .trinninn{padding:2px 14px 14px;border-top:1px solid var(--line)}
+
+.turbo{text-decoration:none;display:inline-block;min-width:2.2em;padding:0 5px;border-radius:4px;background:#1f7a4d;color:#fff;font-weight:800;text-align:center;box-shadow:0 0 0 1px #1f7a4d}
+.rtab tr.start2 td{font-weight:400;font-style:italic;color:var(--muted)}.rtab tr.start2 td.t{font-weight:400}
+.rtab tr.start2 td .turbo{font-weight:800;font-style:normal;color:#fff}
+.turboforklaring{margin:4px 0 8px;font-size:.88rem;color:var(--muted)}.turboforklaring .turbo{margin-right:6px;font-size:.85rem}
