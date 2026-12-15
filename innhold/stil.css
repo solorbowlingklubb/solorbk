@@ -433,3 +433,4 @@ main .btn.alt:hover,main .btn.alt:focus-visible{background:var(--ink);color:#fff
 .fliser a[href$="rapporter"]{--i:"📊"}
 
 .turnfil{font-size:.9rem}.turnfil b{font-weight:700}.livefelt{border:1px solid var(--navy);border-radius:8px;padding:6px 14px 14px;margin:10px 0}.livefelt legend{font-weight:700;padding:0 6px}.livefelt .rad2{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}.avhuk{display:flex;align-items:center;gap:10px;margin:14px 0 4px}.avhuk input{width:24px;height:24px}
+.turnfil label{display:inline-flex;align-items:center;gap:8px;margin:6px 0 0;font-weight:600}.turnfil input[type=checkbox]{width:22px;height:22px;margin:0}
