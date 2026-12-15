@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   schedule:
     - cron: "17 */3 * * *"   # hver tredje time
-    - cron: "7,37 8-23 10-20 12 *"   # hvert halvtime 10.–20. desember (Solør Open)
+    - cron: "*/5 8-23 10-20 12 *"   # hvert 5. minutt 10.–20. desember (Solør Open)
 permissions:
   contents: read
   pages: write
