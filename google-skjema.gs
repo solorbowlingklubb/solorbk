@@ -1036,13 +1036,15 @@ function handling(p) {
     case 'profil_logg': krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); profilSjekk(p); return {};
     case 'profil_endre': krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); return profilEndre(p);
     case 'profil_nullstill': krev(p.kode, ['STYREKODE']); return profilNullstill(p);
+    case 'abonnent_ny': krev(p.kode, ['STYREKODE']); p.av = 'nei'; meldPåVarsler(p, true); return { abonnenter: abonnentliste() };
+    case 'abonnent_fjern': krev(p.kode, ['STYREKODE']); fjernAbonnent(p.epost); return { abonnenter: abonnentliste() };
     case 'varsel_meld': krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); return meldPåVarsler(p);
     case 'kvittering': krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); return kvittering(p);
     case 'forfall': krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); return forfall(p);
     case 'dok_hent': return dokHent(p, krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']));
     case 'admin_hent': {
       const rolle = krev(p.kode, ['UKKODE', 'STYREKODE']);
-      return rolle === 'UKKODE' ? { rolle: 'uk', uk: ukData() } : Object.assign({ rolle: 'styre', dokumenter: dokumenter(), klubb: klubbinfo(), sponsorer: sponsorer(), turneringer: turneringer(), rapporter: rapporter(), meldinger: meldinger(), nyheter: nyheter(false), skribenter: skribenter(), kategorier: kategorier() }, styreData());
+      return rolle === 'UKKODE' ? { rolle: 'uk', uk: ukData() } : Object.assign({ rolle: 'styre', dokumenter: dokumenter(), klubb: klubbinfo(), sponsorer: sponsorer(), turneringer: turneringer(), rapporter: rapporter(), meldinger: meldinger(), nyheter: nyheter(false), skribenter: skribenter(), kategorier: kategorier(), abonnenter: abonnentliste() }, styreData());
     }
     case 'uk_lagre': krev(p.kode, ['UKKODE']); lagre(JSON.parse(p.data), p.publiser === 'ja'); return { uk: ukData() };
     case 'dok_last_opp': krev(p.kode, ['STYREKODE']); lastOpp(p); return { dokumenter: dokumenter() };
@@ -1720,7 +1722,7 @@ function prøveSending() {
 // ---------- E-postvarsler: medlemmer melder seg selv på (med medlemskoden), alle e-poster har lenke for å melde seg av ----------
 const MAKS_ABONNENTER = 300;
 function avmeldingslenke(token) { return ScriptApp.getService().getUrl() + '?del=avmeld&t=' + encodeURIComponent(token); }
-function meldPåVarsler(p) {
+function meldPåVarsler(p, avStyret) {
   const epost = String(p.epost || '').trim().toLowerCase();
   if (!/^[^\s@<>",;]+@[^\s@<>",;]+\.[^\s@<>",;]{2,}$/.test(epost) || epost.length > 120) throw new Error('Skriv en gyldig e-postadresse');
   const navn = ren(p.navn, 80), uttak = p.uttak === 'ja' ? 'ja' : 'nei', meld = 'ja', tur = p.turneringer === 'ja' ? 'ja' : 'nei';   // meldinger fra styret kan ikke velges bort
@@ -1739,7 +1741,7 @@ function meldPåVarsler(p) {
   const valg = [uttak === 'ja' ? 'laguttak' : '', 'meldinger fra styret og klubben (alltid)', tur === 'ja' ? 'nye turneringer' : ''].filter(String).join(', ');
   try {
     MailApp.sendEmail({ to: epost, name: 'Solør Bowlingklubb', replyTo: MOTTAKER, subject: 'Du får nå varsler fra Solør Bowlingklubb',
-      body: 'Hei' + (navn ? ' ' + navn : '') + '!\n\nDu får e-post om: ' + valg + '.\n\nVil du ikke ha flere varsler, eller endre valgene? Meld deg av her:\n' + avmeldingslenke(token) + '\n\nHilsen Solør Bowlingklubb' });
+      body: 'Hei' + (navn ? ' ' + navn : '') + '!\n\n' + (avStyret ? 'Styret har lagt deg til på varsellisten til Solør Bowlingklubb. ' : '') + 'Du får e-post om: ' + valg + '.\n\nVil du ikke ha flere varsler, eller endre valgene? Meld deg av her:\n' + avmeldingslenke(token) + '\n\nHilsen Solør Bowlingklubb' });
   } catch (f) { console.error(f); }
   return { varsler: 'på' };
 }
@@ -1825,4 +1827,15 @@ function profilNullstill(p) {
   ark('Profilkoder').deleteRow(i + 2);
   CacheService.getScriptCache().remove('pf' + id);
   return Object.assign({ profilkoder: profilkodeliste() }, styreData());
+}
+
+// Styret kan legge folk til og fjerne dem. Listen med e-postadresser vises bare for styret.
+function abonnentliste() {
+  return rader('Abonnenter').map(r => ({ navn: String(r[1]).replace(/^'/, ''), epost: String(r[2]), uttak: String(r[3]), turneringer: String(r[5]), opprettet: dag(r[6]) }))
+    .sort((a, b) => (a.navn || a.epost).localeCompare(b.navn || b.epost, 'nb'));
+}
+function fjernAbonnent(epost) {
+  const e = String(epost || '').trim().toLowerCase(), i = rader('Abonnenter').findIndex(r => String(r[2]).toLowerCase() === e);
+  if (i < 0) throw new Error('Fant ikke adressen');
+  ark('Abonnenter').deleteRow(i + 2);
 }

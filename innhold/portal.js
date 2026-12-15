@@ -189,7 +189,7 @@ function styreTegn(d){
   $('kort-liste').innerHTML=d.kort.map(k=>`<tr class="${k.dager<0?'rod':''}"><td>${e(k.navn)}<span class="when">${e(k.epost||'Mangler e-post')}</span></td><td>${nodato(k.kjopt)}</td><td>${nodato(k.utloper)}</td>
     <td>${k.dager<0?'Utløpt for '+-k.dager+(k.dager===-1?' dag':' dager')+' siden':k.dager===0?'Går ut i dag':k.dager}</td><td>${k.varslet?'Sendt '+nodato(k.varslet):'Ikke sendt'}</td>
     <td><button type="button" data-forny="${e(k.navn)}">Forny</button> <button type="button" data-varsle="${e(k.navn)}"${k.epost?'':' disabled'}>Send påminnelse</button> <button type="button" data-fjern-kort="${e(k.navn)}">Slett</button></td></tr>`).join('');
-  $('kort-navnliste').innerHTML=d.medlemmer.map(m=>`<option value="${e(m.navn)}">`).join('');
+  $('kort-navnliste').innerHTML=d.medlemmer.map(m=>`<option value="${e(m.navn)}">`).join('');if($('ab-navnliste'))$('ab-navnliste').innerHTML=$('kort-navnliste').innerHTML;
   const rekke={nei:0,'':1,ja:2}, m=[...d.medlemmer].sort((a,b)=>(rekke[a.lisens]??1)-(rekke[b.lisens]??1)||a.navn.localeCompare(b.navn,'nb'));
   const ant=v=>m.filter(x=>x.lisens===v).length;
   $('lisens-sum').textContent=`${ant('nei')} ikke betalt, ${ant('ja')} betalt, ${m.length-ant('ja')-ant('nei')} ikke registrert`;
@@ -206,6 +206,16 @@ $('kort-liste').addEventListener('click',ev=>{const k=ev.target,d=k.dataset;
   if(d.forny){const f=$('kort-form'),x=styre.kort.find(y=>y.navn===d.forny);f.navn.value=x.navn;f.epost.value=x.epost;f.kjopt.value=idag();f.scrollIntoView({block:'center'});$('kort-status').textContent='Sjekk kjøpsdatoen og trykk Registrer.'}
   if(d.varsle)styreKall({handling:'kort_varsle',navn:d.varsle},'Påminnelsen er sendt til '+d.varsle+'.');
   if(d.fjernKort){if(k.textContent!=='Bekreft sletting'){k.textContent='Bekreft sletting';return}styreKall({handling:'kort_slett',navn:d.fjernKort},'Slettet.')}});
+function abListe(l){
+  $('ab-sum').textContent=l.length?`${l.length} ${l.length===1?'adresse':'adresser'} på lista`:'Ingen har meldt seg på ennå.';
+  $('ab-liste').innerHTML=l.map(a=>`<li><span>${e(a.navn||'(uten navn)')} <span class="when">${e(a.epost)} · ${a.uttak==='ja'?'laguttak':'ikke laguttak'}${a.turneringer==='ja'?', turneringer':''}</span></span> <button type="button" data-ab="${e(a.epost)}">Fjern</button></li>`).join('');
+}
+$('ab-form').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,ut=f.querySelector('.status');ut.textContent='Legger til ...';
+  try{const d=await api({handling:'abonnent_ny',kode,navn:f.navn.value,epost:f.epost.value,uttak:f.uttak.checked?'ja':'nei',turneringer:f.turneringer.checked?'ja':'nei'});abListe(d.abonnenter);f.reset();ut.textContent='Lagt til. Personen får en e-post om det.';varsel('Lagt til på varsellisten','Personen får en e-post med lenke for å melde seg av.')}
+  catch(feil){ut.textContent='Ikke lagt til. '+feil.message}});
+$('ab-liste').addEventListener('click',async ev=>{const k=ev.target.closest('[data-ab]');if(!k)return;
+  if(k.textContent!=='Bekreft fjerning'){k.textContent='Bekreft fjerning';return}
+  try{abListe((await api({handling:'abonnent_fjern',kode,epost:k.dataset.ab})).abonnenter);varsel('Fjernet fra varsellisten','')}catch(f){$('ab-status').textContent=f.message}});
 $('pk-liste').addEventListener('click',ev=>{const k=ev.target.closest('[data-pk]');if(!k)return;
   if(k.textContent!=='Bekreft nullstilling'){k.textContent='Bekreft nullstilling';return}
   styreKall({handling:'profil_nullstill',id:k.dataset.pk},'Koden er nullstilt. Spilleren kan lage en ny.',$('pk-status'))});
@@ -334,7 +344,7 @@ $('skribent-liste').addEventListener('click',async ev=>{const n=ev.target.datase
 $('admin-inn').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,ut=f.querySelector('.status');ut.textContent='Logger inn ...';
   try{const k=f.kode.value,d=await api({handling:'admin_hent',kode:k});kode=k;try{sessionStorage.setItem('medlemskode',k)}catch{}if(window.medlemsmeny)window.medlemsmeny();f.reset();ut.textContent='';f.hidden=true;f.closest('.portal').querySelectorAll(':scope>p').forEach(p=>p.hidden=true);$('admin-innhold').hidden=false;
     if(d.rolle==='uk'){uk=d.uk;$('uk-verktoy').hidden=false;$('uk-dok-liste').innerHTML=(uk.dokumenter||[]).length?uk.dokumenter.map(x=>`<li><button type="button" class="lenke" data-dok="${e(x.id)}">${e(x.navn)}</button></li>`).join(''):'<li>Ingen dokumenter er lagt ut ennå.</li>';$('uk-runde').innerHTML=valg(uk.runder,neste(uk.runder));velgRunde(neste(uk.runder))}
-    else{$('styre-verktoy').hidden=false;meldingListe(d.meldinger||[]);nyhetFyll(d);nyhetTom();dokListe(d.dokumenter);styreTegn(d);klubbFyll(d.klubb);sponsorListe(d.sponsorer);rapportListe(d.rapporter||[]);turnListe(d.turneringer);$('kort-form').kjopt.value=idag();$('kort-form').kjopt.max=idag()}}
+    else{$('styre-verktoy').hidden=false;meldingListe(d.meldinger||[]);abListe(d.abonnenter||[]);nyhetFyll(d);nyhetTom();dokListe(d.dokumenter);styreTegn(d);klubbFyll(d.klubb);sponsorListe(d.sponsorer);rapportListe(d.rapporter||[]);turnListe(d.turneringer);$('kort-form').kjopt.value=idag();$('kort-form').kjopt.max=idag()}}
   catch(feil){ut.textContent=feil.message}});
 $('uk-dok-liste').addEventListener('click',ev=>{if(ev.target.dataset.dok)lastNed(kode,ev.target.dataset.dok,$('uk-dok-status'))});
 $('admin-ut').addEventListener('click',()=>{try{sessionStorage.removeItem('medlemskode');localStorage.removeItem('medlemskode_lang')}catch{}location.reload()});
