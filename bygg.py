@@ -11,7 +11,7 @@ SIDER = [("index","Forside"),("nyheter","Nyheter"),("liga","Liga"),("bildegaller
          ("medlem","Medlemsside"),("admin","Admin")]
 # Underpunktene på medlemsside og adminside
 MEDLEMSDELER = [("laguttak","Laguttak","Hvem som spiller neste runde"),("lagleder","Lagleder og egenandeler","Info til lagledere"),("kalender","Kalender","Turneringer og aktivitet i kretsen"),("forfall","Meld forfall","Si fra hvis du ikke kan spille"),
-                ("snitt","Snittliste","Topp 10 og resten av klubben"),("ranking","Ranking","Klubbens spillere på landsrankingen"),("statistikk","Statistikk (beta)","Under utvikling: topplister og spillerprofiler"),("merker","Merker (beta)","Under utvikling: merker og hvem som har dem"),("manedskort","Månedskort","Betal med Vipps"),
+                ("snitt","Snittliste","Topp 10 og resten av klubben"),("ranking","Ranking","Klubbens spillere på landsrankingen"),("statistikk","Statistikk (beta)","Under utvikling: topplister og spillerprofiler"),("merker","Merker (beta)","Under utvikling: merker og hvem som har dem"),("varsler","Varsler på e-post","Laguttak, meldinger og turneringer"),("manedskort","Månedskort","Betal med Vipps"),
                 ("skjema","Skjema","Kjøregodtgjørelse, utlegg og andre skjema"),("dokumenter","Dokumenter","Filer fra styret")]
 STYREDELER = [("nyheter","Skriv nyheter","Artikler med bilde og kategori"),("melding","Melding fra styret","Skriv til medlemmene på oversikten"),("manedskort","Månedskort","Hvem har kort, og når går det ut"),("lisens","Lisens","Betalt og ikke betalt til NBF"),
               ("klubbinfo","Klubbinfo og styre","Kontakt og styresammensetning"),("priser","Kontingent og priser","Kontingent og treningspriser"),
@@ -246,8 +246,17 @@ def portalsider():
                   '<div data-panel="spiller" hidden><label for="stat-spiller">Velg spiller</label><select id="stat-spiller"></select><div id="stat-profil"></div></div></div>'
                   '<p class="when">Tall fra ligakampene til Solør og forbundets snittsider (data2.bowling.no og data.bowling.no). Bare synlig for medlemmer.</p>')
     merker = stat_varsel() + '<div id="merke-liste"></div>'
-    kalender = ('<p class="when" id="kal-oppdatert"></p><fieldset class="kal-filter"><legend>Vis aktivitet for</legend><div id="kal-filter"></div></fieldset>'
+    kalender = ('<div class="card kal-abo"><h4>Ha kalenderen i telefonen</h4><p>Solørs kamper, turneringer og ungdomstrening, som oppdaterer seg selv. Legg den inn én gang, så får du påminnelse fra telefonen din.</p>'
+                '<p><a class="btn" id="kal-abo-webcal" href="solor-bk.ics">Legg til i kalenderen</a> <a class="btn alt" id="kal-abo-google" href="https://calendar.google.com/calendar/r?cid=" target="_blank" rel="noopener">Google Kalender</a></p>'
+                '<p class="when">Eller lim inn adressen i kalenderappen: <input id="kal-abo-url" readonly aria-label="Kalenderadresse" value="solor-bk.ics"> <button type="button" class="btn alt" id="kal-abo-kopi">Kopier</button></p></div>'
+                '<p class="when" id="kal-oppdatert"></p><fieldset class="kal-filter"><legend>Vis aktivitet for</legend><div id="kal-filter"></div></fieldset>'
                 '<p><label><input type="checkbox" id="kal-gamle"> Vis avsluttede</label></p><div id="kal-liste"></div>')
+    varsler = ('<p>Få en e-post når laget er lagt ut, når styret skriver en melding, eller når en ny turnering er lagt inn. E-posten sier bare at det er noe nytt. Selve laget ser du når du logger inn her.</p>'
+               '<form id="varsel-form" class="skjema"><label for="varsel-navn">Navn (valgfritt)</label><input id="varsel-navn" name="navn" maxlength="80" autocomplete="name">'
+               '<label for="varsel-epost">E-post</label><input id="varsel-epost" name="epost" type="email" maxlength="120" autocomplete="email" required>'
+               '<fieldset class="avhuk"><legend>Jeg vil ha e-post om</legend><label><input type="checkbox" name="uttak" checked> Laguttak</label> <label><input type="checkbox" name="meldinger" checked> Meldinger fra styret</label> <label><input type="checkbox" name="turneringer"> Nye turneringer</label></fieldset>'
+               '<button class="btn">Lagre varsler</button> <button type="button" class="btn alt" id="varsel-av">Meld meg av</button><p class="status" role="status"></p></form>'
+               '<p class="when">Du kan også melde deg av med lenken nederst i hver e-post. Adressen brukes bare til disse varslene.</p>')
     kvittering = ('<div class="card skjema"><h4>Slik får du månedskort</h4><ol class="steg"><li>Betal med Vipps til <strong>509233</strong>. Skriv «Månedskort» og navnet ditt i meldingen.</li>'
                   '<li>Last opp bilde av kvitteringen under og send den til styret.</li><li>Styret sjekker betalingen og registrerer kortet. Kortet gjelder fra det er registrert.</li></ol>'
                   '<form id="kvit-form"><label for="kvit-navn">Navn</label><input id="kvit-navn" name="navn" list="kvit-navnliste" maxlength="80" autocomplete="off" required><datalist id="kvit-navnliste"></datalist>'
@@ -260,7 +269,7 @@ def portalsider():
     medlem = (f'<section class="portal"><h2>Medlemsside</h2>{av}<p>Logg inn med medlemskoden du har fått fra klubben.</p>' + innlogging("medlem-inn", "Medlemskode")
       + '<div id="medlem-innhold" hidden>'
       + del_("", '<div id="melding-boks" class="melding" hidden></div>' + fliser([("medlem/"+i,t,f) for i,t,f in MEDLEMSDELER]))
-      + del_("laguttak", '<div id="uttak-side"></div>' + fliser([("medlem/lagleder","Lagleder og egenandeler","Info til lagledere"),("medlem/skjema/egenandel","Egenandel, ligaspill","Meld inn innbetalingen")])) + del_("lagleder", les("innhold/lagleder.html") + fliser([("medlem/skjema/egenandel","Egenandel, ligaspill","Meld inn innbetalingen"),("medlem/skjema/kjoring_liga","Kjøregodtgjørelse, ligaspill","Kilometer, bom og parkering")])) + del_("kalender", kalender) + del_("forfall", forfall) + del_("snitt", snitt) + del_("ranking", ranking) + del_("statistikk", statistikk) + del_("merker", merker) + del_("manedskort", les("innhold/vipps.html") + kvittering)
+      + del_("laguttak", '<div id="uttak-side"></div>' + fliser([("medlem/lagleder","Lagleder og egenandeler","Info til lagledere"),("medlem/skjema/egenandel","Egenandel, ligaspill","Meld inn innbetalingen")])) + del_("lagleder", les("innhold/lagleder.html") + fliser([("medlem/skjema/egenandel","Egenandel, ligaspill","Meld inn innbetalingen"),("medlem/skjema/kjoring_liga","Kjøregodtgjørelse, ligaspill","Kilometer, bom og parkering")])) + del_("kalender", kalender) + del_("forfall", forfall) + del_("snitt", snitt) + del_("ranking", ranking) + del_("statistikk", statistikk) + del_("merker", merker) + del_("varsler", varsler) + del_("manedskort", les("innhold/vipps.html") + kvittering)
       + del_("skjema", "<p>Velg skjema. Det sendes til klubbens e-post gjennom en tjeneste hos Google.</p>" + fliser([("medlem/skjema/"+i,t,"") for i,t,_ in skjemaer]))
       + "".join(del_("skjema/"+i, f) for i,_,f in skjemaer)
       + del_("dokumenter", dok) + '<p><button type="button" class="lenke" id="medlem-ut">Logg ut</button></p></div></section>')

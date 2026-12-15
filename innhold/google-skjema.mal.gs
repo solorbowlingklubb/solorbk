@@ -26,6 +26,7 @@ const ARK = {
   Registreringer: ['id', 'aar', 'sesong', 'dato', 'turnering', 'hall', 'segment', 'plass', 'pinner', 'serier', 'snitt'],
   Rankhist: ['dato', 'id', 'rang', 'poeng'],
   Tidligere: ['id', 'navn'], Rapporter: ['id', 'navn', 'dato', 'url'], Autoturn: ['id', 'navn', 'dato', 'url', 'forsok'],
+  Abonnenter: ['token', 'navn', 'epost', 'uttak', 'meldinger', 'turneringer', 'opprettet'],   // e-postvarsler (bare synlig for scriptet)
   Turfiler: ['id', 'type', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10']   // plakat og oljeprofil lastet opp i admin (bilde eller PDF)
 };
 const STARTRUNDER = [[5, '2026-12-05'], [7, '2027-01-30'], [8, '2027-02-06'], [9, '2027-02-27'], [10, '2027-03-13']];
@@ -530,6 +531,7 @@ function tolkMedlemmer(html) {   // bare delen etter medlemsoverskriften, så st
 // ---------- Inngang ----------
 function doGet(e) {   // bare det som uansett står åpent på nettsiden
   const del = e && e.parameter && e.parameter.del;
+  if (del === 'avmeld') return ContentService.createTextOutput(avmeld(String(e.parameter.t || ''))).setMimeType(ContentService.MimeType.TEXT);
   if (del === 'sponsorer') return json({ ok: true, sponsorer: sponsorer() });
   if (del === 'nyheter') return json({ ok: true, nyheter: nyheter(true) });   // bare publiserte saker, uten bilder
   if (del === 'turfil') { const id = String(e.parameter.id || ''), ty = String(e.parameter.type || ''), f = /^t\d{6,16}$/.test(id) && TUR_TYPER.indexOf(ty) >= 0 ? turfil(id, ty) : ''; return json(f ? { ok: true, fil: f } : { ok: false }); }   // plakaten er offentlig uansett
@@ -556,6 +558,7 @@ function handling(p) {
   switch (p.handling) {
     case 'medlem_hent': krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); return medlemsdata();
     case 'spiller_reg': krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); return spillerReg(p);
+    case 'varsel_meld': krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); return meldPåVarsler(p);
     case 'kvittering': krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); return kvittering(p);
     case 'forfall': krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); return forfall(p);
     case 'dok_hent': return dokHent(p, krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']));
@@ -688,10 +691,13 @@ function lagre(d, publiser) {
   const r = radnr('Runder');
   if (r > 1) ark('Runder').getRange(r, 2).setValue("'" + rent.dato); else ark('Runder').appendRow([runde, "'" + rent.dato]);
   const tekst = JSON.stringify(rent), u = radnr('Uttak');
+  const nytt = publiser && (u < 2 || String(rader('Uttak')[u - 2][2]) !== tekst);
   if (u > 1) {
     ark('Uttak').getRange(u, 2).setValue(tekst);
     if (publiser) ark('Uttak').getRange(u, 3).setValue(tekst);
   } else ark('Uttak').appendRow([runde, tekst, publiser ? tekst : '']);
+  if (nytt) sendTilAbonnenter('uttak', 'Laget til runde ' + runde + ' er klart',
+    'Laguttaket for runde ' + runde + ' (' + rent.dato.split('-').reverse().join('.') + ') er lagt ut på medlemssidene.\n\nLogg inn og se hvem som spiller: ' + SIDE_URL + 'medlem.html');
 }
 
 // ---------- Kvittering for månedskort: sendes til styret på e-post, lagres ikke ----------
@@ -921,7 +927,10 @@ function lagreTurnering(p) {
     else if (/^data:/.test(String(verdi || ''))) skrivTurfil(t.id, type, String(verdi));
   });
   if (p.id) ark('Turneringer').getRange(turneringsrad(p.id), 2).setValue(JSON.stringify(t));
-  else ark('Turneringer').appendRow([t.id, JSON.stringify(t)]);
+  else {
+    ark('Turneringer').appendRow([t.id, JSON.stringify(t)]);
+    if (t.vis !== 'nei') sendTilAbonnenter('turneringer', 'Ny turnering: ' + t.navn, t.navn + (t.dato_tekst ? '\n' + t.dato_tekst : '') + (t.sted ? '\n' + t.sted : '') + '\n\nLes mer og meld deg på: ' + SIDE_URL + 'turneringer.html');
+  }
   // Nye filer og endret live-oppsett må inn på nettsiden: be om ny bygging (ellers tar det til neste planlagte kjøring)
   const nyFil = v => /^data:|^fjern$/.test(String(v || ''));
   const endret = jobber.some(j => nyFil(j[1])) || !!live || !!(eksisterende && eksisterende.live);
@@ -1010,6 +1019,7 @@ function nyMelding(p) {
   if (!tittel || !tekst) throw new Error('Skriv både overskrift og melding');
   if (meldinger().length >= 200) throw new Error('Slett gamle meldinger først');
   ark('Meldinger').appendRow(['m' + Date.now(), "'" + tittel, "'" + tekst, "'" + idag()]);
+  sendTilAbonnenter('meldinger', 'Melding fra styret: ' + tittel, tekst + '\n\nDu finner alle meldinger på medlemssidene: ' + SIDE_URL + 'medlem.html');
 }
 function slettMelding(id) {
   const nr = rader('Meldinger').findIndex(r => String(r[0]) === String(id));
@@ -1199,4 +1209,54 @@ function json(o) { return ContentService.createTextOutput(JSON.stringify(o)).set
 // Kjør denne én gang i editoren for å gi tillatelse til e-post og få en prøve.
 function prøveSending() {
   send(DATA.skjema[0], [['Melding', 'Dette er en prøve æøå.']], { navn: 'Test' });
+}
+
+
+// ---------- E-postvarsler: medlemmer melder seg selv på (med medlemskoden), alle e-poster har lenke for å melde seg av ----------
+const MAKS_ABONNENTER = 300;
+function avmeldingslenke(token) { return ScriptApp.getService().getUrl() + '?del=avmeld&t=' + encodeURIComponent(token); }
+function meldPåVarsler(p) {
+  const epost = String(p.epost || '').trim().toLowerCase();
+  if (!/^[^\s@<>",;]+@[^\s@<>",;]+\.[^\s@<>",;]{2,}$/.test(epost) || epost.length > 120) throw new Error('Skriv en gyldig e-postadresse');
+  const navn = ren(p.navn, 80), uttak = p.uttak === 'ja' ? 'ja' : 'nei', meld = p.meldinger === 'ja' ? 'ja' : 'nei', tur = p.turneringer === 'ja' ? 'ja' : 'nei';
+  const alle = rader('Abonnenter'), i = alle.findIndex(r => String(r[2]).toLowerCase() === epost);
+  if (uttak === 'nei' && meld === 'nei' && tur === 'nei') {   // alt avhuket = meld av
+    if (i >= 0) ark('Abonnenter').deleteRow(i + 2);
+    return { varsler: 'av' };
+  }
+  let token;
+  if (i >= 0) { token = String(alle[i][0]); ark('Abonnenter').getRange(i + 2, 2, 1, 5).setValues([["'" + navn, epost, uttak, meld, tur]]); }
+  else {
+    if (alle.length >= MAKS_ABONNENTER) throw new Error('Listen er full. Si fra til styret.');
+    token = Utilities.getUuid().replace(/-/g, '');
+    ark('Abonnenter').appendRow([token, "'" + navn, epost, uttak, meld, tur, "'" + idag()]);
+  }
+  const valg = [uttak === 'ja' ? 'laguttak' : '', meld === 'ja' ? 'meldinger fra styret' : '', tur === 'ja' ? 'nye turneringer' : ''].filter(String).join(', ');
+  try {
+    MailApp.sendEmail({ to: epost, name: 'Solør Bowlingklubb', replyTo: MOTTAKER, subject: 'Du får nå varsler fra Solør Bowlingklubb',
+      body: 'Hei' + (navn ? ' ' + navn : '') + '!\n\nDu får e-post om: ' + valg + '.\n\nVil du ikke ha flere varsler, eller endre valgene? Meld deg av her:\n' + avmeldingslenke(token) + '\n\nHilsen Solør Bowlingklubb' });
+  } catch (f) { console.error(f); }
+  return { varsler: 'på' };
+}
+function avmeld(token) {
+  const alle = rader('Abonnenter'), i = token ? alle.findIndex(r => String(r[0]) === token) : -1;
+  if (i < 0) return 'Du er ikke på varsellisten (eller er allerede meldt av).';
+  ark('Abonnenter').deleteRow(i + 2);
+  return 'Du er meldt av varslene fra Solør Bowlingklubb. Du kan melde deg på igjen på medlemssidene.';
+}
+// type: 'uttak' | 'meldinger' | 'turneringer'. En feil her skal aldri hindre at selve lagringen går gjennom.
+function sendTilAbonnenter(type, emne, tekst) {
+  try {
+    const kol = { uttak: 3, meldinger: 4, turneringer: 5 }[type];
+    const mottakere = rader('Abonnenter').filter(r => r[kol] === 'ja');
+    let igjen = MailApp.getRemainingDailyQuota();
+    mottakere.forEach(r => {
+      if (igjen <= 0) return;
+      try {
+        MailApp.sendEmail({ to: String(r[2]), name: 'Solør Bowlingklubb', replyTo: MOTTAKER, subject: emne,
+          body: tekst + '\n\n— Solør Bowlingklubb\nMeld deg av varslene: ' + avmeldingslenke(String(r[0])) });
+        igjen--;
+      } catch (f) { console.error(f); }
+    });
+  } catch (f) { console.error(f); }
 }

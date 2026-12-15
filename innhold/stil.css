@@ -447,3 +447,5 @@ main .btn.alt:hover,main .btn.alt:focus-visible{background:var(--ink);color:#fff
 .varsel .vlukk{flex:none;min-height:44px;min-width:56px;padding:0 14px;border:2px solid #fff;border-radius:8px;background:transparent;color:#fff;font-weight:700;font-size:1rem;cursor:pointer}.varsel .vlukk:hover,.varsel .vlukk:focus-visible{background:#fff;color:#1f7a4d}
 @keyframes varselinn{from{opacity:0;transform:translate(-50%,-12px)}to{opacity:1;transform:translate(-50%,0)}}
 @media (prefers-reduced-motion:reduce){.varsel{animation:none}}
+.kal-abo{margin-bottom:18px} .kal-abo input[readonly]{width:min(100%,340px);font-size:.85rem} .kal-abo .btn{margin:0 6px 6px 0}
+#varsel-form .avhuk{border:0;padding:0;margin:12px 0} #varsel-form .avhuk legend{font-weight:700;padding:0;margin-bottom:6px} #varsel-form .avhuk label{display:inline-flex;gap:6px;align-items:center;margin:0 14px 6px 0;font-weight:400} #varsel-form .avhuk input{width:auto}

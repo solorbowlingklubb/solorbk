@@ -303,6 +303,76 @@ def hent_klubbdata():
         with open("site/klubbdata.json", encoding="utf-8") as f: gammel = json.load(f)
         lagre("site/klubbdata.json", {**gammel, **ny, "oppdatert": dt.date.today().isoformat()})
 
+def _ics(t):
+    return str(t).replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n")
+
+def _brett(linje):   # maks 75 byte per linje, fortsettelse med mellomrom
+    ut, b = [], linje.encode("utf-8")
+    while len(b) > 75:
+        i = 75
+        while (b[i] & 0xC0) == 0x80: i -= 1
+        ut.append(b[:i].decode("utf-8")); b = b" " + b[i:]
+    ut.append(b.decode("utf-8")); return "\r\n".join(ut)
+
+def lag_ics(turneringer_google=None):
+    """Kalenderabonnement for Solør: egne turneringer, Solør-kamper med dato, aktivitet i terminlisten og ungdomstrening.
+    Bare åpne opplysninger (aldri laguttak). Filen: site/solor-bk.ics"""
+    def les(fil, standard):
+        try:
+            with open(fil, encoding="utf-8") as f: return json.load(f)
+        except (OSError, ValueError): return standard
+    ev, sett = [], set()
+    def hel(uid, navn, fra, til, sted="", tekst=""):   # heldags, til-dato er med
+        try: slutt = (dt.date.fromisoformat(til) + dt.timedelta(days=1)).strftime("%Y%m%d")
+        except ValueError: return
+        n = (navn, fra)
+        if n in sett: return
+        sett.add(n)
+        ev.append(["UID:" + uid + "@solorbk.no", "DTSTART;VALUE=DATE:" + fra.replace("-", ""), "DTEND;VALUE=DATE:" + slutt,
+                   "SUMMARY:" + _ics(navn)] + (["LOCATION:" + _ics(sted)] if sted else []) + (["DESCRIPTION:" + _ics(tekst)] if tekst else []))
+    egne_datoer = set()
+    egne = turneringer_google if turneringer_google else les("innhold/turneringer.json", [])
+    for t in egne:
+        if t.get("vis", "ja") == "nei" or not t.get("fra"): continue
+        egne_datoer.add((t["fra"], t.get("til") or t["fra"]))
+        hel("tur-" + str(t.get("id")), t.get("navn", "Turnering"), t["fra"], t.get("til") or t["fra"], t.get("sted", ""), "Les mer på https://solorbk.no/turneringer.html")
+    for a in les("site/terminliste.json", {}).get("aktiviteter", []):
+        tekst = (a.get("arrangor", "") + " " + a.get("sted", "") + " " + a.get("navn", "")).lower()
+        if re.search(r"5'er cup", tekst) and not re.search(r"solør|flisa", tekst): continue
+        if re.search(r"solør|flisa", tekst) and (a["fra"], a.get("til") or a["fra"]) not in egne_datoer:
+            hel("term-" + re.sub(r"\W", "", a["navn"]) + a["fra"], a["navn"], a["fra"], a.get("til") or a["fra"], a.get("sted", ""))
+    for k in les("site/kamper.json", {}).get("kamper", []):
+        if not k.get("dato") or k.get("strøket"): continue
+        if not (k["hjemme"].startswith("Solør") or k["borte"].startswith("Solør")): continue
+        navn = f'{k["hjemme"]} – {k["borte"]}'
+        if k.get("tid"):
+            h, m = (int(x) for x in k["tid"].split(":"))
+            d = dt.datetime.fromisoformat(k["dato"] + f"T{h:02d}:{m:02d}:00")
+            slutt = d + dt.timedelta(hours=3)
+            ev.append(["UID:kamp-" + str(k["id"]) + "@solorbk.no", "DTSTART;TZID=Europe/Oslo:" + d.strftime("%Y%m%dT%H%M%S"),
+                       "DTEND;TZID=Europe/Oslo:" + slutt.strftime("%Y%m%dT%H%M%S"), "SUMMARY:" + _ics("Kamp: " + navn), "DESCRIPTION:" + _ics(k.get("liga", ""))])
+        else:
+            hel("kamp-" + str(k["id"]), "Kamp: " + navn, k["dato"], k["dato"], "", k.get("liga", ""))
+    info = les("innhold/klubbinfo.json", {})
+    m = re.match(r"\s*(tirsdag|mandag|onsdag|torsdag|fredag|lørdag|søndag)(?:\s+og\s+(tirsdag|mandag|onsdag|torsdag|fredag|lørdag|søndag))?\D+(\d{1,2})\s*[–-]\s*(\d{1,2})", (info.get("ungdom_nar") or "").lower())
+    if m:
+        kode = {"mandag": "MO", "tirsdag": "TU", "onsdag": "WE", "torsdag": "TH", "fredag": "FR", "lørdag": "SA", "søndag": "SU"}
+        dager = ",".join(kode[x] for x in m.groups()[:2] if x)
+        start = dt.date.today(); h1, h2 = int(m[3]), int(m[4])
+        ev.append(["UID:ungdom@solorbk.no", f"DTSTART;TZID=Europe/Oslo:{start.strftime('%Y%m%d')}T{h1:02d}0000", f"DTEND;TZID=Europe/Oslo:{start.strftime('%Y%m%d')}T{h2:02d}0000",
+                   f"RRULE:FREQ=WEEKLY;BYDAY={dager};UNTIL={(start + dt.timedelta(days=200)).strftime('%Y%m%d')}T220000Z", "SUMMARY:Ungdomstrening",
+                   "LOCATION:" + _ics(info.get("ungdom_hvor", ""))])
+    stempel = dt.datetime.utcnow().strftime("%Y%m%dT%H%M%SZ")
+    rader = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Solør Bowlingklubb//solorbk.no//NO", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+             "X-WR-CALNAME:Solør Bowlingklubb", "X-WR-TIMEZONE:Europe/Oslo", "REFRESH-INTERVAL;VALUE=DURATION:PT6H", "X-PUBLISHED-TTL:PT6H",
+             "BEGIN:VTIMEZONE", "TZID:Europe/Oslo", "BEGIN:STANDARD", "DTSTART:19701025T030000", "RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU", "TZOFFSETFROM:+0200", "TZOFFSETTO:+0100", "TZNAME:CET", "END:STANDARD",
+             "BEGIN:DAYLIGHT", "DTSTART:19700329T020000", "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU", "TZOFFSETFROM:+0100", "TZOFFSETTO:+0200", "TZNAME:CEST", "END:DAYLIGHT", "END:VTIMEZONE"]
+    for e in ev: rader += ["BEGIN:VEVENT", "DTSTAMP:" + stempel] + e + ["END:VEVENT"]
+    rader.append("END:VCALENDAR")
+    with open("site/solor-bk.ics", "w", encoding="utf-8", newline="") as f: f.write("\r\n".join(_brett(r) for r in rader) + "\r\n")
+    print(f"Kalenderfil: {len(ev)} hendelser")
+
+
 TERMINLISTE_URL = "https://data2.bowling.no/terminliste"   # én side per måned: /terminliste/2026-12-01
 KRETS = "IBK"                                                 # Innlandet Bowlingkrets
 
@@ -570,6 +640,7 @@ def main():
         else: print("ADVARSEL: fant ingen påmeldte fra Solør")
     except Exception as feil:
         print(f"ADVARSEL: kunne ikke hente påmeldte: {feil}")
+    g = {}
     try:   # plakat, oljeprofil og live-resultater for turneringer som er lagt inn i admin
         g = hent_json(SKJEMA_URL) if SKJEMA_URL else {}
         if g.get("ok"):
@@ -590,5 +661,9 @@ def main():
         hent_klubbdata()
     except Exception as feil:
         print(f"ADVARSEL: kunne ikke hente klubbdata: {feil}")
+    try:
+        lag_ics(g.get("turneringer") if isinstance(g, dict) and g.get("ok") else None)
+    except Exception as feil:
+        print(f"ADVARSEL: kunne ikke lage kalenderfilen: {feil}")
 
 if __name__ == "__main__": main()

@@ -116,6 +116,19 @@ $('forfall-form').addEventListener('submit',async ev=>{ev.preventDefault();const
   try{await api({handling:'forfall',kode:medlemskode,navn,runde:f.runde.value,kan});
     ut.textContent=kan==='ja'?'Registrert: du kan spille likevel.':'Registrert: du kan ikke spille runden.';varsel('Registrert',kan==='ja'?'Du kan spille runden likevel.':'Du kan ikke spille runden.')}
   catch(feil){ut.textContent='Ikke registrert. '+feil.message}});
+// ---- Kalenderabonnement og e-postvarsler
+{const sti=new URL('solor-bk.ics',location.href),web='webcal://'+sti.host+sti.pathname;
+ if($('kal-abo-webcal')){$('kal-abo-webcal').href=web;$('kal-abo-google').href='https://calendar.google.com/calendar/r?cid='+encodeURIComponent(web);$('kal-abo-url').value=sti.href;
+  $('kal-abo-kopi').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(sti.href);varsel('Adressen er kopiert','Lim den inn i kalenderappen din.')}catch{$('kal-abo-url').select()}});}
+ const vf=$('varsel-form');
+ if(vf){try{vf.epost.value=localStorage.getItem('varsel_epost')||'';vf.navn.value=localStorage.getItem('varsel_navn')||''}catch{}
+  const send=async(av)=>{const ut=vf.querySelector('.status');ut.textContent='Lagrer ...';
+   try{await api({handling:'varsel_meld',kode:medlemskode,navn:vf.navn.value,epost:vf.epost.value,uttak:!av&&vf.uttak.checked?'ja':'nei',meldinger:!av&&vf.meldinger.checked?'ja':'nei',turneringer:!av&&vf.turneringer.checked?'ja':'nei'});
+    try{localStorage.setItem('varsel_epost',vf.epost.value);localStorage.setItem('varsel_navn',vf.navn.value)}catch{}
+    const tekst=av||!(vf.uttak.checked||vf.meldinger.checked||vf.turneringer.checked)?'Du er meldt av varslene.':'Du får en e-post med en bekreftelse. Sjekk søppelposten hvis den ikke dukker opp.';
+    ut.textContent=tekst;varsel(av?'Meldt av':'Varsler lagret',tekst)}
+   catch(feil){ut.textContent='Ikke lagret. '+feil.message}};
+  vf.addEventListener('submit',ev=>{ev.preventDefault();send(false)});$('varsel-av').addEventListener('click',()=>{if(!vf.epost.value.trim()){vf.querySelector('.status').textContent='Skriv inn e-postadressen du vil melde av.';return}send(true)})}}
 $('dok-liste').addEventListener('click',ev=>{if(ev.target.dataset.dok)lastNed(medlemskode,ev.target.dataset.dok,$('dok-status'))});
 })();
 

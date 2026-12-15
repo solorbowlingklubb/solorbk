@@ -150,3 +150,8 @@ TURNERINGER: LOGO, SPONSORER OG LOTTERI (desember 2026)
 - Solør Open bruker samme oppsett. Logo, WB Bowling, Klubben og Kulelotteri ligger som standardverdier i innhold/turneringer.json
   (bilder fra site/bilder) og fylles inn i skjemaet når Solør Open åpnes. Lagrer styret, blir verdiene lagret i regnearket.
 - Forhåndsvisningsfilen beholder nå bilder/-adressene i data (bare HTML-adresser gjøres om til innebygde bilder).
+
+KALENDER OG E-POSTVARSLER
+- Kalenderfilen solor-bk.ics lages av hent_kamper.py (hver 3. time) og inneholder bare åpne opplysninger: Solørs kamper, egne turneringer, Solør-aktivitet i terminlisten og ungdomstrening. Aldri laguttak.
+- Medlemmer legger inn kalenderen fra medlemssiden (Kalender) og får påminnelser fra telefonen.
+- Varsler på e-post: medlemmer melder seg selv på under Medlem > Varsler på e-post. Adressene ligger bare i arket «Abonnenter». E-post sendes når UK publiserer et nytt/endret lag, når styret legger ut en melding og når en ny turnering lagres. Laguttaket står aldri i e-posten. Hver e-post har en lenke for å melde seg av. Krever at nyeste google-skjema.gs er limt inn og ny versjon utgitt.
