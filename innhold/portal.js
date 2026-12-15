@@ -128,9 +128,9 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('.se-kode');if(
  const vf=$('varsel-form');
  if(vf){try{vf.epost.value=localStorage.getItem('varsel_epost')||'';vf.navn.value=localStorage.getItem('varsel_navn')||''}catch{}
   const send=async(av)=>{const ut=vf.querySelector('.status');ut.textContent='Lagrer ...';
-   try{await api({handling:'varsel_meld',kode:medlemskode,navn:vf.navn.value,epost:vf.epost.value,uttak:!av&&vf.uttak.checked?'ja':'nei',meldinger:!av&&vf.meldinger.checked?'ja':'nei',turneringer:!av&&vf.turneringer.checked?'ja':'nei'});
+   try{await api({handling:'varsel_meld',kode:medlemskode,navn:vf.navn.value,epost:vf.epost.value,uttak:vf.uttak.checked?'ja':'nei',turneringer:vf.turneringer.checked?'ja':'nei',av:av?'ja':'nei'});
     try{localStorage.setItem('varsel_epost',vf.epost.value);localStorage.setItem('varsel_navn',vf.navn.value)}catch{}
-    const tekst=av||!(vf.uttak.checked||vf.meldinger.checked||vf.turneringer.checked)?'Du er meldt av varslene.':'Du får en e-post med en bekreftelse. Sjekk søppelposten hvis den ikke dukker opp.';
+    const tekst=av?'Du er meldt av varslene.':'Du får en e-post med en bekreftelse. Sjekk søppelposten hvis den ikke dukker opp.';
     ut.textContent=tekst;varsel(av?'Meldt av':'Varsler lagret',tekst)}
    catch(feil){ut.textContent='Ikke lagret. '+feil.message}};
   vf.addEventListener('submit',ev=>{ev.preventDefault();send(false)});$('varsel-av').addEventListener('click',()=>{if(!vf.epost.value.trim()){vf.querySelector('.status').textContent='Skriv inn e-postadressen du vil melde av.';return}send(true)})}}

@@ -1226,9 +1226,9 @@ function avmeldingslenke(token) { return ScriptApp.getService().getUrl() + '?del
 function meldPåVarsler(p) {
   const epost = String(p.epost || '').trim().toLowerCase();
   if (!/^[^\s@<>",;]+@[^\s@<>",;]+\.[^\s@<>",;]{2,}$/.test(epost) || epost.length > 120) throw new Error('Skriv en gyldig e-postadresse');
-  const navn = ren(p.navn, 80), uttak = p.uttak === 'ja' ? 'ja' : 'nei', meld = p.meldinger === 'ja' ? 'ja' : 'nei', tur = p.turneringer === 'ja' ? 'ja' : 'nei';
+  const navn = ren(p.navn, 80), uttak = p.uttak === 'ja' ? 'ja' : 'nei', meld = 'ja', tur = p.turneringer === 'ja' ? 'ja' : 'nei';   // meldinger fra styret kan ikke velges bort
   const alle = rader('Abonnenter'), i = alle.findIndex(r => String(r[2]).toLowerCase() === epost);
-  if (uttak === 'nei' && meld === 'nei' && tur === 'nei') {   // alt avhuket = meld av
+  if (p.av === 'ja') {   // bare en tydelig avmelding fjerner adressen
     if (i >= 0) ark('Abonnenter').deleteRow(i + 2);
     return { varsler: 'av' };
   }
@@ -1239,7 +1239,7 @@ function meldPåVarsler(p) {
     token = Utilities.getUuid().replace(/-/g, '');
     ark('Abonnenter').appendRow([token, "'" + navn, epost, uttak, meld, tur, "'" + idag()]);
   }
-  const valg = [uttak === 'ja' ? 'laguttak' : '', meld === 'ja' ? 'meldinger fra styret' : '', tur === 'ja' ? 'nye turneringer' : ''].filter(String).join(', ');
+  const valg = [uttak === 'ja' ? 'laguttak' : '', 'meldinger fra styret og klubben (alltid)', tur === 'ja' ? 'nye turneringer' : ''].filter(String).join(', ');
   try {
     MailApp.sendEmail({ to: epost, name: 'Solør Bowlingklubb', replyTo: MOTTAKER, subject: 'Du får nå varsler fra Solør Bowlingklubb',
       body: 'Hei' + (navn ? ' ' + navn : '') + '!\n\nDu får e-post om: ' + valg + '.\n\nVil du ikke ha flere varsler, eller endre valgene? Meld deg av her:\n' + avmeldingslenke(token) + '\n\nHilsen Solør Bowlingklubb' });
@@ -1256,7 +1256,7 @@ function avmeld(token) {
 function sendTilAbonnenter(type, emne, tekst) {
   try {
     const kol = { uttak: 3, meldinger: 4, turneringer: 5 }[type];
-    const mottakere = rader('Abonnenter').filter(r => r[kol] === 'ja');
+    const mottakere = rader('Abonnenter').filter(r => type === 'meldinger' || r[kol] === 'ja');   // styremeldinger går til alle som har meldt seg på
     let igjen = MailApp.getRemainingDailyQuota();
     mottakere.forEach(r => {
       if (igjen <= 0) return;
