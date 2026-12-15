@@ -1033,6 +1033,7 @@ function handling(p) {
   switch (p.handling) {
     case 'medlem_hent': { const rolle = krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); return Object.assign({ rolle }, medlemsdata()); }
     case 'spiller_reg': krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); return spillerReg(p);
+    case 'medlem_logg': return medlemLogg(p);   // innlogging med navn + personlig kode (ingen medlemskode nødvendig)
     case 'profil_lag': krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); return profilLag(p);
     case 'profil_logg': krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); profilSjekk(p); return {};
     case 'profil_endre': krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); return profilEndre(p);
@@ -1823,6 +1824,23 @@ function profilSjekk(p) {
   const r = rader('Profilkoder')[i];
   if (pfHash(String(r[1]), String(p.pkode || '')) !== String(r[2])) { cache.put(nokkel, String(feil + 1), 3600); throw new Error('Feil personlig kode'); }
   cache.remove(nokkel);
+}
+function medlemLogg(p) {
+  // Navn + personlig kode gir medlemskoden tilbake. Strengt begrenset: maks 20 feil totalt per time, og 5 per spiller.
+  const cache = CacheService.getScriptCache(), feil = Number(cache.get('pflogin') || 0);
+  if (feil >= 20) throw new Error('For mange forsøk. Bruk medlemskoden fra klubben, eller prøv igjen om en time.');
+  const n = navnNokkel(p.navn), kjente = kjenteSpillere();
+  const id = n ? Object.keys(kjente).find(i => navnNokkel(kjente[i]) === n && pfRad(i) >= 0) : '';
+  try {
+    if (!id) throw new Error('Feil navn eller personlig kode');
+    profilSjekk({ id: id, pkode: p.pkode });
+  } catch (f) {
+    cache.put('pflogin', String(feil + 1), 3600);
+    throw new Error(/For mange/.test(f.message) ? f.message : 'Feil navn eller personlig kode. Har du glemt koden, ber du styret nullstille den.');
+  }
+  const kode = PropertiesService.getScriptProperties().getProperty('MEDLEMSKODE');
+  if (!kode) throw new Error('Innlogging er ikke satt opp');
+  return { kode: kode };
 }
 function profilEndre(p) {
   profilSjekk({ id: p.id, pkode: p.gammel });

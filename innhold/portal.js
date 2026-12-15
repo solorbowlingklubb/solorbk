@@ -97,18 +97,20 @@ function tegn(){
 // «Forbli pålogget» (bare med medlemskoden, aldri UK- eller styrekoden) huskes i 30 dager på denne enheten.
 const langKode=()=>{try{const o=JSON.parse(localStorage.getItem('medlemskode_lang')||'null');if(o&&o.k&&o.til>Date.now())return o.k;localStorage.removeItem('medlemskode_lang')}catch{}return ''};
 const husk=(k,lenge)=>{try{if(k===null){sessionStorage.removeItem('medlemskode');localStorage.removeItem('medlemskode_lang')}else{sessionStorage.setItem('medlemskode',k);if(lenge)localStorage.setItem('medlemskode_lang',JSON.stringify({k,til:Date.now()+30*864e5}))}}catch{}if(window.medlemsmeny)window.medlemsmeny()};
-async function loggInn(kode,stille){
+async function loggInn(kode,stille,lenge){
   const f=$('medlem-inn'),ut=f.querySelector('.status');if(!stille)ut.textContent='Logger inn ...';
-  try{m=await api({handling:'medlem_hent',kode});medlemskode=kode;husk(kode,!!(f.forbli&&f.forbli.checked&&m.rolle==='MEDLEMSKODE'));f.reset();ut.textContent='';f.hidden=true;f.closest('.portal').querySelectorAll(':scope>p').forEach(p=>p.hidden=true);$('medlem-innhold').hidden=false;tegn()}
-  catch(feil){if(stille){f.hidden=false;f.closest('.portal').querySelectorAll(':scope>p').forEach(p=>p.hidden=false);$('medlem-innhold').hidden=true;dispatchEvent(new Event('hashchange'))}
+  try{m=await api({handling:'medlem_hent',kode});medlemskode=kode;husk(kode,!!((lenge||(f.forbli&&f.forbli.checked))&&m.rolle==='MEDLEMSKODE'));f.reset();ut.textContent='';f.hidden=true;f.closest('.portal').querySelectorAll(':scope>p,:scope>.pers').forEach(p=>p.hidden=true);$('medlem-innhold').hidden=false;tegn()}
+  catch(feil){if(stille){f.hidden=false;f.closest('.portal').querySelectorAll(':scope>p,:scope>.pers').forEach(p=>p.hidden=false);$('medlem-innhold').hidden=true;dispatchEvent(new Event('hashchange'))}
     ut.textContent=feil.message;if(/kode/i.test(feil.message))husk(null)}
 }
 $('medlem-inn').addEventListener('submit',ev=>{ev.preventDefault();loggInn(ev.target.kode.value)});
+$('medlem-pers').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,ut=f.querySelector('.status');ut.textContent='Sjekker ...';
+  try{const d=await api({handling:'medlem_logg',navn:f.navn.value,pkode:f.pkode.value});ut.textContent='';const lenge=f.forbli.checked;f.reset();await loggInn(d.kode,false,lenge)}catch(x){ut.textContent=x.message}});
 $('medlem-ut').addEventListener('click',()=>{husk(null);location.reload()});
 // bare på selve medlemssiden, ikke der den ligger skjult
 try{const k=sessionStorage.getItem('medlemskode')||langKode();if(k&&SKJEMA_URL&&!$('medlem-inn').closest('div[hidden]:not([data-side])')){
   // vis valgene med en gang. Dataene fylles inn når Google har svart, og feiler det, vises innloggingen igjen
-  const f=$('medlem-inn');f.hidden=true;f.closest('.portal').querySelectorAll(':scope>p').forEach(p=>p.hidden=true);$('medlem-innhold').hidden=false;dispatchEvent(new Event('hashchange'));
+  const f=$('medlem-inn');f.hidden=true;f.closest('.portal').querySelectorAll(':scope>p,:scope>.pers').forEach(p=>p.hidden=true);$('medlem-innhold').hidden=false;dispatchEvent(new Event('hashchange'));
   loggInn(k,true)}}catch{}
 $('forfall-runde').addEventListener('change',fristtekst);
 $('forfall-form').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,ut=f.querySelector('.status');
