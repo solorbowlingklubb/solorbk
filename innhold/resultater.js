@@ -37,13 +37,25 @@ addEventListener('DOMContentLoaded',()=>{   // Solør Open-bokser: skjules når 
    eb=ebKand.slice(0,ebAntall)}
   const iEb=new Set(eb.map(x=>nøkkel(x.navn)));
   const turbo=(K.turbo&&K.turbo[kj])||[],tk=turbo.map(s=>L.hode.findIndex(h=>h===String(s)||h==='Serie '+s)).filter(i=>i>=0);
-  const harFett=L.rader.some(r=>tk.some(i=>fett(r[i]||'')));
-  const tKand=L.rader.map(r=>{const p=nr(r),h=(hk>=0?num(r[hk]):0)||0;if(p==null||p<=cut.topp||r.length<n||iEb.has(nøkkel(navnAv(L,r))))return null;
-   const ser=tk.filter(i=>fett(r[i]||'')&&num(r[i])!=null).map(i=>({serie:L.hode[i].replace(/\D/g,''),pinner:num(r[i]),sum:num(r[i])+h/6}));
-   if(!ser.length)return null;const b=ser.reduce((a,x)=>x.sum>a.sum?x:a);return {r,p,navn:navnAv(L,r),klubb:kk>=0?rens(r[kk]):'',h,...b}})
-   .filter(Boolean).sort((a,b)=>b.sum-a.sum||a.p-b.p);
+  let harFett2=false;const harFett1=L.rader.some(r=>tk.some(i=>fett(r[i]||'')));
+  // Turbo regnes over ALLE starter: en spiller kan ha sin høyeste turboserie i en start som ikke er den som teller på hovedlista.
+  // «Alle starter» (BowlingRes: allestarter) har én rad per start; rader uten rang og navn hører til spilleren over.
+  // Plassering og hcp hentes fra spillerens rad på hovedlista, og turbo-markeringen (fet) hentes fra alle startene.
+  const pl={};
+  const leggTil=(navn,p,h,klubb,ser,r)=>{if(!navn||p==null||p<=cut.topp||iEb.has(nøkkel(navn))||!ser.length)return;
+   const b=ser.reduce((a,x)=>x.sum>a.sum?x:a),k=nøkkel(navn);if(!pl[k]||b.sum>pl[k].sum)pl[k]={r,p,navn,klubb,h,...b}};
+  L.rader.forEach(r=>{if(r.length<n)return;const h=(hk>=0?num(r[hk]):0)||0;
+   leggTil(navnAv(L,r),nr(r),h,kk>=0?rens(r[kk]):'',tk.filter(i=>fett(r[i]||'')&&num(r[i])!=null).map(i=>({serie:L.hode[i].replace(/\D/g,''),pinner:num(r[i]),sum:num(r[i])+h/6})),r)});
+  const AL=finn('Alle starter',kj);
+  if(AL){const ak=turbo.map(s=>AL.hode.findIndex(h=>h===String(s)||h==='Serie '+s)).filter(i=>i>=0),an=navnKol(AL),ah=AL.hode.indexOf('Hcp'),akl=klubbKol(AL);
+   let nåNavn='',nåP=null,nåH=0,nåKlubb='';
+   AL.rader.forEach(r=>{const nm=navnAv(AL,r);if(nm){nåNavn=nm;nåP=nr(r);nåH=(ah>=0?num(r[ah]):0)||0;nåKlubb=akl>=0?rens(r[akl]):''}
+    const h0=L.rader.find(x=>nøkkel(navnAv(L,x))===nøkkel(nåNavn)),h=h0&&hk>=0?(num(h0[hk])||0):nåH,p=h0?nr(h0):nåP;
+    if(!nåNavn)return;harFett2=harFett2||ak.some(i=>fett(r[i]||''));
+    leggTil(nåNavn,p,h,nåKlubb,ak.filter(i=>fett(r[i]||'')&&num(r[i])!=null).map(i=>({serie:AL.hode[i].replace(/\D/g,''),pinner:num(r[i]),sum:num(r[i])+h/6})),h0||r)})}
+  const tKand=Object.values(pl).sort((a,b)=>b.sum-a.sum||a.p-b.p);
   const tg=tKand.slice(0,cut.gateway||0);
-  return {cut,L,nk,kk,topp,iTopp,ebKand,eb,iEb,tKand,tg,iTurbo:new Set(tg.map(x=>nøkkel(x.navn))),harFett,ebAntall};
+  const harFett=harFett1||harFett2;return {cut,L,nk,kk,topp,iTopp,ebKand,eb,iEb,tKand,tg,iTurbo:new Set(tg.map(x=>nøkkel(x.navn))),harFett,ebAntall};
  };
  const AV={Menn:avgjor('Menn'),Kvinner:avgjor('Kvinner')};
   const tabell=(t,tittel)=>{const n=t.hode.length,kj=kjonn(t),a=kj&&AV[kj],singel=tittel==='Singel',early=tittel==='Early Bird',cut=singel&&a?a.cut:null;
@@ -82,7 +94,7 @@ addEventListener('DOMContentLoaded',()=>{   // Solør Open-bokser: skjules når 
   if(ebT)l.push(`Gate way Early Bird: de ${ebT} utenfor topp-grensen med høyest Total på Early Bird-lista går videre. Early Bird-resultatene ligger fast. Den som spiller seg inn blant de beste og siden faller ut igjen, kan fortsatt gå videre på Early Bird-resultatet.`);
   const tT=[c.Menn&&c.Menn.gateway?`${c.Menn.gateway} herrer`:'',c.Kvinner&&c.Kvinner.gateway?`${c.Kvinner.gateway} dame${c.Kvinner.gateway>1?'r':''}`:''].filter(Boolean).join(' og ');
   const ts=[];if(tu.Menn)ts.push(`herrer serie ${tu.Menn.join(' og ')}`);if(tu.Kvinner)ts.push(`damer serie ${tu.Kvinner.join(' og ')}`);
-  if(tT)l.push(`Gate way turbo: av dem som er igjen utenfor topp-grensen går ${tT} videre, med høyest turboserie (${ts.join(', ')}). Hcp medregnet: på BowlingRes gjelder hcp seks serier, så tillegget er hcp ÷ 6. Bare den beste av turboseriene til hver spiller teller.`);
+  if(tT)l.push(`Gate way turbo: av dem som er igjen utenfor topp-grensen går ${tT} videre, med høyest turboserie (${ts.join(', ')}) i noen av startene sine, ikke bare den starten som teller på hovedlista. Hcp medregnet: på BowlingRes gjelder hcp seks serier, så tillegget er hcp ÷ 6. Bare den beste av turboseriene til hver spiller teller.`);
   l.push('Hver spiller kan bare gå videre på én vei. Early Bird regnes først, deretter turbo.');
   const dp=K.desperado||{};if(dp.Menn||dp.Kvinner){const t=[dp.Menn?`${dp.Menn} herrer`:'',dp.Kvinner?`${dp.Kvinner} dame${dp.Kvinner>1?'r':''}`:''].filter(Boolean).join(' og ');l.push(`Desperado${dp.dato?' '+new Date(dp.dato+'T12:00').toLocaleDateString('nb-NO',{weekday:'long',day:'numeric',month:'long'}):''}: ${t} går videre fra Desperado. De som får plassene, avgjøres der.`)}
   if(ts.length)l.push(`Serier med turbo er understreket i tabellen.`);
