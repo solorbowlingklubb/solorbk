@@ -492,6 +492,11 @@ main .btn.alt:hover,main .btn.alt:focus-visible{background:var(--ink);color:#fff
 .rtab tr.start2 td{font-weight:400;font-style:italic;color:var(--muted)}.rtab tr.start2 td.t{font-weight:400}
 .rtab tr.start2 td .turbo{font-weight:800;font-style:normal;color:#fff}
 .turboforklaring{margin:4px 0 8px;font-size:.88rem;color:var(--muted)}.turboforklaring .turbo{margin-right:6px;font-size:.85rem}
+
+/* dempet turbo-markering */
+.turbo,.rtab tr.start2 td .turbo{background:rgba(31,122,77,.13);color:inherit;box-shadow:none;font-weight:700;padding:0 4px;min-width:0;border-radius:4px}
+.turbo.tel,.rtab tr.start2 td .turbo.tel{background:rgba(31,122,77,.22);box-shadow:inset 0 0 0 1.5px #1f7a4d;font-weight:800;color:inherit}
+.rtab tr.start2 td .turbo{font-style:italic}
 </style></head><body>
 <header><div class="wrap"><nav aria-label="Hovedmeny"><a class="brand" href="index.html"><img src="bilder/logo.png" alt="Solør Bowlingklubb"></a><div class="meny"><button type="button" class="menyknapp" aria-expanded="false" aria-controls="menyliste">Meny</button><div class="menyliste" id="menyliste"><a href="index.html">Forside</a><a href="nyheter.html">Nyheter</a><a href="liga.html">Liga</a><a href="turneringer.html">Turneringer</a><div class="gruppe"><div class="gtopp"><a href="bli-med.html">Bli med</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Bli med"></button></div><div class="under"><a href="ny-i-klubben.html">Ny i klubben</a><a href="ungdom.html">Ungdom</a><a href="medlemskap.html">Medlemskap og priser</a></div></div><div class="gruppe"><div class="gtopp"><a href="klubben.html">Klubben</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Klubben"></button></div><div class="under"><a href="klubben.html">Om klubben</a><a href="bildegalleri.html">Bildegalleri</a><a href="sponsorer.html">Sponsorer</a><a href="kontakt.html">Kontakt</a><a href="trygghet.html">Trygghet og personvern</a></div></div><a href="medlem.html" data-utlogget>Medlem</a><div class="gruppe" hidden data-innlogget><div class="gtopp"><a href="medlem.html">Medlem</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Medlem"></button></div><div class="under"><a href="medlem.html#k-kamp">Kamper og laguttak</a><a href="medlem.html#k-meg">Min side</a><a href="medlem.html#k-penger">Skjema og penger</a><a href="medlem.html#k-stat">Statistikk og lister</a></div></div></div></div></nav></div><div class="stripe"></div></header>
 <main class="wrap"><nav class="sti" aria-label="Du er her" hidden></nav><section id="turnering"><h2>Turneringer</h2>
@@ -651,7 +656,8 @@ window.lagLive=(boks,K,R)=>{
   const skille=tekst=>`<tr class="skille"><td colspan="${n}">${e(tekst)}</td></tr>`;
   let rader='',par=[],delNr=0;
   const lead=Math.max(t.hode.indexOf('1'),0);   // dobbel: spillerradene har bare seriene, sum og snitt
-  t.rader.forEach(r=>{const p=nr(r),del=r.length<n,navn=navnAv(t,r),k=nøkkel(navn);
+  let sistK='';
+  t.rader.forEach(r=>{const p=nr(r),del=r.length<n,navn=navnAv(t,r),k=nøkkel(navn),kr=k||sistK;if(k)sistK=k;
    if(del){const nm=par[delNr++]||'',rest=n-lead-r.length;
     rader+=`<tr class="del">${Array.from({length:lead},(_,j)=>`<td>${j===nk?e(nm):''}</td>`).join('')}${r.map(c=>`<td class="t">${e(rens(c))}</td>`).join('')}${rest>0?`<td colspan="${rest}"></td>`:''}</tr>`;return}
    par=navn.includes('&')?navn.split(/\s*&\s*/):[];delNr=0;
@@ -660,8 +666,8 @@ window.lagLive=(boks,K,R)=>{
    const tag=!a?'':singel?(a.iEb.has(k)?'<span class="vei eb">Early Bird</span>':a.iTurbo.has(k)?'<span class="vei tu">Turbo</span>':''):early?(a.iEb.has(k)?'<span class="vei eb">Videre</span>':a.iTopp.has(k)?'<span class="vei top">Topp '+a.cut.topp+' nå</span>':''):'';
    const ekstra=p==null&&!navn&&t.rader.length&&r.some(c=>tall.test(rens(c))&&rens(c).trim())?' start2':'';
    rader+=`<tr class="${(klasse+ekstra).trim()}">${r.map((c,j)=>{const turboKol=turbo.some(s=>t.hode[j]===String(s)||t.hode[j]==='Serie '+s);
-     const tx=e(j===nk?navn:rens(c));return `<td${tall.test(rens(c))?' class="t"':''}>${turboKol&&fett(c)?`<span class="turbo" title="Turbo">${tx}</span>`:tx}${j===nk?tag:''}</td>`}).join('')}</tr>`});
-  const forkl=turbo.length&&(singel||tittel==='Alle starter')?`<p class="turboforklaring"><span class="turbo">123</span> Turbo-serie: serie ${turbo.join(' og ')}. Teller i gate way turbo, også når den er spilt i en start som ikke teller på hovedlista (den svakere raden).</p>`:'';
+     const tx=e(j===nk?navn:rens(c));const tel=turboKol&&fett(c)&&a&&a.tg.some(x=>nøkkel(x.navn)===kr&&String(x.serie)===t.hode[j].replace(/\D/g,'')&&x.pinner===num(c));return `<td${tall.test(rens(c))?' class="t"':''}>${turboKol&&fett(c)?`<span class="turbo${tel?' tel':''}" title="${tel?'Turbo-serien som teller':'Turbo-serie'}">${tx}</span>`:tx}${j===nk?tag:''}</td>`}).join('')}</tr>`});
+  const forkl=turbo.length&&(singel||tittel==='Alle starter')?`<p class="turboforklaring"><span class="turbo">123</span> Turbo-serie (serie ${turbo.join(' og ')}). <span class="turbo tel">123</span> Serien som teller for gate way turbo. Turbo kan være spilt i en start som ikke teller på hovedlista (den svakere raden).</p>`:'';
   return `<h4>${e(t.overskrift)}</h4>${forkl}<div class="rtab"><table><thead><tr>${t.hode.map((h,i)=>`<th scope="col"${t.rader[0]&&t.rader[0][i]!=null&&tall.test(rens(t.rader[0][i]))?' class="t"':''}>${e(h)}</th>`).join('')}</tr></thead><tbody>${rader}</tbody></table></div>`};
  // Oversikt over hvem som er videre, øverst over resultatlistene
  const iDagStr=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Oslo'});
@@ -687,7 +693,7 @@ window.lagLive=(boks,K,R)=>{
   if(tT)l.push(`Gate way turbo: av dem som er igjen utenfor topp-grensen går ${tT} videre, med høyest turboserie (${ts.join(', ')}) i noen av startene sine, ikke bare den starten som teller på hovedlista.${ts.length>1&&tT>=ts.length?' Plassene fordeles på seriene: én plass til beste serie '+ts.join(' og én til beste serie ')+(tT>ts.length?', resten til høyeste sum uansett serie':'')+'.':''} Hcp medregnet: på BowlingRes gjelder hcp seks serier, så tillegget er hcp ÷ 6. Bare den beste av turboseriene til hver spiller teller.`);
   if(ebT||tT)l.push('Hver spiller kan bare gå videre på én vei. Early Bird regnes først, deretter turbo.');
   const dp=K.desperado||{};if(dp.Menn||dp.Kvinner){const t=[dp.Menn?`${dp.Menn} herrer`:'',dp.Kvinner?`${dp.Kvinner} dame${dp.Kvinner>1?'r':''}`:''].filter(Boolean).join(' og ');l.push(`Desperado${dp.dato?' '+new Date(dp.dato+'T12:00').toLocaleDateString('nb-NO',{weekday:'long',day:'numeric',month:'long'}):''}: ${t} går videre fra Desperado. De som får plassene, avgjøres der.`)}
-  if(ts.length)l.push(`Serier med turbo er markert med grønn bakgrunn i tabellen.`);
+  if(ts.length)l.push(`Serier med turbo er lys grønne i tabellen. Serien som teller for gate way turbo har ramme.`);
   if(EB&&EB.fra)l.push(`Early Bird ble spilt ${dd(EB.fra)}–${dd(EB.til)}`.replace(/\.$/,'')+'.');
   if(K.merknad)l.push(K.merknad);return l};
  const d=R.dato?R.dato.slice(8)+'.'+R.dato.slice(5,7)+'.':'';

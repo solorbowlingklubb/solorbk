@@ -71,7 +71,8 @@ window.lagLive=(boks,K,R)=>{
   const skille=tekst=>`<tr class="skille"><td colspan="${n}">${e(tekst)}</td></tr>`;
   let rader='',par=[],delNr=0;
   const lead=Math.max(t.hode.indexOf('1'),0);   // dobbel: spillerradene har bare seriene, sum og snitt
-  t.rader.forEach(r=>{const p=nr(r),del=r.length<n,navn=navnAv(t,r),k=nøkkel(navn);
+  let sistK='';
+  t.rader.forEach(r=>{const p=nr(r),del=r.length<n,navn=navnAv(t,r),k=nøkkel(navn),kr=k||sistK;if(k)sistK=k;
    if(del){const nm=par[delNr++]||'',rest=n-lead-r.length;
     rader+=`<tr class="del">${Array.from({length:lead},(_,j)=>`<td>${j===nk?e(nm):''}</td>`).join('')}${r.map(c=>`<td class="t">${e(rens(c))}</td>`).join('')}${rest>0?`<td colspan="${rest}"></td>`:''}</tr>`;return}
    par=navn.includes('&')?navn.split(/\s*&\s*/):[];delNr=0;
@@ -80,8 +81,8 @@ window.lagLive=(boks,K,R)=>{
    const tag=!a?'':singel?(a.iEb.has(k)?'<span class="vei eb">Early Bird</span>':a.iTurbo.has(k)?'<span class="vei tu">Turbo</span>':''):early?(a.iEb.has(k)?'<span class="vei eb">Videre</span>':a.iTopp.has(k)?'<span class="vei top">Topp '+a.cut.topp+' nå</span>':''):'';
    const ekstra=p==null&&!navn&&t.rader.length&&r.some(c=>tall.test(rens(c))&&rens(c).trim())?' start2':'';
    rader+=`<tr class="${(klasse+ekstra).trim()}">${r.map((c,j)=>{const turboKol=turbo.some(s=>t.hode[j]===String(s)||t.hode[j]==='Serie '+s);
-     const tx=e(j===nk?navn:rens(c));return `<td${tall.test(rens(c))?' class="t"':''}>${turboKol&&fett(c)?`<span class="turbo" title="Turbo">${tx}</span>`:tx}${j===nk?tag:''}</td>`}).join('')}</tr>`});
-  const forkl=turbo.length&&(singel||tittel==='Alle starter')?`<p class="turboforklaring"><span class="turbo">123</span> Turbo-serie: serie ${turbo.join(' og ')}. Teller i gate way turbo, også når den er spilt i en start som ikke teller på hovedlista (den svakere raden).</p>`:'';
+     const tx=e(j===nk?navn:rens(c));const tel=turboKol&&fett(c)&&a&&a.tg.some(x=>nøkkel(x.navn)===kr&&String(x.serie)===t.hode[j].replace(/\D/g,'')&&x.pinner===num(c));return `<td${tall.test(rens(c))?' class="t"':''}>${turboKol&&fett(c)?`<span class="turbo${tel?' tel':''}" title="${tel?'Turbo-serien som teller':'Turbo-serie'}">${tx}</span>`:tx}${j===nk?tag:''}</td>`}).join('')}</tr>`});
+  const forkl=turbo.length&&(singel||tittel==='Alle starter')?`<p class="turboforklaring"><span class="turbo">123</span> Turbo-serie (serie ${turbo.join(' og ')}). <span class="turbo tel">123</span> Serien som teller for gate way turbo. Turbo kan være spilt i en start som ikke teller på hovedlista (den svakere raden).</p>`:'';
   return `<h4>${e(t.overskrift)}</h4>${forkl}<div class="rtab"><table><thead><tr>${t.hode.map((h,i)=>`<th scope="col"${t.rader[0]&&t.rader[0][i]!=null&&tall.test(rens(t.rader[0][i]))?' class="t"':''}>${e(h)}</th>`).join('')}</tr></thead><tbody>${rader}</tbody></table></div>`};
  // Oversikt over hvem som er videre, øverst over resultatlistene
  const iDagStr=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Oslo'});
@@ -107,7 +108,7 @@ window.lagLive=(boks,K,R)=>{
   if(tT)l.push(`Gate way turbo: av dem som er igjen utenfor topp-grensen går ${tT} videre, med høyest turboserie (${ts.join(', ')}) i noen av startene sine, ikke bare den starten som teller på hovedlista.${ts.length>1&&tT>=ts.length?' Plassene fordeles på seriene: én plass til beste serie '+ts.join(' og én til beste serie ')+(tT>ts.length?', resten til høyeste sum uansett serie':'')+'.':''} Hcp medregnet: på BowlingRes gjelder hcp seks serier, så tillegget er hcp ÷ 6. Bare den beste av turboseriene til hver spiller teller.`);
   if(ebT||tT)l.push('Hver spiller kan bare gå videre på én vei. Early Bird regnes først, deretter turbo.');
   const dp=K.desperado||{};if(dp.Menn||dp.Kvinner){const t=[dp.Menn?`${dp.Menn} herrer`:'',dp.Kvinner?`${dp.Kvinner} dame${dp.Kvinner>1?'r':''}`:''].filter(Boolean).join(' og ');l.push(`Desperado${dp.dato?' '+new Date(dp.dato+'T12:00').toLocaleDateString('nb-NO',{weekday:'long',day:'numeric',month:'long'}):''}: ${t} går videre fra Desperado. De som får plassene, avgjøres der.`)}
-  if(ts.length)l.push(`Serier med turbo er markert med grønn bakgrunn i tabellen.`);
+  if(ts.length)l.push(`Serier med turbo er lys grønne i tabellen. Serien som teller for gate way turbo har ramme.`);
   if(EB&&EB.fra)l.push(`Early Bird ble spilt ${dd(EB.fra)}–${dd(EB.til)}`.replace(/\.$/,'')+'.');
   if(K.merknad)l.push(K.merknad);return l};
  const d=R.dato?R.dato.slice(8)+'.'+R.dato.slice(5,7)+'.':'';
