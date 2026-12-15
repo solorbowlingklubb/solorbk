@@ -149,9 +149,6 @@ class Resultatside(HTMLParser):
 def tolk_resultater(html):
     """[{overskrift, hode, rader}] for hver tabell med en kolonne som heter Navn og en som heter Total/Sum."""
     p = Resultatside(); p.feed(html); ut = []
-    for t in p.tabeller:      # midlertidig diagnose
-        for r in t["rader"]:
-            if any(x in " ".join(r) for x in ("Hamnes", "Svartholt")): print("DIAGRAD", t["overskrift"], r)
     for t in p.tabeller:
         rader = t["rader"]
         i = next((n for n, r in enumerate(rader) if "Navn" in r and ({"Total", "Sum"} & set(r))), None)
