@@ -176,22 +176,24 @@ def hent_resultater():
         lagre("site/resultater.json", {"rapporter": ut, "klokka": nå.strftime("%H:%M"), "dato": nå.date().isoformat()})
 
 def hent_turneringsfiler(turneringer):
-    """Plakat og oljeprofil lastet opp i admin -> site/bilder/tur-<id>-<type>.jpg eller site/filer/tur-<id>-<type>.pdf.
+    """Plakat, oljeprofil, logo, sponsorlogoer og lotteribilde lastet opp i admin -> site/bilder/tur-<id>-<type>.<jpg|png> eller site/filer/tur-<id>-<type>.pdf.
     Slettede og fjernede filer ryddes bort. Mislykkes en nedlasting, beholdes forrige fil."""
     import base64
     os.makedirs("site/filer", exist_ok=True)
+    mimer = {"jpg": "data:image/jpeg;base64,", "png": "data:image/png;base64,", "pdf": "data:application/pdf;base64,"}
     ønsket = set()
     for t in turneringer:
         if not re.fullmatch(r"t\d{6,16}", str(t.get("id", ""))): continue
-        for type_, felt in (("plakat", "plakat_fil"), ("olje", "olje_fil")):
-            ext = t.get(felt)
-            if ext not in ("jpg", "pdf"): continue
-            mappe, forhode = ("bilder", "data:image/jpeg;base64,") if ext == "jpg" else ("filer", "data:application/pdf;base64,")
+        filer = [("plakat", t.get("plakat_fil")), ("olje", t.get("olje_fil")), ("logo", t.get("logo_fil")), ("lotteri", (t.get("lotteri") or {}).get("fil"))]
+        filer += [(f"sp{s.get('slot')}", s.get("fil")) for s in t.get("sponsorer") or [] if str(s.get("slot")) in "1234"]
+        for type_, ext in filer:
+            if ext not in mimer: continue
+            mappe = "filer" if ext == "pdf" else "bilder"
             fil = f"{mappe}/tur-{t['id']}-{type_}.{ext}"; ønsket.add(fil)
             try:
                 d = hent_json(SKJEMA_URL + f"?del=turfil&id={t['id']}&type={type_}").get("fil", "")
-                if not d.startswith(forhode): raise RuntimeError("Google ga ikke filen")
-                with open("site/" + fil, "wb") as f: f.write(base64.b64decode(d[len(forhode):]))
+                if not d.startswith(mimer[ext]): raise RuntimeError("Google ga ikke filen")
+                with open("site/" + fil, "wb") as f: f.write(base64.b64decode(d[len(mimer[ext]):]))
             except Exception as feil:
                 print(f"ADVARSEL: kunne ikke hente {type_} for {t['id']}: {feil}")
     for mappe in ("bilder", "filer"):

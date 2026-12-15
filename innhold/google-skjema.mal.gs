@@ -532,7 +532,7 @@ function doGet(e) {   // bare det som uansett står åpent på nettsiden
   const del = e && e.parameter && e.parameter.del;
   if (del === 'sponsorer') return json({ ok: true, sponsorer: sponsorer() });
   if (del === 'nyheter') return json({ ok: true, nyheter: nyheter(true) });   // bare publiserte saker, uten bilder
-  if (del === 'turfil') { const id = String(e.parameter.id || ''), f = /^t\d{6,16}$/.test(id) ? turfil(id, e.parameter.type === 'olje' ? 'olje' : 'plakat') : ''; return json(f ? { ok: true, fil: f } : { ok: false }); }   // plakaten er offentlig uansett
+  if (del === 'turfil') { const id = String(e.parameter.id || ''), ty = String(e.parameter.type || ''), f = /^t\d{6,16}$/.test(id) && TUR_TYPER.indexOf(ty) >= 0 ? turfil(id, ty) : ''; return json(f ? { ok: true, fil: f } : { ok: false }); }   // plakaten er offentlig uansett
   if (del === 'nyhetsbilde') { const b = nyhetsbilde(String(e.parameter.id || ''), true); return json(b ? { ok: true, bilde: b } : { ok: false }); }
   return json({ ok: true, klubb: klubbinfo(), turneringer: turneringer() });
 }
@@ -860,6 +860,8 @@ function turneringsrad(id) {
   if (nr < 0) throw new Error('Fant ikke turneringen');
   return nr + 2;
 }
+const TUR_TYPER = ['plakat', 'olje', 'logo', 'lotteri', 'sp1', 'sp2', 'sp3', 'sp4'];
+const TUR_BILDESTI = /^bilder\/[A-Za-z0-9_.\-]{1,80}\.(png|jpg|jpeg|webp)$/;   // bilder som allerede ligger på nettsiden (Solør Open fra før)
 function lagreTurnering(p) {
   const eksisterende = p.id ? turneringer().find(x => x.id === p.id) : null;
   if (p.id && !eksisterende) throw new Error('Fant ikke turneringen');
@@ -869,29 +871,60 @@ function lagreTurnering(p) {
   const live = tolkLive(p, t);
   if (live) t.live = live;
   if (!p.id && turneringer().length >= 40) throw new Error('Slett gamle turneringer først');
-  // Filene sjekkes før noe lagres, så en feil ikke gir en halvferdig turnering
+  const gml = eksisterende || {};
+  const bildesti = v => { const x = String(v || '').trim(); if (x && !TUR_BILDESTI.test(x)) throw new Error('Ugyldig bilde'); return x; };
+  // Sponsorer og partnere (opptil fire), med plassnummer som også gir filnavnet
+  const sponsorer = [];
+  for (let i = 1; i <= 4; i++) {
+    const navn = ren(p['sp' + i + '_navn'], 60);
+    if (!navn) continue;
+    const gs = (gml.sponsorer || []).find(x => x.slot === i) || {};
+    const typ = ['Hovedsponsor', 'Partner', 'Sponsor'].indexOf(p['sp' + i + '_type']) >= 0 ? p['sp' + i + '_type'] : 'Sponsor';
+    sponsorer.push({ slot: i, type: typ, navn, tekst: ren(p['sp' + i + '_tekst'], 200), fil: '', bilde: bildesti(p['sp' + i + '_bilde']), _g: gs.fil || '' });
+  }
+  if (p.lot_ja === 'ja') {
+    t.lotteri = { tittel: ren(p.lot_tittel, 40) || 'Lotteri', tekst: ren(p.lot_tekst, 300), pris: 0, fil: '', bilde: bildesti(p.lot_bilde), _g: (gml.lotteri && gml.lotteri.fil) || '' };
+    const pris = String(p.lot_pris || '').trim();
+    if (pris && (!/^\d{1,4}$/.test(pris))) throw new Error('Pris per lodd må være et helt tall');
+    t.lotteri.pris = +pris || 0;
+  }
+  t.logo_bilde = bildesti(p.logo_bilde);
+  // Filer sjekkes før noe lagres, så en feil ikke gir en halvferdig turnering
   const fil = (type, verdi, gammel) => {
     if (verdi === undefined || verdi === '' || verdi === 'behold') return gammel || '';
     if (verdi === 'fjern') return '';
-    const m = /^data:(image\/jpeg|application\/pdf);base64,([A-Za-z0-9+\/=]+)$/.exec(String(verdi));
-    const navn = type === 'olje' ? 'oljeprofilen' : 'plakaten';
-    if (!m) throw new Error('Filen til ' + navn + ' må være et bilde eller en PDF');
-    if (String(verdi).length > TURFIL_MAKS) throw new Error('Filen til ' + navn + ' er for stor. Send den som bilde, eller bruk en lenke');
-    if (m[1] === 'application/pdf' ? m[2].indexOf('JVBERi0') !== 0 : m[2].indexOf('/9j/') !== 0) throw new Error('Filen til ' + navn + ' ser ikke ut som ' + (m[1] === 'application/pdf' ? 'en PDF' : 'et bilde'));
-    return m[1] === 'application/pdf' ? 'pdf' : 'jpg';
+    const m = /^data:(image\/jpeg|image\/png|application\/pdf);base64,([A-Za-z0-9+\/=]+)$/.exec(String(verdi));
+    const navn = { plakat: 'plakaten', olje: 'oljeprofilen', logo: 'logoen', lotteri: 'lotteribildet' }[type] || 'logoen til sponsoren';
+    if (!m) throw new Error('Filen til ' + navn + ' må være et bilde' + (type === 'plakat' || type === 'olje' ? ' eller en PDF' : ''));
+    if (m[1] === 'application/pdf' && type !== 'plakat' && type !== 'olje') throw new Error('Filen til ' + navn + ' må være et bilde');
+    if (String(verdi).length > TURFIL_MAKS) throw new Error('Filen til ' + navn + ' er for stor. Prøv et mindre bilde' + (type === 'plakat' || type === 'olje' ? ', eller bruk en lenke' : ''));
+    const start = { 'application/pdf': 'JVBERi0', 'image/jpeg': '/9j/', 'image/png': 'iVBORw0KGgo' }[m[1]];
+    if (m[2].indexOf(start) !== 0) throw new Error('Filen til ' + navn + ' ser ikke ut som ' + (m[1] === 'application/pdf' ? 'en PDF' : 'et bilde'));
+    return m[1] === 'application/pdf' ? 'pdf' : m[1] === 'image/png' ? 'png' : 'jpg';
   };
-  const plakat = fil('plakat', p.plakat_fil, eksisterende && eksisterende.plakat_fil), olje = fil('olje', p.olje_fil, eksisterende && eksisterende.olje_fil);
+  const jobber = [];   // [type, ny verdi, ext, hadFil]
+  const ta = (type, verdi, gammel) => { const ext = fil(type, verdi, gammel); jobber.push([type, verdi, ext, !!gammel]); return ext; };
+  const plakat = ta('plakat', p.plakat_fil, gml.plakat_fil), olje = ta('olje', p.olje_fil, gml.olje_fil), logo = ta('logo', p.logo_fil, gml.logo_fil);
   if (plakat) t.plakat_fil = plakat;
   if (olje) t.olje_fil = olje;
-  [['plakat', p.plakat_fil, plakat], ['olje', p.olje_fil, olje]].forEach(([type, verdi, ext]) => {
-    if (verdi === 'fjern' || (!ext && eksisterende)) slettTurfil(t.id, type);
+  if (logo) t.logo_fil = logo;
+  sponsorer.forEach(x => { x.fil = ta('sp' + x.slot, p['sp' + x.slot + '_fil'], x._g); delete x._g; });
+  if (t.lotteri) { t.lotteri.fil = ta('lotteri', p.lot_fil, t.lotteri._g); delete t.lotteri._g; }
+  t.sponsorer = sponsorer;
+  // Filer som hører til sponsorplasser eller lotteri som er fjernet, slettes
+  TUR_TYPER.forEach(ty => {
+    const brukt = ty === 'lotteri' ? !!t.lotteri : /^sp\d$/.test(ty) ? sponsorer.some(x => 'sp' + x.slot === ty) : true;
+    if (!brukt) { if (eksisterende) slettTurfil(t.id, ty); }
+  });
+  jobber.forEach(([type, verdi, ext, hadde]) => {
+    if (verdi === 'fjern' || (!ext && hadde)) slettTurfil(t.id, type);
     else if (/^data:/.test(String(verdi || ''))) skrivTurfil(t.id, type, String(verdi));
   });
   if (p.id) ark('Turneringer').getRange(turneringsrad(p.id), 2).setValue(JSON.stringify(t));
   else ark('Turneringer').appendRow([t.id, JSON.stringify(t)]);
   // Nye filer og endret live-oppsett må inn på nettsiden: be om ny bygging (ellers tar det til neste planlagte kjøring)
   const nyFil = v => /^data:|^fjern$/.test(String(v || ''));
-  const endret = nyFil(p.plakat_fil) || nyFil(p.olje_fil) || !!live || !!(eksisterende && eksisterende.live);
+  const endret = jobber.some(j => nyFil(j[1])) || !!live || !!(eksisterende && eksisterende.live);
   return endret ? startBygging() : 'ingen';
 }
 
@@ -905,7 +938,7 @@ function slettTurfil(id, type) {
   const alle = rader('Turfiler');
   for (let i = alle.length - 1; i >= 0; i--) if (String(alle[i][0]) === id && String(alle[i][1]) === type) ark('Turfiler').deleteRow(i + 2);
 }
-function slettTurfiler(id) { slettTurfil(id, 'plakat'); slettTurfil(id, 'olje'); }
+function slettTurfiler(id) { TUR_TYPER.forEach(ty => slettTurfil(id, ty)); }
 function skrivTurfil(id, type, verdi) {
   slettTurfil(id, type);
   const celler = [];

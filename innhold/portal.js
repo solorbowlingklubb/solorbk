@@ -219,28 +219,39 @@ function turnListe(liste){
     +auto.map(a=>`<li class="valgt"><span>${e(a.navn)} <span class="when">${e(datoer(a))} · fra data2.bowling.no</span></span><button type="button" data-fraauto="${e(a.id)}">Legg til detaljer</button></li>`).join('');
 }
 const liveVis=()=>{$('turn-live').hidden=!$('turn-live-ja').checked};
-function turnSkjema(t,tittel){const f=$('turn-form');f.reset();Object.entries(t).forEach(([n,v])=>{const x=f.elements[n];if(x&&typeof v!=='object')x.value=v});if(!t.id)f.elements.id.value='';
+const lotVis=()=>{$('turn-lot').hidden=!$('turn-lot-ja').checked};
+// [navn, parameter for filen, parameter for bilde som ligger på nettsiden fra før, bevar gjennomsiktighet]
+const FILFELT=[['plakat','plakat_fil','',0],['oljeprofil','olje_fil','',0],['logo','logo_fil','logo_bilde',1],['sp1','sp1_fil','sp1_bilde',1],['sp2','sp2_fil','sp2_bilde',1],['sp3','sp3_fil','sp3_bilde',1],['sp4','sp4_fil','sp4_bilde',1],['lot','lot_fil','lot_bilde',0]];
+function turnSkjema(t,tittel){t=medStatisk(t);const f=$('turn-form');f.reset();Object.entries(t).forEach(([n,v])=>{const x=f.elements[n];if(x&&typeof v!=='object')x.value=v});if(!t.id)f.elements.id.value='';
   const l=t.live||{},c=l.cut||{},tu=l.turbo||{},eb=l.early_bird||{},g=eb.gateway||{},d=l.desperado||{},s=(n,v)=>{if(f.elements[n]&&v!=null&&v!==0)f.elements[n].value=v};
   f.elements.live_ja.checked=!!l.ja;
   s('live_rapporter',(l.rapporter||[]).map(r=>r.tittel+': '+r.url).join('\n'));s('live_vis_til',l.vis_til);s('live_merknad',l.merknad);
   [['menn','Menn'],['kvinner','Kvinner']].forEach(([n,k])=>{const x=c[k]||{};s('live_'+n+'_topp',x.topp);s('live_'+n+'_direkte',x.direkte);s('live_'+n+'_gateway',x.gateway);s('live_turbo_'+n,(tu[k]||[]).join(', '));s('live_eb_'+n,g[k])});
   s('live_eb_url',eb.url);s('live_desp_dato',d.dato);s('live_desp_menn',d.Menn);s('live_desp_kvinner',d.Kvinner);
-  [['plakat','plakat_fil'],['oljeprofil','olje_fil']].forEach(([n,fn])=>{$('turn-'+n+'-info').textContent=t[fn]?'Det ligger en fil på turneringen ('+(t[fn]==='pdf'?'PDF':'bilde')+'). Velg en ny fil for å bytte den.':'';
-    $('turn-'+n+'-info').innerHTML=t[fn]?e($('turn-'+n+'-info').textContent)+' <label><input type="checkbox" id="turn-'+n+'-fjern"> Fjern filen</label>':''});
-  liveVis();$('turn-tittel').textContent=tittel;f.querySelector('.status').textContent=''}
+  const sp=n=>(t.sponsorer||[]).find(x=>x.slot===n)||{};
+  (t.sponsorer||[]).forEach(x=>{[['type','type'],['navn','navn'],['tekst','tekst']].forEach(([a,b])=>{if(f.elements['sp'+x.slot+'_'+a])f.elements['sp'+x.slot+'_'+a].value=x[b]||''});s('sp'+x.slot+'_bilde',x.bilde)});
+  const L=t.lotteri;f.elements.lot_ja.checked=!!L;if(L){s('lot_tittel',L.tittel);s('lot_tekst',L.tekst);s('lot_pris',L.pris);s('lot_bilde',L.bilde)}
+  s('logo_bilde',t.logo_bilde);
+  const filer={plakat:[t.plakat_fil,''],oljeprofil:[t.olje_fil,''],logo:[t.logo_fil,t.logo_bilde],sp1:[sp(1).fil,sp(1).bilde],sp2:[sp(2).fil,sp(2).bilde],sp3:[sp(3).fil,sp(3).bilde],sp4:[sp(4).fil,sp(4).bilde],lot:[L&&L.fil,L&&L.bilde]};
+  FILFELT.forEach(([n])=>{const[fil,gml]=filer[n]||[],x=$('turn-'+n+'-info');
+    x.innerHTML=fil?e('Det ligger en fil på turneringen ('+(fil==='pdf'?'PDF':'bilde')+'). Velg en ny fil for å bytte den.')+' <label><input type="checkbox" id="turn-'+n+'-fjern"> Fjern filen</label>'
+      :gml?e('Bildet ligger på nettsiden fra før. Velg en ny fil for å bytte det.')+' <label><input type="checkbox" id="turn-'+n+'-fjern"> Fjern bildet</label>':''});
+  lotVis();  liveVis();$('turn-tittel').textContent=tittel;f.querySelector('.status').textContent=''}
 // Bilder krympes i nettleseren til det som får plass i regnearket; PDF-er lastes opp som de er hvis de er små nok
 const TURFIL_MAKS=440000;
-const krympTur=fil=>new Promise((ok,nei)=>{
+const krympTur=(fil,png)=>new Promise((ok,nei)=>{
   if(fil.type==='application/pdf'){const r=new FileReader();r.onerror=()=>nei(new Error('Kunne ikke lese filen'));
     r.onload=()=>r.result.length<=TURFIL_MAKS?ok(r.result):nei(new Error('PDF-en er for stor (høyst ca. 320 kB). Send den som bilde i stedet, eller bruk en lenke'));r.readAsDataURL(fil);return}
   const u=URL.createObjectURL(fil),b=new Image();b.onerror=()=>nei(new Error('Kunne ikke lese bildet'));
-  b.onload=()=>{for(let maks=2000;maks>=700;maks=Math.round(maks*.85)){const s=Math.min(1,maks/Math.max(b.width,b.height)),c=document.createElement('canvas');
-      c.width=Math.max(1,Math.round(b.width*s));c.height=Math.max(1,Math.round(b.height*s));const t=c.getContext('2d');t.fillStyle='#fff';t.fillRect(0,0,c.width,c.height);t.drawImage(b,0,0,c.width,c.height);
+  b.onload=()=>{const tegn=(maks,hvit)=>{const s=Math.min(1,maks/Math.max(b.width,b.height)),c=document.createElement('canvas');
+      c.width=Math.max(1,Math.round(b.width*s));c.height=Math.max(1,Math.round(b.height*s));const t=c.getContext('2d');if(hvit){t.fillStyle='#fff';t.fillRect(0,0,c.width,c.height)}t.drawImage(b,0,0,c.width,c.height);return c};
+    if(png&&/png|webp|svg/.test(fil.type))for(let maks=1000;maks>=300;maks=Math.round(maks*.8)){const d=tegn(maks,false).toDataURL('image/png');if(d.length<=TURFIL_MAKS){URL.revokeObjectURL(u);return ok(d)}}   // logoer beholder gjennomsiktig bakgrunn
+    for(let maks=2000;maks>=500;maks=Math.round(maks*.85)){const c=tegn(maks,true);
       for(let q=.85;q>=.5;q-=.07){const d=c.toDataURL('image/jpeg',q);if(d.length<=TURFIL_MAKS){URL.revokeObjectURL(u);return ok(d)}}}
     nei(new Error('Bildet ble for stort. Prøv et mindre bilde'))};
   b.src=u});
-const turFil=async n=>{const x=$('turn-'+n+'-fil').files[0];if(x)return krympTur(x);const j=$('turn-'+n+'-fjern');return j&&j.checked?'fjern':'behold'};
-$('turn-live-ja').addEventListener('change',liveVis);
+const turFil=async n=>{const x=$('turn-'+n+'-fil').files[0];if(x)return krympTur(x,(FILFELT.find(y=>y[0]===n)||[])[3]);const j=$('turn-'+n+'-fjern');return j&&j.checked?'fjern':'behold'};
+$('turn-live-ja').addEventListener('change',liveVis);$('turn-lot-ja').addEventListener('change',lotVis);
 $('turn-admin').addEventListener('click',async ev=>{const k=ev.target,d=k.dataset;
   if(d.rediger){turnSkjema(egne.find(t=>t.id===d.rediger),'Rediger turnering');$('turn-form').scrollIntoView()}
   if(d.fraauto){const a=KLUBBDATA.turneringer.find(x=>x.id===d.fraauto);turnSkjema({navn:a.navn,fra:a.fra,til:a.til,sted:a.hall,kontakt:a.kontakt,vis:'ja'},'Detaljer til turnering fra data2');$('turn-form').scrollIntoView()}
@@ -248,7 +259,8 @@ $('turn-admin').addEventListener('click',async ev=>{const k=ev.target,d=k.datase
     try{turnListe((await api({handling:'turnering_slett',kode,id:d.turnslett})).turneringer);turnSkjema({},'Ny turnering');$('turn-status').textContent='Slettet.'}catch(f){$('turn-status').textContent=f.message}}});
 $('turn-ny').addEventListener('click',()=>turnSkjema({},'Ny turnering'));
 $('turn-form').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,ut=f.querySelector('.status');ut.textContent='Lagrer ...';
-  try{const d=await api({...Object.fromEntries(new FormData(f)),plakat_fil:await turFil('plakat'),olje_fil:await turFil('oljeprofil'),handling:'turnering_lagre',kode});turnListe(d.turneringer);turnSkjema({},'Ny turnering');
+  try{const data=Object.fromEntries(new FormData(f));for(const[n,param,bilde]of FILFELT){data[param]=await turFil(n);if(data[param]==='fjern'&&bilde)data[bilde]=''}
+    const d=await api({...data,handling:'turnering_lagre',kode});turnListe(d.turneringer);turnSkjema({},'Ny turnering');
     ut.textContent='Lagret.'+(d.bygg==='startet'?' Nettsiden bygges nå. Filer og live-resultater er på plass om noen minutter.':d.bygg==='venter'?' Filer og live-resultater kommer på nettsiden ved neste automatiske oppdatering (innen tre timer).':'')}catch(feil){ut.textContent=feil.message}});
 const meldingListe=l=>{$('melding-liste').innerHTML=l.length?l.map(x=>`<li class="valgt"><span><strong>${e(x.tittel)}</strong> <span class="when">${e(lang(x.dato))}</span></span><button type="button" data-melding-slett="${e(x.id)}">Slett</button></li>`).join(''):'<li>Ingen meldinger ennå.</li>'};
 $('melding-form').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,ut=f.querySelector('.status');ut.textContent='Publiserer ...';

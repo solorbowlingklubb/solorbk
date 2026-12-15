@@ -142,3 +142,11 @@ TURNERINGER: OPPLASTING OG LIVE-RESULTATER (desember 2026)
 - Solør Open bruker fortsatt innhold/resultater.json (uendret). Andre turneringer får data i site/resultater_turneringer.json (lages av hent_kamper.py).
 - Etter lagring bes GitHub om ny bygging hvis GITHUB_TOKEN er satt; ellers kommer det ved neste planlagte kjøring.
 - Lim inn ny google-skjema.gs og lag ny versjon av distribusjonen.
+
+TURNERINGER: LOGO, SPONSORER OG LOTTERI (desember 2026)
+- Admin → Turneringer har nå felt for logo øverst, fire sponsorplasser (Hovedsponsor, Partner eller Sponsor, med logo og tekst) og lotteri (navn, tekst, pris per lodd, bilde).
+- Logoer kan være PNG med gjennomsiktig bakgrunn. Bildene lagres som plakaten (ark «Turfiler») og kommer på nettsiden ved bygging; til da hentes de direkte fra Google.
+- Vipps-nummer (509233) og Vipps-knappen i lotteriet er faste i koden og kan ikke endres fra admin.
+- Solør Open bruker samme oppsett. Logo, WB Bowling, Klubben og Kulelotteri ligger som standardverdier i innhold/turneringer.json
+  (bilder fra site/bilder) og fylles inn i skjemaet når Solør Open åpnes. Lagrer styret, blir verdiene lagret i regnearket.
+- Forhåndsvisningsfilen beholder nå bilder/-adressene i data (bare HTML-adresser gjøres om til innebygde bilder).

@@ -310,6 +310,17 @@ def portalsider():
         + '<label for="turn-oljeprofil-fil">Oljeprofil</label><input id="turn-oljeprofil-fil" type="file" accept="image/*,application/pdf"><p class="when turnfil" id="turn-oljeprofil-info"></p>'
         + '<p class="when">Eller legg inn en lenke i stedet. Lenken brukes bare hvis det ikke er lastet opp noen fil.</p>'
         + tf("plakat", "Lenke til plakat", "url") + tf("oljeprofil", "Lenke til oljeprofil (bilde eller PDF)", "url") + '</fieldset>'
+        + '<fieldset class="livefelt"><legend>Logo øverst på turneringssiden</legend><p class="when">Bildet vises øverst på turneringens side. PNG med gjennomsiktig bakgrunn fungerer best.</p>'
+        + '<label for="turn-logo-fil">Logo</label><input id="turn-logo-fil" type="file" accept="image/*"><p class="when turnfil" id="turn-logo-info"></p><input type="hidden" name="logo_bilde"></fieldset>'
+        + '<fieldset class="livefelt"><legend>Sponsorer og partnere</legend><p class="when">Opptil fire. La navnet stå tomt for å ikke vise plassen.</p>'
+        + "".join(f'<div class="sponsorrad"><h4>Plass {i}</h4><label for="turn-sp{i}-type">Type</label><select id="turn-sp{i}-type" name="sp{i}_type"><option>Hovedsponsor</option><option>Partner</option><option>Sponsor</option></select>'
+                  + tf(f"sp{i}_navn", "Navn") + tf(f"sp{i}_tekst", "Tekst, for eksempel «er hovedsponsor for turneringen.»")
+                  + f'<label for="turn-sp{i}-fil">Logo</label><input id="turn-sp{i}-fil" type="file" accept="image/*"><p class="when turnfil" id="turn-sp{i}-info"></p><input type="hidden" name="sp{i}_bilde"></div>' for i in range(1, 5))
+        + '</fieldset>'
+        + '<fieldset class="livefelt"><legend>Lotteri</legend><label class="avhuk" for="turn-lot-ja"><input type="checkbox" id="turn-lot-ja" name="lot_ja" value="ja"> <span>Vis lotteri på turneringssiden</span></label>'
+        + '<div id="turn-lot" hidden><p class="when">Betaling skjer med klubbens Vipps. Nummer og knapp er faste og kan ikke endres her.</p>'
+        + tf("lot_tittel", "Navn på lotteriet, for eksempel Kulelotteri") + tf("lot_tekst", "Tekst, for eksempel «WB Bowling sponser en kule.»") + tf("lot_pris", "Pris per lodd (kr)", "number")
+        + '<label for="turn-lot-fil">Bilde</label><input id="turn-lot-fil" type="file" accept="image/*"><p class="when turnfil" id="turn-lot-info"></p><input type="hidden" name="lot_bilde"></div></fieldset>'
         + '<label class="avhuk" for="turn-live-ja"><input type="checkbox" id="turn-live-ja" name="live_ja" value="ja"> <span>Vis live-resultater fra BowlingRes</span></label>'
         + '<div id="turn-live" hidden><p class="when">Resultatene hentes fra BowlingRes og vises under turneringen. Alt utenom lenken er valgfritt. Fyller du inn cut, turbo eller Early Bird, viser siden også hvem som er videre.</p>'
         + tf("live_rapporter", "Lenke til resultatrapporten, én per linje. Du kan skrive «Tittel: lenke», for eksempel «Singel: https://…». Gi gjerne rapporten med alle starter tittelen «Alle starter», så regnes turbo over alle starter", rader=3)
@@ -687,8 +698,13 @@ def forhåndsvis():
     h = side("index", kropp, hero, js, url, True).replace('.hero{', '.toppbilde[hidden],.omraade[hidden]{display:none}.hero{',1)
     navnene = "|".join(n for n,_ in SIDER)
     h = re.sub(rf'href="({navnene})\.html(?:#([\w/-]+))?"', lambda m: f'href="#{m[1]}' + (f'/{m[2]}' if m[2] else "") + '"', h)
-    for fil,t in [(os.path.basename(x), "png" if x.endswith(".png") else "jpeg") for x in glob.glob("site/bilder/*")]:
-        h = h.replace("bilder/"+fil, f"data:image/{t};base64," + base64.b64encode(open("site/bilder/"+fil,"rb").read()).decode())
+    # bilder/-adresser i HTML gjøres om til data-adresser. Adresser i data (TURNERINGER og demo-skjemaet) beholdes, siden adminskjemaet sender dem tilbake
+    def inn(m):
+        fil = m[2]
+        if not os.path.exists("site/bilder/" + fil): return m[0]
+        t = "png" if fil.endswith(".png") else "jpeg"
+        return m[1] + f"data:image/{t};base64," + base64.b64encode(open("site/bilder/" + fil, "rb").read()).decode()
+    h = re.sub(r"((?:src|href|content|poster)=[\"']|url\([\"']?)bilder/([A-Za-z0-9_.\-]+)", inn, h)
     open("Solor BK forhandsvisning.html","w",encoding="utf-8").write(h)
 
 if __name__ == "__main__":

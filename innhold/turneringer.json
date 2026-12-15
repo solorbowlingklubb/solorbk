@@ -12,6 +12,32 @@
   "pamelding": "https://www.bowlingres.no/turneringer/2026/solropen2026mcnr6/deltagere",
   "plakat": "bilder/solor-open-plakat.jpg",
   "kontakt": "Jonas Dammen",
-  "tlf": "958 66 993"
+  "tlf": "958 66 993",
+  "logo_bilde": "bilder/solor-open-logo.png",
+  "sponsorer": [
+   {
+    "slot": 1,
+    "type": "Hovedsponsor",
+    "navn": "WB Bowling",
+    "tekst": "er hovedsponsor for Solør Open 2026.",
+    "fil": "",
+    "bilde": "bilder/wb-bowling.png"
+   },
+   {
+    "slot": 2,
+    "type": "Partner",
+    "navn": "Klubben",
+    "tekst": "er partner og sponser 2 500 kr i premie til dameklassen.",
+    "fil": "",
+    "bilde": "bilder/klubben-partner.png"
+   }
+  ],
+  "lotteri": {
+   "tittel": "Kulelotteri",
+   "tekst": "WB Bowling sponser en kule til kulelotteriet.",
+   "pris": 20,
+   "fil": "",
+   "bilde": "bilder/kulelotteri.png"
+  }
  }
 ]
