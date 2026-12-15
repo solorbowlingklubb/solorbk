@@ -472,3 +472,16 @@ main .btn.alt:hover,main .btn.alt:focus-visible{background:var(--ink);color:#fff
 .vv-snakk{background:#fff;color:#111418;padding:10px 14px;border-radius:12px;box-shadow:0 6px 18px #0004;font-weight:600;max-width:240px;position:relative}
 @media(prefers-reduced-motion:no-preference){.vv-snakk{animation:vvInn .4s ease-out}@keyframes vvInn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}
 @media print{.veiviser{display:none}}
+
+/* ikoner for nye fliser og hovedkategorier */
+.fliser a[href$="minprofil"]{--i:"👤"}.fliser a[href$="kontakter"]{--i:"📞"}.fliser a[href$="varsler"]{--i:"🔔"}.fliser a[href$="profilkoder"]{--i:"🔑"}.fliser a[href$="kontaktinfo"]{--i:"📇"}.fliser a[href$="varselliste"]{--i:"📧"}
+.fliser a[href$="k-kamp"]{--i:"🎳"}.fliser a[href$="k-meg"]{--i:"🙋"}.fliser a[href$="k-penger"]{--i:"💳"}.fliser a[href$="k-stat"]{--i:"📊"}
+.fliser a[href$="k-klubb"]{--i:"🏠"}.fliser a[href$="k-medlemmer"]{--i:"👥"}.fliser a[href$="k-nytt"]{--i:"📣"}.fliser a[href$="k-turnering"]{--i:"🏆"}
+.mikon{font-size:1.4rem;line-height:1;margin-right:8px;flex:none}.mtopp h4{display:flex;align-items:center}.mkort.tomt .mikon{filter:grayscale(1);opacity:.55}
+
+.trinn{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:0 0 10px}
+.trinn>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;font:700 1.1rem "League Spartan",system-ui,sans-serif;min-height:44px}
+.trinn>summary::-webkit-details-marker{display:none}.trinn>summary::after{content:"▾";margin-left:auto;transition:transform .15s}.trinn[open]>summary::after{transform:rotate(180deg)}
+.trinn>summary small{flex-basis:100%;margin-left:42px;font:400 .85rem "Source Sans 3",system-ui,sans-serif;color:var(--muted,#55646f)}
+.tnr{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:#5bc2e7;color:#111418;font-weight:800}
+.trinninn{padding:2px 14px 14px;border-top:1px solid var(--line)}

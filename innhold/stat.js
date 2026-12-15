@@ -31,6 +31,8 @@ const KAT=[
  ['beste','Hallens beste','Lag og kamp','Best i hele kampen, begge lag',''],
  ['klippe','Lagets klippe','Lag og kamp','Best på laget i tre kamper i samme sesong','']
 ];
+const IKON={debutanten:'🎳',klubb200:'🥉',kvart:'🥈',perfekt:'💯',nerve:'😰',trerad:'🔥',mur600:'🧱',mur700:'🧱',mur800:'🧱',mur900:'🧱',mur1000:'🏰',mur1200:'🏰',mur1300:'🏰',mur1400:'🏰',mur1500:'🏰',overevne:'🚀',finish:'🏁',diesel:'⛽',metronom:'⏱️',sanare:'😬',kalk:'🧮',snittm:'⚙️',toer:'👑',natt:'🦉',morgen:'🐦',mara50:'🏃',mara100:'🏃',mara200:'🏃',pinne10:'🪙',pinne25:'💰',pinne50:'💎',helg:'⚔️',vinner:'🏆',beste:'⭐',klippe:'🧗'};
+const ikon=i=>`<span class="mikon" aria-hidden="true">${IKON[i]||'🏅'}</span>`;
 const NAVN=Object.fromEntries(KAT.map(k=>[k[0],k[1]]));
 function beregn(serier,snittliste){
   const snitt={};(snittliste||[]).forEach(s=>snitt[s.id]=num(s.snitt));
@@ -82,7 +84,7 @@ function beregn(serier,snittliste){
   });
   return {spillere:Object.values(spillere),kamper:Object.values(kamper)};
 }
-return {beregn,KAT,NAVN,num};
+return {beregn,KAT,NAVN,num,ikon};
 })();
 
 // ---- diagram (enkle SVG-er som følger temaet)
@@ -127,7 +129,7 @@ function tegnStatistikk(m){
   const siste=[];S.forEach(s=>Object.entries(s.merker).forEach(([id,l])=>l.forEach(x=>siste.push({s,id,...x}))));
   siste.sort((a,b)=>b.dato.localeCompare(a.dato));
   const lenkenavn=s=>`<button type="button" class="lenke" data-spiller="${e(s.id||s.navn)}">${e(s.navn)}</button>`;
-  $('stat-siste').innerHTML=siste.slice(0,8).map(x=>`<li>${lenkenavn(x.s)} fikk <strong>${e(Stat.NAVN[x.id])}</strong> <span class="when">${e(kd(x.dato))}</span></li>`).join('')||'<li>Ingen merker ennå.</li>';
+  $('stat-siste').innerHTML=siste.slice(0,8).map(x=>`<li>${lenkenavn(x.s)} fikk <strong>${Stat.ikon(x.id)}${e(Stat.NAVN[x.id])}</strong> <span class="when">${e(kd(x.dato))}</span></li>`).join('')||'<li>Ingen merker ennå.</li>';
   // topplister
   const sd=l=>{const sn=l.reduce((a,b)=>a+b,0)/l.length;return Math.sqrt(l.reduce((a,b)=>a+(b-sn)**2,0)/l.length)};
   const enkelt=[],kampsum=[];S.forEach(s=>s.kamper.forEach(k=>{k.spill.forEach(x=>enkelt.push({s,k,x}));kampsum.push({s,k})}));
@@ -162,7 +164,7 @@ function tegnStatistikk(m){
     ut.innerHTML=`<div class="prof-hode"><h3>${e(s.navn)}</h3><span class="when">${ses.length?`Registreringer ${ses[0].slice(0,4)}–${ses[ses.length-1].slice(5)}`:'Ingen registreringer hentet ennå'}</span></div>`+
      `<div class="mini-rad">${mini(sn?e(sn.snitt):(s.serier?fm(s.snitt):'–'),'snitt i år')}${mini(sn?e(sn.serier):s.serier,'serier i år')}${mini(s.beste||'–','høyeste serie i år')}${mini(s.serier?Math.round(100*s.over200/s.serier)+' %':'–','serier på 200+')}${mini(rk&&rk.rang?e(rk.rang)+'.':'–','Norgesranking')}${mini(karS?karS.toLocaleString('nb-NO'):'–','serier totalt')}${mini(karS?fm(karP/karS):'–','snitt totalt')}</div>`+
      `<div class="to-kol">${ses.length?`<div><h4>Serier per sesong</h4><div class="forklaring"><span><i style="background:#0a678f"></i>Liga</span><span><i style="background:#5bc2e7"></i>Turnering</span></div>${stolper(ses.map(x=>({t:sesKort(x),a:per[x].l[0],b:per[x].t[0]})))}</div>`:''}${snittSes.length>1?`<div><h4>Snitt per sesong</h4>${linje(snittSes,{omvendt:true,navn:'Snitt per sesong',tekst:v=>fm(v)})}</div>`:''}${hist.length>1?`<div><h4>Rankingutvikling</h4>${linje(hist.map(h=>[h[0].slice(5),h[1]]),{navn:'Rankingutvikling',tekst:v=>'plass '+v})}</div>`:''}</div>`+
-     `<h4>Merker (${ml.length})</h4>${ml.length?`<div class="chips">${ml.map(([i,l])=>`<button type="button" class="chip" data-merke="${i}">${e(Stat.NAVN[i])}${l.length>1?` <b>×${l.length}</b>`:''}</button>`).join('')}</div><div id="merke-detalj" class="merke-detalj" hidden></div>`:'<p class="when">Ingen merker ennå.</p>'}`+
+     `<h4>Merker (${ml.length})</h4>${ml.length?`<div class="chips">${ml.map(([i,l])=>`<button type="button" class="chip" data-merke="${i}">${Stat.ikon(i)}${e(Stat.NAVN[i])}${l.length>1?` <b>×${l.length}</b>`:''}</button>`).join('')}</div><div id="merke-detalj" class="merke-detalj" hidden></div>`:'<p class="when">Ingen merker ennå.</p>'}`+
      `<div class="faner liten" id="prof-faner"><button type="button" data-tab="liga" aria-selected="true">Ligakamper i år</button><button type="button" data-tab="reg" aria-selected="false">Alle registreringer</button></div>`+
      `<div id="prof-liga" class="rull"><table class="snitt"><thead><tr><th>Dato</th><td>Kamp</td><td>Serier</td><td>Sum</td><td>Snitt</td></tr></thead><tbody>${liga.slice().reverse().map(k=>`<tr><th scope="row">${e(kd(k.dato))}</th><td>${e(k.liga)} mot ${e(k.mot)}</td><td>${k.spill.join(' · ')}</td><td>${k.sum}</td><td>${fm(k.sum/k.spill.length)}</td></tr>`).join('')||'<tr><td colspan="5">Ingen ligakamper hentet ennå.</td></tr>'}</tbody></table></div><div id="prof-reg" hidden></div>`;
     ut.onclick=ev=>{const c=ev.target.closest('[data-merke]');if(c){const i=c.dataset.merke,l=s.merker[i],d=ut.querySelector('#merke-detalj');d.hidden=false;d.innerHTML=`<strong>${e(Stat.NAVN[i])}</strong><p class="when">${e(Stat.KAT.find(k=>k[0]===i)[3])}</p><ul>${l.map(x=>`<li>${e(x.tekst)} <span class="when">${e(lang(x.dato))}</span></li>`).join('')}</ul>`;return}
@@ -238,5 +240,5 @@ function tegnStatistikk(m){
   // merkekatalog
   const grupper=[...new Set(Stat.KAT.map(k=>k[2]))];
   const farger=['#0a678f','#e87423','#2a7a56','#8a3ffc','#b3202e','#b8860b'];
-  $('merke-liste').innerHTML=`<p class="mintro"><strong>${Stat.KAT.length}</strong> merker å samle · <strong>${siste.length}</strong> tjent av spillerne i år</p>`+grupper.map((g,gi)=>`<section class="mgruppe" style="--mf:${farger[gi%farger.length]}"><h3>${e(g)}</h3><div class="mrutenett">${Stat.KAT.filter(k=>k[2]===g).map(k=>{const h=S.filter(s=>s.merker[k[0]]);const navn=h.map(s=>`<span class="mnavn">${e(s.navn)}${s.merker[k[0]].length>1?' <b>×'+s.merker[k[0]].length+'</b>':''}</span>`).join('');return `<article class="mkort${h.length?'':' tomt'}"><div class="mtopp"><h4>${e(k[1])}</h4><span class="mantall">${h.length}</span></div><p class="mbeskr">${e(k[3])}</p>${h.length?`<details><summary>Vis hvem (${h.length})</summary><div class="mnavnliste">${navn}</div></details>`:'<p class="mingen">Ingen har dette ennå</p>'}</article>`}).join('')}</div></section>`).join('');
+  $('merke-liste').innerHTML=`<p class="mintro"><strong>${Stat.KAT.length}</strong> merker å samle · <strong>${siste.length}</strong> tjent av spillerne i år</p>`+grupper.map((g,gi)=>`<section class="mgruppe" style="--mf:${farger[gi%farger.length]}"><h3>${e(g)}</h3><div class="mrutenett">${Stat.KAT.filter(k=>k[2]===g).map(k=>{const h=S.filter(s=>s.merker[k[0]]);const navn=h.map(s=>`<span class="mnavn">${e(s.navn)}${s.merker[k[0]].length>1?' <b>×'+s.merker[k[0]].length+'</b>':''}</span>`).join('');return `<article class="mkort${h.length?'':' tomt'}"><div class="mtopp"><h4>${Stat.ikon(k[0])}${e(k[1])}</h4><span class="mantall">${h.length}</span></div><p class="mbeskr">${e(k[3])}</p>${h.length?`<details><summary>Vis hvem (${h.length})</summary><div class="mnavnliste">${navn}</div></details>`:'<p class="mingen">Ingen har dette ennå</p>'}</article>`}).join('')}</div></section>`).join('');
 }

@@ -369,25 +369,34 @@ def portalsider():
         else f'<input id="turn-{n}" name="{n}" type="{type}"{"" if valgfri else " required"}>'))
     turnering = ('<p>Turneringene i terminlisten på data2.bowling.no vises av seg selv. Her kan dere legge til egne, fylle ut detaljer eller skjule en.</p>'
         '<ul id="turn-admin"></ul><p id="turn-status" role="status"></p><form id="turn-form" class="skjema"><h4 id="turn-tittel">Ny turnering</h4><input type="hidden" name="id">'
+        + '<details class="trinn" open><summary><span class="tnr">1</span> Hva, når og hvor<small>Navn, datoer og sted</small></summary><div class="trinninn">'
         + tf("navn", "Navn", valgfri=False) + tf("fra", "Første dag", "date", False) + tf("til", "Siste dag (skjules etter denne)", "date", False)
-        + tf("dato_tekst", "Datoer slik de skal stå (valgfritt)") + tf("sted", "Sted", valgfri=False) + tf("tekst", "Puljer og annen informasjon", rader=4)
+        + tf("dato_tekst", "Datoer slik de skal stå (valgfritt)") + tf("sted", "Sted", valgfri=False)
+        + '<label for="turn-vis">Vis turneringen på nettsiden</label><select id="turn-vis" name="vis"><option value="ja">Ja</option><option value="nei">Nei</option></select></div></details>'
+        + '<details class="trinn"><summary><span class="tnr">2</span> Informasjon og påmelding<small>Puljer, priser, påmelding og kontaktperson</small></summary><div class="trinninn">'
+        + tf("tekst", "Puljer og annen informasjon", rader=4)
         + tf("priser", "Startkontingent, én per linje: Tekst: pris", rader=4) + tf("pamelding", "Lenke til påmelding", "url")
+        + tf("kontakt", "Kontaktperson") + tf("tlf", "Telefon", "tel") + '</div></details>'
+        + '<details class="trinn"><summary><span class="tnr">3</span> Plakat og oljeprofil<small>Last opp fil eller legg inn lenke</small></summary><div class="trinninn">'
         + '<fieldset class="livefelt"><legend>Plakat og oljeprofil</legend><p class="when">Last opp et bilde eller en PDF. Bilder krympes automatisk. Filen kommer på nettsiden ved neste oppdatering.</p>'
         + '<label for="turn-plakat-fil">Plakat</label><input id="turn-plakat-fil" type="file" accept="image/*,application/pdf"><p class="when turnfil" id="turn-plakat-info"></p>'
         + '<label for="turn-oljeprofil-fil">Oljeprofil</label><input id="turn-oljeprofil-fil" type="file" accept="image/*,application/pdf"><p class="when turnfil" id="turn-oljeprofil-info"></p>'
         + '<p class="when">Eller legg inn en lenke i stedet. Lenken brukes bare hvis det ikke er lastet opp noen fil.</p>'
-        + tf("plakat", "Lenke til plakat", "url") + tf("oljeprofil", "Lenke til oljeprofil (bilde eller PDF)", "url") + '</fieldset>'
+        + tf("plakat", "Lenke til plakat", "url") + tf("oljeprofil", "Lenke til oljeprofil (bilde eller PDF)", "url") + '</fieldset></div></details>'
+        + '<details class="trinn"><summary><span class="tnr">4</span> Logo og sponsorer<small>Utseende på turneringssiden</small></summary><div class="trinninn">'
         + '<fieldset class="livefelt"><legend>Logo øverst på turneringssiden</legend><p class="when">Bildet vises øverst på turneringens side. PNG med gjennomsiktig bakgrunn fungerer best. Laster du ikke opp noe, lages en enkel standardlogo av navnet på turneringen.</p>'
         + '<label for="turn-logo-fil">Logo</label><input id="turn-logo-fil" type="file" accept="image/*"><p class="when turnfil" id="turn-logo-info"></p><input type="hidden" name="logo_bilde"></fieldset>'
         + '<fieldset class="livefelt"><legend>Sponsorer og partnere</legend><p class="when">Opptil fire. La navnet stå tomt for å ikke vise plassen.</p>'
         + "".join(f'<div class="sponsorrad"><h4>Plass {i}</h4><label for="turn-sp{i}-type">Type</label><select id="turn-sp{i}-type" name="sp{i}_type"><option>Hovedsponsor</option><option>Partner</option><option>Sponsor</option></select>'
                   + tf(f"sp{i}_navn", "Navn") + tf(f"sp{i}_tekst", "Tekst, for eksempel «er hovedsponsor for turneringen.»")
                   + f'<label for="turn-sp{i}-fil">Logo</label><input id="turn-sp{i}-fil" type="file" accept="image/*"><p class="when turnfil" id="turn-sp{i}-info"></p><input type="hidden" name="sp{i}_bilde"></div>' for i in range(1, 5))
-        + '</fieldset>'
+        + '</fieldset></div></details>'
+        + '<details class="trinn"><summary><span class="tnr">5</span> Lotteri<small>Valgfritt</small></summary><div class="trinninn">'
         + '<fieldset class="livefelt"><legend>Lotteri</legend><label class="avhuk" for="turn-lot-ja"><input type="checkbox" id="turn-lot-ja" name="lot_ja" value="ja"> <span>Vis lotteri på turneringssiden</span></label>'
         + '<div id="turn-lot" hidden><p class="when">Betaling skjer med klubbens Vipps. Nummer og knapp er faste og kan ikke endres her.</p>'
         + tf("lot_tittel", "Navn på lotteriet, for eksempel Kulelotteri") + tf("lot_tekst", "Tekst, for eksempel «WB Bowling sponser en kule.»") + tf("lot_pris", "Pris per lodd (kr)", "number")
-        + '<label for="turn-lot-fil">Bilde</label><input id="turn-lot-fil" type="file" accept="image/*"><p class="when turnfil" id="turn-lot-info"></p><input type="hidden" name="lot_bilde"></div></fieldset>'
+        + '<label for="turn-lot-fil">Bilde</label><input id="turn-lot-fil" type="file" accept="image/*"><p class="when turnfil" id="turn-lot-info"></p><input type="hidden" name="lot_bilde"></div></fieldset></div></details>'
+        + '<details class="trinn"><summary><span class="tnr">6</span> Live-resultater<small>Valgfritt, hentes fra BowlingRes</small></summary><div class="trinninn">'
         + '<label class="avhuk" for="turn-live-ja"><input type="checkbox" id="turn-live-ja" name="live_ja" value="ja"> <span>Vis live-resultater fra BowlingRes</span></label>'
         + '<div id="turn-live" hidden><p class="when">Resultatene hentes fra BowlingRes og vises under turneringen. Alt utenom lenken er valgfritt. Fyller du inn cut, turbo eller Early Bird, viser siden også hvem som er videre.</p>'
         + tf("live_rapporter", "Lenke til resultatrapporten, én per linje. Du kan skrive «Tittel: lenke», for eksempel «Singel: https://…». Gi gjerne rapporten med alle starter tittelen «Alle starter», så regnes turbo over alle starter", rader=3)
@@ -400,10 +409,8 @@ def portalsider():
         + '</div></fieldset><fieldset class="livefelt"><legend>Early Bird (valgfritt)</legend>'
         + tf("live_eb_url", "Lenke til Early Bird-rapporten", "url") + '<div class="rad2">' + tf("live_eb_menn", "Herrer: plasser via Early Bird", "number") + tf("live_eb_kvinner", "Damer: plasser via Early Bird", "number") + '</div></fieldset>'
         + '<fieldset class="livefelt"><legend>Desperado (valgfritt)</legend><div class="rad2">' + tf("live_desp_dato", "Dato", "date") + tf("live_desp_menn", "Herrer: plasser", "number") + tf("live_desp_kvinner", "Damer: plasser", "number") + '</div></fieldset>'
-        + tf("live_merknad", "Egen merknad under live-resultatene (valgfritt)") + '</div>'
-        + tf("kontakt", "Kontaktperson") + tf("tlf", "Telefon", "tel")
-        + '<label for="turn-vis">Vis turneringen</label><select id="turn-vis" name="vis"><option value="ja">Ja</option><option value="nei">Nei</option></select>'
-        '<button class="btn">Lagre turneringen</button> <button type="button" class="lenke" id="turn-ny">Tøm skjemaet</button><p class="status" role="status"></p></form>')
+        + tf("live_merknad", "Egen merknad under live-resultatene (valgfritt)") + '</div></div></details>'
+        + '<button class="btn">Lagre turneringen</button> <button type="button" class="lenke" id="turn-ny">Tøm skjemaet</button><p class="status" role="status"></p></form>')
     sponsor = (merk + '<form id="sponsor-form" class="skjema"><label for="sponsor-navn">Navn på sponsor</label><input id="sponsor-navn" name="navn" maxlength="80" required>'
         '<label for="sponsor-url">Nettside (valgfritt)</label><input id="sponsor-url" name="nettside_url" type="url" placeholder="https://">'
         '<label for="sponsor-logo">Logo (PNG eller JPG)</label><input id="sponsor-logo" name="logo" type="file" accept="image/png,image/jpeg,image/webp" required>'
