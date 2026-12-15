@@ -310,7 +310,7 @@ def portalsider():
         + '<label for="turn-oljeprofil-fil">Oljeprofil</label><input id="turn-oljeprofil-fil" type="file" accept="image/*,application/pdf"><p class="when turnfil" id="turn-oljeprofil-info"></p>'
         + '<p class="when">Eller legg inn en lenke i stedet. Lenken brukes bare hvis det ikke er lastet opp noen fil.</p>'
         + tf("plakat", "Lenke til plakat", "url") + tf("oljeprofil", "Lenke til oljeprofil (bilde eller PDF)", "url") + '</fieldset>'
-        + '<fieldset class="livefelt"><legend>Logo øverst på turneringssiden</legend><p class="when">Bildet vises øverst på turneringens side. PNG med gjennomsiktig bakgrunn fungerer best.</p>'
+        + '<fieldset class="livefelt"><legend>Logo øverst på turneringssiden</legend><p class="when">Bildet vises øverst på turneringens side. PNG med gjennomsiktig bakgrunn fungerer best. Laster du ikke opp noe, lages en enkel standardlogo av navnet på turneringen.</p>'
         + '<label for="turn-logo-fil">Logo</label><input id="turn-logo-fil" type="file" accept="image/*"><p class="when turnfil" id="turn-logo-info"></p><input type="hidden" name="logo_bilde"></fieldset>'
         + '<fieldset class="livefelt"><legend>Sponsorer og partnere</legend><p class="when">Opptil fire. La navnet stå tomt for å ikke vise plassen.</p>'
         + "".join(f'<div class="sponsorrad"><h4>Plass {i}</h4><label for="turn-sp{i}-type">Type</label><select id="turn-sp{i}-type" name="sp{i}_type"><option>Hovedsponsor</option><option>Partner</option><option>Sponsor</option></select>'

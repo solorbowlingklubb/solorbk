@@ -30,7 +30,9 @@ const tfAttr=b=>b.tf?` data-turfil="${e(b.tf)}"`:'';
 // Logo øverst, sponsorer og partnere, og lotteri: alt styres fra Admin → Turneringer
 function turDeler(t){
  const lg=bildeKilde(t.id,'logo',t.logo_fil,t.logo_bilde);
- const logo=lg.src?`<div class="turnlogo"><img src="${e(lg.src)}" alt="${e(t.navn+', '+datoer(t))}"${tfAttr(lg)}></div>`:'';
+ // uten opplastet logo lages en standardlogo av navnet på turneringen
+ const logo=lg.src?`<div class="turnlogo"><img src="${e(lg.src)}" alt="${e(t.navn+', '+datoer(t))}"${tfAttr(lg)}></div>`
+  :`<div class="turnlogo standardlogo" role="img" aria-label="${e(t.navn)}"><span class="sl-klubb">Solør Bowlingklubb</span><span class="sl-navn">${e(kortnavn(t.navn))}</span><span class="sl-dato">${e(datoer(t))}${t.sted?' · '+e(t.sted):''}</span></div>`;
  const sp=(t.sponsorer||[]).filter(x=>x.navn).map(x=>{const b=bildeKilde(t.id,'sp'+x.slot,x.fil,x.bilde);
   return `<div class="card"><h3>${e(x.type||'Sponsor')}</h3>${b.src?`<img class="slogo" src="${e(b.src)}" alt="${e(x.navn)}"${tfAttr(b)}>`:''}<p><strong>${e(x.navn)}</strong>${x.tekst?' '+e(x.tekst):''}</p></div>`}).join('');
  const L=t.lotteri;let lot='';
