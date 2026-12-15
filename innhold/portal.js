@@ -18,7 +18,7 @@ if(!SKJEMA_URL)document.querySelectorAll('.innlogging button').forEach(k=>k.disa
 let medlemskode='';
 (()=>{
 let m=null;
-const visning=u=>`<h3>Runde ${e(u.runde)}, ${e(kort(u.dato))}</h3><div class="grid">${u.lag.map(l=>`<div class="card"><h4>${e(l.lag)}</h4>${l.kamp?`<span class="when">${e(l.kamp)}</span>`:''}<ul>${l.spillere.map(s=>`<li>${e(s)}${s===l.lagleder?' (lagleder)':''}</li>`).join('')}</ul>${l.info?`<p>${e(l.info)}</p>`:''}</div>`).join('')}</div>`;
+const visning=u=>`<h3>Runde ${e(u.runde)}, ${e(kort(u.dato))}</h3><div class="grid">${u.lag.map(l=>`<div class="card"><h4>${e(l.lag)}</h4>${l.kamp?`<span class="when">${e(l.kamp)}</span>`:''}<ul>${l.spillere.map(s=>`<li>${e(s)}${s===l.lagleder?` (lagleder)<span class="ll-tlf" data-ll="${e(s)}"></span>`:''}</li>`).join('')}</ul>${l.info?`<p>${e(l.info)}</p>`:''}</div>`).join('')}</div>`;
 // Solørs kamper i runden (lørdag og søndag), uten ungdom og veteran: skjemaet gjelder bare de ordinære lagene
 const kamperIRunde=r=>{if(typeof KAMPER==='undefined'||!r)return [];const s=new Date(r.dato+'T12:00');s.setDate(s.getDate()+1);const til=s.toLocaleDateString('sv-SE');
   return KAMPER.kamper.filter(k=>!k['strøket']&&k.dato&&k.dato>=r.dato&&k.dato<=til&&(/^Solør/.test(k.hjemme)||/^Solør/.test(k.borte))&&!/ungdom|veteran/i.test(k.liga))
@@ -81,6 +81,7 @@ function tegn(){
   const grense=new Date(Date.now()-2*864e5).toLocaleDateString('sv-SE');
   const aktuell=m.uttak.find(u=>u.dato>=grense), eldre=m.uttak.filter(u=>u!==aktuell&&u.dato<idag()).reverse();
   $('uttak-side').innerHTML=(aktuell?visning(aktuell):'<p>Laget til neste runde er ikke publisert ennå.</p>')+(eldre.length?`<details><summary>Tidligere runder</summary>${eldre.map(visning).join('')}</details>`:'');
+  if(window.fyllLederTlf)window.fyllLederTlf();
   const kommende=m.runder.filter(x=>x.dato>=idag());
   $('forfall-runde').innerHTML=valg(kommende,neste(kommende));fristtekst();
   $('forfall-navnliste').innerHTML=m.medlemmer.map(s=>`<option value="${e(s)}">`).join('');if($('varsel-navnliste'))$('varsel-navnliste').innerHTML=$('forfall-navnliste').innerHTML;
@@ -206,6 +207,15 @@ $('kort-liste').addEventListener('click',ev=>{const k=ev.target,d=k.dataset;
   if(d.forny){const f=$('kort-form'),x=styre.kort.find(y=>y.navn===d.forny);f.navn.value=x.navn;f.epost.value=x.epost;f.kjopt.value=idag();f.scrollIntoView({block:'center'});$('kort-status').textContent='Sjekk kjøpsdatoen og trykk Registrer.'}
   if(d.varsle)styreKall({handling:'kort_varsle',navn:d.varsle},'Påminnelsen er sendt til '+d.varsle+'.');
   if(d.fjernKort){if(k.textContent!=='Bekreft sletting'){k.textContent='Bekreft sletting';return}styreKall({handling:'kort_slett',navn:d.fjernKort},'Slettet.')}});
+let ktData={kontakter:[],spillere:[]};
+function ktListe(d){if(d.kontakter)ktData.kontakter=d.kontakter;if(d.spillere)ktData.spillere=d.spillere;
+  const sel=$('kt-navn'),v=sel.value;sel.innerHTML='<option value="">Velg medlem</option>'+ktData.spillere.map(s=>`<option value="${e(s.id)}">${e(s.navn)}</option>`).join('');sel.value=v;
+  $('kt-sum').textContent=ktData.kontakter.length?`${ktData.kontakter.length} har kontaktinfo. Trykk et navn for å endre.`:'Ingen har lagt inn kontaktinfo ennå.';
+  $('kt-liste').innerHTML=ktData.kontakter.map(k=>`<li><button type="button" class="lenke" data-kt="${e(k.id)}">${e(k.navn)}</button> <span class="when">${e(k.telefon)}${k.telefon&&k.epost?' · ':''}${e(k.epost)}</span></li>`).join('')}
+$('kt-navn').addEventListener('change',()=>{const k=ktData.kontakter.find(x=>x.id===$('kt-navn').value)||{};$('kt-tlf').value=k.telefon||'';$('kt-epost').value=k.epost||''});
+$('kt-liste').addEventListener('click',ev=>{const b=ev.target.closest('[data-kt]');if(!b)return;$('kt-navn').value=b.dataset.kt;$('kt-navn').dispatchEvent(new Event('change'));$('kt-form').scrollIntoView({block:'center'})});
+$('kt-form').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,ut=f.querySelector('.status');ut.textContent='Lagrer ...';
+  try{const d=await api({handling:'kontakt_styre',kode,id:f.id.value,telefon:f.telefon.value,epost:f.epost.value});ktListe(d);ut.textContent='';varsel(f.telefon.value||f.epost.value?'Kontaktinfo lagret':'Kontaktinfo slettet','')}catch(feil){ut.textContent='Ikke lagret. '+feil.message}});
 function abListe(l){
   $('ab-sum').textContent=l.length?`${l.length} ${l.length===1?'adresse':'adresser'} på lista`:'Ingen har meldt seg på ennå.';
   $('ab-liste').innerHTML=l.map(a=>`<li><span>${e(a.navn||'(uten navn)')} <span class="when">${e(a.epost)} · ${a.uttak==='ja'?'laguttak':'ikke laguttak'}${a.turneringer==='ja'?', turneringer':''}</span></span> <button type="button" data-ab="${e(a.epost)}">Fjern</button></li>`).join('');
@@ -344,7 +354,7 @@ $('skribent-liste').addEventListener('click',async ev=>{const n=ev.target.datase
 $('admin-inn').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,ut=f.querySelector('.status');ut.textContent='Logger inn ...';
   try{const k=f.kode.value,d=await api({handling:'admin_hent',kode:k});kode=k;try{sessionStorage.setItem('medlemskode',k)}catch{}if(window.medlemsmeny)window.medlemsmeny();f.reset();ut.textContent='';f.hidden=true;f.closest('.portal').querySelectorAll(':scope>p').forEach(p=>p.hidden=true);$('admin-innhold').hidden=false;
     if(d.rolle==='uk'){uk=d.uk;$('uk-verktoy').hidden=false;$('uk-dok-liste').innerHTML=(uk.dokumenter||[]).length?uk.dokumenter.map(x=>`<li><button type="button" class="lenke" data-dok="${e(x.id)}">${e(x.navn)}</button></li>`).join(''):'<li>Ingen dokumenter er lagt ut ennå.</li>';$('uk-runde').innerHTML=valg(uk.runder,neste(uk.runder));velgRunde(neste(uk.runder))}
-    else{$('styre-verktoy').hidden=false;meldingListe(d.meldinger||[]);abListe(d.abonnenter||[]);nyhetFyll(d);nyhetTom();dokListe(d.dokumenter);styreTegn(d);klubbFyll(d.klubb);sponsorListe(d.sponsorer);rapportListe(d.rapporter||[]);turnListe(d.turneringer);$('kort-form').kjopt.value=idag();$('kort-form').kjopt.max=idag()}}
+    else{$('styre-verktoy').hidden=false;meldingListe(d.meldinger||[]);abListe(d.abonnenter||[]);ktListe(d);nyhetFyll(d);nyhetTom();dokListe(d.dokumenter);styreTegn(d);klubbFyll(d.klubb);sponsorListe(d.sponsorer);rapportListe(d.rapporter||[]);turnListe(d.turneringer);$('kort-form').kjopt.value=idag();$('kort-form').kjopt.max=idag()}}
   catch(feil){ut.textContent=feil.message}});
 $('uk-dok-liste').addEventListener('click',ev=>{if(ev.target.dataset.dok)lastNed(kode,ev.target.dataset.dok,$('uk-dok-status'))});
 $('admin-ut').addEventListener('click',()=>{try{sessionStorage.removeItem('medlemskode');localStorage.removeItem('medlemskode_lang')}catch{}location.reload()});

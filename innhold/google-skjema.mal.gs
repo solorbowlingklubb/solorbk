@@ -26,6 +26,7 @@ const ARK = {
   Registreringer: ['id', 'aar', 'sesong', 'dato', 'turnering', 'hall', 'segment', 'plass', 'pinner', 'serier', 'snitt'],
   Rankhist: ['dato', 'id', 'rang', 'poeng'],
   Tidligere: ['id', 'navn'], Rapporter: ['id', 'navn', 'dato', 'url'], Autoturn: ['id', 'navn', 'dato', 'url', 'forsok'],
+  Kontakt: ['id', 'telefon', 'epost', 'oppdatert'],   // telefon og e-post per spiller (vises bare for dem som har personlig kode)
   Profilkoder: ['id', 'salt', 'hash', 'opprettet'],   // personlige koder (bare saltet kontrollsum, aldri selve koden)
   Abonnenter: ['token', 'navn', 'epost', 'uttak', 'meldinger', 'turneringer', 'opprettet'],   // e-postvarsler (bare synlig for scriptet)
   Turfiler: ['id', 'type', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10']   // plakat og oljeprofil lastet opp i admin (bilde eller PDF)
@@ -563,6 +564,9 @@ function handling(p) {
     case 'profil_logg': krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); profilSjekk(p); return {};
     case 'profil_endre': krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); return profilEndre(p);
     case 'profil_nullstill': krev(p.kode, ['STYREKODE']); return profilNullstill(p);
+    case 'kontakt_hent': krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); profilSjekk(p); return kontaktSvar(pfId(p));
+    case 'kontakt_lagre': krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); profilSjekk(p); lagreKontakt(pfId(p), p.telefon, p.epost); return kontaktSvar(pfId(p));
+    case 'kontakt_styre': krev(p.kode, ['STYREKODE']); lagreKontakt(pfId(p), p.telefon, p.epost); return { kontakter: kontaktliste(), spillere: spillerliste() };
     case 'abonnent_ny': krev(p.kode, ['STYREKODE']); p.av = 'nei'; meldPåVarsler(p, true); return { abonnenter: abonnentliste() };
     case 'abonnent_fjern': krev(p.kode, ['STYREKODE']); fjernAbonnent(p.epost); return { abonnenter: abonnentliste() };
     case 'varsel_meld': krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); return meldPåVarsler(p);
@@ -571,7 +575,7 @@ function handling(p) {
     case 'dok_hent': return dokHent(p, krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']));
     case 'admin_hent': {
       const rolle = krev(p.kode, ['UKKODE', 'STYREKODE']);
-      return rolle === 'UKKODE' ? { rolle: 'uk', uk: ukData() } : Object.assign({ rolle: 'styre', dokumenter: dokumenter(), klubb: klubbinfo(), sponsorer: sponsorer(), turneringer: turneringer(), rapporter: rapporter(), meldinger: meldinger(), nyheter: nyheter(false), skribenter: skribenter(), kategorier: kategorier(), abonnenter: abonnentliste() }, styreData());
+      return rolle === 'UKKODE' ? { rolle: 'uk', uk: ukData() } : Object.assign({ rolle: 'styre', dokumenter: dokumenter(), klubb: klubbinfo(), sponsorer: sponsorer(), turneringer: turneringer(), rapporter: rapporter(), meldinger: meldinger(), nyheter: nyheter(false), skribenter: skribenter(), kategorier: kategorier(), abonnenter: abonnentliste(), kontakter: kontaktliste(), spillere: spillerliste() }, styreData());
     }
     case 'uk_lagre': krev(p.kode, ['UKKODE']); lagre(JSON.parse(p.data), p.publiser === 'ja'); return { uk: ukData() };
     case 'dok_last_opp': krev(p.kode, ['STYREKODE']); lastOpp(p); return { dokumenter: dokumenter() };
@@ -712,16 +716,20 @@ function sendUttaksvarsel(rent) {
   try {
     const dato = rent.dato.split('-').reverse().join('.'), lenke = '\n\nSe hele laguttaket på medlemssiden: ' + SIDE_URL + 'medlem.html';
     let igjen = MailApp.getRemainingDailyQuota();
+    const idPaNavn = {}; Object.entries(kjenteSpillere()).forEach(([id, n]) => { idPaNavn[navnNokkel(n)] = id; });
+    const harKode = {}; rader('Profilkoder').forEach(r => { harKode[String(r[0])] = true; });
+    const tlfPaNavn = {}; kontaktliste().forEach(k => { if (k.telefon) tlfPaNavn[navnNokkel(k.navn)] = k.telefon; });
     rader('Abonnenter').filter(r => r[3] === 'ja').forEach(r => {
       if (igjen <= 0) return;
       const mitt = navnNokkel(String(r[1]).replace(/^'/, ''));
+      const kanSeTlf = !!(mitt && idPaNavn[mitt] && harKode[idPaNavn[mitt]]);   // telefonnummer bare til dem som har personlig kode
       const lag = mitt ? rent.lag.filter(l => l.spillere.some(s => navnNokkel(s) === mitt)) : [];
       let emne = 'Laget til runde ' + rent.runde + ' er klart', tekst = 'Laguttaket for runde ' + rent.runde + ' (' + dato + ') er lagt ut.' + lenke;
       if (lag.length) {
         emne = 'Du er tatt ut: runde ' + rent.runde;
         tekst = 'Du er tatt ut til runde ' + rent.runde + ' (' + dato + '):\n' + lag.map(l => '\n' + l.lag + (l.kamp ? ', ' + l.kamp : '')
           + (navnNokkel(l.lagleder) === mitt ? '\nDu er lagleder. Laget:\n' + l.spillere.map(s => ' - ' + s).join('\n') : '')
-          + (l.lagleder && navnNokkel(l.lagleder) !== mitt ? '\nLagleder: ' + l.lagleder : '') + (l.info ? '\n' + l.info : '')).join('\n') + lenke;
+          + (l.lagleder && navnNokkel(l.lagleder) !== mitt ? '\nLagleder: ' + l.lagleder + (tlfPaNavn[navnNokkel(l.lagleder)] ? (kanSeTlf ? ', telefon ' + tlfPaNavn[navnNokkel(l.lagleder)] : ' (telefonnummeret ser du på medlemssiden når du har laget en personlig kode)') : '') : '') + (l.info ? '\n' + l.info : '')).join('\n') + lenke;
       }
       try {
         MailApp.sendEmail({ to: String(r[2]), name: 'Solør Bowlingklubb', replyTo: MOTTAKER, subject: emne,
@@ -1365,4 +1373,24 @@ function fjernAbonnent(epost) {
   const e = String(epost || '').trim().toLowerCase(), i = rader('Abonnenter').findIndex(r => String(r[2]).toLowerCase() === e);
   if (i < 0) throw new Error('Fant ikke adressen');
   ark('Abonnenter').deleteRow(i + 2);
+}
+
+// ---------- Kontaktinfo: telefon og e-post. Vises bare for medlemmer som har logget på med sin egen personlige kode ----------
+function spillerliste() { const k = kjenteSpillere(); return Object.keys(k).map(id => ({ id, navn: k[id] })).sort((a, b) => a.navn.localeCompare(b.navn, 'nb')); }
+function kontaktliste() {
+  const k = kjenteSpillere();
+  return rader('Kontakt').filter(r => r[0]).map(r => ({ id: String(r[0]), navn: k[String(r[0])] || String(r[0]), telefon: String(r[1]).replace(/^'/, ''), epost: String(r[2]).replace(/^'/, '') }))
+    .sort((a, b) => a.navn.localeCompare(b.navn, 'nb'));
+}
+function kontaktSvar(id) { const l = kontaktliste(); return { kontakt: l.find(x => x.id === id) || { id, telefon: '', epost: '' }, liste: l }; }
+function lagreKontakt(id, telefon, epost) {
+  let tlf = String(telefon || '').replace(/[\s().-]/g, '');
+  if (tlf && !/^\+?\d{8,15}$/.test(tlf)) throw new Error('Skriv et gyldig telefonnummer, for eksempel 986 36 801');
+  if (/^\d{8}$/.test(tlf)) tlf = tlf.replace(/(\d{3})(\d{2})(\d{3})/, '$1 $2 $3');
+  const ep = String(epost || '').trim().toLowerCase();
+  if (ep && (!/^[^\s@<>",;]+@[^\s@<>",;]+\.[^\s@<>",;]{2,}$/.test(ep) || ep.length > 120)) throw new Error('Skriv en gyldig e-postadresse');
+  const i = rader('Kontakt').findIndex(r => String(r[0]) === id);
+  if (!tlf && !ep) { if (i >= 0) ark('Kontakt').deleteRow(i + 2); return; }   // tomme felt sletter kontaktinfoen
+  const rad = [id, tlf ? "'" + tlf : '', ep ? "'" + ep : '', "'" + idag()];
+  if (i >= 0) ark('Kontakt').getRange(i + 2, 1, 1, 4).setValues([rad]); else ark('Kontakt').appendRow(rad);
 }

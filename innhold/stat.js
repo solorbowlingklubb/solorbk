@@ -188,22 +188,49 @@ function tegnStatistikk(m){
     const harKode=id=>(m.profilkoder||[]).includes(id), nokkel=id=>'minlås_'+id;
     const åpen=id=>{try{return sessionStorage.getItem(nokkel(id))==='1'||localStorage.getItem(nokkel(id))==='1'}catch{return false}};
     const åpne=(id,varig)=>{try{sessionStorage.setItem(nokkel(id),'1');if(varig)localStorage.setItem(nokkel(id),'1')}catch{}};
+    // Kontaktinfo (telefon og e-post). Krever personlig kode både for å se og for å endre.
+    const kontaktFyll=k=>{$('min-tlf').value=k.telefon||'';$('min-epost').value=k.epost||'';$('min-kontakt-lås').hidden=true;$('min-kontakt-form').hidden=false};
+    const kontaktHent=async id=>{const ut=$('min-kontakt-lås').querySelector('.status');
+      try{const d=await api({handling:'kontakt_hent',kode:medlemskode,id,pkode:pkode[id]});kontaktFyll(d.kontakt);window.kontaktListe=d.liste;if(window.fyllLederTlf)window.fyllLederTlf()}catch(f){delete pkode[id];$('min-kontakt-lås').hidden=false;$('min-kontakt-form').hidden=true;ut.textContent=f.message}};
+    const kontaktVis=(id,har)=>{$('min-kontakt').hidden=false;$('min-kontakt-lås').hidden=true;$('min-kontakt-form').hidden=true;$('min-kontakt-hint').hidden=har;
+      if(!har){$('min-kontakt-hint').textContent='Lag en personlig kode først (under), så kan du legge inn kontaktinfo og se kontaktlisten.';return}
+      if(pkode[id])kontaktHent(id);else{$('min-kontakt-lås').hidden=false;$('min-kontakt-lås').querySelector('.status').textContent=''}};
+    $('min-kontakt-lås').onsubmit=async ev=>{ev.preventDefault();const id=$('min-spiller').value;pkode[id]=$('min-kontakt-kode').value;$('min-kontakt-lås').reset();await kontaktHent(id)};
+    $('min-kontakt-form').onsubmit=async ev=>{ev.preventDefault();const id=$('min-spiller').value,ut=$('min-kontakt-form').querySelector('.status');ut.textContent='Lagrer ...';
+      try{const d=await api({handling:'kontakt_lagre',kode:medlemskode,id,pkode:pkode[id],telefon:$('min-tlf').value,epost:$('min-epost').value});kontaktFyll(d.kontakt);ut.textContent='';
+        varsel(d.kontakt.telefon||d.kontakt.epost?'Kontaktinfo lagret':'Kontaktinfo slettet','')}catch(f){ut.textContent='Ikke lagret. '+f.message}};
+    // Kontaktlisten
+    if($('kl-navn')){$('kl-navn').innerHTML=$('min-spiller').innerHTML;$('kl-navn').value=$('min-spiller').value;let liste=[];
+      const tegnKl=()=>{const q=$('kl-sok').value.trim().toLowerCase(),v=liste.filter(x=>!q||(x.navn+' '+x.telefon+' '+x.epost).toLowerCase().includes(q));
+        $('kl-liste').innerHTML=v.map(x=>`<tr><th scope="row">${e(x.navn)}</th><td>${x.telefon?`<a href="tel:${e(x.telefon.replace(/\s/g,''))}">${e(x.telefon)}</a>`:''}</td><td>${x.epost?`<a href="mailto:${e(x.epost)}">${e(x.epost)}</a>`:''}</td></tr>`).join('');
+        $('kl-tom').textContent=liste.length?(v.length?'':'Ingen treff.'):'Ingen har lagt inn kontaktinfo ennå.'};
+      $('kl-lås').onsubmit=async ev=>{ev.preventDefault();const id=$('kl-navn').value,ut=$('kl-lås').querySelector('.status');if(!id){ut.textContent='Velg navnet ditt.';return}ut.textContent='Sjekker ...';
+        try{const d=await api({handling:'kontakt_hent',kode:medlemskode,id,pkode:$('kl-kode').value});pkode[id]=$('kl-kode').value;liste=d.liste;window.kontaktListe=d.liste;if(window.fyllLederTlf)window.fyllLederTlf();$('kl-lås').reset();ut.textContent='';$('kl-lås').hidden=true;$('kl-innhold').hidden=false;tegnKl()}catch(f){ut.textContent=f.message}};
+      $('kl-sok').oninput=tegnKl}
+    // Telefon til lagleder i laguttaket (krever personlig kode)
+    window.fyllLederTlf=()=>{const l=window.kontaktListe||[];document.querySelectorAll('[data-ll]').forEach(x=>{const k=l.find(y=>y.navn.trim().toLowerCase()===x.dataset.ll.trim().toLowerCase());
+      x.innerHTML=k&&k.telefon?` – <a href="tel:${e(k.telefon.replace(/\s/g,''))}">${e(k.telefon)}</a>`:''})};
+    if($('ut-navn')){$('ut-navn').innerHTML=$('min-spiller').innerHTML;$('ut-navn').value=$('min-spiller').value;
+      $('ut-lås').onsubmit=async ev=>{ev.preventDefault();const id=$('ut-navn').value,ut=$('ut-lås').querySelector('.status');if(!id){ut.textContent='Velg navnet ditt.';return}ut.textContent='Sjekker ...';
+        try{const d=await api({handling:'kontakt_hent',kode:medlemskode,id,pkode:$('ut-kode').value});pkode[id]=$('ut-kode').value;window.kontaktListe=d.liste;$('ut-lås').reset();ut.textContent='Telefonnummer vises ved laglederne.';window.fyllLederTlf()}catch(f){ut.textContent=f.message}}}
     const visMin=id=>{
-      $('min-lås').hidden=true;$('min-kode').hidden=true;$('min-profil').innerHTML='';
+      $('min-lås').hidden=true;$('min-kode').hidden=true;$('min-kontakt').hidden=true;$('min-profil').innerHTML='';
       if(!id)return;
       if(harKode(id)&&!åpen(id)){$('min-lås').hidden=false;$('min-lås').querySelector('.status').textContent='';return}
       profil(id,$('min-profil'));
       const har=harKode(id);$('min-kode').hidden=false;$('min-kode-gammel-boks').hidden=!har;$('min-kode-gammel').required=har;
       $('min-kode-tittel').textContent=har?'Bytt personlig kode':'Lag personlig kode (valgfritt)';
       $('min-kode-tekst').textContent=har?'Profilen din er låst med en personlig kode.':'Uten kode kan alle med medlemskoden åpne profilen din her. Med en egen kode må du taste den inn første gang på hver enhet.';
+      kontaktVis(id,har);
       $('min-kode-knapp').textContent=har?'Bytt kode':'Lag kode';$('min-kode-form').querySelector('.status').textContent='';$('min-kode-form').reset();
     };
+    const pkode={};window.minPkode=pkode;
     $('min-spiller').onchange=()=>{const v=$('min-spiller').value;try{v?localStorage.setItem('minspiller',v):localStorage.removeItem('minspiller')}catch{}visMin(v)};
     $('min-lås').onsubmit=async ev=>{ev.preventDefault();const id=$('min-spiller').value,ut=$('min-lås').querySelector('.status');ut.textContent='Sjekker ...';
-      try{await api({handling:'profil_logg',kode:medlemskode,id,pkode:$('min-lås-kode').value});åpne(id,$('min-lås-forbli').checked);$('min-lås').reset();visMin(id)}catch(f){ut.textContent=f.message}};
+      try{await api({handling:'profil_logg',kode:medlemskode,id,pkode:$('min-lås-kode').value});pkode[id]=$('min-lås-kode').value;åpne(id,$('min-lås-forbli').checked);$('min-lås').reset();visMin(id)}catch(f){ut.textContent=f.message}};
     $('min-kode-form').onsubmit=async ev=>{ev.preventDefault();const id=$('min-spiller').value,ut=$('min-kode-form').querySelector('.status'),har=harKode(id);ut.textContent='Lagrer ...';
       try{const d=await api(har?{handling:'profil_endre',kode:medlemskode,id,gammel:$('min-kode-gammel').value,ny:$('min-kode-ny').value}:{handling:'profil_lag',kode:medlemskode,id,ny:$('min-kode-ny').value});
-        if(!har){m.profilkoder=d.profilkoder||[...(m.profilkoder||[]),id]}åpne(id,false);varsel(har?'Koden er byttet':'Personlig kode laget',har?'Bruk den nye koden neste gang.':'Profilen din er nå låst med koden din. Husk den, eller be styret nullstille den.');visMin(id)}
+        if(!har){m.profilkoder=d.profilkoder||[...(m.profilkoder||[]),id]}pkode[id]=$('min-kode-ny').value;åpne(id,false);varsel(har?'Koden er byttet':'Personlig kode laget',har?'Bruk den nye koden neste gang.':'Profilen din er nå låst med koden din. Husk den, eller be styret nullstille den.');visMin(id)}
       catch(f){ut.textContent=f.message}};
     visMin(min);
   }
