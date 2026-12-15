@@ -417,13 +417,20 @@ SKJEMAJS = r"""document.querySelectorAll('form[data-skjema]').forEach(f=>{
   knapp.disabled=true;ut.textContent='Sender ...';
   try{const svar=await(await fetch(SKJEMA_URL,{method:'POST',body:new URLSearchParams([...new FormData(f),["kode",typeof medlemskode==="string"?medlemskode:""]])})).json();
    if(!svar.ok)throw new Error(svar.melding);
-   f.reset();if(sum)sum.textContent='';ut.textContent='Takk, skjemaet er sendt til klubben.';}
+   f.reset();if(sum)sum.textContent='';ut.textContent='Takk, skjemaet er sendt til klubben.';varsel('Skjemaet er sendt','Takk! Klubben har fått det.');}
   catch(feil){ut.textContent='Vi fikk ikke bekreftet at skjemaet ble sendt. '+(feil.message||'')+' Ta kontakt på solorbowlingklubb@gmail.com før du sender på nytt.';}
   knapp.disabled=false;});
 });"""
 
 FELLES = r"""const e=t=>String(t??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const lang=d=>new Date(d+'T12:00').toLocaleDateString('nb-NO',{day:'numeric',month:'long',year:'numeric'});
+// Tydelig bekreftelse etter innsending. Forsvinner av seg selv etter 20 sekunder, eller når man trykker OK.
+function varsel(tittel,tekst){
+ let v=document.getElementById('varsel');if(!v){v=document.createElement('div');v.id='varsel';document.body.append(v)}
+ clearTimeout(varsel.t);v.className='varsel';v.setAttribute('role','status');v.hidden=false;
+ v.innerHTML='<span class="vikon" aria-hidden="true">✓</span><div class="vtekst"><strong></strong><span></span></div><button type="button" class="vlukk">OK</button>';
+ v.querySelector('strong').textContent=tittel;v.querySelector('.vtekst span').textContent=tekst||'';
+ const lukk=()=>{v.hidden=true;clearTimeout(varsel.t)};v.querySelector('.vlukk').onclick=lukk;varsel.t=setTimeout(lukk,20000)}
 """
 KAMPJS = r"""(()=>{
 const $=id=>document.getElementById(id)||document.createElement("div");

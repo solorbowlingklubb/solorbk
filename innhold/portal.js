@@ -69,7 +69,7 @@ const komprimer=fil=>new Promise((ok,nei)=>{
 $('kvit-form').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,ut=f.querySelector('.status'),knapp=f.querySelector('button');
   knapp.disabled=true;ut.textContent='Sender ...';
   try{const k=await komprimer(f.fil.files[0]);await api({handling:'kvittering',kode:medlemskode,navn:f.navn.value,epost:f.epost.value,merknad:f.merknad.value,filnavn:k.navn,data:k.data});
-    f.reset();ut.textContent='Takk! Kvitteringen er sendt til styret. De registrerer kortet så snart de har sett betalingen.'}
+    f.reset();ut.textContent='Takk! Kvitteringen er sendt til styret. De registrerer kortet så snart de har sett betalingen.';varsel('Kvitteringen er sendt','Styret registrerer kortet så snart de har sett betalingen.')}
   catch(feil){ut.textContent='Ikke sendt. '+feil.message}
   knapp.disabled=false});
 function tegn(){
@@ -114,7 +114,7 @@ $('forfall-form').addEventListener('submit',async ev=>{ev.preventDefault();const
   if(!navn){ut.textContent='Velg navnet ditt fra lista. Begynn å skrive, så dukker det opp.';f.navn.focus();return}
   f.navn.value=navn;ut.textContent='Sender ...';
   try{await api({handling:'forfall',kode:medlemskode,navn,runde:f.runde.value,kan});
-    ut.textContent=kan==='ja'?'Registrert: du kan spille likevel.':'Registrert: du kan ikke spille runden.'}
+    ut.textContent=kan==='ja'?'Registrert: du kan spille likevel.':'Registrert: du kan ikke spille runden.';varsel('Registrert',kan==='ja'?'Du kan spille runden likevel.':'Du kan ikke spille runden.')}
   catch(feil){ut.textContent='Ikke registrert. '+feil.message}});
 $('dok-liste').addEventListener('click',ev=>{if(ev.target.dataset.dok)lastNed(medlemskode,ev.target.dataset.dok,$('dok-status'))});
 })();
