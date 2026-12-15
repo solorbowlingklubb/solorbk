@@ -25,7 +25,8 @@ const ARK = {
   Serier: ['kamp', 'dato', 'tid', 'liga', 'runde', 'motstander', 'resultat', 'motbeste', 'id', 'navn', 'spill', 'sum', 'hjemme'],
   Registreringer: ['id', 'aar', 'sesong', 'dato', 'turnering', 'hall', 'segment', 'plass', 'pinner', 'serier', 'snitt'],
   Rankhist: ['dato', 'id', 'rang', 'poeng'],
-  Tidligere: ['id', 'navn'], Rapporter: ['id', 'navn', 'dato', 'url'], Autoturn: ['id', 'navn', 'dato', 'url', 'forsok']
+  Tidligere: ['id', 'navn'], Rapporter: ['id', 'navn', 'dato', 'url'], Autoturn: ['id', 'navn', 'dato', 'url', 'forsok'],
+  Turfiler: ['id', 'type', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10']   // plakat og oljeprofil lastet opp i admin (bilde eller PDF)
 };
 const STARTRUNDER = [[5, '2026-12-05'], [7, '2027-01-30'], [8, '2027-02-06'], [9, '2027-02-27'], [10, '2027-03-13']];
 const FILTYPER = { pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg',
@@ -531,6 +532,7 @@ function doGet(e) {   // bare det som uansett står åpent på nettsiden
   const del = e && e.parameter && e.parameter.del;
   if (del === 'sponsorer') return json({ ok: true, sponsorer: sponsorer() });
   if (del === 'nyheter') return json({ ok: true, nyheter: nyheter(true) });   // bare publiserte saker, uten bilder
+  if (del === 'turfil') { const id = String(e.parameter.id || ''), f = /^t\d{6,16}$/.test(id) ? turfil(id, e.parameter.type === 'olje' ? 'olje' : 'plakat') : ''; return json(f ? { ok: true, fil: f } : { ok: false }); }   // plakaten er offentlig uansett
   if (del === 'nyhetsbilde') { const b = nyhetsbilde(String(e.parameter.id || ''), true); return json(b ? { ok: true, bilde: b } : { ok: false }); }
   return json({ ok: true, klubb: klubbinfo(), turneringer: turneringer() });
 }
@@ -578,8 +580,8 @@ function handling(p) {
     case 'skribent_slett': krev(p.kode, ['STYREKODE']); slettSkribent(p.navn); return { skribenter: skribenter() };
     case 'melding_ny': krev(p.kode, ['STYREKODE']); nyMelding(p); return { meldinger: meldinger() };
     case 'melding_slett': krev(p.kode, ['STYREKODE']); slettMelding(p.id); return { meldinger: meldinger() };
-    case 'turnering_lagre': krev(p.kode, ['STYREKODE']); lagreTurnering(p); return { turneringer: turneringer() };
-    case 'turnering_slett': krev(p.kode, ['STYREKODE']); ark('Turneringer').deleteRow(turneringsrad(p.id)); return { turneringer: turneringer() };
+    case 'turnering_lagre': { krev(p.kode, ['STYREKODE']); const bygg = lagreTurnering(p); return { turneringer: turneringer(), bygg }; }
+    case 'turnering_slett': krev(p.kode, ['STYREKODE']); ark('Turneringer').deleteRow(turneringsrad(p.id)); slettTurfiler(p.id); return { turneringer: turneringer() };
     case 'dok_slett': krev(p.kode, ['STYREKODE']); slett(p.id); return { dokumenter: dokumenter() };
   }
   throw new Error('Ukjent handling');
@@ -859,14 +861,111 @@ function turneringsrad(id) {
   return nr + 2;
 }
 function lagreTurnering(p) {
+  const eksisterende = p.id ? turneringer().find(x => x.id === p.id) : null;
+  if (p.id && !eksisterende) throw new Error('Fant ikke turneringen');
   const t = { id: p.id || 't' + Date.now() };
   Object.keys(TURNERINGSFELT).forEach(n => t[n] = sjekkFelt(n, p[n], TURNERINGSFELT));
   if (t.til < t.fra) throw new Error('Siste dag er før første dag');
+  const live = tolkLive(p, t);
+  if (live) t.live = live;
+  if (!p.id && turneringer().length >= 40) throw new Error('Slett gamle turneringer først');
+  // Filene sjekkes før noe lagres, så en feil ikke gir en halvferdig turnering
+  const fil = (type, verdi, gammel) => {
+    if (verdi === undefined || verdi === '' || verdi === 'behold') return gammel || '';
+    if (verdi === 'fjern') return '';
+    const m = /^data:(image\/jpeg|application\/pdf);base64,([A-Za-z0-9+\/=]+)$/.exec(String(verdi));
+    const navn = type === 'olje' ? 'oljeprofilen' : 'plakaten';
+    if (!m) throw new Error('Filen til ' + navn + ' må være et bilde eller en PDF');
+    if (String(verdi).length > TURFIL_MAKS) throw new Error('Filen til ' + navn + ' er for stor. Send den som bilde, eller bruk en lenke');
+    if (m[1] === 'application/pdf' ? m[2].indexOf('JVBERi0') !== 0 : m[2].indexOf('/9j/') !== 0) throw new Error('Filen til ' + navn + ' ser ikke ut som ' + (m[1] === 'application/pdf' ? 'en PDF' : 'et bilde'));
+    return m[1] === 'application/pdf' ? 'pdf' : 'jpg';
+  };
+  const plakat = fil('plakat', p.plakat_fil, eksisterende && eksisterende.plakat_fil), olje = fil('olje', p.olje_fil, eksisterende && eksisterende.olje_fil);
+  if (plakat) t.plakat_fil = plakat;
+  if (olje) t.olje_fil = olje;
+  [['plakat', p.plakat_fil, plakat], ['olje', p.olje_fil, olje]].forEach(([type, verdi, ext]) => {
+    if (verdi === 'fjern' || (!ext && eksisterende)) slettTurfil(t.id, type);
+    else if (/^data:/.test(String(verdi || ''))) skrivTurfil(t.id, type, String(verdi));
+  });
   if (p.id) ark('Turneringer').getRange(turneringsrad(p.id), 2).setValue(JSON.stringify(t));
-  else {
-    if (turneringer().length >= 40) throw new Error('Slett gamle turneringer først');
-    ark('Turneringer').appendRow([t.id, JSON.stringify(t)]);
+  else ark('Turneringer').appendRow([t.id, JSON.stringify(t)]);
+  // Nye filer og endret live-oppsett må inn på nettsiden: be om ny bygging (ellers tar det til neste planlagte kjøring)
+  const nyFil = v => /^data:|^fjern$/.test(String(v || ''));
+  const endret = nyFil(p.plakat_fil) || nyFil(p.olje_fil) || !!live || !!(eksisterende && eksisterende.live);
+  return endret ? startBygging() : 'ingen';
+}
+
+// Plakat og oljeprofil lastet opp i admin. Lagres i regnearket (som nyhetsbildene) og hentes inn på nettsiden ved neste bygging.
+const TURFIL_CELLE = 45000, TURFIL_MAKS = 10 * TURFIL_CELLE;
+function turfil(id, type) {
+  const r = rader('Turfiler').find(x => String(x[0]) === id && String(x[1]) === type);
+  return r ? r.slice(2).map(String).join('') : '';
+}
+function slettTurfil(id, type) {
+  const alle = rader('Turfiler');
+  for (let i = alle.length - 1; i >= 0; i--) if (String(alle[i][0]) === id && String(alle[i][1]) === type) ark('Turfiler').deleteRow(i + 2);
+}
+function slettTurfiler(id) { slettTurfil(id, 'plakat'); slettTurfil(id, 'olje'); }
+function skrivTurfil(id, type, verdi) {
+  slettTurfil(id, type);
+  const celler = [];
+  for (let i = 0; i < 10; i++) celler.push("'" + verdi.slice(i * TURFIL_CELLE, (i + 1) * TURFIL_CELLE));
+  ark('Turfiler').appendRow([id, type].concat(celler));
+}
+
+// Live-resultater for en turnering: avhuking i admin. Alt utenom rapportlenkene er valgfritt.
+function tolkLive(p, t) {
+  if (p.live_ja !== 'ja') return null;
+  const tall = (v, maks, navn) => {
+    const x = String(v || '').trim();
+    if (!x) return 0;
+    if (!/^\d{1,3}$/.test(x) || +x > maks) throw new Error('Skriv et helt tall for ' + navn + ' (høyst ' + maks + ')');
+    return +x;
+  };
+  const bowlingres = u => /^https:\/\/www\.bowlingres\.no\/turneringer\/[A-Za-z0-9_\-\/.]+$/.test(u);
+  const linjer = String(p.live_rapporter || '').replace(/\r/g, '').split('\n').map(x => x.trim()).filter(String);
+  if (!linjer.length) throw new Error('Live-resultater: legg inn lenken til resultatrapporten fra bowlingres.no, eller fjern avhukingen');
+  if (linjer.length > 6) throw new Error('Live-resultater: høyst 6 rapporter');
+  const rapporter = linjer.map((x, i) => {
+    const m = /^(.*?)\s*:?\s*(https:\/\/\S+)$/.exec(x);
+    if (!m || !bowlingres(m[2])) throw new Error('Live-resultater: hver linje må være en lenke fra www.bowlingres.no/turneringer/, eventuelt med «Tittel: » foran');
+    return { tittel: ren(m[1].replace(/:\s*$/, ''), 40) || (linjer.length > 1 ? 'Resultater ' + (i + 1) : 'Resultater'), url: m[2] };
+  });
+  const live = { ja: true, rapporter, hoved: (rapporter.find(r => r.tittel !== 'Alle starter' && r.tittel !== 'Early Bird') || rapporter[0]).tittel,
+    lenke: rapporter[0].url.replace(/\/report\/.*$/, '') };
+  let vis = String(p.live_vis_til || '').trim();
+  if (vis && !/^\d{4}-\d\d-\d\d$/.test(vis)) throw new Error('Live-resultater: dato for når de skjules, må være en gyldig dato');
+  if (!vis) { const d = new Date(t.til + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + 7); vis = d.toISOString().slice(0, 10); }
+  live.vis_til = vis;
+  const cut = {};
+  [['Menn', 'menn'], ['Kvinner', 'kvinner']].forEach(([kj, n]) => {
+    const topp = tall(p['live_' + n + '_topp'], 500, 'antall videre');
+    if (!topp) return;
+    cut[kj] = { topp, gateway: tall(p['live_' + n + '_gateway'], 50, 'turbo-plasser') };
+    const direkte = tall(p['live_' + n + '_direkte'], 500, 'direkte videre');
+    if (direkte) cut[kj].direkte = direkte;
+  });
+  if (Object.keys(cut).length) live.cut = cut;
+  const turbo = {};
+  [['Menn', 'menn'], ['Kvinner', 'kvinner']].forEach(([kj, n]) => {
+    const v = String(p['live_turbo_' + n] || '').split(/[\s,]+/).filter(String);
+    if (v.some(x => !/^([1-9]|1[0-2])$/.test(x))) throw new Error('Live-resultater: turboserier skrives som tall, for eksempel 2, 5');
+    if (v.length) turbo[kj] = v.map(Number);
+  });
+  if (Object.keys(turbo).length) live.turbo = turbo;
+  const ebUrl = String(p.live_eb_url || '').trim();
+  if (ebUrl) {
+    if (!bowlingres(ebUrl)) throw new Error('Live-resultater: Early Bird-lenken må være fra www.bowlingres.no/turneringer/');
+    live.early_bird = { url: ebUrl, gateway: { Menn: tall(p.live_eb_menn, 50, 'Early Bird-plasser'), Kvinner: tall(p.live_eb_kvinner, 50, 'Early Bird-plasser') } };
   }
+  const dd = String(p.live_desp_dato || '').trim(), dm = tall(p.live_desp_menn, 50, 'Desperado'), dk = tall(p.live_desp_kvinner, 50, 'Desperado');
+  if (dm || dk) {
+    if (dd && !/^\d{4}-\d\d-\d\d$/.test(dd)) throw new Error('Live-resultater: Desperado-datoen må være en gyldig dato');
+    live.desperado = { dato: dd, Menn: dm, Kvinner: dk };
+  }
+  const merknad = ren(p.live_merknad, 300);
+  if (merknad) live.merknad = merknad;
+  return live;
 }
 
 // ---------- Meldinger fra styret (nyeste først; eldre blir stående som arkiv) ----------

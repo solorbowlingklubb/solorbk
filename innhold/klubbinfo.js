@@ -18,10 +18,12 @@ const datoer=t=>{if(t.dato_tekst)return t.dato_tekst;const d=x=>new Date(x+'T12:
 const https=u=>/^(https:\/\/|bilder\/|filer\/)/.test(u||'')?u:'';
 const lenkeOK=u=>/^(https:\/\/|bilder\/)/.test(u||'')?u:'';
 // «Solør Open 2026 by WB Bowling» blir fanen «Solør Open», siden år og sponsor skifter fra år til år
+// Plakat og oljeprofil som er lastet opp i admin, havner ved bygging i bilder/ (jpg) eller filer/ (pdf)
+const turfil=(t,type)=>{const ext=t[type==='plakat'?'plakat_fil':'olje_fil'];return ext&&/^t\d{6,16}$/.test(t.id)?(ext==='pdf'?'filer/':'bilder/')+`tur-${t.id}-${type}.${ext}`:''};
 const kortnavn=n=>n.replace(/\s+by\s+.+$/i,'').replace(/\s+20\d\d\b/g,'').trim()||n;
 const infokort=(t,tittel)=>{
- const olje=lenkeOK(t.oljeprofil)||(/Solør Open/i.test(t.navn)?'bilder/oljeprofil-solor-open.jpg':'');
- const knapper=[[https(t.pamelding),'Meld deg på'],[https(t.plakat),'Plakat'],[olje,'Oljeprofil']].filter(([u])=>u).map(([u,n])=>`<a class="btn" href="${e(u)}">${n}</a>`).join(' ');
+ const olje=turfil(t,'olje')||lenkeOK(t.oljeprofil)||(/Solør Open/i.test(t.navn)?'bilder/oljeprofil-solor-open.jpg':'');
+ const knapper=[[https(t.pamelding),'Meld deg på'],[turfil(t,'plakat')||https(t.plakat),'Plakat'],[olje,'Oljeprofil']].filter(([u])=>u).map(([u,n])=>`<a class="btn" href="${e(u)}">${n}</a>`).join(' ');
  return `<div class="card"><h3>${e(tittel)}</h3><p><strong>${e(datoer(t))}</strong> · ${e(t.sted)}</p>`
   +(t.tekst?`<p>${t.tekst.split('\n').map(e).join('<br>')}</p>`:'')+(t.priser?`<table>${prisrader(t.priser)}</table>`:'')
   +(knapper?`<p class="knapper">${knapper}</p>`:'')
@@ -36,7 +38,8 @@ function visTurneringer(egne){
   if(!paneler.some(p=>p.id===valgtTurnering))valgtTurnering=paneler.length?paneler[0].id:'';
   fane.hidden=!paneler.length;
   fane.innerHTML=paneler.map(p=>`<button type="button" role="tab" id="fane-${p.id}" aria-controls="${p.id}" aria-selected="${p.id===valgtTurnering}" data-turnering="${p.id}">${e(p.navn)}</button>`).join('');
-  liste.innerHTML=paneler.length?paneler.filter(p=>p.id!=='solor-open').map(p=>`<div class="turnside" role="tabpanel" id="${p.id}" aria-labelledby="fane-${p.id}"${p.id===valgtTurnering?'':' hidden'}>${infokort(p.t,p.t.navn)}</div>`).join(''):'<p>Ingen turneringer er lagt ut akkurat nå.</p>';
+  liste.innerHTML=paneler.length?paneler.filter(p=>p.id!=='solor-open').map(p=>`<div class="turnside" role="tabpanel" id="${p.id}" aria-labelledby="fane-${p.id}"${p.id===valgtTurnering?'':' hidden'}>${infokort(p.t,p.t.navn)}${p.t.live&&p.t.live.ja?'<div class="card livebokstur" hidden></div>':''}</div>`).join(''):'<p>Ingen turneringer er lagt ut akkurat nå.</p>';
+  if(window.lagLive&&typeof RESULTATER_TUR!=='undefined')paneler.forEach(p=>{const el=p.id!=='solor-open'&&p.t.live&&p.t.live.ja?document.querySelector('#'+p.id+' .livebokstur'):null;if(el)lagLive(el,p.t.live,RESULTATER_TUR.turneringer[p.t.id])});
   if(sol){const p=paneler.find(x=>x.id==='solor-open');sol.setAttribute('aria-labelledby','fane-solor-open');
    sol.hidden=!p||valgtTurnering!=='solor-open'||iDag()>sol.dataset.til;
    if(p)document.getElementById('info-solor-open').innerHTML=infokort(p.t,'Informasjon')}

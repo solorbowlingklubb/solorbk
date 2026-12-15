@@ -218,7 +218,29 @@ function turnListe(liste){
   $('turn-admin').innerHTML=liste.map(t=>`<li class="valgt"><span>${e(t.navn)} <span class="when">${e(datoer(t))}${t.vis==='nei'?' · skjult':t.til<idag()?' · ferdig':''}</span></span><button type="button" data-rediger="${e(t.id)}">Rediger</button><button type="button" data-turnslett="${e(t.id)}">Slett</button></li>`).join('')
     +auto.map(a=>`<li class="valgt"><span>${e(a.navn)} <span class="when">${e(datoer(a))} · fra data2.bowling.no</span></span><button type="button" data-fraauto="${e(a.id)}">Legg til detaljer</button></li>`).join('');
 }
-function turnSkjema(t,tittel){const f=$('turn-form');f.reset();Object.entries(t).forEach(([n,v])=>{const x=f.elements[n];if(x)x.value=v});if(!t.id)f.elements.id.value='';$('turn-tittel').textContent=tittel;f.querySelector('.status').textContent=''}
+const liveVis=()=>{$('turn-live').hidden=!$('turn-live-ja').checked};
+function turnSkjema(t,tittel){const f=$('turn-form');f.reset();Object.entries(t).forEach(([n,v])=>{const x=f.elements[n];if(x&&typeof v!=='object')x.value=v});if(!t.id)f.elements.id.value='';
+  const l=t.live||{},c=l.cut||{},tu=l.turbo||{},eb=l.early_bird||{},g=eb.gateway||{},d=l.desperado||{},s=(n,v)=>{if(f.elements[n]&&v!=null&&v!==0)f.elements[n].value=v};
+  f.elements.live_ja.checked=!!l.ja;
+  s('live_rapporter',(l.rapporter||[]).map(r=>r.tittel+': '+r.url).join('\n'));s('live_vis_til',l.vis_til);s('live_merknad',l.merknad);
+  [['menn','Menn'],['kvinner','Kvinner']].forEach(([n,k])=>{const x=c[k]||{};s('live_'+n+'_topp',x.topp);s('live_'+n+'_direkte',x.direkte);s('live_'+n+'_gateway',x.gateway);s('live_turbo_'+n,(tu[k]||[]).join(', '));s('live_eb_'+n,g[k])});
+  s('live_eb_url',eb.url);s('live_desp_dato',d.dato);s('live_desp_menn',d.Menn);s('live_desp_kvinner',d.Kvinner);
+  [['plakat','plakat_fil'],['oljeprofil','olje_fil']].forEach(([n,fn])=>{$('turn-'+n+'-info').textContent=t[fn]?'Det ligger en fil på turneringen ('+(t[fn]==='pdf'?'PDF':'bilde')+'). Velg en ny fil for å bytte den.':'';
+    $('turn-'+n+'-info').innerHTML=t[fn]?e($('turn-'+n+'-info').textContent)+' <label><input type="checkbox" id="turn-'+n+'-fjern"> Fjern filen</label>':''});
+  liveVis();$('turn-tittel').textContent=tittel;f.querySelector('.status').textContent=''}
+// Bilder krympes i nettleseren til det som får plass i regnearket; PDF-er lastes opp som de er hvis de er små nok
+const TURFIL_MAKS=440000;
+const krympTur=fil=>new Promise((ok,nei)=>{
+  if(fil.type==='application/pdf'){const r=new FileReader();r.onerror=()=>nei(new Error('Kunne ikke lese filen'));
+    r.onload=()=>r.result.length<=TURFIL_MAKS?ok(r.result):nei(new Error('PDF-en er for stor (høyst ca. 320 kB). Send den som bilde i stedet, eller bruk en lenke'));r.readAsDataURL(fil);return}
+  const u=URL.createObjectURL(fil),b=new Image();b.onerror=()=>nei(new Error('Kunne ikke lese bildet'));
+  b.onload=()=>{for(let maks=2000;maks>=700;maks=Math.round(maks*.85)){const s=Math.min(1,maks/Math.max(b.width,b.height)),c=document.createElement('canvas');
+      c.width=Math.max(1,Math.round(b.width*s));c.height=Math.max(1,Math.round(b.height*s));const t=c.getContext('2d');t.fillStyle='#fff';t.fillRect(0,0,c.width,c.height);t.drawImage(b,0,0,c.width,c.height);
+      for(let q=.85;q>=.5;q-=.07){const d=c.toDataURL('image/jpeg',q);if(d.length<=TURFIL_MAKS){URL.revokeObjectURL(u);return ok(d)}}}
+    nei(new Error('Bildet ble for stort. Prøv et mindre bilde'))};
+  b.src=u});
+const turFil=async n=>{const x=$('turn-'+n+'-fil').files[0];if(x)return krympTur(x);const j=$('turn-'+n+'-fjern');return j&&j.checked?'fjern':'behold'};
+$('turn-live-ja').addEventListener('change',liveVis);
 $('turn-admin').addEventListener('click',async ev=>{const k=ev.target,d=k.dataset;
   if(d.rediger){turnSkjema(egne.find(t=>t.id===d.rediger),'Rediger turnering');$('turn-form').scrollIntoView()}
   if(d.fraauto){const a=KLUBBDATA.turneringer.find(x=>x.id===d.fraauto);turnSkjema({navn:a.navn,fra:a.fra,til:a.til,sted:a.hall,kontakt:a.kontakt,vis:'ja'},'Detaljer til turnering fra data2');$('turn-form').scrollIntoView()}
@@ -226,7 +248,8 @@ $('turn-admin').addEventListener('click',async ev=>{const k=ev.target,d=k.datase
     try{turnListe((await api({handling:'turnering_slett',kode,id:d.turnslett})).turneringer);turnSkjema({},'Ny turnering');$('turn-status').textContent='Slettet.'}catch(f){$('turn-status').textContent=f.message}}});
 $('turn-ny').addEventListener('click',()=>turnSkjema({},'Ny turnering'));
 $('turn-form').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,ut=f.querySelector('.status');ut.textContent='Lagrer ...';
-  try{const d=await api({...Object.fromEntries(new FormData(f)),handling:'turnering_lagre',kode});turnListe(d.turneringer);turnSkjema({},'Ny turnering');ut.textContent='Lagret.'}catch(feil){ut.textContent=feil.message}});
+  try{const d=await api({...Object.fromEntries(new FormData(f)),plakat_fil:await turFil('plakat'),olje_fil:await turFil('oljeprofil'),handling:'turnering_lagre',kode});turnListe(d.turneringer);turnSkjema({},'Ny turnering');
+    ut.textContent='Lagret.'+(d.bygg==='startet'?' Nettsiden bygges nå. Filer og live-resultater er på plass om noen minutter.':d.bygg==='venter'?' Filer og live-resultater kommer på nettsiden ved neste automatiske oppdatering (innen tre timer).':'')}catch(feil){ut.textContent=feil.message}});
 const meldingListe=l=>{$('melding-liste').innerHTML=l.length?l.map(x=>`<li class="valgt"><span><strong>${e(x.tittel)}</strong> <span class="when">${e(lang(x.dato))}</span></span><button type="button" data-melding-slett="${e(x.id)}">Slett</button></li>`).join(''):'<li>Ingen meldinger ennå.</li>'};
 $('melding-form').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,ut=f.querySelector('.status');ut.textContent='Publiserer ...';
   try{meldingListe((await api({handling:'melding_ny',kode,tittel:f.tittel.value,tekst:f.tekst.value})).meldinger);f.reset();ut.textContent='Publisert. Meldingen vises nå øverst på medlemssidens oversikt.'}catch(feil){ut.textContent='Ikke publisert. '+feil.message}});

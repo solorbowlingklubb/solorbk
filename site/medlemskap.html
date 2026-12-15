@@ -100,7 +100,7 @@ ul.kal{margin:0 0 20px;max-width:720px} .kal-rad{display:grid;grid-template-colu
 @media(max-width:560px){.kal-rad{grid-template-columns:1fr;gap:2px}}
 .steg{margin:8px 0 18px;padding-left:22px;list-style:decimal} .steg li{display:list-item;padding:3px 0}
 .melding{margin:0 0 20px;max-width:720px} .melding p{white-space:pre-line} .melding details{margin-top:14px}
-#resultater{margin:0 0 28px}.faner{display:flex;gap:8px;margin:14px 0}.faner button{min-height:44px;padding:0 18px;border:2px solid var(--navy);background:transparent;color:inherit;font:inherit;font-weight:700;border-radius:6px;cursor:pointer}
+#resultater,.livebokstur{margin:0 0 28px}.faner{display:flex;gap:8px;margin:14px 0}.faner button{min-height:44px;padding:0 18px;border:2px solid var(--navy);background:transparent;color:inherit;font:inherit;font-weight:700;border-radius:6px;cursor:pointer}
 .faner button[aria-selected=true]{background:var(--navy);color:#fff}.rtab{overflow-x:auto}.rtab table{min-width:520px}.rtab th{padding:8px 10px 8px 0;font-weight:700;font-size:.9rem}.rtab td{padding:8px 10px 8px 0;font-weight:400;border-top:1px solid var(--line);text-align:left}
 .rtab .t{text-align:right}.rtab td.t{font-weight:700}.rtab tr.gate{background:rgba(0,120,60,.12)}.rtab tr.skille td{padding:4px 0;font-size:.82rem;font-weight:700;border-top:2px solid var(--navy);text-align:left;color:var(--muted)}.turbo{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}.gateinfo{margin:4px 0 8px;background:rgba(0,120,60,.12);padding:8px 12px;border-radius:6px}.rtab tr.del td{font-size:.88rem;color:var(--muted);border-top-style:dotted}.merknad{border-left:4px solid var(--navy);padding:4px 14px;margin:12px 0;background:rgba(0,0,0,.04)}.merknad p{white-space:pre-line;margin:4px 0}
 .gateinfo ol{margin:6px 0 0 20px;padding:0;list-style:decimal}.gateinfo li{display:list-item;padding:2px 0}.gateinfo li.inne{font-weight:700}
@@ -433,6 +433,8 @@ main .btn.alt:hover,main .btn.alt:focus-visible{background:var(--ink);color:#fff
 
 .testvarsel p.liten{font-size:.9rem;opacity:.85}.testvarsel p b{font-weight:700}
 .fliser a[href$="rapporter"]{--i:"📊"}
+
+.turnfil{font-size:.9rem}.turnfil b{font-weight:700}.livefelt{border:1px solid var(--navy);border-radius:8px;padding:6px 14px 14px;margin:10px 0}.livefelt legend{font-weight:700;padding:0 6px}.livefelt .rad2{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}.avhuk{display:flex;align-items:center;gap:10px;margin:14px 0 4px}.avhuk input{width:24px;height:24px}
 </style></head><body>
 <header><div class="wrap"><nav aria-label="Hovedmeny"><a class="brand" href="index.html"><img src="bilder/logo.png" alt="Solør Bowlingklubb"></a><div class="meny"><button type="button" class="menyknapp" aria-expanded="false" aria-controls="menyliste">Meny</button><div class="menyliste" id="menyliste"><a href="index.html">Forside</a><a href="nyheter.html">Nyheter</a><a href="liga.html">Liga</a><a href="turneringer.html">Turneringer</a><div class="gruppe"><div class="gtopp"><a href="bli-med.html">Bli med</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Bli med"></button></div><div class="under"><a href="ny-i-klubben.html">Ny i klubben</a><a href="ungdom.html">Ungdom</a><a href="medlemskap.html">Medlemskap og priser</a></div></div><div class="gruppe"><div class="gtopp"><a href="klubben.html">Klubben</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Klubben"></button></div><div class="under"><a href="klubben.html">Om klubben</a><a href="bildegalleri.html">Bildegalleri</a><a href="sponsorer.html">Sponsorer</a><a href="kontakt.html">Kontakt</a><a href="trygghet.html">Trygghet og personvern</a></div></div><a href="medlem.html" data-utlogget>Medlem</a><div class="gruppe" hidden data-innlogget><div class="gtopp"><a href="medlem.html">Medlem</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Medlem"></button></div><div class="under"><a href="medlem.html#laguttak">Laguttak</a><a href="medlem.html#lagleder">Lagleder og egenandeler</a><a href="medlem.html#kalender">Kalender</a><a href="medlem.html#forfall">Meld forfall</a><a href="medlem.html#snitt">Snittliste</a><a href="medlem.html#ranking">Ranking</a><a href="medlem.html#statistikk">Statistikk (beta)</a><a href="medlem.html#merker">Merker (beta)</a><a href="medlem.html#manedskort">Månedskort</a><a href="medlem.html#skjema">Skjema</a><a href="medlem.html#dokumenter">Dokumenter</a></div></div></div></div></nav></div><div class="stripe"></div></header>
 <main class="wrap"><nav class="sti" aria-label="Du er her" hidden></nav><section id="medlem"><h2>Medlemskap og trening</h2>
@@ -627,10 +629,12 @@ const datoer=t=>{if(t.dato_tekst)return t.dato_tekst;const d=x=>new Date(x+'T12:
 const https=u=>/^(https:\/\/|bilder\/|filer\/)/.test(u||'')?u:'';
 const lenkeOK=u=>/^(https:\/\/|bilder\/)/.test(u||'')?u:'';
 // «Solør Open 2026 by WB Bowling» blir fanen «Solør Open», siden år og sponsor skifter fra år til år
+// Plakat og oljeprofil som er lastet opp i admin, havner ved bygging i bilder/ (jpg) eller filer/ (pdf)
+const turfil=(t,type)=>{const ext=t[type==='plakat'?'plakat_fil':'olje_fil'];return ext&&/^t\d{6,16}$/.test(t.id)?(ext==='pdf'?'filer/':'bilder/')+`tur-${t.id}-${type}.${ext}`:''};
 const kortnavn=n=>n.replace(/\s+by\s+.+$/i,'').replace(/\s+20\d\d\b/g,'').trim()||n;
 const infokort=(t,tittel)=>{
- const olje=lenkeOK(t.oljeprofil)||(/Solør Open/i.test(t.navn)?'bilder/oljeprofil-solor-open.jpg':'');
- const knapper=[[https(t.pamelding),'Meld deg på'],[https(t.plakat),'Plakat'],[olje,'Oljeprofil']].filter(([u])=>u).map(([u,n])=>`<a class="btn" href="${e(u)}">${n}</a>`).join(' ');
+ const olje=turfil(t,'olje')||lenkeOK(t.oljeprofil)||(/Solør Open/i.test(t.navn)?'bilder/oljeprofil-solor-open.jpg':'');
+ const knapper=[[https(t.pamelding),'Meld deg på'],[turfil(t,'plakat')||https(t.plakat),'Plakat'],[olje,'Oljeprofil']].filter(([u])=>u).map(([u,n])=>`<a class="btn" href="${e(u)}">${n}</a>`).join(' ');
  return `<div class="card"><h3>${e(tittel)}</h3><p><strong>${e(datoer(t))}</strong> · ${e(t.sted)}</p>`
   +(t.tekst?`<p>${t.tekst.split('\n').map(e).join('<br>')}</p>`:'')+(t.priser?`<table>${prisrader(t.priser)}</table>`:'')
   +(knapper?`<p class="knapper">${knapper}</p>`:'')
@@ -645,7 +649,8 @@ function visTurneringer(egne){
   if(!paneler.some(p=>p.id===valgtTurnering))valgtTurnering=paneler.length?paneler[0].id:'';
   fane.hidden=!paneler.length;
   fane.innerHTML=paneler.map(p=>`<button type="button" role="tab" id="fane-${p.id}" aria-controls="${p.id}" aria-selected="${p.id===valgtTurnering}" data-turnering="${p.id}">${e(p.navn)}</button>`).join('');
-  liste.innerHTML=paneler.length?paneler.filter(p=>p.id!=='solor-open').map(p=>`<div class="turnside" role="tabpanel" id="${p.id}" aria-labelledby="fane-${p.id}"${p.id===valgtTurnering?'':' hidden'}>${infokort(p.t,p.t.navn)}</div>`).join(''):'<p>Ingen turneringer er lagt ut akkurat nå.</p>';
+  liste.innerHTML=paneler.length?paneler.filter(p=>p.id!=='solor-open').map(p=>`<div class="turnside" role="tabpanel" id="${p.id}" aria-labelledby="fane-${p.id}"${p.id===valgtTurnering?'':' hidden'}>${infokort(p.t,p.t.navn)}${p.t.live&&p.t.live.ja?'<div class="card livebokstur" hidden></div>':''}</div>`).join(''):'<p>Ingen turneringer er lagt ut akkurat nå.</p>';
+  if(window.lagLive&&typeof RESULTATER_TUR!=='undefined')paneler.forEach(p=>{const el=p.id!=='solor-open'&&p.t.live&&p.t.live.ja?document.querySelector('#'+p.id+' .livebokstur'):null;if(el)lagLive(el,p.t.live,RESULTATER_TUR.turneringer[p.t.id])});
   if(sol){const p=paneler.find(x=>x.id==='solor-open');sol.setAttribute('aria-labelledby','fane-solor-open');
    sol.hidden=!p||valgtTurnering!=='solor-open'||iDag()>sol.dataset.til;
    if(p)document.getElementById('info-solor-open').innerHTML=infokort(p.t,'Informasjon')}

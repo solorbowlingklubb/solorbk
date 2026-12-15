@@ -175,6 +175,80 @@ def hent_resultater():
         nå = dt.datetime.now(ZoneInfo("Europe/Oslo"))
         lagre("site/resultater.json", {"rapporter": ut, "klokka": nå.strftime("%H:%M"), "dato": nå.date().isoformat()})
 
+def hent_turneringsfiler(turneringer):
+    """Plakat og oljeprofil lastet opp i admin -> site/bilder/tur-<id>-<type>.jpg eller site/filer/tur-<id>-<type>.pdf.
+    Slettede og fjernede filer ryddes bort. Mislykkes en nedlasting, beholdes forrige fil."""
+    import base64
+    os.makedirs("site/filer", exist_ok=True)
+    ønsket = set()
+    for t in turneringer:
+        if not re.fullmatch(r"t\d{6,16}", str(t.get("id", ""))): continue
+        for type_, felt in (("plakat", "plakat_fil"), ("olje", "olje_fil")):
+            ext = t.get(felt)
+            if ext not in ("jpg", "pdf"): continue
+            mappe, forhode = ("bilder", "data:image/jpeg;base64,") if ext == "jpg" else ("filer", "data:application/pdf;base64,")
+            fil = f"{mappe}/tur-{t['id']}-{type_}.{ext}"; ønsket.add(fil)
+            try:
+                d = hent_json(SKJEMA_URL + f"?del=turfil&id={t['id']}&type={type_}").get("fil", "")
+                if not d.startswith(forhode): raise RuntimeError("Google ga ikke filen")
+                with open("site/" + fil, "wb") as f: f.write(base64.b64decode(d[len(forhode):]))
+            except Exception as feil:
+                print(f"ADVARSEL: kunne ikke hente {type_} for {t['id']}: {feil}")
+    for mappe in ("bilder", "filer"):
+        for f in os.listdir("site/" + mappe):
+            if f.startswith("tur-") and f"{mappe}/{f}" not in ønsket: os.remove(f"site/{mappe}/{f}")
+    print(f"Turneringsfiler: {len(ønsket)}")
+
+def utvid_rapporter(rapporter):
+    """En lenke til hele turneringen (…/turneringer/2026/navn) byttes med rapportene for alle segmentene, hvis de kan finnes."""
+    ut = []
+    for r in rapporter:
+        m = re.fullmatch(r"(https://www\.bowlingres\.no/turneringer/\d{4}/[A-Za-z0-9_\-]+)/?", r["url"])
+        if m:
+            seg = []
+            for side in ("/resultater", "/deltagere"):
+                try: seg += re.findall(r"report/segment/(\d+)", hent(m[1] + side))
+                except Exception: pass
+            seg = list(dict.fromkeys(seg))
+            if seg:
+                ut += [{"tittel": r["tittel"] if len(seg) == 1 else f"{r['tittel']} {i + 1}", "url": f"{m[1]}/report/segment/{n}/standard"} for i, n in enumerate(seg)]
+                continue
+            print(f"ADVARSEL: fant ingen rapporter på {r['url']}. Lim inn lenken til selve rapporten (…/report/segment/…/standard)")
+        ut.append(r)
+    return ut
+
+def hent_turneringsresultater(turneringer):
+    """Live-resultater for turneringer der styret har huket av for det i admin -> site/resultater_turneringer.json.
+    Mislykkes en rapport, beholdes forrige versjon av den."""
+    try:
+        with open("site/resultater_turneringer.json", encoding="utf-8") as f: gammel = json.load(f).get("turneringer", {})
+    except (OSError, ValueError): gammel = {}
+    idag = dt.datetime.now(ZoneInfo("Europe/Oslo")).date().isoformat()
+    ut = {}
+    for t in turneringer:
+        live = t.get("live") or {}
+        if not live.get("ja") or idag > (live.get("vis_til") or "9999") or not re.fullmatch(r"t\d{6,16}", str(t.get("id", ""))): continue
+        eb = (live.get("early_bird") or {}).get("url")
+        rapporter = utvid_rapporter([dict(r) for r in live.get("rapporter", [])])
+        if eb: rapporter.append({"tittel": "Early Bird", "url": eb})
+        hoved = live.get("hoved") or (rapporter[0]["tittel"] if rapporter else "")
+        if rapporter and hoved not in {r["tittel"] for r in rapporter}: hoved = rapporter[0]["tittel"]
+        g = {(r["tittel"], r["url"]): r for r in gammel.get(t["id"], {}).get("rapporter", [])}
+        liste = []
+        for r in rapporter:
+            try:
+                tabeller = tolk_resultater(hent(r["url"]))
+                if not tabeller: raise RuntimeError("fant ingen resultattabeller")
+                liste.append({"tittel": r["tittel"], "url": r["url"], "tabeller": tabeller})
+                print(f"Resultater {t['navn']} / {r['tittel']}: {len(tabeller)} tabeller")
+            except Exception as feil:
+                print(f"ADVARSEL: kunne ikke hente {t.get('navn')} / {r['tittel']}: {feil}")
+                if (r["tittel"], r["url"]) in g: liste.append(g[(r["tittel"], r["url"])])
+        if liste:
+            nå = dt.datetime.now(ZoneInfo("Europe/Oslo"))
+            ut[t["id"]] = {"hoved": hoved, "rapporter": liste, "klokka": nå.strftime("%H:%M"), "dato": nå.date().isoformat()}
+    lagre("site/resultater_turneringer.json", {"turneringer": ut})
+
 def hent(url):
     req = urllib.request.Request(url, headers={"User-Agent": "SolorBK-hjemmeside"})
     with urllib.request.urlopen(req, timeout=30) as svar:
@@ -494,6 +568,14 @@ def main():
         else: print("ADVARSEL: fant ingen påmeldte fra Solør")
     except Exception as feil:
         print(f"ADVARSEL: kunne ikke hente påmeldte: {feil}")
+    try:   # plakat, oljeprofil og live-resultater for turneringer som er lagt inn i admin
+        g = hent_json(SKJEMA_URL) if SKJEMA_URL else {}
+        if g.get("ok"):
+            for funksjon in (hent_turneringsfiler, hent_turneringsresultater):
+                try: funksjon(g.get("turneringer", []))
+                except Exception as feil: print(f"ADVARSEL: {funksjon.__name__}: {feil}")
+    except Exception as feil:
+        print(f"ADVARSEL: kunne ikke hente turneringene fra Google: {feil}")
     try:
         hent_resultater()
     except Exception as feil:

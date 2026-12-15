@@ -98,7 +98,7 @@ ul.kal{margin:0 0 20px;max-width:720px} .kal-rad{display:grid;grid-template-colu
 @media(max-width:560px){.kal-rad{grid-template-columns:1fr;gap:2px}}
 .steg{margin:8px 0 18px;padding-left:22px;list-style:decimal} .steg li{display:list-item;padding:3px 0}
 .melding{margin:0 0 20px;max-width:720px} .melding p{white-space:pre-line} .melding details{margin-top:14px}
-#resultater{margin:0 0 28px}.faner{display:flex;gap:8px;margin:14px 0}.faner button{min-height:44px;padding:0 18px;border:2px solid var(--navy);background:transparent;color:inherit;font:inherit;font-weight:700;border-radius:6px;cursor:pointer}
+#resultater,.livebokstur{margin:0 0 28px}.faner{display:flex;gap:8px;margin:14px 0}.faner button{min-height:44px;padding:0 18px;border:2px solid var(--navy);background:transparent;color:inherit;font:inherit;font-weight:700;border-radius:6px;cursor:pointer}
 .faner button[aria-selected=true]{background:var(--navy);color:#fff}.rtab{overflow-x:auto}.rtab table{min-width:520px}.rtab th{padding:8px 10px 8px 0;font-weight:700;font-size:.9rem}.rtab td{padding:8px 10px 8px 0;font-weight:400;border-top:1px solid var(--line);text-align:left}
 .rtab .t{text-align:right}.rtab td.t{font-weight:700}.rtab tr.gate{background:rgba(0,120,60,.12)}.rtab tr.skille td{padding:4px 0;font-size:.82rem;font-weight:700;border-top:2px solid var(--navy);text-align:left;color:var(--muted)}.turbo{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}.gateinfo{margin:4px 0 8px;background:rgba(0,120,60,.12);padding:8px 12px;border-radius:6px}.rtab tr.del td{font-size:.88rem;color:var(--muted);border-top-style:dotted}.merknad{border-left:4px solid var(--navy);padding:4px 14px;margin:12px 0;background:rgba(0,0,0,.04)}.merknad p{white-space:pre-line;margin:4px 0}
 .gateinfo ol{margin:6px 0 0 20px;padding:0;list-style:decimal}.gateinfo li{display:list-item;padding:2px 0}.gateinfo li.inne{font-weight:700}
@@ -431,3 +431,5 @@ main .btn.alt:hover,main .btn.alt:focus-visible{background:var(--ink);color:#fff
 
 .testvarsel p.liten{font-size:.9rem;opacity:.85}.testvarsel p b{font-weight:700}
 .fliser a[href$="rapporter"]{--i:"📊"}
+
+.turnfil{font-size:.9rem}.turnfil b{font-weight:700}.livefelt{border:1px solid var(--navy);border-radius:8px;padding:6px 14px 14px;margin:10px 0}.livefelt legend{font-weight:700;padding:0 6px}.livefelt .rad2{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}.avhuk{display:flex;align-items:center;gap:10px;margin:14px 0 4px}.avhuk input{width:24px;height:24px}

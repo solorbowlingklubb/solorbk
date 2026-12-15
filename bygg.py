@@ -304,7 +304,25 @@ def portalsider():
         '<ul id="turn-admin"></ul><p id="turn-status" role="status"></p><form id="turn-form" class="skjema"><h4 id="turn-tittel">Ny turnering</h4><input type="hidden" name="id">'
         + tf("navn", "Navn", valgfri=False) + tf("fra", "Første dag", "date", False) + tf("til", "Siste dag (skjules etter denne)", "date", False)
         + tf("dato_tekst", "Datoer slik de skal stå (valgfritt)") + tf("sted", "Sted", valgfri=False) + tf("tekst", "Puljer og annen informasjon", rader=4)
-        + tf("priser", "Startkontingent, én per linje: Tekst: pris", rader=4) + tf("pamelding", "Lenke til påmelding", "url") + tf("plakat", "Lenke til plakat", "url") + tf("oljeprofil", "Lenke til oljeprofil (bilde eller PDF)", "url")
+        + tf("priser", "Startkontingent, én per linje: Tekst: pris", rader=4) + tf("pamelding", "Lenke til påmelding", "url")
+        + '<fieldset class="livefelt"><legend>Plakat og oljeprofil</legend><p class="when">Last opp et bilde eller en PDF. Bilder krympes automatisk. Filen kommer på nettsiden ved neste oppdatering.</p>'
+        + '<label for="turn-plakat-fil">Plakat</label><input id="turn-plakat-fil" type="file" accept="image/*,application/pdf"><p class="when turnfil" id="turn-plakat-info"></p>'
+        + '<label for="turn-oljeprofil-fil">Oljeprofil</label><input id="turn-oljeprofil-fil" type="file" accept="image/*,application/pdf"><p class="when turnfil" id="turn-oljeprofil-info"></p>'
+        + '<p class="when">Eller legg inn en lenke i stedet. Lenken brukes bare hvis det ikke er lastet opp noen fil.</p>'
+        + tf("plakat", "Lenke til plakat", "url") + tf("oljeprofil", "Lenke til oljeprofil (bilde eller PDF)", "url") + '</fieldset>'
+        + '<label class="avhuk" for="turn-live-ja"><input type="checkbox" id="turn-live-ja" name="live_ja" value="ja"> <span>Vis live-resultater fra BowlingRes</span></label>'
+        + '<div id="turn-live" hidden><p class="when">Resultatene hentes fra BowlingRes og vises under turneringen. Alt utenom lenken er valgfritt. Fyller du inn cut, turbo eller Early Bird, viser siden også hvem som er videre.</p>'
+        + tf("live_rapporter", "Lenke til resultatrapporten, én per linje. Du kan skrive «Tittel: lenke», for eksempel «Singel: https://…». Gi gjerne rapporten med alle starter tittelen «Alle starter», så regnes turbo over alle starter", rader=3)
+        + tf("live_vis_til", "Skjul live-resultatene etter denne datoen (tom = en uke etter siste dag)", "date")
+        + '<fieldset class="livefelt"><legend>Cut og kvalifisering (valgfritt)</legend><div class="rad2">'
+        + tf("live_menn_topp", "Herrer: antall som er kvalifisert (topp)", "number") + tf("live_menn_direkte", "Herrer: direkte videre (topp)", "number")
+        + tf("live_menn_gateway", "Herrer: plasser via turbo", "number") + tf("live_turbo_menn", "Herrer: turboserier, f.eks. 2, 5")
+        + tf("live_kvinner_topp", "Damer: antall som er kvalifisert (topp)", "number") + tf("live_kvinner_direkte", "Damer: direkte videre (topp)", "number")
+        + tf("live_kvinner_gateway", "Damer: plasser via turbo", "number") + tf("live_turbo_kvinner", "Damer: turboserier, f.eks. 2")
+        + '</div></fieldset><fieldset class="livefelt"><legend>Early Bird (valgfritt)</legend>'
+        + tf("live_eb_url", "Lenke til Early Bird-rapporten", "url") + '<div class="rad2">' + tf("live_eb_menn", "Herrer: plasser via Early Bird", "number") + tf("live_eb_kvinner", "Damer: plasser via Early Bird", "number") + '</div></fieldset>'
+        + '<fieldset class="livefelt"><legend>Desperado (valgfritt)</legend><div class="rad2">' + tf("live_desp_dato", "Dato", "date") + tf("live_desp_menn", "Herrer: plasser", "number") + tf("live_desp_kvinner", "Damer: plasser", "number") + '</div></fieldset>'
+        + tf("live_merknad", "Egen merknad under live-resultatene (valgfritt)") + '</div>'
         + tf("kontakt", "Kontaktperson") + tf("tlf", "Telefon", "tel")
         + '<label for="turn-vis">Vis turneringen</label><select id="turn-vis" name="vis"><option value="ja">Ja</option><option value="nei">Nei</option></select>'
         '<button class="btn">Lagre turneringen</button> <button type="button" class="lenke" id="turn-ny">Tøm skjemaet</button><p class="status" role="status"></p></form>')
@@ -516,7 +534,7 @@ def innhold(utkast):
       "nyheter": (f'<section><h2>Nyheter</h2>{katfilter(saker)}<div class="avis">{"".join(x[1] for x in saker) or "<p>Ingen nyheter er publisert ennå.</p>"}</div>{gamle[0] if gamle else ""}</section>', NYHETERJS),
       "ny-i-klubben": (les("innhold/nyiklubben.html"), ""),
       "kontakt": (f'<section><h2>Kontakt oss</h2>{"" if SKJEMA_URL else IKKE_KOBLET}{skjema_html(True)}</section>', ""),
-      "turneringer": (les("innhold/turnering.html"), data("RESULTATER","site/resultater.json") + data("RESULTATKONFIG","innhold/resultater.json") + les("innhold/resultater.js")), "ungdom": (les("innhold/ungdom.html"), ""),
+      "turneringer": (les("innhold/turnering.html"), data("RESULTATER","site/resultater.json") + data("RESULTATER_TUR","site/resultater_turneringer.json") + data("RESULTATKONFIG","innhold/resultater.json") + les("innhold/resultater.js")), "ungdom": (les("innhold/ungdom.html"), ""),
       "medlemskap": (les("innhold/medlem.html").replace("__VIPPS__", les("innhold/vipps.html")), ""), "sponsorer": (sponsorer_html(), ""),
       "klubben": (klubb_uten, ""),
       "trygghet": (trygghet, ""),

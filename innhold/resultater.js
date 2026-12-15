@@ -4,10 +4,13 @@ addEventListener('DOMContentLoaded',()=>{   // Solør Open-bokser: skjules når 
  const t=(typeof TURNERINGER!=='undefined'?TURNERINGER:[]).find(x=>x.id==='start'),k=so.querySelector('[data-so=kontakt]');
  if(t&&t.kontakt&&k)k.textContent=t.kontakt+(t.tlf?' ('+t.tlf+')':'');
 });
-(()=>{
- const boks=document.getElementById('resultater'),K=RESULTATKONFIG,R=RESULTATER;
- if(!boks||!R||!R.rapporter||!R.rapporter.length)return;
- if(new Date().toISOString().slice(0,10)>(K.vis_til||'9999'))return;
+// Live-resultater for én turnering: boks, oppsett (cut, turbo, early bird …) og data fra BowlingRes.
+// Solør Open bruker RESULTATKONFIG og RESULTATER. Andre turneringer får oppsettet fra admin (live) og data fra RESULTATER_TUR.
+window.lagLive=(boks,K,R)=>{
+ if(!boks)return;
+ if(new Date().toISOString().slice(0,10)>(K.vis_til||'9999')){boks.hidden=true;return}
+ if(!R||!R.rapporter||!R.rapporter.length){boks.innerHTML='<h3 class="livetittel"><span class="liveikon" aria-hidden="true"></span>Live resultater</h3><p class="when">Resultatene vises her så snart de er publisert på BowlingRes. Siden oppdateres jevnlig mens turneringen pågår.</p>';boks.hidden=false;return}
+ const HOVED=R.hoved||K.hoved||'Singel';
  const e=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const tall=/^[\d\s.,+\-–]+$/, rens=c=>String(c==null?'':c).replace(/^\*\*|\*\*$/g,''), fett=c=>/^\*\*.+\*\*$/.test(c);
  const dd=x=>x.slice(8)+'.'+x.slice(5,7)+'.';
@@ -25,7 +28,7 @@ addEventListener('DOMContentLoaded',()=>{   // Solør Open-bokser: skjules når 
  // så den som spiller seg inn og siden faller ut igjen, kan fortsatt gå videre på Early Bird-resultatet.
  // Én spiller kan bare gå videre på én vei.
  const avgjor=kj=>{
-  const cut=K.cut&&K.cut[kj],L=finn('Singel',kj);if(!cut||!L)return null;
+  const cut=K.cut&&K.cut[kj],L=finn(HOVED,kj);if(!cut||!L)return null;
   const nk=navnKol(L),kk=klubbKol(L),hk=L.hode.indexOf('Hcp'),n=L.hode.length;
   const topp=L.rader.filter(r=>{const p=nr(r);return p!=null&&p<=cut.topp});
   const iTopp=new Set(topp.map(r=>nøkkel(navnAv(L,r))));
@@ -58,7 +61,7 @@ addEventListener('DOMContentLoaded',()=>{   // Solør Open-bokser: skjules når 
   const harFett=harFett1||harFett2;return {cut,L,nk,kk,topp,iTopp,ebKand,eb,iEb,tKand,tg,iTurbo:new Set(tg.map(x=>nøkkel(x.navn))),harFett,ebAntall};
  };
  const AV={Menn:avgjor('Menn'),Kvinner:avgjor('Kvinner')};
-  const tabell=(t,tittel)=>{const n=t.hode.length,kj=kjonn(t),a=kj&&AV[kj],singel=tittel==='Singel',early=tittel==='Early Bird',cut=singel&&a?a.cut:null;
+  const tabell=(t,tittel)=>{const n=t.hode.length,kj=kjonn(t),a=kj&&AV[kj],singel=tittel===HOVED,early=tittel==='Early Bird',cut=singel&&a?a.cut:null;
   const nk=navnKol(t),turbo=(singel&&kj&&K.turbo&&K.turbo[kj])||[];
   const skille=tekst=>`<tr class="skille"><td colspan="${n}">${e(tekst)}</td></tr>`;
   let rader='',par=[],delNr=0;
@@ -88,14 +91,14 @@ addEventListener('DOMContentLoaded',()=>{   // Solør Open-bokser: skjules når 
   if(a.cut.gateway&&a.tg.length<a.cut.gateway)mangler.push(a.harFett?`${a.cut.gateway-a.tg.length} turbo-plass${a.cut.gateway-a.tg.length>1?'er':''} ledig`:'venter på turbo-markering fra BowlingRes');
   return `<h4>${e(kj)}: ${a.cut.topp+a.ebAntall+(a.cut.gateway||0)+des} videre</h4><div class="rtab"><table class="videre"><thead><tr><th scope="col">Vei videre</th><th scope="col">Spiller</th><th scope="col">Grunnlag</th></tr></thead><tbody>${r}</tbody></table></div>${mangler.length?`<p class="when">${e(mangler.join(', '))}.</p>`:''}`};
  const regler=()=>{const l=[];const c=K.cut||{},tu=K.turbo||{},eg=(EB&&EB.gateway)||{};
-  if(c.Menn)l.push(`Herrer: topp ${c.Menn.direkte} går rett til mellomspill 2 og slipper mellomspill 1. Topp ${c.Menn.topp} er ordinært kvalifisert.`);
-  if(c.Kvinner)l.push(`Damer: topp ${c.Kvinner.topp} er ordinært kvalifisert.`);
+  if(c.Menn)l.push(`${c.Menn.direkte?`Herrer: topp ${c.Menn.direkte} går rett til mellomspill 2 og slipper mellomspill 1. Topp ${c.Menn.topp} er ordinært kvalifisert.`:`Herrer: topp ${c.Menn.topp} er kvalifisert.`}`);
+  if(c.Kvinner)l.push(`Damer: topp ${c.Kvinner.topp} er ${c.Kvinner.direkte?'ordinært ':''}kvalifisert.`);
   const ebT=[eg.Menn?`${eg.Menn} herrer`:'',eg.Kvinner?`${eg.Kvinner} damer`:''].filter(Boolean).join(' og ');
   if(ebT)l.push(`Gate way Early Bird: de ${ebT} utenfor topp-grensen med høyest Total på Early Bird-lista går videre. Early Bird-resultatene ligger fast. Den som spiller seg inn blant de beste og siden faller ut igjen, kan fortsatt gå videre på Early Bird-resultatet.`);
   const tT=[c.Menn&&c.Menn.gateway?`${c.Menn.gateway} herrer`:'',c.Kvinner&&c.Kvinner.gateway?`${c.Kvinner.gateway} dame${c.Kvinner.gateway>1?'r':''}`:''].filter(Boolean).join(' og ');
   const ts=[];if(tu.Menn)ts.push(`herrer serie ${tu.Menn.join(' og ')}`);if(tu.Kvinner)ts.push(`damer serie ${tu.Kvinner.join(' og ')}`);
   if(tT)l.push(`Gate way turbo: av dem som er igjen utenfor topp-grensen går ${tT} videre, med høyest turboserie (${ts.join(', ')}) i noen av startene sine, ikke bare den starten som teller på hovedlista. Hcp medregnet: på BowlingRes gjelder hcp seks serier, så tillegget er hcp ÷ 6. Bare den beste av turboseriene til hver spiller teller.`);
-  l.push('Hver spiller kan bare gå videre på én vei. Early Bird regnes først, deretter turbo.');
+  if(ebT||tT)l.push('Hver spiller kan bare gå videre på én vei. Early Bird regnes først, deretter turbo.');
   const dp=K.desperado||{};if(dp.Menn||dp.Kvinner){const t=[dp.Menn?`${dp.Menn} herrer`:'',dp.Kvinner?`${dp.Kvinner} dame${dp.Kvinner>1?'r':''}`:''].filter(Boolean).join(' og ');l.push(`Desperado${dp.dato?' '+new Date(dp.dato+'T12:00').toLocaleDateString('nb-NO',{weekday:'long',day:'numeric',month:'long'}):''}: ${t} går videre fra Desperado. De som får plassene, avgjøres der.`)}
   if(ts.length)l.push(`Serier med turbo er understreket i tabellen.`);
   if(EB&&EB.fra)l.push(`Early Bird ble spilt ${dd(EB.fra)}–${dd(EB.til)}`.replace(/\.$/,'')+'.');
@@ -107,10 +110,11 @@ addEventListener('DOMContentLoaded',()=>{   // Solør Open-bokser: skjules når 
   ${vid?`<div class="videreboks"><h3>Kvalifisering</h3><p class="when">Stillingen akkurat nå.</p>${vid}</div>`:''}
   ${regler().length?`<details class="merknad regler"><summary>Cut, gate way og turbo</summary>${regler().map(x=>`<p>${e(x)}</p>`).join('')}</details>`:''}
   <div class="faner" role="tablist">${R.rapporter.map((r,i)=>`<button type="button" role="tab" aria-selected="${i===0}" data-fane="${i}">${e(r.tittel)}</button>`).join('')}</div>
-  ${R.rapporter.map((r,i)=>`<div class="fanedel" data-del="${i}"${i?' hidden':''}>${r.tittel==='Early Bird'?'<p class="when">Early Bird er ferdigspilt. Resultatene ligger fast.</p>':''}${r.tabeller.map(t=>tabell(t,r.tittel)).join('')}<p><a href="${e(r.url)}">Full rapport på BowlingRes</a></p></div>`).join('')}
+  ${R.rapporter.map((r,i)=>`<div class="fanedel" data-del="${i}"${i?' hidden':''}>${r.fast?'<p class="when">Early Bird er ferdigspilt. Resultatene ligger fast.</p>':''}${r.tabeller.map(t=>tabell(t,r.tittel)).join('')}<p><a href="${e(r.url)}">Full rapport på BowlingRes</a></p></div>`).join('')}
   ${K.lenke?`<p><a href="${e(K.lenke)}">Turneringssiden på BowlingRes</a></p>`:''}`;
  boks.hidden=false;
  boks.querySelector('.faner').addEventListener('click',ev=>{const i=ev.target.dataset.fane;if(i==null)return;
   boks.querySelectorAll('.faner button').forEach(b=>b.setAttribute('aria-selected',b.dataset.fane===i));
   boks.querySelectorAll('.fanedel').forEach(x=>x.hidden=x.dataset.del!==i)});
-})();
+};
+(()=>{const b=document.getElementById('resultater');if(b&&RESULTATER.rapporter&&RESULTATER.rapporter.length)lagLive(b,RESULTATKONFIG,RESULTATER)})();
