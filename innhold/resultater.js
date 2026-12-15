@@ -46,7 +46,7 @@ window.lagLive=(boks,K,R)=>{
   // Plassering og hcp hentes fra spillerens rad på hovedlista, og turbo-markeringen (fet) hentes fra alle startene.
   const pl={};
   const leggTil=(navn,p,h,klubb,ser,r)=>{if(!navn||p==null||p<=cut.topp||iEb.has(nøkkel(navn))||!ser.length)return;
-   const b=ser.reduce((a,x)=>x.sum>a.sum?x:a),k=nøkkel(navn);if(!pl[k]||b.sum>pl[k].sum)pl[k]={r,p,navn,klubb,h,...b}};
+   const b=ser.reduce((a,x)=>x.sum>a.sum?x:a),k=nøkkel(navn);const alle=[...((pl[k]&&pl[k].alle)||[]),...ser];if(!pl[k]||b.sum>pl[k].sum)pl[k]={r,p,navn,klubb,h,...b};pl[k].alle=alle};
   L.rader.forEach(r=>{if(r.length<n)return;const h=(hk>=0?num(r[hk]):0)||0;
    leggTil(navnAv(L,r),nr(r),h,kk>=0?rens(r[kk]):'',tk.filter(i=>fett(r[i]||'')&&num(r[i])!=null).map(i=>({serie:L.hode[i].replace(/\D/g,''),pinner:num(r[i]),sum:num(r[i])+h/6})),r)});
   const AL=finn('Alle starter',kj);
@@ -57,7 +57,12 @@ window.lagLive=(boks,K,R)=>{
     if(!nåNavn)return;harFett2=harFett2||ak.some(i=>fett(r[i]||''));
     leggTil(nåNavn,p,h,nåKlubb,ak.filter(i=>fett(r[i]||'')&&num(r[i])!=null).map(i=>({serie:AL.hode[i].replace(/\D/g,''),pinner:num(r[i]),sum:num(r[i])+h/6})),h0||r)})}
   const tKand=Object.values(pl).sort((a,b)=>b.sum-a.sum||a.p-b.p);
-  const tg=tKand.slice(0,cut.gateway||0);
+  // Plassene fordeles på turboseriene: én plass per serie (beste i serie 2, beste i serie 5), så resten på høyeste turbosum uansett serie.
+  const tg=[],tatt=new Set(),G=cut.gateway||0,serier=turbo.map(String);
+  if(G>=serier.length&&serier.length>1)serier.forEach(sr=>{const kand=Object.values(pl).filter(x=>!tatt.has(nøkkel(x.navn))).map(x=>({x,b:(x.alle||[]).filter(y=>String(y.serie)===sr).reduce((a,y)=>!a||y.sum>a.sum?y:a,null)})).filter(z=>z.b)
+    .sort((a,b)=>b.b.sum-a.b.sum||a.x.p-b.x.p)[0];if(kand){tatt.add(nøkkel(kand.x.navn));tg.push({...kand.x,...kand.b})}});
+  tKand.forEach(x=>{if(tg.length<G&&!tatt.has(nøkkel(x.navn))){tatt.add(nøkkel(x.navn));tg.push(x)}});
+  tg.sort((a,b)=>b.sum-a.sum||a.p-b.p);
   const harFett=harFett1||harFett2;return {cut,L,nk,kk,topp,iTopp,ebKand,eb,iEb,tKand,tg,iTurbo:new Set(tg.map(x=>nøkkel(x.navn))),harFett,ebAntall};
  };
  const AV={Menn:avgjor('Menn'),Kvinner:avgjor('Kvinner')};
@@ -99,7 +104,7 @@ window.lagLive=(boks,K,R)=>{
   if(ebT)l.push(`Gate way Early Bird: de ${ebT} utenfor topp-grensen med høyest Total på Early Bird-lista går videre. Early Bird-resultatene ligger fast. Den som spiller seg inn blant de beste og siden faller ut igjen, kan fortsatt gå videre på Early Bird-resultatet.`);
   const tT=[c.Menn&&c.Menn.gateway?`${c.Menn.gateway} herrer`:'',c.Kvinner&&c.Kvinner.gateway?`${c.Kvinner.gateway} dame${c.Kvinner.gateway>1?'r':''}`:''].filter(Boolean).join(' og ');
   const ts=[];if(tu.Menn)ts.push(`herrer serie ${tu.Menn.join(' og ')}`);if(tu.Kvinner)ts.push(`damer serie ${tu.Kvinner.join(' og ')}`);
-  if(tT)l.push(`Gate way turbo: av dem som er igjen utenfor topp-grensen går ${tT} videre, med høyest turboserie (${ts.join(', ')}) i noen av startene sine, ikke bare den starten som teller på hovedlista. Hcp medregnet: på BowlingRes gjelder hcp seks serier, så tillegget er hcp ÷ 6. Bare den beste av turboseriene til hver spiller teller.`);
+  if(tT)l.push(`Gate way turbo: av dem som er igjen utenfor topp-grensen går ${tT} videre, med høyest turboserie (${ts.join(', ')}) i noen av startene sine, ikke bare den starten som teller på hovedlista.${ts.length>1&&tT>=ts.length?' Plassene fordeles på seriene: én plass til beste serie '+ts.join(' og én til beste serie ')+(tT>ts.length?', resten til høyeste sum uansett serie':'')+'.':''} Hcp medregnet: på BowlingRes gjelder hcp seks serier, så tillegget er hcp ÷ 6. Bare den beste av turboseriene til hver spiller teller.`);
   if(ebT||tT)l.push('Hver spiller kan bare gå videre på én vei. Early Bird regnes først, deretter turbo.');
   const dp=K.desperado||{};if(dp.Menn||dp.Kvinner){const t=[dp.Menn?`${dp.Menn} herrer`:'',dp.Kvinner?`${dp.Kvinner} dame${dp.Kvinner>1?'r':''}`:''].filter(Boolean).join(' og ');l.push(`Desperado${dp.dato?' '+new Date(dp.dato+'T12:00').toLocaleDateString('nb-NO',{weekday:'long',day:'numeric',month:'long'}):''}: ${t} går videre fra Desperado. De som får plassene, avgjøres der.`)}
   if(ts.length)l.push(`Serier med turbo er markert med grønn bakgrunn i tabellen.`);
