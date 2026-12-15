@@ -651,7 +651,7 @@ const turfil=(t,type)=>turfilsti(t.id,type,t[type==='plakat'?'plakat_fil':'olje_
 // Vipps-nummer og -knapp er fast og kan ikke endres fra admin
 const VIPPS_NR='509233',VIPPS_LENKE='https://qr.vipps.no/vp/Mq6l1fEjM';
 // Turneringer som fantes før logo, sponsorer og lotteri ble en del av adminskjemaet (Solør Open), henter det som mangler fra siden
-const medStatisk=t=>{const s=(typeof TURNERINGER!=='undefined'?TURNERINGER:[]).find(x=>x.id===t.id);if(!s)return t;const u={...t};['logo_bilde','sponsorer','lotteri'].forEach(k=>{if(u[k]===undefined&&s[k]!==undefined)u[k]=s[k]});return u};
+const medStatisk=t=>{const s=(typeof TURNERINGER!=='undefined'?TURNERINGER:[]).find(x=>x.id===t.id||(/Solør Open/i.test(t.navn)&&/Solør Open/i.test(x.navn)));if(!s)return t;const u={...t};['logo_bilde','sponsorer','lotteri'].forEach(k=>{if(u[k]===undefined&&s[k]!==undefined)u[k]=s[k]});return u};
 const bildeKilde=(id,type,ext,bilde)=>{const f=turfilsti(id,type,ext);return f?{src:f,tf:`${id}:${type}`}:{src:lenkeOK(bilde)||'',tf:''}};
 const tfAttr=b=>b.tf?` data-turfil="${e(b.tf)}"`:'';
 // Logo øverst, sponsorer og partnere, og lotteri: alt styres fra Admin → Turneringer
