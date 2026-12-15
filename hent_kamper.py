@@ -181,11 +181,6 @@ def hent_resultater():
         except Exception as feil:
             print(f"ADVARSEL: kunne ikke hente {r['tittel']}: {feil}")
             if nøkkel in gammel: ut.append(gammel[nøkkel])
-    for r in ut:      # midlertidig diagnose
-        if r["tittel"] in ("Singel", "Double"):
-            for t in r["tabeller"]:
-                print("DIAGHODE", r["tittel"], t["overskrift"], t["hode"])
-                for x in t["rader"][:80]: print("DIAGRAD", r["tittel"], t["overskrift"], x[:2], x[3] if len(x) > 3 else "", x[-5:])
     if ut:
         nå = dt.datetime.now(ZoneInfo("Europe/Oslo"))
         lagre("site/resultater.json", {"rapporter": ut, "klokka": nå.strftime("%H:%M"), "dato": nå.date().isoformat()})
