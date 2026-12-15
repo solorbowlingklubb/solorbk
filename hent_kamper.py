@@ -107,7 +107,7 @@ class Resultatside(HTMLParser):
     """Speiler alle tabeller på en BowlingRes-rapport sammen med nærmeste overskrift over."""
     def __init__(self):
         super().__init__(); self.tabeller = []; self.stack = []; self.rad = None; self.celle = None
-        self.overskrift = ""; self.tekst = None; self.fett = []
+        self.overskrift = ""; self.tekst = None; self.fett = []; self.span = {}
     @staticmethod
     def er_fett(tag, attrs):
         a = dict(attrs); s = (a.get("style") or "").lower(); k = (a.get("class") or "").lower()
@@ -115,9 +115,18 @@ class Resultatside(HTMLParser):
     def handle_starttag(self, tag, attrs):
         if tag not in ("br", "img", "hr", "input", "meta", "link"): self.fett.append((tag, self.er_fett(tag, attrs)))
         if tag in ("h1", "h2", "h3", "h4", "h5", "h6", "caption"): self.tekst = []
-        elif tag == "table": self.stack.append({"overskrift": self.overskrift, "rader": []})
+        elif tag == "table": self.stack.append({"overskrift": self.overskrift, "rader": []}); self.span = {}
         elif tag == "tr" and self.stack: self.rad = []; self.celle = None
-        elif tag in ("td", "th") and self.rad is not None: self.celle = []; self.rad.append(self.celle)
+        elif tag in ("td", "th") and self.rad is not None:
+            self._fyll_span()
+            self.celle = []; self.rad.append(self.celle)
+            try: n = int(dict(attrs).get("rowspan") or 1)
+            except ValueError: n = 1
+            if n > 1: self.span[len(self.rad) - 1] = n - 1
+    def _fyll_span(self):
+        """Celler med rowspan fra raden over hører til også denne raden: sett inn tomme celler så kolonnene står riktig (start nr. 2 i «alle starter»)."""
+        while self.span.get(len(self.rad), 0) > 0:
+            self.span[len(self.rad)] -= 1; self.rad.append([])
     def handle_endtag(self, tag):
         for i in range(len(self.fett) - 1, -1, -1):
             if self.fett[i][0] == tag: del self.fett[i:]; break
@@ -126,6 +135,7 @@ class Resultatside(HTMLParser):
             self.tekst = None
         elif tag in ("td", "th"): self.celle = None
         elif tag == "tr" and self.rad is not None and self.stack:
+            while any(v > 0 for v in self.span.values()) and len(self.rad) <= max(k for k, v in self.span.items() if v > 0): self._fyll_span() if self.span.get(len(self.rad), 0) > 0 else self.rad.append([])
             fet = [bool(x) and all(b for _, b in x) for x in self.rad]
             if all(fet[n] for n, x in enumerate(self.rad) if x): fet = [False] * len(fet)      # hele raden er fet: da sier det ingenting
             c = [(("**" + t + "**") if f and t else t) for t, f in ((" ".join(" ".join(s for s, _ in x).split()), fet[n]) for n, x in enumerate(self.rad))]
@@ -139,11 +149,6 @@ class Resultatside(HTMLParser):
 def tolk_resultater(html):
     """[{overskrift, hode, rader}] for hver tabell med en kolonne som heter Navn og en som heter Total/Sum."""
     p = Resultatside(); p.feed(html); ut = []
-    if os.environ.get("DIAG_NAVN") and os.environ["DIAG_NAVN"] in html:      # midlertidig diagnose
-        i = html.index(os.environ["DIAG_NAVN"]); print("DIAGHTML", re.sub(r"\s+", " ", html[max(0, i - 700):i + 1500]))
-        for t in p.tabeller:
-            for r in t["rader"]:
-                if any(os.environ["DIAG_NAVN"] in c for c in r): print("DIAGRAD", t["overskrift"], r)
     for t in p.tabeller:
         rader = t["rader"]
         i = next((n for n, r in enumerate(rader) if "Navn" in r and ({"Total", "Sum"} & set(r))), None)

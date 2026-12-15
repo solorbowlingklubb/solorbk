@@ -21,8 +21,6 @@ jobs:
           python-version: "3.12"
       - run: pip install pillow
       - run: python3 hent_kamper.py
-        env:
-          DIAG_NAVN: Bråthen
       - run: python3 bygg.py
       - uses: actions/upload-pages-artifact@v4
         with:
