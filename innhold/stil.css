@@ -495,3 +495,11 @@ main .btn.alt:hover,main .btn.alt:focus-visible{background:var(--ink);color:#fff
 .turbo,.rtab tr.start2 td .turbo{background:rgba(31,122,77,.13);color:inherit;box-shadow:none;font-weight:700;padding:0 4px;min-width:0;border-radius:4px}
 .turbo.tel,.rtab tr.start2 td .turbo.tel{background:rgba(31,122,77,.22);box-shadow:inset 0 0 0 1.5px #1f7a4d;font-weight:800;color:inherit}
 .rtab tr.start2 td .turbo{font-style:italic}
+
+/* Kvalifisering: ryddig liste */
+.videre .vgr{margin:0 0 14px;padding:0}.videre h5{margin:0 0 4px;font:700 1rem "League Spartan",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.videre h6{margin:8px 0 2px;font:700 .85rem "League Spartan",system-ui,sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.videre ul{list-style:none;margin:0;padding:0}.videre li{display:block;padding:3px 0;border-bottom:1px solid var(--line)}
+.videre .vpre{display:inline-block;min-width:4.6em;font-size:.82rem;font-weight:700;color:#1f7a4d}
+.videre .vgr.gate{border-left:4px solid #5bc2e7;padding-left:10px}.videre .vgr.direkte h5{color:#0a678f}
+.videre li .when{display:inline;margin-left:4px}.videre li{padding:5px 0}
