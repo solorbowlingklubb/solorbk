@@ -185,7 +185,7 @@ def hent_resultater():
         if r["tittel"] in ("Singel", "Double"):
             for t in r["tabeller"]:
                 print("DIAGHODE", r["tittel"], t["overskrift"], t["hode"])
-                for x in t["rader"][:8]: print("DIAGRAD", r["tittel"], t["overskrift"], x)
+                for x in t["rader"][:80]: print("DIAGRAD", r["tittel"], t["overskrift"], x[:2], x[3] if len(x) > 3 else "", x[-5:])
     if ut:
         nå = dt.datetime.now(ZoneInfo("Europe/Oslo"))
         lagre("site/resultater.json", {"rapporter": ut, "klokka": nå.strftime("%H:%M"), "dato": nå.date().isoformat()})
