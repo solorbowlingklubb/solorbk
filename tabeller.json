@@ -1,0 +1,251 @@
+{
+ "oppdatert": "2026-12-06",
+ "tabeller": {
+  "Eliteserien herrer": [
+   {
+    "pl": "1",
+    "lag": "Trondheim",
+    "k": "7",
+    "snitt": "207,7",
+    "banep": "61,0",
+    "kampp": "12,0"
+   },
+   {
+    "pl": "2",
+    "lag": "Solør",
+    "k": "8",
+    "snitt": "206,4",
+    "banep": "62,0",
+    "kampp": "11,0"
+   },
+   {
+    "pl": "3",
+    "lag": "Briskebyen",
+    "k": "8",
+    "snitt": "200,8",
+    "banep": "51,0",
+    "kampp": "10,0"
+   },
+   {
+    "pl": "4",
+    "lag": "Sarpsborg",
+    "k": "7",
+    "snitt": "198,1",
+    "banep": "37,0",
+    "kampp": "8,0"
+   },
+   {
+    "pl": "5",
+    "lag": "Munken",
+    "k": "7",
+    "snitt": "193,1",
+    "banep": "40,0",
+    "kampp": "7,0"
+   },
+   {
+    "pl": "6",
+    "lag": "Drammen Tigers",
+    "k": "8",
+    "snitt": "199,9",
+    "banep": "43,0",
+    "kampp": "6,0"
+   },
+   {
+    "pl": "7",
+    "lag": "Molde",
+    "k": "8",
+    "snitt": "192,8",
+    "banep": "41,0",
+    "kampp": "6,0"
+   },
+   {
+    "pl": "8",
+    "lag": "Frogner",
+    "k": "7",
+    "snitt": "201,3",
+    "banep": "36,0",
+    "kampp": "4,0"
+   },
+   {
+    "pl": "9",
+    "lag": "Orkla",
+    "k": "6",
+    "snitt": "186,7",
+    "banep": "21,0",
+    "kampp": "2,0"
+   },
+   {
+    "pl": "10",
+    "lag": "Mascot (Trukket)",
+    "k": "0",
+    "snitt": "0,0",
+    "banep": "0,0",
+    "kampp": "0,0"
+   }
+  ],
+  "2. div. avd. B": [
+   {
+    "pl": "1",
+    "lag": "Glåmdal",
+    "k": "10",
+    "snitt": "209,4",
+    "banep": "95,0",
+    "kampp": "19,0"
+   },
+   {
+    "pl": "2",
+    "lag": "Verdal",
+    "k": "10",
+    "snitt": "191,3",
+    "banep": "73,0",
+    "kampp": "13,0"
+   },
+   {
+    "pl": "3",
+    "lag": "Solør 2",
+    "k": "10",
+    "snitt": "184,8",
+    "banep": "67,0",
+    "kampp": "12,0"
+   },
+   {
+    "pl": "4",
+    "lag": "Trondheim 3",
+    "k": "9",
+    "snitt": "193,3",
+    "banep": "55,0",
+    "kampp": "12,0"
+   },
+   {
+    "pl": "5",
+    "lag": "Rana 2",
+    "k": "9",
+    "snitt": "185,9",
+    "banep": "63,0",
+    "kampp": "10,0"
+   },
+   {
+    "pl": "6",
+    "lag": "Orkla 2",
+    "k": "9",
+    "snitt": "173,8",
+    "banep": "44,0",
+    "kampp": "10,0"
+   },
+   {
+    "pl": "7",
+    "lag": "Glåmdal 2",
+    "k": "10",
+    "snitt": "195,7",
+    "banep": "55,0",
+    "kampp": "8,0"
+   },
+   {
+    "pl": "8",
+    "lag": "Molde 2",
+    "k": "9",
+    "snitt": "181,7",
+    "banep": "48,0",
+    "kampp": "6,0"
+   },
+   {
+    "pl": "9",
+    "lag": "Verdal 2",
+    "k": "10",
+    "snitt": "183,2",
+    "banep": "47,0",
+    "kampp": "6,0"
+   },
+   {
+    "pl": "10",
+    "lag": "Dora",
+    "k": "8",
+    "snitt": "174,0",
+    "banep": "36,0",
+    "kampp": "6,0"
+   },
+   {
+    "pl": "11",
+    "lag": "TRX",
+    "k": "10",
+    "snitt": "171,6",
+    "banep": "37,0",
+    "kampp": "2,0"
+   }
+  ],
+  "3. div. Øst 1 avd. B": [
+   {
+    "pl": "1",
+    "lag": "Elverum 2",
+    "k": "8",
+    "snitt": "194,8",
+    "banep": "80,0",
+    "kampp": "15,0"
+   },
+   {
+    "pl": "2",
+    "lag": "Solør 3",
+    "k": "8",
+    "snitt": "177,9",
+    "banep": "66,0",
+    "kampp": "11,0"
+   },
+   {
+    "pl": "3",
+    "lag": "Bekkelaget",
+    "k": "8",
+    "snitt": "182,2",
+    "banep": "54,0",
+    "kampp": "11,0"
+   },
+   {
+    "pl": "4",
+    "lag": "Gjøvik 3",
+    "k": "8",
+    "snitt": "177,3",
+    "banep": "50,0",
+    "kampp": "10,0"
+   },
+   {
+    "pl": "5",
+    "lag": "Glåmdal 3",
+    "k": "8",
+    "snitt": "177,5",
+    "banep": "41,0",
+    "kampp": "6,0"
+   },
+   {
+    "pl": "6",
+    "lag": "Elverum 3",
+    "k": "8",
+    "snitt": "172,7",
+    "banep": "39,0",
+    "kampp": "6,0"
+   },
+   {
+    "pl": "7",
+    "lag": "Bekkelaget 2",
+    "k": "8",
+    "snitt": "169,6",
+    "banep": "30,0",
+    "kampp": "5,0"
+   },
+   {
+    "pl": "8",
+    "lag": "Gjøvik 4",
+    "k": "8",
+    "snitt": "169,5",
+    "banep": "36,0",
+    "kampp": "4,0"
+   },
+   {
+    "pl": "9",
+    "lag": "Solør 4",
+    "k": "8",
+    "snitt": "154,9",
+    "banep": "34,0",
+    "kampp": "4,0"
+   }
+  ]
+ }
+}
