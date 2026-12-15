@@ -1542,7 +1542,7 @@ function styreTegn(d){
 }
 let styre=null;
 const styreKall=async(data,melding)=>{const ut=$('kort-status');ut.textContent='Lagrer ...';
-  try{styreTegn(await api({...data,kode}));ut.textContent=melding;return true}catch(f){ut.textContent=f.message;return false}};
+  try{styreTegn(await api({...data,kode}));ut.textContent=melding;varsel(data.handling==='kort_slett'?'Kortet er slettet':'Påminnelsen er sendt',melding);return true}catch(f){ut.textContent=f.message;return false}};
 $('kort-form').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target;
   if(await styreKall({handling:'kort_lagre',navn:f.navn.value,epost:f.epost.value,kjopt:f.kjopt.value},'Registrert.')){f.reset();f.kjopt.value=idag()}});
 $('kort-liste').addEventListener('click',ev=>{const k=ev.target,d=k.dataset;
@@ -1552,7 +1552,7 @@ $('kort-liste').addEventListener('click',ev=>{const k=ev.target,d=k.dataset;
 $('lisens-liste').addEventListener('change',async ev=>{const n=ev.target.dataset.lisens;if(n===undefined)return;const ut=$('lisens-status');ut.textContent='Lagrer ...';
   try{styreTegn(await api({handling:'lisens_sett',kode,navn:n,lisens:ev.target.value}));ut.textContent='Lagret.'}catch(f){ut.textContent=f.message}});
 document.querySelectorAll('.klubbskjema').forEach(f=>f.addEventListener('submit',async ev=>{ev.preventDefault();const ut=f.querySelector('.status');ut.textContent='Lagrer ...';
-  try{const d=await api({...Object.fromEntries(new FormData(f)),handling:'klubb_lagre',kode});visKlubb(d.klubb);ut.textContent='Lagret.'}catch(feil){ut.textContent=feil.message}}));
+  try{const d=await api({...Object.fromEntries(new FormData(f)),handling:'klubb_lagre',kode});visKlubb(d.klubb);ut.textContent='Lagret.';varsel('Lagret','Endringene er lagret.')}catch(feil){ut.textContent=feil.message}}));
 const klubbFyll=k=>document.querySelectorAll('.klubbskjema [name]').forEach(x=>x.value=k[x.name]??'');
 const sponsorListe=s=>{$('sponsor-liste').innerHTML=s.map(x=>`<li class="valgt">${trygtBilde(x.bilde)?`<img src="${e(x.bilde)}" alt="">`:''}<span>${e(x.navn)}${x.hoved==='ja'?' (hovedsponsor)':''}</span><button type="button" data-sponsor="${e(x.id)}">Slett</button></li>`).join('');visSponsorer(s)};
 // logoen skaleres ned i nettleseren så den får plass i regnearket
@@ -1565,14 +1565,14 @@ const krymp=fil=>new Promise((ok,nei)=>{const u=URL.createObjectURL(fil),b=new I
   b.src=u});
 const rapportListe=l=>{$('rapport-liste').innerHTML=l.length?l.map(x=>`<li class="valgt"><span><strong>${e(x.navn)}</strong> <span class="when">${e(x.dato)}</span><br><a href="${e(x.url)}" rel="noopener">${e(x.url.replace('https://www.bowlingres.no/turneringer/',''))}</a></span><button type="button" data-rapport="${e(x.id)}">Slett</button></li>`).join(''):'<li class="when">Ingen rapporter lagt inn her ennå.</li>'};
 $('rapport-form').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,ut=f.querySelector('.status');ut.textContent='Lagrer og henter serier ...';
-  try{rapportListe((await api({handling:'rapport_lagre',kode,navn:f.navn.value,dato:f.dato.value,url:f.url.value})).rapporter);f.reset();ut.textContent='Lagt til. Seriene hentes nå, og resten kommer med den nattlige kjøringen.'}catch(feil){ut.textContent=feil.message}});
+  try{rapportListe((await api({handling:'rapport_lagre',kode,navn:f.navn.value,dato:f.dato.value,url:f.url.value})).rapporter);f.reset();ut.textContent='Lagt til. Seriene hentes nå, og resten kommer med den nattlige kjøringen.';varsel('Rapport lagt til','Seriene hentes nå.')}catch(feil){ut.textContent=feil.message}});
 $('rapport-liste').addEventListener('click',async ev=>{const id=ev.target.dataset.rapport;if(!id)return;if(ev.target.textContent!=='Bekreft sletting'){ev.target.textContent='Bekreft sletting';return}
-  try{rapportListe((await api({handling:'rapport_slett',kode,id})).rapporter);$('rapport-status').textContent='Slettet. Serier som allerede er hentet blir liggende i regnearket.'}catch(f){$('rapport-status').textContent=f.message}});
+  try{rapportListe((await api({handling:'rapport_slett',kode,id})).rapporter);$('rapport-status').textContent='Slettet. Serier som allerede er hentet blir liggende i regnearket.';varsel('Rapport slettet','')}catch(f){$('rapport-status').textContent=f.message}});
 $('sponsor-form').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,ut=f.querySelector('.status');ut.textContent='Laster opp ...';
-  try{const bilde=await krymp(f.logo.files[0]);sponsorListe((await api({handling:'sponsor_ny',kode,navn:f.navn.value,nettside_url:f.nettside_url.value,hoved:f.hoved.value,bilde})).sponsorer);f.reset();ut.textContent='Lagt til.'}
+  try{const bilde=await krymp(f.logo.files[0]);sponsorListe((await api({handling:'sponsor_ny',kode,navn:f.navn.value,nettside_url:f.nettside_url.value,hoved:f.hoved.value,bilde})).sponsorer);f.reset();ut.textContent='Lagt til.';varsel('Sponsor lagt til','Den vises på nettsiden etter neste bygging.')}
   catch(feil){ut.textContent=feil.message}});
 $('sponsor-liste').addEventListener('click',async ev=>{const id=ev.target.dataset.sponsor;if(!id)return;if(ev.target.textContent!=='Bekreft sletting'){ev.target.textContent='Bekreft sletting';return}
-  try{sponsorListe((await api({handling:'sponsor_slett',kode,id})).sponsorer);$('sponsor-status').textContent='Slettet.'}catch(f){$('sponsor-status').textContent=f.message}});
+  try{sponsorListe((await api({handling:'sponsor_slett',kode,id})).sponsorer);$('sponsor-status').textContent='Slettet.';varsel('Sponsor slettet','')}catch(f){$('sponsor-status').textContent=f.message}});
 let egne=[];
 function turnListe(liste){
   egne=liste;visTurneringer(liste);
@@ -1618,17 +1618,17 @@ $('turn-admin').addEventListener('click',async ev=>{const k=ev.target,d=k.datase
   if(d.rediger){turnSkjema(egne.find(t=>t.id===d.rediger),'Rediger turnering');$('turn-form').scrollIntoView()}
   if(d.fraauto){const a=KLUBBDATA.turneringer.find(x=>x.id===d.fraauto);turnSkjema({navn:a.navn,fra:a.fra,til:a.til,sted:a.hall,kontakt:a.kontakt,vis:'ja'},'Detaljer til turnering fra data2');$('turn-form').scrollIntoView()}
   if(d.turnslett){if(k.textContent!=='Bekreft sletting'){k.textContent='Bekreft sletting';return}
-    try{turnListe((await api({handling:'turnering_slett',kode,id:d.turnslett})).turneringer);turnSkjema({},'Ny turnering');$('turn-status').textContent='Slettet.'}catch(f){$('turn-status').textContent=f.message}}});
+    try{turnListe((await api({handling:'turnering_slett',kode,id:d.turnslett})).turneringer);turnSkjema({},'Ny turnering');$('turn-status').textContent='Slettet.';varsel('Turneringen er slettet','')}catch(f){$('turn-status').textContent=f.message}}});
 $('turn-ny').addEventListener('click',()=>turnSkjema({},'Ny turnering'));
 $('turn-form').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,ut=f.querySelector('.status');ut.textContent='Lagrer ...';
   try{const data=Object.fromEntries(new FormData(f));for(const[n,param,bilde]of FILFELT){data[param]=await turFil(n);if(data[param]==='fjern'&&bilde)data[bilde]=''}
     const d=await api({...data,handling:'turnering_lagre',kode});turnListe(d.turneringer);turnSkjema({},'Ny turnering');
-    ut.textContent='Lagret.'+(d.bygg==='startet'?' Nettsiden bygges nå. Filer og live-resultater er på plass om noen minutter.':d.bygg==='venter'?' Filer og live-resultater kommer på nettsiden ved neste automatiske oppdatering (innen tre timer).':'')}catch(feil){ut.textContent=feil.message}});
+    varsel('Turneringen er lagret',d.bygg==='startet'?'Nettsiden bygges nå.':d.bygg==='venter'?'Filer og live kommer ved neste oppdatering.':'');ut.textContent='Lagret.'+(d.bygg==='startet'?' Nettsiden bygges nå. Filer og live-resultater er på plass om noen minutter.':d.bygg==='venter'?' Filer og live-resultater kommer på nettsiden ved neste automatiske oppdatering (innen tre timer).':'')}catch(feil){ut.textContent=feil.message}});
 const meldingListe=l=>{$('melding-liste').innerHTML=l.length?l.map(x=>`<li class="valgt"><span><strong>${e(x.tittel)}</strong> <span class="when">${e(lang(x.dato))}</span></span><button type="button" data-melding-slett="${e(x.id)}">Slett</button></li>`).join(''):'<li>Ingen meldinger ennå.</li>'};
 $('melding-form').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,ut=f.querySelector('.status');ut.textContent='Publiserer ...';
-  try{meldingListe((await api({handling:'melding_ny',kode,tittel:f.tittel.value,tekst:f.tekst.value})).meldinger);f.reset();ut.textContent='Publisert. Meldingen vises nå øverst på medlemssidens oversikt.'}catch(feil){ut.textContent='Ikke publisert. '+feil.message}});
+  try{meldingListe((await api({handling:'melding_ny',kode,tittel:f.tittel.value,tekst:f.tekst.value})).meldinger);f.reset();ut.textContent='Publisert. Meldingen vises nå øverst på medlemssidens oversikt.';varsel('Meldingen er publisert','Den vises øverst på medlemssiden.')}catch(feil){ut.textContent='Ikke publisert. '+feil.message}});
 $('melding-liste').addEventListener('click',async ev=>{const id=ev.target.dataset.meldingSlett;if(!id)return;if(ev.target.textContent!=='Bekreft sletting'){ev.target.textContent='Bekreft sletting';return}
-  try{meldingListe((await api({handling:'melding_slett',kode,id})).meldinger);$('melding-status').textContent='Slettet.'}catch(feil){$('melding-status').textContent=feil.message}});
+  try{meldingListe((await api({handling:'melding_slett',kode,id})).meldinger);$('melding-status').textContent='Slettet.';varsel('Meldingen er slettet','')}catch(feil){$('melding-status').textContent=feil.message}});
 const dokListe=d=>$('styre-liste').innerHTML=d.length?d.map(x=>`<li class="valgt"><span><button type="button" class="lenke" data-dok="${e(x.id)}">${e(x.navn)}</button> <span class="when">${x.synlig==='medlem'?'Alle medlemmer':x.synlig==='uk'?'UK og styret':'Bare styret'}</span></span><button type="button" data-slett="${e(x.id)}">Slett</button></li>`).join(''):'<li>Ingen dokumenter ennå.</li>';
 // ---- Skriv nyheter ----
 let nyhetene=[],skrib={standard:[],egne:[]},kats=[],nyBilde='behold';
@@ -1660,7 +1660,7 @@ $('nyhet-vis').addEventListener('click',()=>{const v=nyhetVerdier(),ut=$('nyhet-
 const nyhetLagre=async(status,n)=>{const v=n||nyhetVerdier();nst.textContent='Lagrer ...';
   try{const d=await api({...v,handling:'nyhet_lagre',kode,id:n?n.id:nf.id.value,status,bilde:n?'behold':nyBilde});nyhetFyll(d);
     const m=status==='utkast'?'Lagret som utkast. Bare styret ser det.':d.bygg==='startet'?'Publisert. Nettsiden bygges nå, og saken er synlig om et par minutter.':d.bygg==='venter'?'Publisert. Saken kommer på nettsiden neste gang den bygges, senest om tre timer.':'Lagret.';
-    if(!n)nyhetTom();nst.textContent=m;$('nyhet-liste-status').textContent=n?m:''}
+    varsel(status==='utkast'?'Utkast lagret':'Nyhet publisert',m);if(!n)nyhetTom();nst.textContent=m;$('nyhet-liste-status').textContent=n?m:''}
   catch(feil){nst.textContent='Ikke lagret. '+feil.message}};
 document.querySelectorAll('[data-nyhet]').forEach(k=>k.addEventListener('click',()=>nyhetLagre(k.dataset.nyhet)));
 $('nyhet-ny').addEventListener('click',nyhetTom);
@@ -1669,7 +1669,7 @@ $('nyhet-liste').addEventListener('click',async ev=>{const k=ev.target,d=k.datas
     if(n.bilde){try{const b=(await api({handling:'nyhet_bilde',kode,id:n.id})).bilde;if(b){$('nyhet-forhaandsbilde').src=b;$('nyhet-bildevis').hidden=false}}catch(f){}}}
   if(d.npub)nyhetLagre(n.status==='publisert'?'utkast':'publisert',n);
   if(d.nslett){if(k.textContent!=='Bekreft sletting'){k.textContent='Bekreft sletting';return}
-    try{nyhetFyll(await api({handling:'nyhet_slett',kode,id:n.id}));$('nyhet-liste-status').textContent='Slettet.'}catch(f){$('nyhet-liste-status').textContent=f.message}}});
+    try{nyhetFyll(await api({handling:'nyhet_slett',kode,id:n.id}));$('nyhet-liste-status').textContent='Slettet.';varsel('Nyheten er slettet','')}catch(f){$('nyhet-liste-status').textContent=f.message}}});
 $('skribent-liste').addEventListener('click',async ev=>{const n=ev.target.dataset.nskrslett;if(!n)return;try{nyhetFyll(await api({handling:'skribent_slett',kode,navn:n}))}catch(f){$('nyhet-liste-status').textContent=f.message}});
 $('admin-inn').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,ut=f.querySelector('.status');ut.textContent='Logger inn ...';
   try{const k=f.kode.value,d=await api({handling:'admin_hent',kode:k});kode=k;f.reset();ut.textContent='';f.hidden=true;f.closest('.portal').querySelectorAll(':scope>p').forEach(p=>p.hidden=true);$('admin-innhold').hidden=false;
@@ -1699,12 +1699,12 @@ $('uk-lag').addEventListener('click',ev=>{const i=ev.target.dataset.annenLegg;if
   utkast.lag[i].spillere.push(n);tegn()});
 $('uk-lag').addEventListener('click',ev=>{const f=ev.target.dataset.fjern;if(!f)return;const[i,j]=f.split(':');const[s]=utkast.lag[i].spillere.splice(j,1);if(utkast.lag[i].lagleder===s)utkast.lag[i].lagleder='';tegn()});
 document.querySelectorAll('[data-lagre]').forEach(k=>k.addEventListener('click',async()=>{const ut=$('uk-status'),publiser=k.dataset.lagre;ut.textContent='Lagrer ...';
-  try{uk=(await api({handling:'uk_lagre',kode,publiser,data:JSON.stringify(utkast)})).uk;tegn();ut.textContent=publiser==='ja'?'Publisert. Laget vises nå på medlemssiden.':'Utkastet er lagret. Medlemmene ser det ikke.'}
+  try{uk=(await api({handling:'uk_lagre',kode,publiser,data:JSON.stringify(utkast)})).uk;tegn();ut.textContent=publiser==='ja'?'Publisert. Laget vises nå på medlemssiden.':'Utkastet er lagret. Medlemmene ser det ikke.';varsel(publiser==='ja'?'Laget er publisert':'Utkast lagret',ut.textContent)}
   catch(feil){ut.textContent='Ikke lagret. '+feil.message}}));
 $('dok-last').addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target,fil=f.fil.files[0],ut=f.querySelector('.status');
   if(!fil||fil.size>5e6){ut.textContent='Velg en fil på høyst 5 MB.';return}
   const r=new FileReader();ut.textContent='Laster opp ...';
-  r.onload=async()=>{try{const d=await api({handling:'dok_last_opp',kode,navn:fil.name,synlig:f.synlig.value,data:r.result.split(',')[1]});dokListe(d.dokumenter);f.reset();ut.textContent='Lastet opp.'}catch(feil){ut.textContent=feil.message}};
+  r.onload=async()=>{try{const d=await api({handling:'dok_last_opp',kode,navn:fil.name,synlig:f.synlig.value,data:r.result.split(',')[1]});dokListe(d.dokumenter);f.reset();ut.textContent='Lastet opp.';varsel('Dokumentet er lastet opp','')}catch(feil){ut.textContent=feil.message}};
   r.readAsDataURL(fil)});
 $('styre-liste').addEventListener('click',async ev=>{const d=ev.target.dataset;
   if(d.dok)lastNed(kode,d.dok,$('styre-status'));
