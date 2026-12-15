@@ -15,7 +15,7 @@ function turneringsliste(egne){
  return liste.filter(t=>t.vis!=='nei'&&t.til>=iDag()).sort((a,b)=>a.fra.localeCompare(b.fra));
 }
 const datoer=t=>{if(t.dato_tekst)return t.dato_tekst;const d=x=>new Date(x+'T12:00').toLocaleDateString('nb-NO',{day:'numeric',month:'long',year:'numeric'});return t.fra===t.til?d(t.fra):d(t.fra)+' – '+d(t.til)};
-const https=u=>/^https:\/\//.test(u||'')?u:'';
+const https=u=>/^(https:\/\/|bilder\/|filer\/)/.test(u||'')?u:'';
 const lenkeOK=u=>/^(https:\/\/|bilder\/)/.test(u||'')?u:'';
 // «Solør Open 2026 by WB Bowling» blir fanen «Solør Open», siden år og sponsor skifter fra år til år
 const kortnavn=n=>n.replace(/\s+by\s+.+$/i,'').replace(/\s+20\d\d\b/g,'').trim()||n;

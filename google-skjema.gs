@@ -456,7 +456,7 @@ const DATA = {
    "tekst": "Puljer 10., 11., 12., 13., 15., 17., 18. og 19. desember. Desperado lørdag 19. desember. Finale søndag 20. desember.",
    "priser": "Senior: 800 kr\nSenior Early Bird og re-entry: 650 kr\nJunior: 500 kr\nJunior Early Bird og re-entry: 400 kr",
    "pamelding": "https://www.bowlingres.no/turneringer/2026/solropen2026mcnr6/deltagere",
-   "plakat": "https://www.solorbk.no/_files/ugd/88839a_f6d685c7be2a45db9558d7fa6a44e661.pdf",
+   "plakat": "bilder/solor-open-plakat.jpg",
    "kontakt": "Jonas Dammen",
    "tlf": "958 66 993"
   }
