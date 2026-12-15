@@ -13,6 +13,22 @@
   {
    "tittel": "Double",
    "url": "https://www.bowlingres.no/turneringer/2026/solropen2026mcnr6/report/segment/17821/double"
+  },
+  {
+   "tittel": "Desperado",
+   "url": "https://www.bowlingres.no/turneringer/2026/solropen2026mcnr6/report/segment/17822/standard"
+  },
+  {
+   "tittel": "Mellomspill Herrer",
+   "url": "https://www.bowlingres.no/turneringer/2026/solropen2026mcnr6/report/segment/17823/standard"
+  },
+  {
+   "tittel": "Semifinale",
+   "url": "https://www.bowlingres.no/turneringer/2026/solropen2026mcnr6/report/segment/17824/standard"
+  },
+  {
+   "tittel": "Matchplay",
+   "url": "https://www.bowlingres.no/turneringer/2026/solropen2026mcnr6/report/segment/17825/standard"
   }
  ],
  "lenke": "https://www.bowlingres.no/turneringer/2026/solropen2026mcnr6",
@@ -50,5 +66,34 @@
   "dato": "2026-12-19",
   "Menn": 2,
   "Kvinner": 1
- }
+ },
+ "program": [
+  {
+   "rapport": "Desperado",
+   "tittel": "Desperado",
+   "dato": "2026-12-19"
+  },
+  {
+   "rapport": "Mellomspill Herrer",
+   "tittel": "Mellomspill Herrer",
+   "dato": "2026-12-20",
+   "kl": "10:00",
+   "videre": 8,
+   "til": "Semifinale Herrer"
+  },
+  {
+   "rapport": "Semifinale",
+   "tittel": "Semifinale Herrer og Damer",
+   "dato": "2026-12-20",
+   "kl": "11:30",
+   "videre": 4,
+   "til": "Matchplay"
+  },
+  {
+   "rapport": "Matchplay",
+   "tittel": "Matchplay Herrer og Damer",
+   "dato": "2026-12-20",
+   "kl": "13:30"
+  }
+ ]
 }
