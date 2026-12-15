@@ -139,6 +139,11 @@ class Resultatside(HTMLParser):
 def tolk_resultater(html):
     """[{overskrift, hode, rader}] for hver tabell med en kolonne som heter Navn og en som heter Total/Sum."""
     p = Resultatside(); p.feed(html); ut = []
+    if os.environ.get("DIAG_NAVN") and os.environ["DIAG_NAVN"] in html:      # midlertidig diagnose
+        i = html.index(os.environ["DIAG_NAVN"]); print("DIAGHTML", re.sub(r"\s+", " ", html[max(0, i - 700):i + 1500]))
+        for t in p.tabeller:
+            for r in t["rader"]:
+                if any(os.environ["DIAG_NAVN"] in c for c in r): print("DIAGRAD", t["overskrift"], r)
     for t in p.tabeller:
         rader = t["rader"]
         i = next((n for n, r in enumerate(rader) if "Navn" in r and ({"Total", "Sum"} & set(r))), None)
