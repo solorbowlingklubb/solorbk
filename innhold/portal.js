@@ -69,7 +69,7 @@ const komprimer=fil=>new Promise((ok,nei)=>{
 $('kvit-form').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,ut=f.querySelector('.status'),knapp=f.querySelector('button');
   knapp.disabled=true;ut.textContent='Sender ...';
   try{const k=await komprimer(f.fil.files[0]);await api({handling:'kvittering',kode:medlemskode,navn:f.navn.value,epost:f.epost.value,merknad:f.merknad.value,filnavn:k.navn,data:k.data});
-    f.reset();ut.textContent='Takk! Kvitteringen er sendt til styret. De registrerer kortet så snart de har sett betalingen.';varsel('Kvitteringen er sendt','Styret registrerer kortet så snart de har sett betalingen.')}
+    try{localStorage.setItem('kvit_sendt',JSON.stringify({navn:f.navn.value.trim(),dato:new Date().toISOString().slice(0,10)}))}catch(x){}f.reset();ut.textContent='Takk! Kvitteringen er sendt til styret. De registrerer kortet så snart de har sett betalingen.';varsel('Kvitteringen er sendt','Styret registrerer kortet så snart de har sett betalingen.')}
   catch(feil){ut.textContent='Ikke sendt. '+feil.message}
   knapp.disabled=false});
 function tegn(){
@@ -395,4 +395,38 @@ $('styre-liste').addEventListener('click',async ev=>{const d=ev.target.dataset;
   if(d.dok)lastNed(kode,d.dok,$('styre-status'));
   if(d.slett){if(ev.target.textContent!=='Bekreft sletting'){ev.target.textContent='Bekreft sletting';return}
     try{dokListe((await api({handling:'dok_slett',kode,id:d.slett})).dokumenter)}catch(feil){$('styre-status').textContent=feil.message}}});
+// Import av medlemsliste fra klubbadmin (CSV eller xlsx). Filen leses her i nettleseren.
+(()=>{const fil=$('imp-fil');if(!fil)return;let tab=[];const ut=$('imp-status'),H=$('imp-kart');
+ const lagCSV=t=>{t=t.replace(/^﻿/,'');const l1=t.split(/\r?\n/)[0]||'';const sk=[';','\t',','].map(c=>[c,l1.split(c).length]).sort((a,b)=>b[1]-a[1])[0][0];
+  const rader=[];let r=[],c='',q=false;for(let i=0;i<t.length;i++){const x=t[i];if(q){if(x==='"'&&t[i+1]==='"'){c+='"';i++}else if(x==='"')q=false;else c+=x}else if(x==='"')q=true;else if(x===sk){r.push(c);c=''}else if(x==='\n'||x==='\r'){if(x==='\r'&&t[i+1]==='\n')i++;r.push(c);c='';if(r.some(v=>v.trim()))rader.push(r);r=[]}else c+=x}
+  r.push(c);if(r.some(v=>v.trim()))rader.push(r);return rader};
+ const tekst=buf=>{let t=new TextDecoder('utf-8').decode(buf);if(t.includes('�'))t=new TextDecoder('windows-1252').decode(buf);return t};
+ const les16=(d,o)=>d.getUint16(o,true),les32=(d,o)=>d.getUint32(o,true);
+ const unzip=async buf=>{const d=new DataView(buf),u=new Uint8Array(buf);let e=u.length-22;while(e>=0&&les32(d,e)!==0x06054b50)e--;if(e<0)throw new Error('Ikke en gyldig Excel-fil');
+  const n=les16(d,e+10);let o=les32(d,e+16);const ut={};
+  for(let i=0;i<n;i++){const met=les16(d,o+10),cs=les32(d,o+20),nl=les16(d,o+28),el=les16(d,o+30),kl=les16(d,o+32),lo=les32(d,o+42),navn=new TextDecoder().decode(u.subarray(o+46,o+46+nl));o+=46+nl+el+kl;
+   if(!/^xl\/(sharedStrings\.xml|worksheets\/sheet1\.xml)$/.test(navn))continue;
+   const ln=les16(d,lo+26),le=les16(d,lo+28),st=lo+30+ln+le,data=u.subarray(st,st+cs);
+   if(met===0)ut[navn]=new TextDecoder().decode(data);else{const s=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));ut[navn]=await new Response(s).text()}}
+  return ut};
+ const lagXLSX=async buf=>{const f=await unzip(buf),dok=x=>new DOMParser().parseFromString(x,'application/xml');
+  const ss=f['xl/sharedStrings.xml']?[...dok(f['xl/sharedStrings.xml']).getElementsByTagName('si')].map(si=>[...si.getElementsByTagName('t')].map(t=>t.textContent).join('')):[];
+  const rader=[];[...dok(f['xl/worksheets/sheet1.xml']).getElementsByTagName('row')].forEach(rw=>{const r=[];[...rw.getElementsByTagName('c')].forEach(c=>{const ref=(c.getAttribute('r')||'').replace(/\d+/g,''),ix=ref.split('').reduce((a,ch)=>a*26+ch.charCodeAt(0)-64,0)-1,ty=c.getAttribute('t'),v=c.getElementsByTagName('v')[0],is=c.getElementsByTagName('t')[0];
+    r[ix]=ty==='s'&&v?ss[+v.textContent]:ty==='inlineStr'&&is?is.textContent:v?v.textContent:''});for(let i=0;i<r.length;i++)if(r[i]==null)r[i]='';if(r.some(x=>String(x).trim()))rader.push(r)});return rader};
+ const sel=(id,fn,tom)=>{const s=$(id),h=tab[0]||[];s.innerHTML=`<option value="-1">${tom||'(ingen)'}</option>`+h.map((x,i)=>`<option value="${i}">${e(String(x||'Kolonne '+(i+1)))}</option>`).join('');const i=h.findIndex(x=>fn(String(x).toLowerCase().trim()));s.value=i;if(s.value==='')s.value='-1'};
+ const vis=()=>{const g=i=>+$(i).value,n=tab.length-1;$('imp-vis').innerHTML=`<p class="when">${n} rader funnet. Første rader:</p><table><thead><tr><th>Navn</th><th>Id</th><th>E-post</th><th>Telefon</th></tr></thead><tbody>${tab.slice(1,6).map(r=>`<tr><td>${e(nav(r))}</td><td>${e(r[g('imp-id')]||'')}</td><td>${e(r[g('imp-epost')]||'')}</td><td>${e(r[g('imp-tlf')]||'')}</td></tr>`).join('')}</tbody></table>`};
+ const nav=r=>{const a=+$('imp-navn').value,b=+$('imp-etter').value,x=a>=0?String(r[a]||'').trim():'',y=b>=0?String(r[b]||'').trim():'';return(b>=0?x+' '+y:x).trim()};
+ ['imp-navn','imp-etter','imp-id','imp-epost','imp-tlf'].forEach(i=>$(i).addEventListener('change',vis));
+ fil.addEventListener('change',async()=>{const f=fil.files[0];H.hidden=true;if(!f)return;ut.textContent='Leser filen ...';
+  try{const buf=await f.arrayBuffer();tab=/\.xlsx$/i.test(f.name)?await lagXLSX(buf):lagCSV(tekst(buf));if(tab.length<2)throw new Error('Fant ingen rader i filen');
+   sel('imp-navn',h=>/^(navn|fullt navn|name|fornavn|første ?navn)$/.test(h)||/^navn/.test(h));sel('imp-etter',h=>/^(etternavn|last ?name|surname)$/.test(h));
+   sel('imp-id',h=>/(medlems?-?n(r|ummer)|lisens|nbf|spiller-?id|^id$|^nr$)/.test(h));sel('imp-epost',h=>/(e-?post|mail)/.test(h));sel('imp-tlf',h=>/(mobil|telefon|tlf|phone)/.test(h));
+   if($('imp-navn').value==='-1')$('imp-navn').value='0';H.hidden=false;ut.textContent='';vis()}catch(x){ut.textContent='Kunne ikke lese filen. '+x.message}});
+ $('imp-knapp').addEventListener('click',async()=>{const g=i=>+$(i).value,rader=tab.slice(1).map(r=>({navn:nav(r),id:g('imp-id')>=0?String(r[g('imp-id')]||'').trim():'',epost:g('imp-epost')>=0?String(r[g('imp-epost')]||'').trim():'',tlf:g('imp-tlf')>=0?String(r[g('imp-tlf')]||'').trim():''})).filter(r=>r.navn);
+  if(!rader.length){ut.textContent='Velg kolonnen med navn.';return}
+  $('imp-knapp').disabled=true;ut.textContent='Importerer '+rader.length+' rader ...';
+  try{const d=await api({handling:'import_medlemmer',kode,rader:JSON.stringify(rader),kontakt:$('imp-kontakt').checked?'ja':'nei'}),r=d.resultat;
+   ut.textContent=`Ferdig: ${r.nye} nye medlemmer, ${r.fantes} fantes fra før`+(r.kontakt?`, kontaktinfo lagt inn for ${r.kontakt}`:'')+(r.ugyldig?`, ${r.ugyldig} ugyldige telefonnumre/e-poster hoppet over`:'')+(r.utenId?`. ${r.utenId} manglet id og fikk en midlertidig id`:'')+'.';varsel('Medlemmer importert',r.nye+' nye medlemmer');H.hidden=true;fil.value=''}
+  catch(x){ut.textContent='Ikke importert. '+x.message}$('imp-knapp').disabled=false})})();
+
 })();

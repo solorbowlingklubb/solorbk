@@ -565,8 +565,9 @@ function handling(p) {
     case 'profil_logg': krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); profilSjekk(p); return {};
     case 'profil_endre': krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); return profilEndre(p);
     case 'profil_nullstill': krev(p.kode, ['STYREKODE']); return profilNullstill(p);
-    case 'kontakt_hent': krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); profilSjekk(p); return kontaktSvar(pfId(p));
+    case 'kontakt_hent': { krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); profilSjekk(p); const sv = kontaktSvar(pfId(p)); sv.kort = minKort(pfId(p)); return sv; }
     case 'kontakt_lagre': krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); profilSjekk(p); lagreKontakt(pfId(p), p.telefon, p.epost); return kontaktSvar(pfId(p));
+    case 'import_medlemmer': krev(p.kode, ['STYREKODE']); return { resultat: importMedlemmer(p) };
     case 'kontakt_styre': krev(p.kode, ['STYREKODE']); lagreKontakt(pfId(p), p.telefon, p.epost); return { kontakter: kontaktliste(), spillere: spillerliste() };
     case 'abonnent_ny': krev(p.kode, ['STYREKODE']); p.av = 'nei'; meldPåVarsler(p, true); return { abonnenter: abonnentliste() };
     case 'abonnent_fjern': krev(p.kode, ['STYREKODE']); fjernAbonnent(p.epost); return { abonnenter: abonnentliste() };
@@ -845,6 +846,33 @@ function sendVarsler() {
     lås.releaseLock();
   }
   if (feil.length) throw new Error('Varsel ikke sendt til ' + feil.join('; '));   // Google melder fra på e-post
+}
+// Import av medlemsliste fra klubbadmin (leses i nettleseren til styret og sendes hit). Legger bare til; overskriver aldri noe som medlemmene selv har lagt inn.
+function importMedlemmer(p) {
+  let inn = []; try { inn = typeof p.rader === 'string' ? JSON.parse(p.rader) : p.rader; } catch (f) { throw new Error('Ugyldig data'); }
+  if (!Array.isArray(inn)) inn = [];
+  if (!inn.length) throw new Error('Fant ingen rader å importere');
+  if (inn.length > 1000) throw new Error('For mange rader (maks 1000)');
+  const rad = rader('Medlemmer'), ider = {}, navnene = {};
+  rad.forEach(r => { ider[String(r[0])] = true; navnene[navnNokkel(String(r[1]))] = String(r[0]); });
+  const kt = {}; kontaktliste().forEach(k => { kt[k.id] = k; });
+  const nye = [], ut = { nye: 0, fantes: 0, kontakt: 0, ugyldig: 0, utenId: 0 };
+  inn.forEach(x => {
+    const navn = ren(x.navn, 80), nokkel = navnNokkel(navn);
+    if (!navn) return;
+    let id = String(x.id || '').trim().replace(/[^\w-]/g, '').slice(0, 20);
+    if (navnene[nokkel]) { id = navnene[nokkel]; ut.fantes++; }
+    else if (id && ider[id]) { ut.fantes++; }
+    else {
+      if (!id) { id = 'k' + (rad.length + nye.length + 1000); ut.utenId++; }
+      ider[id] = true; navnene[nokkel] = id; nye.push([id, navn, '']); ut.nye++;
+    }
+    if (p.kontakt === 'ja' && (x.tlf || x.epost) && !(kt[id] && (kt[id].telefon || kt[id].epost))) {
+      try { lagreKontakt(id, x.tlf, x.epost); ut.kontakt++; } catch (f) { ut.ugyldig++; }
+    }
+  });
+  if (nye.length) ark('Medlemmer').getRange(ark('Medlemmer').getLastRow() + 1, 1, nye.length, 3).setValues(nye);
+  return ut;
 }
 function settLisens(p) {
   const nr = rader('Medlemmer').findIndex(r => String(r[1]) === p.navn);
@@ -1400,6 +1428,11 @@ function kontaktliste() {
   const k = kjenteSpillere();
   return rader('Kontakt').filter(r => r[0]).map(r => ({ id: String(r[0]), navn: k[String(r[0])] || String(r[0]), telefon: String(r[1]).replace(/^'/, ''), epost: String(r[2]).replace(/^'/, '') }))
     .sort((a, b) => a.navn.localeCompare(b.navn, 'nb'));
+}
+function minKort(id) {   // månedskortet til spilleren, koblet via navn. Bare til den som har låst opp med personlig kode
+  const navn = kjenteSpillere()[id]; if (!navn) return null;
+  const k = kortliste().find(x => navnNokkel(x.navn) === navnNokkel(navn));
+  return k ? { kjopt: k.kjopt, utloper: k.utloper, dager: k.dager } : null;
 }
 function kontaktSvar(id) { const l = kontaktliste(); return { kontakt: l.find(x => x.id === id) || { id, telefon: '', epost: '' }, liste: l }; }
 function lagreKontakt(id, telefon, epost) {

@@ -13,7 +13,7 @@ SIDER = [("index","Forside"),("nyheter","Nyheter"),("liga","Liga"),("bildegaller
 MEDLEMSDELER = [("laguttak","Laguttak","Hvem som spiller neste runde"),("lagleder","Lagleder og egenandeler","Info til lagledere"),("kalender","Kalender","Turneringer og aktivitet i kretsen"),("forfall","Meld forfall","Si fra hvis du ikke kan spille"),
                 ("snitt","Snittliste","Topp 10 og resten av klubben"),("ranking","Ranking","Klubbens spillere på landsrankingen"),("statistikk","Statistikk (beta)","Under utvikling: topplister og spillerprofiler"),("merker","Merker (beta)","Under utvikling: merker og hvem som har dem"),("minprofil","Min profil","Dine tall, merker og utvikling"),("kontakter","Kontaktliste","Telefon og e-post til medlemmene"),("varsler","Varsler på e-post","Laguttak, meldinger og turneringer"),("manedskort","Månedskort","Betal med Vipps"),
                 ("skjema","Skjema","Kjøregodtgjørelse, utlegg og andre skjema"),("dokumenter","Dokumenter","Filer fra styret")]
-STYREDELER = [("nyheter","Skriv nyheter","Artikler med bilde og kategori"),("melding","Melding fra styret","Skriv til medlemmene på oversikten"),("manedskort","Månedskort","Hvem har kort, og når går det ut"),("lisens","Lisens","Betalt og ikke betalt til NBF"),("profilkoder","Personlige koder","Nullstill glemt kode"),("kontaktinfo","Kontaktinfo","Telefon og e-post for medlemmer"),("varselliste","Varselliste","Hvem som får e-post fra klubben"),
+STYREDELER = [("nyheter","Skriv nyheter","Artikler med bilde og kategori"),("melding","Melding fra styret","Skriv til medlemmene på oversikten"),("manedskort","Månedskort","Hvem har kort, og når går det ut"),("lisens","Lisens","Betalt og ikke betalt til NBF"),("profilkoder","Personlige koder","Nullstill glemt kode"),("importer","Importer medlemmer","Last opp liste fra klubbadmin"),("kontaktinfo","Kontaktinfo","Telefon og e-post for medlemmer"),("varselliste","Varselliste","Hvem som får e-post fra klubben"),
               ("klubbinfo","Klubbinfo og styre","Kontakt og styresammensetning"),("priser","Kontingent og priser","Kontingent og treningspriser"),
               ("ungdom","Ungdom","Tider, sted og pris"),("turneringer","Turneringer","Legg til og rediger"),("rapporter","Turneringsrapporter","Hent serier fra resultater"),
               ("sponsorer","Sponsorer","Logoer og lenker"),("dokumenter","Dokumenter","Last opp og del")]
@@ -23,7 +23,7 @@ MEDLEMSKAT = [("kamp","Kamper og laguttak","Runder, kalender og forfall",["forfa
               ("penger","Skjema og penger","Skjema, månedskort og dokumenter",["dokumenter","manedskort","skjema"]),
               ("stat","Statistikk og lister","Snitt, ranking, merker og topplister",["merker","ranking","snitt","statistikk"])]
 STYREKAT = [("klubb","Klubben og nettsiden","Kontakt, priser, ungdom og sponsorer",["klubbinfo","priser","sponsorer","ungdom"]),
-            ("medlemmer","Medlemmer","Lisens, månedskort, varselliste, koder og dokumenter",["dokumenter","kontaktinfo","lisens","manedskort","profilkoder","varselliste"]),
+            ("medlemmer","Medlemmer","Lisens, månedskort, varselliste, koder og dokumenter",["dokumenter","importer","kontaktinfo","lisens","manedskort","profilkoder","varselliste"]),
             ("nytt","Nyheter og meldinger","Skriv til nettsiden og medlemmene",["melding","nyheter"]),
             ("turnering","Turneringer","Turneringer og rapporter",["rapporter","turneringer"])]
 def kategori_fliser(kat, deler, prefiks):
@@ -299,6 +299,7 @@ def portalsider():
                  '<div id="min-kode" class="card skjema" hidden><h4 id="min-kode-tittel"></h4><p class="when" id="min-kode-tekst"></p>'
                  '<form id="min-kode-form">' + '<div id="min-kode-gammel-boks">' + kodefelt("min-kode-gammel", "Nåværende personlige kode", "current-password") + '</div>' + kodefelt("min-kode-ny", "Ny personlig kode (minst 4 tegn)", "new-password") +
                  '<button class="btn" id="min-kode-knapp"></button><p class="status" role="status"></p></form></div>'
+                 '<div id="min-kort" class="card" hidden><h4>Månedskort</h4><p id="min-kort-status"></p><p class="when" id="min-kort-venter" hidden></p><p><a class="btn" id="min-kort-kjop" href="#medlem/manedskort">Kjøp eller forny månedskort</a></p></div>'
                  '<div id="min-kontakt" class="card skjema" hidden><h4>Kontaktinformasjon</h4><p>Legg gjerne inn <strong>telefonnummer</strong>. Det gjør det lett for lagleder og andre i klubben å nå deg. Er du under 18 år, kan du legge inn en forelders nummer.</p>'
                  '<p class="when">Kontaktinfo vises bare for medlemmer som har logget på med en personlig kode. Du kan slette den når som helst ved å tømme feltene og lagre.</p><p id="min-kontakt-hint" class="when" hidden></p>'
                  '<form id="min-kontakt-lås" hidden>' + kodefelt("min-kontakt-kode", "Skriv din personlige kode for å se og endre kontaktinfoen", "current-password") + '<button class="btn">Åpne</button><p class="status" role="status"></p></form>'
@@ -344,6 +345,14 @@ def portalsider():
       '<fieldset class="avhuk"><legend>E-post om</legend><label><input type="checkbox" name="uttak" checked> Laguttak</label> <label><input type="checkbox" name="turneringer"> Nye turneringer</label></fieldset>'
       '<button class="btn">Legg til</button><p class="status" role="status"></p></form>'
       '<p id="ab-sum" class="when"></p><ul id="ab-liste" class="liste"></ul><p id="ab-status" role="status"></p>')
+    importer = ('<p>Eksporter medlemslisten fra klubbadmin (CSV eller Excel) og last den opp her. Filen leses i nettleseren din og sendes bare til klubbens Google-ark. Den legges <strong>ikke</strong> på nettsiden.</p>'
+      '<p class="when">Bare nye medlemmer legges til. Ingen eksisterende medlemmer, koder eller kontaktinfo som medlemmene selv har lagt inn, overskrives.</p>'
+      '<div class="card skjema"><label for="imp-fil">Fil (CSV, TXT eller Excel .xlsx)</label><input id="imp-fil" type="file" accept=".csv,.txt,.tsv,.xlsx"><p id="imp-status" class="status" role="status"></p>'
+      '<div id="imp-kart" hidden><h4>Kolonner</h4><p class="when">Sjekk at kolonnene er riktig valgt.</p>'
+      '<label for="imp-navn">Navn (eller fornavn)</label><select id="imp-navn"></select><label for="imp-etter">Etternavn (hvis navnet er delt)</label><select id="imp-etter"></select>'
+      '<label for="imp-id">Medlemsnummer / NBF-id</label><select id="imp-id"></select><label for="imp-epost">E-post</label><select id="imp-epost"></select><label for="imp-tlf">Telefon</label><select id="imp-tlf"></select>'
+      '<label class="avhuk" for="imp-kontakt"><input type="checkbox" id="imp-kontakt"> Importer også telefon og e-post (vises bare for medlemmer med personlig kode, og bare der medlemmet ikke har lagt inn selv)</label>'
+      '<div id="imp-vis" class="rtab"></div><button class="btn" id="imp-knapp" type="button">Importer</button></div></div>')
     kontaktinfo = ('<p>Legg til eller endre telefon og e-post for et medlem. Medlemmene kan også legge inn selv under Min profil. Tomme felt sletter kontaktinfoen. Den vises bare for medlemmer som har laget personlig kode.</p>'
       '<form id="kt-form" class="card skjema"><label for="kt-navn">Medlem</label><select id="kt-navn" name="id" required><option value="">Velg medlem</option></select>'
       '<label for="kt-tlf">Telefon</label><input id="kt-tlf" name="telefon" type="tel" maxlength="20"><label for="kt-epost">E-post</label><input id="kt-epost" name="epost" type="email" maxlength="120">'
@@ -450,7 +459,7 @@ def portalsider():
                '<label for="melding-tekst">Melding</label><textarea id="melding-tekst" name="tekst" rows="8" maxlength="3000" required></textarea>'
                '<button class="btn">Publiser melding</button><p class="status" role="status"></p></form>'
                '<h4>Tidligere meldinger</h4><ul id="melding-liste"></ul><p id="melding-status" role="status"></p>')
-    deler = {"nyheter": nyhet, "melding": melding, "manedskort": kort, "lisens": lisens, "profilkoder": profilkoder, "varselliste": varselliste, "kontaktinfo": kontaktinfo, "klubbinfo": klubb, "priser": priser, "ungdom": ungdom, "turneringer": turnering, "rapporter": rapport, "sponsorer": sponsor, "dokumenter": dokstyre}
+    deler = {"nyheter": nyhet, "melding": melding, "manedskort": kort, "lisens": lisens, "profilkoder": profilkoder, "varselliste": varselliste, "kontaktinfo": kontaktinfo, "importer": importer, "klubbinfo": klubb, "priser": priser, "ungdom": ungdom, "turneringer": turnering, "rapporter": rapport, "sponsorer": sponsor, "dokumenter": dokstyre}
     styre = ('<div id="styre-verktoy" hidden>' + del_("", kategori_fliser(STYREKAT, STYREDELER, "admin")) + kategori_sider(STYREKAT, STYREDELER, "admin")
              + "".join(del_(i, deler[i]) for i,_,_ in STYREDELER) + '</div>')
     admin = (f'<section class="portal"><h2>Admin</h2>{av}<p>UK og styret har hver sin kode.</p>' + innlogging("admin-inn", "UK-kode eller styrekode")

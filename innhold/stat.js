@@ -192,8 +192,17 @@ function tegnStatistikk(m){
     const åpne=(id,varig)=>{try{sessionStorage.setItem(nokkel(id),'1');if(varig)localStorage.setItem(nokkel(id),'1')}catch{}};
     // Kontaktinfo (telefon og e-post). Krever personlig kode både for å se og for å endre.
     const kontaktFyll=k=>{$('min-tlf').value=k.telefon||'';$('min-epost').value=k.epost||'';$('min-kontakt-lås').hidden=true;$('min-kontakt-form').hidden=false};
+    const dato=d=>d.split('-').reverse().join('.');
+    const kortVis=(k,navn)=>{const s=$('min-kort-status'),v=$('min-kort-venter');$('min-kort').hidden=false;
+      if(!k)s.innerHTML='Du har ikke månedskort registrert.';
+      else if(k.dager<0)s.innerHTML=`Månedskortet ditt <strong>gikk ut ${dato(k.utloper)}</strong>. Du kan fornye det.`;
+      else if(k.dager===0)s.innerHTML=`Månedskortet ditt <strong>går ut i dag</strong> (${dato(k.utloper)}).`;
+      else s.innerHTML=`Månedskortet ditt gjelder til <strong>${dato(k.utloper)}</strong>, ${k.dager} ${k.dager===1?'dag':'dager'} igjen.`;
+      let sendt=null;try{sendt=JSON.parse(localStorage.getItem('kvit_sendt')||'null')}catch(x){}
+      const venter=sendt&&sendt.navn===navn&&(!k||k.kjopt<sendt.dato);v.hidden=!venter;if(venter)v.textContent='Kvittering sendt '+dato(sendt.dato)+'. Venter på at styret registrerer kortet.';
+      $('min-kort-kjop').onclick=()=>{const n=$('kvit-navn');if(n)n.value=navn};$('min-kort-kjop').textContent=k&&k.dager>=0?'Forny månedskort':'Kjøp månedskort'};
     const kontaktHent=async id=>{const ut=$('min-kontakt-lås').querySelector('.status');
-      try{const d=await api({handling:'kontakt_hent',kode:medlemskode,id,pkode:pkode[id]});kontaktFyll(d.kontakt);window.kontaktListe=d.liste;if(window.fyllLederTlf)window.fyllLederTlf()}catch(f){delete pkode[id];$('min-kontakt-lås').hidden=false;$('min-kontakt-form').hidden=true;ut.textContent=f.message}};
+      try{const d=await api({handling:'kontakt_hent',kode:medlemskode,id,pkode:pkode[id]});kontaktFyll(d.kontakt);window.kontaktListe=d.liste;if(window.fyllLederTlf)window.fyllLederTlf();kortVis(d.kort,$('min-spiller').selectedOptions[0].textContent)}catch(f){delete pkode[id];$('min-kontakt-lås').hidden=false;$('min-kontakt-form').hidden=true;ut.textContent=f.message}};
     const kontaktVis=(id,har)=>{$('min-kontakt').hidden=false;$('min-kontakt-lås').hidden=true;$('min-kontakt-form').hidden=true;$('min-kontakt-hint').hidden=har;
       if(!har){$('min-kontakt-hint').textContent='Lag en personlig kode først (under), så kan du legge inn kontaktinfo og se kontaktlisten.';return}
       if(pkode[id])kontaktHent(id);else{$('min-kontakt-lås').hidden=false;$('min-kontakt-lås').querySelector('.status').textContent=''}};
@@ -216,7 +225,7 @@ function tegnStatistikk(m){
       $('ut-lås').onsubmit=async ev=>{ev.preventDefault();const id=$('ut-navn').value,ut=$('ut-lås').querySelector('.status');if(!id){ut.textContent='Velg navnet ditt.';return}ut.textContent='Sjekker ...';
         try{const d=await api({handling:'kontakt_hent',kode:medlemskode,id,pkode:$('ut-kode').value});pkode[id]=$('ut-kode').value;window.kontaktListe=d.liste;$('ut-lås').reset();ut.textContent='Telefonnummer vises ved laglederne.';window.fyllLederTlf()}catch(f){ut.textContent=f.message}}}
     const visMin=id=>{
-      $('min-lås').hidden=true;$('min-kode').hidden=true;$('min-kontakt').hidden=true;$('min-profil').innerHTML='';
+      $('min-lås').hidden=true;$('min-kode').hidden=true;$('min-kontakt').hidden=true;$('min-kort').hidden=true;$('min-profil').innerHTML='';
       if(!id)return;
       if(harKode(id)&&!åpen(id)){$('min-lås').hidden=false;$('min-lås').querySelector('.status').textContent='';return}
       profil(id,$('min-profil'));
