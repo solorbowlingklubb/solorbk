@@ -346,6 +346,35 @@ const nyhetLagre=async(status,n)=>{const v=n||nyhetVerdier();nst.textContent='La
   catch(feil){nst.textContent='Ikke lagret. '+feil.message}};
 document.querySelectorAll('[data-nyhet]').forEach(k=>k.addEventListener('click',()=>nyhetLagre(k.dataset.nyhet)));
 $('nyhet-ny').addEventListener('click',nyhetTom);
+// KI-journalisten: utkast fra backend, bildekort tegnes her i nettleseren (canvas)
+const kortBilde=async k=>{try{await document.fonts.load('800 80px "League Spartan"')}catch(f){}
+  const lastLogo=()=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src='bilder/logo.png'});
+  const logo=await lastLogo(),W=1200,H=675,F='"League Spartan","Source Sans 3",sans-serif';
+  const tegn=medLogo=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+    const bg=x.createLinearGradient(0,0,W,H);bg.addColorStop(.4,'#111418');bg.addColorStop(1,'#0e2431');x.fillStyle=bg;x.fillRect(0,0,W,H);
+    const gl=x.createRadialGradient(W*.8,H*.3,0,W*.8,H*.3,W*.5);gl.addColorStop(0,'rgba(91,194,231,.28)');gl.addColorStop(1,'rgba(91,194,231,0)');x.fillStyle=gl;x.fillRect(0,0,W,H);
+    x.fillStyle='#5bc2e7';x.fillRect(0,0,W,10);
+    if(medLogo&&logo){const h=110,w=h*logo.width/logo.height;x.drawImage(logo,60,50,w,h)}
+    x.textBaseline='alphabetic';x.fillStyle='#5bc2e7';x.font='700 24px '+F;if('letterSpacing' in x)x.letterSpacing='4px';x.fillText((k.kicker||'').toUpperCase(),60,300);if('letterSpacing' in x)x.letterSpacing='0px';
+    x.fillStyle='#fff';x.font='800 84px '+F;const ord=(k.overskrift||'').toUpperCase().split(' '),rader=[];let l='';
+    ord.forEach(o=>{if(x.measureText((l+' '+o).trim()).width>640&&l){rader.push(l);l=o}else l=(l+' '+o).trim()});if(l)rader.push(l);
+    rader.slice(0,3).forEach((r,i)=>{x.fillStyle=i===rader.length-1&&rader.length>1?'#5bc2e7':'#fff';x.fillText(r,60,385+i*92)});
+    if(k.undertekst){x.fillStyle='#c9d3db';x.font='600 28px '+F;x.fillText(k.undertekst,60,H-50,700)}
+    const cx=W-300,cy=H/2-20,r=190;x.beginPath();x.arc(cx,cy,r,0,7);x.fillStyle='rgba(17,20,24,.65)';x.shadowColor='rgba(91,194,231,.45)';x.shadowBlur=50;x.fill();x.shadowBlur=0;x.lineWidth=10;x.strokeStyle='#5bc2e7';x.stroke();
+    x.textAlign='center';x.fillStyle='#fff';let fs=140;x.font='800 '+fs+'px '+F;while(x.measureText(k.sirkel_stor||'').width>r*1.5&&fs>40){fs-=6;x.font='800 '+fs+'px '+F}
+    x.fillText(k.sirkel_stor||'',cx,cy+fs*.3);x.fillStyle='#c9d3db';x.font='600 28px '+F;x.fillText(k.sirkel_liten||'',cx,cy+fs*.3+48,r*1.6);return c};
+  for(const m of [true,false]){try{const c=tegn(m);for(let q=.88;q>=.5;q-=.08){const d=c.toDataURL('image/jpeg',q);if(d.length<=222000)return d}}catch(f){}}
+  return null};
+$('jo-knapp').addEventListener('click',async()=>{const st=$('jo-status'),emne=$('jo-emne').value.trim();
+  if(emne.length<15){st.textContent='Skriv litt mer om hva saken skal handle om.';return}
+  if(nf.tittel.value.trim()||nf.tekst.value.trim()){if(!confirm('Skjemaet under har tekst allerede. Vil du erstatte den med Stines utkast?'))return}
+  $('jo-knapp').disabled=true;st.textContent='Stine skriver … det tar opptil et halvt minutt.';
+  try{const d=(await api({handling:'journalist',kode,emne,lengde:$('jo-lengde').value})).utkast;
+    nf.tittel.value=d.tittel;nf.ingress.value=d.ingress;nf.tekst.value=d.tekst;nf.bildetekst.value=d.bildetekst;nyhetValg('','Stine Strike (KI)');
+    if($('jo-bilde').checked){const b=await kortBilde(d.kort||{});if(b){nyBilde=b;$('nyhet-forhaandsbilde').src=b;$('nyhet-bildevis').hidden=false}}
+    st.textContent='Utkastet ligger i skjemaet under. Les gjennom og rett det, og sjekk at alle tall og navn stemmer, før du publiserer.';nf.scrollIntoView({behavior:'smooth',block:'start'})}
+  catch(f){st.textContent=f.message}finally{$('jo-knapp').disabled=false}});
+
 $('nyhet-liste').addEventListener('click',async ev=>{const k=ev.target,d=k.dataset,n=nyhetene.find(x=>x.id===(d.nrediger||d.npub||d.nslett));if(!n)return;
   if(d.nrediger){nyhetTom();nf.id.value=n.id;nf.tittel.value=n.tittel;nf.ingress.value=n.ingress;nf.tekst.value=n.tekst;nf.storrelse.value=n.storrelse;nf.dato.value=n.dato;nf.bildetekst.value=n.bildetekst||'';nyhetValg(n.kategori,n.skribent);$('nyhet-tittel-skjema').textContent='Rediger sak';nf.scrollIntoView();
     if(n.bilde){try{const b=(await api({handling:'nyhet_bilde',kode,id:n.id})).bilde;if(b){$('nyhet-forhaandsbilde').src=b;$('nyhet-bildevis').hidden=false}}catch(f){}}}

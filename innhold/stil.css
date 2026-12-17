@@ -510,3 +510,5 @@ main .btn.alt:hover,main .btn.alt:focus-visible{background:var(--ink);color:#fff
 .progliste li>.when:first-of-type{display:inline}.progliste li>br+.when{display:block;margin-top:2px}.mpl>.when{display:inline}.prog h5{margin:12px 0 2px}
 
 .rtab tr.uf td{color:#7a838c;text-decoration:line-through;text-decoration-color:#b9c0c6}.rtab tr.uf .vei.uf{text-decoration:none;display:inline-block;background:#e6e9ec;color:#4b545c}
+
+.journalist{margin:0 0 20px}.journalist summary{cursor:pointer}.journalist textarea{width:100%}

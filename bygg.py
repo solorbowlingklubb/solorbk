@@ -430,6 +430,12 @@ def portalsider():
         '<label for="sponsor-hoved">Plassering</label><select id="sponsor-hoved" name="hoved"><option value="nei">Sponsor</option><option value="ja">Hovedsponsor</option></select>'
         '<button class="btn">Legg til</button><p class="status" role="status"></p></form><ul id="sponsor-liste"></ul><p id="sponsor-status" role="status"></p>')
     nyhet = ('<p>Skriv saker som vises på Nyheter og på forsiden. Utkast ser bare styret. En publisert sak kommer på nettsiden når siden bygges på nytt, ofte i løpet av et par minutter.</p>'
+        '<details class="card journalist"><summary><strong>Spør Stine Strike</strong> <span class="when">KI-journalisten skriver et utkast for deg</span></summary>'
+        '<p>Skriv hva saken skal handle om, med alle fakta, tall og navn som skal med. Stine skriver bare ut fra det du gir henne, så ta med det som er viktig. Du får et utkast i skjemaet under, og leser det gjennom før du publiserer.</p>'
+        '<label for="jo-emne">Hva skal saken handle om?</label><textarea id="jo-emne" rows="6" maxlength="4000" placeholder="For eksempel: Jenny Mathiesen spilte 245 i går kveld i Solør Open. Det er hennes beste serie i år. Jonas Dammen sier at hun ligger an til finalen."></textarea>'
+        '<div class="rad2"><div><label for="jo-lengde">Lengde</label><select id="jo-lengde"><option value="kort">Kort</option><option value="middels" selected>Middels</option><option value="lang">Lang</option></select></div>'
+        '<div><label class="valg"><input type="checkbox" id="jo-bilde" checked> Lag bildekort</label></div></div>'
+        '<p class="knapperad"><button type="button" class="btn" id="jo-knapp">Skriv saken</button></p><p class="status" id="jo-status" role="status"></p></details>'
         '<form id="nyhet-form" class="skjema skriv" novalidate><input type="hidden" name="id">'
         '<h4 id="nyhet-tittel-skjema">Ny sak</h4>'
         '<div class="rad2"><div><label for="nyhet-kategori">Kategori</label><select id="nyhet-kategori" name="kategori"></select>'

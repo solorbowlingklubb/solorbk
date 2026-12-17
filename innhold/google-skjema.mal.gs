@@ -590,6 +590,7 @@ function handling(p) {
     case 'rapport_slett': krev(p.kode, ['STYREKODE']); slettRapport(p.id); return { rapporter: rapporter() };
     case 'sponsor_ny': krev(p.kode, ['STYREKODE']); nySponsor(p); return { sponsorer: sponsorer() };
     case 'sponsor_slett': krev(p.kode, ['STYREKODE']); slettSponsor(p.id); return { sponsorer: sponsorer() };
+    case 'journalist': krev(p.kode, ['STYREKODE']); return journalist(p);
     case 'nyhet_lagre': krev(p.kode, ['STYREKODE']); return lagreNyhet(p);
     case 'nyhet_slett': krev(p.kode, ['STYREKODE']); slettNyhet(p.id); return { nyheter: nyheter(false), skribenter: skribenter(), kategorier: kategorier() };
     case 'nyhet_bilde': krev(p.kode, ['STYREKODE']); return { bilde: nyhetsbilde(String(p.id || ''), false) };
@@ -1173,6 +1174,41 @@ function nyhetsbilde(id, bareOffentlig) {
   if (!r) return '';
   if (bareOffentlig && JSON.parse(r[1]).status !== 'publisert') return '';
   return r.slice(3, 8).map(String).join('');
+}
+// ---- KI-journalisten Stine Strike: skriver et utkast ut fra stikkordene til styret. Krever ANTHROPIC_API_KEY i Script properties. Lagrer ingenting. ----
+const JOURNALIST_MODELL = 'claude-sonnet-5-5';
+function journalist(p) {
+  const emne = String(p.emne || '').replace(/\r/g, '').trim().slice(0, 4000);
+  if (emne.length < 15) throw new Error('Skriv litt mer om hva saken skal handle om');
+  const nokkel = PropertiesService.getScriptProperties().getProperty('ANTHROPIC_API_KEY');
+  if (!nokkel) throw new Error('Journalisten er ikke koblet til ennå. Legg API-nøkkelen inn som ANTHROPIC_API_KEY under Script properties i Apps Script.');
+  const cache = CacheService.getScriptCache(), brukt = Number(cache.get('jour') || 0);
+  if (brukt >= 15) throw new Error('For mange saker den siste timen. Prøv igjen senere.');
+  cache.put('jour', String(brukt + 1), 3600);
+  const lengde = { kort: 'ca. 80–120 ord', middels: 'ca. 150–250 ord', lang: 'ca. 300–400 ord' }[p.lengde] || 'ca. 150–250 ord';
+  const system = 'Du er Stine Strike, journalist i Solør Bowlingklubb (Flisa, Norge). Du skriver nyhetssaker på norsk bokmål til klubbens nettside. '
+    + 'VIKTIG: Bruk bare opplysninger som står i oppdraget. Du skal aldri finne på tall, resultater, plasseringer, navn, klokkeslett, steder, sitater eller datoer. '
+    + 'Mangler du en opplysning, skriv uten den. Ingen sitater med mindre de står ordrett i oppdraget. Saklig, varm og kort tone, korte avsnitt, ingen utropstegn-spam og ingen emojis. '
+    + 'Omtal deg aldri selv og nevn aldri KI. Svar BARE med ett JSON-objekt, uten ```, med feltene: '
+    + '"tittel" (maks 90 tegn), "ingress" (1–2 setninger, maks 250 tegn), "tekst" (hovedtekst, ' + lengde + ', tom linje mellom avsnitt, "## " foran mellomtittel bare hvis teksten er lang), '
+    + '"bildetekst" (maks 120 tegn), "kort" med "kicker" (maks 28 tegn, f.eks. kategori eller dato), "overskrift" (2–4 ord, maks 26 tegn, til bildet), '
+    + '"sirkel_stor" (kort tall eller ord til sirkelen, maks 7 tegn, f.eks. 245 eller 18.30), "sirkel_liten" (maks 18 tegn, f.eks. Jenny Mathiesen) og "undertekst" (maks 60 tegn).';
+  const svar = UrlFetchApp.fetch('https://api.anthropic.com/v1/messages', {
+    method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+    headers: { 'x-api-key': nokkel, 'anthropic-version': '2023-06-01' },
+    payload: JSON.stringify({ model: JOURNALIST_MODELL, max_tokens: 2000, system: system,
+      messages: [{ role: 'user', content: 'Dagens dato: ' + idag() + '.\nOppdrag fra styret:\n' + emne }] })
+  });
+  if (svar.getResponseCode() !== 200) throw new Error('Journalisten svarte ikke (kode ' + svar.getResponseCode() + '). Sjekk API-nøkkelen og at kontoen har saldo.');
+  let tekst = '';
+  try { tekst = JSON.parse(svar.getContentText()).content.map(x => x.text || '').join(''); } catch (f) { throw new Error('Uventet svar fra journalisten. Prøv igjen.'); }
+  const a = tekst.indexOf('{'), b = tekst.lastIndexOf('}');
+  let d;
+  try { d = JSON.parse(tekst.slice(a, b + 1)); } catch (f) { throw new Error('Journalisten ga et svar jeg ikke kunne lese. Prøv igjen.'); }
+  const kort = d.kort || {};
+  const k = (v, m) => String(v || '').replace(/[\r\n]+/g, ' ').trim().slice(0, m);
+  return { utkast: { tittel: k(d.tittel, 120), ingress: k(d.ingress, 400), tekst: String(d.tekst || '').replace(/\r/g, '').trim().slice(0, 6000), bildetekst: k(d.bildetekst, 160),
+    kort: { kicker: k(kort.kicker, 30), overskrift: k(kort.overskrift, 30), sirkel_stor: k(kort.sirkel_stor, 8), sirkel_liten: k(kort.sirkel_liten, 20), undertekst: k(kort.undertekst, 64) } } };
 }
 function lagreNyhet(p) {
   const meta = { id: p.id || 'n' + Date.now() };
