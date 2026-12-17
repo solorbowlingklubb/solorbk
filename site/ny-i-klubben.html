@@ -783,7 +783,7 @@ const merkBrede=()=>document.querySelectorAll('img.slogo').forEach(i=>{const m=(
 const kortnavn=n=>n.replace(/\s+by\s+.+$/i,'').replace(/\s+20\d\d\b/g,'').trim()||n;
 const infokort=(t,tittel)=>{
  const olje=turfil(t,'olje')||lenkeOK(t.oljeprofil)||(/Solør Open/i.test(t.navn)?'bilder/oljeprofil-solor-open.jpg':'');
- const knapper=[[https(t.pamelding),'Meld deg på'],[turfil(t,'plakat')||https(t.plakat),'Plakat'],[olje,'Oljeprofil']].filter(([u])=>u).map(([u,n])=>`<a class="btn" href="${e(u)}"${/\/tur-t\d+-/.test(u)?` data-turfil="${e(t.id)}:${n==='Plakat'?'plakat':'olje'}"`:''}>${n}</a>`).join(' ');
+ const knapper=[[https(t.pamelding),'Meld deg på'],[turfil(t,'plakat')||https(t.plakat),'Plakat'],[olje,'Oljeprofil'],[(t.live&&t.live.ja)||/Solør Open/i.test(t.navn)?'https://youtube.com/@solorbowlingklubb':'','Livestream']].filter(([u])=>u).map(([u,n])=>`<a class="btn" href="${e(u)}"${/\/tur-t\d+-/.test(u)?` data-turfil="${e(t.id)}:${n==='Plakat'?'plakat':'olje'}"`:''}>${n}</a>`).join(' ');
  return `<div class="card"><h3>${e(tittel)}</h3><p><strong>${e(datoer(t))}</strong> · ${e(t.sted)}</p>`
   +(t.tekst?`<p>${t.tekst.split('\n').map(e).join('<br>')}</p>`:'')+(t.priser?`<table>${prisrader(t.priser)}</table>`:'')
   +(knapper?`<p class="knapper">${knapper}</p>`:'')
