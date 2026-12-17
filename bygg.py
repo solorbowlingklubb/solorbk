@@ -110,7 +110,8 @@ addEventListener('hashchange',tilHash);addEventListener('load',tilHash);tilHash(
 def blokk(a):
     if a.startswith("### "): return f"<h4>{e(a[4:])}</h4>"
     if a.startswith("## "): return f'<h3 class="mellom">{e(a[3:])}</h3>'
-    return "<p>" + e(a).replace("\n", "<br>") + "</p>"
+    t = re.sub(r"\[([^\]]+)\]\((turneringer\.html|liga\.html|https://[^)\s\"<]+)\)", lambda m: f'<a href="{m[2]}">{m[1]}</a>', e(a))
+    return "<p>" + t.replace("\n", "<br>") + "</p>"
 
 def adminnyheter():
     """Saker skrevet under Admin, Skriv nyheter. hent_kamper.py henter dem fra Google-tjenesten til site/nyheter_admin.json."""
