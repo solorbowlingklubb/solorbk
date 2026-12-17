@@ -508,3 +508,5 @@ main .btn.alt:hover,main .btn.alt:focus-visible{background:var(--ink);color:#fff
 .mpl-liste{list-style:none;margin:0;padding:0}.mpl-liste li{display:grid;grid-template-columns:1fr;gap:2px;padding:8px 0;border-bottom:1px solid var(--line)}
 .mpl{display:block}.mpl .mps{display:block;font-size:.9rem}.mpl.vinner{background:rgba(31,122,77,.1);border-radius:4px;padding:2px 6px}.mpmot{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 .progliste li>.when:first-of-type{display:inline}.progliste li>br+.when{display:block;margin-top:2px}.mpl>.when{display:inline}.prog h5{margin:12px 0 2px}
+
+.rtab tr.uf td{color:#7a838c;text-decoration:line-through;text-decoration-color:#b9c0c6}.rtab tr.uf .vei.uf{text-decoration:none;display:inline-block;background:#e6e9ec;color:#4b545c}

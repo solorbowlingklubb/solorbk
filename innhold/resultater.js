@@ -19,6 +19,11 @@ window.lagLive=(boks,K,R)=>{
  const nr=r=>{const x=parseInt(rens(r[0]),10);return isNaN(x)?null:x};
  const num=c=>{const x=parseFloat(rens(c||'').replace(/\s/g,'').replace(',','.'));return isNaN(x)?null:x};
  const nøkkel=s=>rens(s).toLowerCase().replace(/\s+/g,' ').trim();
+ // (UF) etter navnet på BowlingRes betyr «Uten finale»: spilleren er ikke med videre, og de under rykker opp i cut og kvalifisering.
+ const UF=new Set(R._uf||[]);
+ R.rapporter.forEach(rp=>(rp.tabeller||[]).forEach(t=>{const i=t.hode.indexOf('Navn');if(i<0)return;t.rader.forEach(r=>{if(r.some(c=>/\(UF\)/i.test(String(c)))){const nm=String(r[i]||'').replace(/\s*\(UF\)\s*/ig,' ').trim(),kl=t.hode.indexOf('Klubb'),k=kl>=0?String(r[kl]||'').trim():'';UF.add(nøkkel(k&&nm.length>k.length&&nm.endsWith(k)?nm.slice(0,-k.length):nm));r.forEach((c,j)=>{r[j]=String(c).replace(/\s*\(UF\)\s*/ig,' ').trim()})}})}));
+ R._uf=[...UF];
+ const ep=(t,r)=>{const p=nr(r);if(p==null)return null;const nk=navnKol(t),kk=klubbKol(t);return p-t.rader.filter(x=>{const q=nr(x);return q!=null&&q<p&&UF.has(nøkkel(navnAv(t,x)))}).length};
  const f1=x=>String(Math.round(x*10)/10).replace('.',',');
  const finn=(tittel,kj)=>{const r=R.rapporter.find(x=>x.tittel===tittel);return r&&r.tabeller.find(t=>kjonn(t)===kj)};
  const navnAv=(t,r)=>{const n=rens(r[navnKol(t)]||'').trim(),k=klubbKol(t)>=0?rens(r[klubbKol(t)]||'').trim():'';return k&&n.length>k.length&&n.endsWith(k)?n.slice(0,-k.length).trim():n};
@@ -30,12 +35,12 @@ window.lagLive=(boks,K,R)=>{
  const avgjor=kj=>{
   const cut=K.cut&&K.cut[kj],L=finn(HOVED,kj);if(!cut||!L)return null;
   const nk=navnKol(L),kk=klubbKol(L),hk=L.hode.indexOf('Hcp'),n=L.hode.length;
-  const topp=L.rader.filter(r=>{const p=nr(r);return p!=null&&p<=cut.topp});
+  const topp=L.rader.filter(r=>{const p=ep(L,r);return p!=null&&p<=cut.topp&&!UF.has(nøkkel(navnAv(L,r)))});
   const iTopp=new Set(topp.map(r=>nøkkel(navnAv(L,r))));
   let ebKand=[],eb=[];
   const E=finn('Early Bird',kj),ebAntall=(EB&&EB.gateway&&EB.gateway[kj])||0;
   if(E&&ebAntall){const en=navnKol(E),ek=klubbKol(E);let et=E.hode.indexOf('Total');if(et<0)et=E.hode.indexOf('Sum');
-   ebKand=E.rader.map(r=>({p:nr(r),navn:navnAv(E,r),klubb:ek>=0?rens(r[ek]):'',total:num(r[et]),r})).filter(x=>x.p!=null&&x.total!=null&&!iTopp.has(nøkkel(x.navn)))
+   ebKand=E.rader.map(r=>({p:nr(r),navn:navnAv(E,r),klubb:ek>=0?rens(r[ek]):'',total:num(r[et]),r})).filter(x=>x.p!=null&&x.total!=null&&!iTopp.has(nøkkel(x.navn))&&!UF.has(nøkkel(x.navn)))
      .sort((a,b)=>b.total-a.total||a.p-b.p);
    eb=ebKand.slice(0,ebAntall)}
   const iEb=new Set(eb.map(x=>nøkkel(x.navn)));
@@ -45,15 +50,15 @@ window.lagLive=(boks,K,R)=>{
   // «Alle starter» (BowlingRes: allestarter) har én rad per start; rader uten rang og navn hører til spilleren over.
   // Plassering og hcp hentes fra spillerens rad på hovedlista, og turbo-markeringen (fet) hentes fra alle startene.
   const pl={};
-  const leggTil=(navn,p,h,klubb,ser,r)=>{if(!navn||p==null||p<=cut.topp||iEb.has(nøkkel(navn))||!ser.length)return;
+  const leggTil=(navn,p,h,klubb,ser,r)=>{if(!navn||p==null||p<=cut.topp||UF.has(nøkkel(navn))||iEb.has(nøkkel(navn))||!ser.length)return;
    const b=ser.reduce((a,x)=>x.sum>a.sum?x:a),k=nøkkel(navn);const alle=[...((pl[k]&&pl[k].alle)||[]),...ser];if(!pl[k]||b.sum>pl[k].sum)pl[k]={r,p,navn,klubb,h,...b};pl[k].alle=alle};
   L.rader.forEach(r=>{if(r.length<n)return;const h=(hk>=0?num(r[hk]):0)||0;
-   leggTil(navnAv(L,r),nr(r),h,kk>=0?rens(r[kk]):'',tk.filter(i=>fett(r[i]||'')&&num(r[i])!=null).map(i=>({serie:L.hode[i].replace(/\D/g,''),pinner:num(r[i]),sum:num(r[i])+h/6})),r)});
+   leggTil(navnAv(L,r),ep(L,r),h,kk>=0?rens(r[kk]):'',tk.filter(i=>fett(r[i]||'')&&num(r[i])!=null).map(i=>({serie:L.hode[i].replace(/\D/g,''),pinner:num(r[i]),sum:num(r[i])+h/6})),r)});
   const AL=finn('Alle starter',kj);
   if(AL){const ak=turbo.map(s=>AL.hode.findIndex(h=>h===String(s)||h==='Serie '+s)).filter(i=>i>=0),an=navnKol(AL),ah=AL.hode.indexOf('Hcp'),akl=klubbKol(AL);
    let nåNavn='',nåP=null,nåH=0,nåKlubb='';
    AL.rader.forEach(r=>{const nm=navnAv(AL,r);if(nm){nåNavn=nm;nåP=nr(r);nåH=(ah>=0?num(r[ah]):0)||0;nåKlubb=akl>=0?rens(r[akl]):''}
-    const h0=L.rader.find(x=>nøkkel(navnAv(L,x))===nøkkel(nåNavn)),h=h0&&hk>=0?(num(h0[hk])||0):nåH,p=h0?nr(h0):nåP;
+    const h0=L.rader.find(x=>nøkkel(navnAv(L,x))===nøkkel(nåNavn)),h=h0&&hk>=0?(num(h0[hk])||0):nåH,p=h0?ep(L,h0):nåP;
     if(!nåNavn)return;harFett2=harFett2||ak.some(i=>fett(r[i]||''));
     leggTil(nåNavn,p,h,nåKlubb,ak.filter(i=>fett(r[i]||'')&&num(r[i])!=null).map(i=>({serie:AL.hode[i].replace(/\D/g,''),pinner:num(r[i]),sum:num(r[i])+h/6})),h0||r)})}
   const tKand=Object.values(pl).sort((a,b)=>b.sum-a.sum||a.p-b.p);
@@ -76,10 +81,12 @@ window.lagLive=(boks,K,R)=>{
    if(del){const nm=par[delNr++]||'',rest=n-lead-r.length;
     rader+=`<tr class="del">${Array.from({length:lead},(_,j)=>`<td>${j===nk?e(nm):''}</td>`).join('')}${r.map(c=>`<td class="t">${e(rens(c))}</td>`).join('')}${rest>0?`<td colspan="${rest}"></td>`:''}</tr>`;return}
    par=navn.includes('&')?navn.split(/\s*&\s*/):[];delNr=0;
-   if(cut&&p!=null){if(cut.direkte&&p===cut.direkte+1)rader+=skille(`Over streken: topp ${cut.direkte}, rett til Semifinale Herrer`);if(p===cut.topp+1)rader+=skille(`Cut: topp ${cut.topp} er kvalifisert. Under streken gjelder bare Gateways`)}
+   const pe=cut&&p!=null&&!UF.has(k)?ep(t,r):null;
+   if(cut&&pe!=null){if(cut.direkte&&pe===cut.direkte+1)rader+=skille(`Over streken: topp ${cut.direkte}, rett til Semifinale Herrer`);if(pe===cut.topp+1)rader+=skille(`Cut: topp ${cut.topp} er kvalifisert. Under streken gjelder bare Gateways`)}
    const sv=seg&&p!=null&&p<=seg.videre;
-   const klasse=sv?'gate':!a?'':singel?(a.iEb.has(k)?'gateeb':a.iTurbo.has(k)?'gate':''):early?(a.iEb.has(k)?'gateeb':a.iTopp.has(k)?'itopp':''):'';
-   const tag=sv?`<span class="vei tu">Videre</span>`:!a?'':singel?(a.iEb.has(k)?'<span class="vei eb">Early Bird</span>':a.iTurbo.has(k)?'<span class="vei tu">Turbo</span>':''):early?(a.iEb.has(k)?'<span class="vei eb">Videre</span>':a.iTopp.has(k)?'<span class="vei top">Topp '+a.cut.topp+' nå</span>':''):'';
+   const uf=!!k&&UF.has(k)&&p!=null;
+   const klasse=uf?'uf':sv?'gate':!a?'':singel?(a.iEb.has(k)?'gateeb':a.iTurbo.has(k)?'gate':''):early?(a.iEb.has(k)?'gateeb':a.iTopp.has(k)?'itopp':''):'';
+   const tag=uf?'<span class="vei uf">Uten finale</span>':sv?`<span class="vei tu">Videre</span>`:!a?'':singel?(a.iEb.has(k)?'<span class="vei eb">Early Bird</span>':a.iTurbo.has(k)?'<span class="vei tu">Turbo</span>':''):early?(a.iEb.has(k)?'<span class="vei eb">Videre</span>':a.iTopp.has(k)?'<span class="vei top">Topp '+a.cut.topp+' nå</span>':''):'';
    const ekstra=p==null&&!navn&&t.rader.length&&r.some(c=>tall.test(rens(c))&&rens(c).trim())?' start2':'';
    rader+=`<tr class="${(klasse+ekstra).trim()}">${r.map((c,j)=>{const turboKol=turbo.some(s=>t.hode[j]===String(s)||t.hode[j]==='Serie '+s);
      const tx=e(j===nk?navn:rens(c));const tel=turboKol&&fett(c)&&a&&a.tg.some(x=>nøkkel(x.navn)===kr&&String(x.serie)===t.hode[j].replace(/\D/g,'')&&x.pinner===num(c));return `<td${tall.test(rens(c))?' class="t"':''}>${turboKol&&fett(c)?`<span class="turbo${tel?' tel':''}" title="${tel?'Turbo-serien som teller':'Turbo-serie'}">${tx}</span>`:tx}${j===nk?tag:''}</td>`}).join('')}</tr>`});
