@@ -15,4 +15,5 @@ body.tv{margin:0;background:#111418;color:#fff;font-family:"Source Sans 3",syste
 
 .tvspons{display:flex;gap:2vw;align-items:flex-end}.tvspons figure{margin:0;text-align:center}
 .tvspons figcaption{font-size:1.5vh;letter-spacing:.14em;text-transform:uppercase;color:#5bc2e7;font-weight:700;margin-bottom:.4vh}
-.tvspons .chip{display:flex;align-items:center;justify-content:center;background:#fff;border-radius:.8vh;padding:.4vh 1vw;height:6.6vh;box-sizing:border-box}.tvspons img{max-height:5.6vh;max-width:12vw;object-fit:contain}
+.tvspons .chip{display:flex;align-items:center;justify-content:center;background:#fff;border-radius:.8vh;padding:.1vh .3vw;height:8vh;box-sizing:border-box}.tvspons img{max-height:7.8vh;max-width:12vw;object-fit:contain}
+.tvspons figure{display:flex;flex-direction:column;align-items:center}
