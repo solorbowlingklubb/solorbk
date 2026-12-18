@@ -770,11 +770,11 @@ def arkivside():
 
 def storskjerm():
     """Egen side for TV i hallen: roterer mellom kvalifisering og lister. Bruker samme resultatkode som turneringssiden."""
-    js = data("RESULTATER","site/resultater.json") + data("RESULTATKONFIG","innhold/resultater.json") + les("innhold/resultater.js") + "\n" + les("innhold/storskjerm.js")
+    js = data("RESULTATER","site/resultater.json") + data("RESULTATKONFIG","innhold/resultater.json") + data("TURNERINGER","innhold/turneringer.json") + les("innhold/resultater.js") + "\n" + les("innhold/storskjerm.js")
     html = f'''<!doctype html><html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
 <title>Live resultater | Solør Bowlingklubb</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@600;800&family=Source+Sans+3:wght@400;600;700&display=swap">
 <style>{les("innhold/stil.css")}\n{les("innhold/storskjerm.css")}</style></head><body class="tv">
-<header class="tvtopp"><img src="bilder/logo.png" alt="Solør Bowlingklubb"><h1 id="tv-tittel">Live resultater</h1><p id="tv-info" class="tvinfo"></p></header>
+<header class="tvtopp"><img src="bilder/logo.png" alt="Solør Bowlingklubb"><h1 id="tv-tittel">Live resultater</h1><div id="tv-spons" class="tvspons"></div><p id="tv-info" class="tvinfo"></p></header>
 <main id="tv-sak"></main><footer class="tvbunn"><div id="tv-prikker"></div><span>solorbk.no</span></footer>
 <div id="resultater" class="tvkilde" hidden></div><script>{js}</script></body></html>'''
     open("site/storskjerm.html","w",encoding="utf-8").write(html)

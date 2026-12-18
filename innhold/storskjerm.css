@@ -12,3 +12,7 @@ body.tv{margin:0;background:#111418;color:#fff;font-family:"Source Sans 3",syste
 .tvbunn{display:flex;justify-content:space-between;align-items:center;padding:.8vw 3vw;color:#c9d3db;font-size:1.2vw}
 #tv-prikker{display:flex;gap:.6vw}#tv-prikker i{width:1vw;height:1vw;border-radius:50%;background:#3a444d;display:block}#tv-prikker i.pa{background:#5bc2e7}
 .tvsak h2{margin-bottom:.3em}.tvsak{display:flex;flex-direction:column}
+
+.tvspons{display:flex;gap:2vw;align-items:flex-end}.tvspons figure{margin:0;text-align:center}
+.tvspons figcaption{font-size:.95vw;letter-spacing:.14em;text-transform:uppercase;color:#5bc2e7;font-weight:700;margin-bottom:.4vw}
+.tvspons .chip{display:flex;align-items:center;justify-content:center;background:#fff;border-radius:.7vw;padding:.4vw 1vw;height:5vw;box-sizing:border-box}.tvspons img{max-height:4.4vw;max-width:12vw;object-fit:contain}

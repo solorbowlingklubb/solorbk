@@ -1,6 +1,10 @@
 
 // Storskjerm: roterer mellom sakene. Siden lastes på nytt hvert 5. minutt for å hente nye tall.
-(()=>{const b=document.getElementById('resultater'),sak=document.getElementById('tv-sak'),tit=document.getElementById('tv-tittel'),pr=document.getElementById('tv-prikker'),info=document.getElementById('tv-info');
+(()=>{
+ // Hovedsponsor og partner for turneringen vises øverst (fra turneringer.json)
+ try{const t=(TURNERINGER||[]).find(x=>x.vis!=='nei'&&(x.sponsorer||[]).length),sp=document.getElementById('tv-spons');
+  if(t)sp.innerHTML=t.sponsorer.filter(x=>x.navn&&x.bilde).map(x=>`<figure><figcaption>${(x.type||'').replace(/[<>&]/g,'')}</figcaption><span class="chip"><img src="${x.bilde}" alt="${x.navn.replace(/[<>&"]/g,'')}"></span></figure>`).join('')}catch(f){}
+ const b=document.getElementById('resultater'),sak=document.getElementById('tv-sak'),tit=document.getElementById('tv-tittel'),pr=document.getElementById('tv-prikker'),info=document.getElementById('tv-info');
  if(!b||!b.children.length){sak.innerHTML='<div class="tvsak"><h2>Venter på resultater</h2><p>Resultatene vises her så snart turneringen er i gang.</p></div>';setTimeout(()=>location.reload(),60000);return}
  const sek=Math.max(5,Math.min(60,Number(new URLSearchParams(location.search).get('tid'))||14)),S=[];
  const overskr=el=>{let h=el.previousElementSibling;while(h&&h.tagName!=='H4')h=h.previousElementSibling;return h?h.textContent:''};
