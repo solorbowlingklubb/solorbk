@@ -753,7 +753,7 @@ window.lagLive=(boks,K,R)=>{
   const gr=(tittel,li,kl)=>li?`<div class="vgr ${kl||''}"><h5>${e(tittel)}</h5><ul>${li}</ul></div>`:'';
   const dir=[],top=[];
   a.topp.forEach(x=>{const p=nr(x),d=a.cut.direkte&&p<=a.cut.direkte;(d?dir:top).push(nm(navnAv(a.L,x),a.kk>=0?rens(x[a.kk]):'',null,ep(a.L,x)))});
-  const gL=a.eb.map(x=>nm(x.navn,x.klubb,'Early Bird')).join('')+a.tg.slice().sort((x,y)=>String(x.serie).localeCompare(String(y.serie),'nb',{numeric:true})||y.sum-x.sum).map(x=>nm(x.navn,x.klubb,'Serie '+x.serie,null,x.pinner!=null?`${e(String(x.pinner))} + ${f1(x.h/6)} = <strong>${f1(x.sum)}</strong>`:'')).join('');
+  const gL=a.eb.map(x=>nm(x.navn,x.klubb,'Early Bird')).join('')+a.tg.slice().sort((x,y)=>String(x.serie).localeCompare(String(y.serie),'nb',{numeric:true})||y.sum-x.sum).map(x=>nm(x.navn,x.klubb,'Serie '+x.serie,null,x.pinner!=null?`<strong>${f1(x.sum)}</strong>`:'')).join('');
   const des=(K.desperado&&K.desperado[kj])||0,dato=K.desperado&&K.desperado.dato,tekst=dato?new Date(dato+'T12:00').toLocaleDateString('nb-NO',{weekday:'long',day:'numeric',month:'long'}):'',ferdig=dato&&iDagStr()>dato;
   const mangler=[];
   if(a.ebAntall&&a.eb.length<a.ebAntall)mangler.push(`${a.ebAntall-a.eb.length} Early Bird-plass${a.ebAntall-a.eb.length>1?'er':''} ledig`);
