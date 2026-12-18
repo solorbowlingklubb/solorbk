@@ -549,11 +549,12 @@ body.tv{margin:0;background:#111418;color:#fff;font-family:"Source Sans 3",syste
 .tvkilde{position:absolute;left:-99999px;top:0;width:1200px}
 .tvsak{background:#fff;color:#111418;border-radius:1vw;padding:1.2vw 2vw;height:100%;box-sizing:border-box;overflow:hidden}
 .tvsak h2{margin:0 0 .5em;font:800 2.2vw "League Spartan",system-ui,sans-serif;text-transform:uppercase}
-.tvsak .rtab{overflow:visible}.tvsak table{width:100%;font-size:.8em}.tvsak td,.tvsak th{padding:.28em .5em}
+.tvsak .rtab{overflow:visible}.tvsak table{width:100%;font-size:.78em}.tvsak td,.tvsak th{padding:.16em .5em}
 .tvsak .videre{display:block}.tvsak .videre ul{columns:2;column-gap:3vw}.tvsak .videre li{break-inside:avoid}
 .tvsak h4{display:none}.tvsak button.foelg,.tvsak .vei{display:none}
 .tvbunn{display:flex;justify-content:space-between;align-items:center;padding:.8vw 3vw;color:#c9d3db;font-size:1.2vw}
 #tv-prikker{display:flex;gap:.6vw}#tv-prikker i{width:1vw;height:1vw;border-radius:50%;background:#3a444d;display:block}#tv-prikker i.pa{background:#5bc2e7}
+.tvsak h2{margin-bottom:.3em}.tvsak{display:flex;flex-direction:column}
 </style></head><body class="tv">
 <header class="tvtopp"><img src="bilder/logo.png" alt="Solør Bowlingklubb"><h1 id="tv-tittel">Live resultater</h1><p id="tv-info" class="tvinfo"></p></header>
 <main id="tv-sak"></main><footer class="tvbunn"><div id="tv-prikker"></div><span>solorbk.no</span></footer>
@@ -856,10 +857,10 @@ window.lagLive=(boks,K,R)=>{
    const c=t.cloneNode(true);let n=0;[...c.querySelectorAll('tbody tr')].forEach(tr=>{if(tr.classList.contains('skille')||tr.classList.contains('start2')||tr.classList.contains('del'))return tr.remove();if(!tr.classList.contains('del')){n++}if(n>maks)tr.remove()});
    c.querySelectorAll('.avs').forEach(x=>x.remove());S.push({t:(tittel||'Live')+' · '+o,h:`<h2>${(tittel+' '+o).trim()}</h2>`+c.outerHTML})})};
  const hov=RESULTATER.rapporter.findIndex(r=>/singel/i.test(r.tittel)),dob=RESULTATER.rapporter.findIndex(r=>/doub|dobb/i.test(r.tittel));
- if(hov>=0){tab(hov,'Menn',13,'Singel');tab(hov,'Kvinner',12,'Singel')}
- if(dob>=0)tab(dob,'',12,'');
+ if(hov>=0){tab(hov,'Menn',20,'Singel');tab(hov,'Kvinner',14,'Singel')}
+ if(dob>=0)tab(dob,'',14,'');
  if(!S.length){sak.innerHTML='<div class="tvsak"><h2>Venter på resultater</h2></div>';setTimeout(()=>location.reload(),60000);return}
  pr.innerHTML=S.map(()=>'<i></i>').join('');let i=-1;
- const vis=()=>{i=(i+1)%S.length;sak.innerHTML=`<div class="tvsak">${S[i].h}</div>`;tit.textContent=S[i].t.split(' · ')[0]==='Kvalifisering'?'Live · Kvalifisering':'Live resultater';[...pr.children].forEach((p,j)=>p.classList.toggle('pa',j===i))};
+ const vis=()=>{i=(i+1)%S.length;sak.innerHTML=`<div class="tvsak">${S[i].h}</div>`;const kort=sak.firstChild;let rr=[...kort.querySelectorAll('tbody tr')];const tabell=kort.querySelector('table'),grense=()=>sak.getBoundingClientRect().bottom-parseFloat(getComputedStyle(sak).paddingBottom)-parseFloat(getComputedStyle(kort).paddingBottom)-4;while(tabell&&rr.length>14&&tabell.getBoundingClientRect().bottom>grense()){rr.pop().remove()}tit.textContent=S[i].t.split(' · ')[0]==='Kvalifisering'?'Live · Kvalifisering':'Live resultater';[...pr.children].forEach((p,j)=>p.classList.toggle('pa',j===i))};
  vis();if(S.length>1)setInterval(vis,sek*1000);setTimeout(()=>location.reload(),300000)})();
 </script></body></html>
