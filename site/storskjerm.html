@@ -542,23 +542,23 @@ button.foelg{border:0;background:none;cursor:pointer;font-size:1.05rem;line-heig
 .vinnere{list-style:none;padding:0}.vinnere li{padding:4px 0}.vinnere .when{display:inline}.arkiv summary{cursor:pointer}
 
 
-body.tv{margin:0;background:#111418;color:#fff;font-family:"Source Sans 3",system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;font-size:clamp(14px,1.55vw,30px)}
-.tvtopp{display:flex;align-items:center;gap:2vw;padding:1.2vw 3vw;border-bottom:.35vw solid #5bc2e7}.tvtopp img{height:5vw;max-height:90px}
-.tvtopp h1{flex:1;margin:0;font:800 3.2vw "League Spartan",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.02em}.tvinfo{margin:0;color:#c9d3db;font-size:1.3vw}
-#tv-sak{flex:1;padding:1.5vw 3vw;overflow:hidden}
+body.tv{margin:0;background:#111418;color:#fff;font-family:"Source Sans 3",system-ui,sans-serif;height:100vh;overflow:hidden;display:flex;flex-direction:column;font-size:min(1.55vw,2.75vh)}
+.tvtopp{display:flex;align-items:center;gap:2vw;padding:.7vh 3vw;border-bottom:.6vh solid #5bc2e7}.tvtopp img{height:7vh}
+.tvtopp h1{flex:1;margin:0;font:800 4.6vh "League Spartan",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.02em}.tvinfo{margin:0;color:#c9d3db;font-size:2.1vh}
+#tv-sak{flex:1;min-height:0;padding:1.2vh 3vw;overflow:hidden}
 .tvkilde{position:absolute;left:-99999px;top:0;width:1200px}
-.tvsak{background:#fff;color:#111418;border-radius:1vw;padding:1.2vw 2vw;height:100%;box-sizing:border-box;overflow:hidden}
-.tvsak h2{margin:0 0 .5em;font:800 2.2vw "League Spartan",system-ui,sans-serif;text-transform:uppercase}
+.tvsak{background:#fff;color:#111418;border-radius:1.2vh;padding:1.2vh 2vw;height:100%;box-sizing:border-box;overflow:hidden}
+.tvsak h2{margin:0 0 .5em;font:800 3.8vh "League Spartan",system-ui,sans-serif;text-transform:uppercase}
 .tvsak .rtab{overflow:visible}.tvsak table{width:100%;font-size:.78em}.tvsak td,.tvsak th{padding:.16em .5em}
 .tvsak .videre{display:block}.tvsak .videre ul{columns:2;column-gap:3vw}.tvsak .videre li{break-inside:avoid}
 .tvsak h4{display:none}.tvsak button.foelg,.tvsak .vei{display:none}
-.tvbunn{display:flex;justify-content:space-between;align-items:center;padding:.8vw 3vw;color:#c9d3db;font-size:1.2vw}
-#tv-prikker{display:flex;gap:.6vw}#tv-prikker i{width:1vw;height:1vw;border-radius:50%;background:#3a444d;display:block}#tv-prikker i.pa{background:#5bc2e7}
-.tvsak h2{margin-bottom:.3em}.tvsak{display:flex;flex-direction:column}
+.tvbunn{display:flex;justify-content:space-between;align-items:center;padding:.6vh 3vw;color:#c9d3db;font-size:2vh}
+#tv-prikker{display:flex;gap:.6vw}#tv-prikker i{width:1.6vh;height:1.6vh;border-radius:50%;background:#3a444d;display:block}#tv-prikker i.pa{background:#5bc2e7}
+.tvsak h2{margin-bottom:.2em}.tvsak{display:flex;flex-direction:column}
 
 .tvspons{display:flex;gap:2vw;align-items:flex-end}.tvspons figure{margin:0;text-align:center}
-.tvspons figcaption{font-size:.95vw;letter-spacing:.14em;text-transform:uppercase;color:#5bc2e7;font-weight:700;margin-bottom:.4vw}
-.tvspons .chip{display:flex;align-items:center;justify-content:center;background:#fff;border-radius:.7vw;padding:.4vw 1vw;height:5vw;box-sizing:border-box}.tvspons img{max-height:4.4vw;max-width:12vw;object-fit:contain}
+.tvspons figcaption{font-size:1.5vh;letter-spacing:.14em;text-transform:uppercase;color:#5bc2e7;font-weight:700;margin-bottom:.4vh}
+.tvspons .chip{display:flex;align-items:center;justify-content:center;background:#fff;border-radius:.8vh;padding:.4vh 1vw;height:6.6vh;box-sizing:border-box}.tvspons img{max-height:5.6vh;max-width:12vw;object-fit:contain}
 </style></head><body class="tv">
 <header class="tvtopp"><img src="bilder/logo.png" alt="Solør Bowlingklubb"><h1 id="tv-tittel">Live resultater</h1><div id="tv-spons" class="tvspons"></div><p id="tv-info" class="tvinfo"></p></header>
 <main id="tv-sak"></main><footer class="tvbunn"><div id="tv-prikker"></div><span>solorbk.no</span></footer>
