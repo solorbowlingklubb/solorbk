@@ -1,0 +1,21 @@
+
+// Storskjerm: roterer mellom sakene. Siden lastes på nytt hvert 5. minutt for å hente nye tall.
+(()=>{const b=document.getElementById('resultater'),sak=document.getElementById('tv-sak'),tit=document.getElementById('tv-tittel'),pr=document.getElementById('tv-prikker'),info=document.getElementById('tv-info');
+ if(!b||!b.children.length){sak.innerHTML='<div class="tvsak"><h2>Venter på resultater</h2><p>Resultatene vises her så snart turneringen er i gang.</p></div>';setTimeout(()=>location.reload(),60000);return}
+ const sek=Math.max(5,Math.min(60,Number(new URLSearchParams(location.search).get('tid'))||14)),S=[];
+ const overskr=el=>{let h=el.previousElementSibling;while(h&&h.tagName!=='H4')h=h.previousElementSibling;return h?h.textContent:''};
+ info.textContent='Oppdatert '+(RESULTATER.klokka||'');
+ const vb=[...b.querySelectorAll('.videreboks')].find(x=>x.querySelector('h3')&&/Kvalifisering/.test(x.querySelector('h3').textContent));
+ if(vb)[...vb.querySelectorAll(':scope>h4')].forEach(h=>{const d=document.createElement('div');d.appendChild(h.cloneNode(true));const v=h.nextElementSibling;if(v)d.appendChild(v.cloneNode(true));const k=h.textContent.split(':')[0];
+   S.push({t:'Kvalifisering · '+k+' · '+h.textContent.split(':')[1].trim(),h:`<h2>Kvalifisering ${k}: ${h.textContent.split(':')[1].trim()}</h2>`+d.lastChild.outerHTML})});
+ const rap=[...b.querySelectorAll('.fanedel')];
+ const tab=(del,navn,maks,tittel)=>{const f=rap[del];if(!f)return;[...f.querySelectorAll('.rtab')].forEach(t=>{const o=overskr(t);if(!new RegExp('^'+navn,'i').test(o)||/alle|early/i.test(o))return;
+   const c=t.cloneNode(true);let n=0;[...c.querySelectorAll('tbody tr')].forEach(tr=>{if(tr.classList.contains('skille')||tr.classList.contains('start2')||tr.classList.contains('del'))return tr.remove();if(!tr.classList.contains('del')){n++}if(n>maks)tr.remove()});
+   c.querySelectorAll('.avs').forEach(x=>x.remove());S.push({t:(tittel||'Live')+' · '+o,h:`<h2>${(tittel+' '+o).trim()}</h2>`+c.outerHTML})})};
+ const hov=RESULTATER.rapporter.findIndex(r=>/singel/i.test(r.tittel)),dob=RESULTATER.rapporter.findIndex(r=>/doub|dobb/i.test(r.tittel));
+ if(hov>=0){tab(hov,'Menn',13,'Singel');tab(hov,'Kvinner',12,'Singel')}
+ if(dob>=0)tab(dob,'',12,'');
+ if(!S.length){sak.innerHTML='<div class="tvsak"><h2>Venter på resultater</h2></div>';setTimeout(()=>location.reload(),60000);return}
+ pr.innerHTML=S.map(()=>'<i></i>').join('');let i=-1;
+ const vis=()=>{i=(i+1)%S.length;sak.innerHTML=`<div class="tvsak">${S[i].h}</div>`;tit.textContent=S[i].t.split(' · ')[0]==='Kvalifisering'?'Live · Kvalifisering':'Live resultater';[...pr.children].forEach((p,j)=>p.classList.toggle('pa',j===i))};
+ vis();if(S.length>1)setInterval(vis,sek*1000);setTimeout(()=>location.reload(),300000)})();

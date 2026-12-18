@@ -734,6 +734,17 @@ def side(navn, kropp, hero, script, klubb_url=None, forhånd=False):
 <main class="wrap"><nav class="sti" aria-label="Du er her" hidden></nav>{kropp}</main>{les("innhold/bunn.html")}
 <script>{VIPPSJS}{FELLES}{script}\n{klubbjs}\n{les('innhold/galleri.js')}\n{navjs(navn, forhånd)}</script></body></html>''')
 
+def storskjerm():
+    """Egen side for TV i hallen: roterer mellom kvalifisering og lister. Bruker samme resultatkode som turneringssiden."""
+    js = data("RESULTATER","site/resultater.json") + data("RESULTATKONFIG","innhold/resultater.json") + les("innhold/resultater.js") + "\n" + les("innhold/storskjerm.js")
+    html = f'''<!doctype html><html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Live resultater | Solør Bowlingklubb</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@600;800&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>{les("innhold/stil.css")}\n{les("innhold/storskjerm.css")}</style></head><body class="tv">
+<header class="tvtopp"><img src="bilder/logo.png" alt="Solør Bowlingklubb"><h1 id="tv-tittel">Live resultater</h1><p id="tv-info" class="tvinfo"></p></header>
+<main id="tv-sak"></main><footer class="tvbunn"><div id="tv-prikker"></div><span>solorbk.no</span></footer>
+<div id="resultater" class="tvkilde" hidden></div><script>{js}</script></body></html>'''
+    open("site/storskjerm.html","w",encoding="utf-8").write(html)
+
 def bygg():
     google_skript()
     hero = les("innhold/hero.html").replace('href="#ungdom"','href="ungdom.html"')
@@ -745,6 +756,7 @@ def bygg():
             annen = sider["admin" if navn == "medlem" else "medlem"][0]
             kropp, js = kropp + f"<div hidden>{annen}</div>", data("TERMINLISTE","site/terminliste.json") + (data("KAMPER","site/kamper.json") if navn in ("admin","medlem") else "") + portal_js(SKJEMA_URL)
         open(f"site/{navn}.html","w",encoding="utf-8").write(side(navn, kropp, hero if navn=="index" else "", js))
+    storskjerm()
     delingssider(nyheter(False))
     ikke = '<section><h2>Fant ikke siden</h2><p>Siden finnes ikke eller er flyttet.</p><p><a class="btn" href="index.html">Til forsiden</a></p></section>'
     open("site/404.html","w",encoding="utf-8").write(side("404", ikke, "", ""))

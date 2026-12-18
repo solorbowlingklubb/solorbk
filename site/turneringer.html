@@ -537,6 +537,7 @@ button.foelg{border:0;background:none;cursor:pointer;font-size:1.05rem;line-heig
 .rtab tr.foelger td{box-shadow:inset 0 0 0 9999px rgba(255,214,102,.28)}
 .videreboks.mine{border-color:#b58b00}
 .sok .when,.sok .avs,.sok strong,.sok button{display:inline}
+.avs.pluss{color:#1f7a4d}.avs.minus{color:#a8402f}.avs{font-weight:700;font-size:.8rem}
 </style></head><body>
 <header><div class="wrap"><nav aria-label="Hovedmeny"><a class="brand" href="index.html"><img src="bilder/logo.png" alt="Solør Bowlingklubb"></a><div class="meny"><button type="button" class="menyknapp" aria-expanded="false" aria-controls="menyliste">Meny</button><div class="menyliste" id="menyliste"><a href="index.html">Forside</a><a href="nyheter.html">Nyheter</a><a href="liga.html">Liga</a><a href="turneringer.html">Turneringer</a><div class="gruppe"><div class="gtopp"><a href="bli-med.html">Bli med</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Bli med"></button></div><div class="under"><a href="ny-i-klubben.html">Ny i klubben</a><a href="ungdom.html">Ungdom</a><a href="medlemskap.html">Medlemskap og priser</a></div></div><div class="gruppe"><div class="gtopp"><a href="klubben.html">Klubben</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Klubben"></button></div><div class="under"><a href="klubben.html">Om klubben</a><a href="bildegalleri.html">Bildegalleri</a><a href="sponsorer.html">Sponsorer</a><a href="kontakt.html">Kontakt</a><a href="trygghet.html">Trygghet og personvern</a></div></div><a href="medlem.html" data-utlogget>Medlem</a><div class="gruppe" hidden data-innlogget><div class="gtopp"><a href="medlem.html">Medlem</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Medlem"></button></div><div class="under"><a href="medlem.html#k-kamp">Kamper og laguttak</a><a href="medlem.html#k-meg">Min side</a><a href="medlem.html#k-penger">Skjema og penger</a><a href="medlem.html#k-stat">Statistikk og lister</a></div></div></div></div></nav></div><div class="stripe"></div></header>
 <main class="wrap"><nav class="sti" aria-label="Du er her" hidden></nav><section id="turnering"><h2>Turneringer</h2>
@@ -826,7 +827,7 @@ window.lagLive=(boks,K,R)=>{
   ${regler().length?`<details class="merknad regler"><summary>Cut, Gateways og turbo</summary>${regler().map(x=>`<p>${e(x)}</p>`).join('')}</details>`:''}
   <div class="faner" role="tablist">${R.rapporter.map((r,i)=>`<button type="button" role="tab" aria-selected="${i===0}" data-fane="${i}">${e(r.tittel)}</button>`).join('')}</div>
   ${R.rapporter.map((r,i)=>`<div class="fanedel" data-del="${i}"${i?' hidden':''}>${r.fast?'<p class="when">Early Bird er ferdigspilt. Resultatene ligger fast.</p>':''}${r.tabeller.map(t=>tabell(t,r.tittel)).join('')}<p><a href="${e(r.url)}">Full rapport på BowlingRes</a></p></div>`).join('')}
-  ${K.lenke?`<p><a href="${e(K.lenke)}">Turneringssiden på BowlingRes</a></p>`:''}`;
+  ${K.lenke?`<p><a href="${e(K.lenke)}">Turneringssiden på BowlingRes</a> · <a href="storskjerm.html">Storskjermvisning</a></p>`:''}`;
  boks.hidden=false;
 
  // Finn spiller og følg spiller (valget lagres bare i denne nettleseren)

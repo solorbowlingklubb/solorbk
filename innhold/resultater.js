@@ -156,7 +156,7 @@ window.lagLive=(boks,K,R)=>{
   ${regler().length?`<details class="merknad regler"><summary>Cut, Gateways og turbo</summary>${regler().map(x=>`<p>${e(x)}</p>`).join('')}</details>`:''}
   <div class="faner" role="tablist">${R.rapporter.map((r,i)=>`<button type="button" role="tab" aria-selected="${i===0}" data-fane="${i}">${e(r.tittel)}</button>`).join('')}</div>
   ${R.rapporter.map((r,i)=>`<div class="fanedel" data-del="${i}"${i?' hidden':''}>${r.fast?'<p class="when">Early Bird er ferdigspilt. Resultatene ligger fast.</p>':''}${r.tabeller.map(t=>tabell(t,r.tittel)).join('')}<p><a href="${e(r.url)}">Full rapport på BowlingRes</a></p></div>`).join('')}
-  ${K.lenke?`<p><a href="${e(K.lenke)}">Turneringssiden på BowlingRes</a></p>`:''}`;
+  ${K.lenke?`<p><a href="${e(K.lenke)}">Turneringssiden på BowlingRes</a> · <a href="storskjerm.html">Storskjermvisning</a></p>`:''}`;
  boks.hidden=false;
 
  // Finn spiller og følg spiller (valget lagres bare i denne nettleseren)
