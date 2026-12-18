@@ -17,3 +17,4 @@ body.tv{margin:0;background:#111418;color:#fff;font-family:"Source Sans 3",syste
 .tvspons figcaption{font-size:1.5vh;letter-spacing:.14em;text-transform:uppercase;color:#5bc2e7;font-weight:700;margin-bottom:.4vh}
 .tvspons .chip{display:flex;align-items:center;justify-content:center;background:#fff;border-radius:.8vh;padding:.1vh .3vw;height:8vh;box-sizing:border-box}.tvspons img{max-height:7.8vh;max-width:12vw;object-fit:contain}
 .tvspons figure{display:flex;flex-direction:column;align-items:center}
+.tvsak tr.tvcut td{padding:0;height:0;line-height:0;font-size:0;border:0;border-top:.7vh solid #5bc2e7}
