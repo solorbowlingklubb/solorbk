@@ -95,11 +95,11 @@ window.lagLive=(boks,K,R)=>{
  // Oversikt over hvem som er videre, øverst over resultatlistene
  const iDagStr=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Oslo'});
  const videre=kj=>{const a=AV[kj];if(!a)return '';
-  const nm=(navn,klubb,pre)=>`<li>${pre?`<span class="vpre">${e(pre)}</span> `:''}<strong>${e(navn)}</strong>${klubb?` <span class="when">· ${e(klubb)}</span>`:''}</li>`;
+  const f1=v=>String(Math.round(v*10)/10).replace('.',','),nm=(navn,klubb,pre,nrr,ekstra)=>`<li>${nrr!=null?`<span class="vnr">${nrr}</span> `:''}${pre?`<span class="vpre">${e(pre)}</span> `:''}<strong>${e(navn)}</strong>${klubb?` <span class="when">· ${e(klubb)}</span>`:''}${ekstra?` <span class="when vsum">· ${ekstra}</span>`:''}</li>`;
   const gr=(tittel,li,kl)=>li?`<div class="vgr ${kl||''}"><h5>${e(tittel)}</h5><ul>${li}</ul></div>`:'';
   const dir=[],top=[];
-  a.topp.forEach(x=>{const p=nr(x),d=a.cut.direkte&&p<=a.cut.direkte;(d?dir:top).push(nm(navnAv(a.L,x),a.kk>=0?rens(x[a.kk]):''))});
-  const gL=a.eb.map(x=>nm(x.navn,x.klubb,'Early Bird')).join('')+a.tg.slice().sort((x,y)=>String(x.serie).localeCompare(String(y.serie),'nb',{numeric:true})||y.sum-x.sum).map(x=>nm(x.navn,x.klubb,'Serie '+x.serie)).join('');
+  a.topp.forEach(x=>{const p=nr(x),d=a.cut.direkte&&p<=a.cut.direkte;(d?dir:top).push(nm(navnAv(a.L,x),a.kk>=0?rens(x[a.kk]):'',null,ep(a.L,x)))});
+  const gL=a.eb.map(x=>nm(x.navn,x.klubb,'Early Bird')).join('')+a.tg.slice().sort((x,y)=>String(x.serie).localeCompare(String(y.serie),'nb',{numeric:true})||y.sum-x.sum).map(x=>nm(x.navn,x.klubb,'Serie '+x.serie,null,x.pinner!=null?`${e(String(x.pinner))} + ${f1(x.h/6)} = <strong>${f1(x.sum)}</strong>`:'')).join('');
   const des=(K.desperado&&K.desperado[kj])||0,dato=K.desperado&&K.desperado.dato,tekst=dato?new Date(dato+'T12:00').toLocaleDateString('nb-NO',{weekday:'long',day:'numeric',month:'long'}):'',ferdig=dato&&iDagStr()>dato;
   const mangler=[];
   if(a.ebAntall&&a.eb.length<a.ebAntall)mangler.push(`${a.ebAntall-a.eb.length} Early Bird-plass${a.ebAntall-a.eb.length>1?'er':''} ledig`);

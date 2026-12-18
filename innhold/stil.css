@@ -512,3 +512,10 @@ main .btn.alt:hover,main .btn.alt:focus-visible{background:var(--ink);color:#fff
 .rtab tr.uf td{color:#7a838c;text-decoration:line-through;text-decoration-color:#b9c0c6}.rtab tr.uf .vei.uf{text-decoration:none;display:inline-block;background:#e6e9ec;color:#4b545c}
 
 .journalist{margin:0 0 20px}.journalist summary{cursor:pointer}.journalist textarea{width:100%}
+
+/* Kvalifisering: ingen blå kantlinje, plassnummer foran navn, blå strek mellom herrer og damer */
+.videre .vgr.gate,.videre .vgr.mal{border-left:0;padding-left:0}
+.videre .vnr{display:inline-block;min-width:1.9em;font-weight:800;color:#0a678f}
+.videre .vsum{white-space:nowrap}
+.videreboks h4+.videre{margin-bottom:6px}
+.videreboks .videre+p.when+h4,.videreboks .videre+h4{border-top:3px solid #5bc2e7;margin-top:22px;padding-top:14px}
