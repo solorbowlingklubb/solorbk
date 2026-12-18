@@ -365,15 +365,30 @@ const kortBilde=async k=>{try{await document.fonts.load('800 80px "League Sparta
     x.fillText(k.sirkel_stor||'',cx,cy+fs*.3);x.fillStyle='#c9d3db';x.font='600 28px '+F;x.fillText(k.sirkel_liten||'',cx,cy+fs*.3+48,r*1.6);return c};
   for(const m of [true,false]){try{const c=tegn(m);for(let q=.88;q>=.5;q-=.08){const d=c.toDataURL('image/jpeg',q);if(d.length<=222000)return d}}catch(f){}}
   return null};
-$('jo-knapp').addEventListener('click',async()=>{const st=$('jo-status'),emne=$('jo-emne').value.trim();
+const joKjor=async(emne,lengde)=>{const st=$('jo-status');
   if(emne.length<15){st.textContent='Skriv litt mer om hva saken skal handle om.';return}
   if(nf.tittel.value.trim()||nf.tekst.value.trim()){if(!confirm('Skjemaet under har tekst allerede. Vil du erstatte den med Stines utkast?'))return}
-  $('jo-knapp').disabled=true;st.textContent='Stine skriver … det tar opptil et halvt minutt.';
-  try{const d=(await api({handling:'journalist',kode,emne,lengde:$('jo-lengde').value})).utkast;
+  $('jo-knapp').disabled=true;$('jo-oppsummer').disabled=true;st.textContent='Stine skriver … det tar opptil et halvt minutt.';
+  try{const d=(await api({handling:'journalist',kode,emne,lengde})).utkast;
     nf.tittel.value=d.tittel;nf.ingress.value=d.ingress;nf.tekst.value=d.tekst;nf.bildetekst.value=d.bildetekst;nyhetValg('','Stine Strike (KI)');
     if($('jo-bilde').checked){const b=await kortBilde(d.kort||{});if(b){nyBilde=b;$('nyhet-forhaandsbilde').src=b;$('nyhet-bildevis').hidden=false}}
     st.textContent='Utkastet ligger i skjemaet under. Les gjennom og rett det, og sjekk at alle tall og navn stemmer, før du publiserer.';nf.scrollIntoView({behavior:'smooth',block:'start'})}
-  catch(f){st.textContent=f.message}finally{$('jo-knapp').disabled=false}});
+  catch(f){st.textContent=f.message}finally{$('jo-knapp').disabled=false;$('jo-oppsummer').disabled=false}};
+$('jo-knapp').addEventListener('click',()=>joKjor($('jo-emne').value.trim(),$('jo-lengde').value));
+// Oppsummering av turneringen: faktagrunnlaget hentes fra de offentlige live-resultatene og gis til Stine
+$('jo-oppsummer').addEventListener('click',async()=>{const st=$('jo-status');st.textContent='Henter resultatene …';
+  let R;try{R=await (await fetch('resultater.json?'+Date.now())).json()}catch(f){st.textContent='Fant ikke resultatene.';return}
+  const tall=x=>{const n=Number(String(x).replace(/\s/g,'').replace(',','.'));return isFinite(n)&&String(x).trim()!==''?n:null},rens=x=>String(x||'').replace(/\(UF\)/ig,'').replace(/\s+/g,' ').trim(),utenKlubb=(n,k)=>{n=rens(n);k=rens(k);return k&&n.length>k.length&&n.endsWith(k)?n.slice(0,-k.length).trim():n},linjer=[];
+  const rap=n=>(R.rapporter||[]).find(r=>new RegExp(n,'i').test(r.tittel));let rekS=null,rekT=null;
+  [['Singel','Singel'],['Double|Dobb','Double']].forEach(([re,tit])=>{const r=rap(re);if(!r)return;
+    r.tabeller.forEach(t=>{if(/alle|early/i.test(t.overskrift))return;const h=t.hode,ni=h.indexOf('Navn'),ki=h.indexOf('Klubb'),ti=h.indexOf('Total');const rader=t.rader.filter(x=>x.length>=h.length&&tall(x[0])!=null&&!/\(UF\)/i.test(x[ni])).sort((a,b)=>tall(a[0])-tall(b[0]));
+      if(!rader.length)return;linjer.push(`${tit==='Double'?'Dobbel':'Singel '+t.overskrift} (${rader.length} ${tit==='Double'?'lag':'deltakere'}), topp 3:`);
+      rader.slice(0,3).forEach(x=>linjer.push(`  ${x[0]}. ${utenKlubb(x[ni],ki>=0?x[ki]:'')}${ki>=0?' ('+rens(x[ki])+')':''}, total ${x[ti]}`));
+      if(tit==='Singel')rader.forEach(x=>['1','2','3','4','5','6'].forEach(s=>{const i=h.indexOf(s),v=i>=0?tall(x[i]):null;if(v!=null&&(!rekS||v>rekS.v))rekS={v,n:utenKlubb(x[ni],ki>=0?x[ki]:''),k:t.overskrift}}))})});
+  if(rekS)linjer.push(`Høyeste enkeltspill i singel: ${rekS.v}, av ${rekS.n}.`);
+  if(linjer.length<3){st.textContent='Det er ikke nok resultater til en oppsummering ennå.';return}
+  const emne=`Skriv en oppsummering av Solør Open 2026 by WB Bowling, arrangert av Solør Bowlingklubb. Bruk kun disse resultatene, og ikke noe annet:\n${linjer.join('\n')}\nResultatlisten ble sist oppdatert ${R.dato||''} kl. ${R.klokka||''}. Skriv at dette var stillingen på det tidspunktet hvis turneringen ikke er avsluttet.`;
+  joKjor(emne,'middels')});
 
 $('nyhet-liste').addEventListener('click',async ev=>{const k=ev.target,d=k.dataset,n=nyhetene.find(x=>x.id===(d.nrediger||d.npub||d.nslett));if(!n)return;
   if(d.nrediger){nyhetTom();nf.id.value=n.id;nf.tittel.value=n.tittel;nf.ingress.value=n.ingress;nf.tekst.value=n.tekst;nf.storrelse.value=n.storrelse;nf.dato.value=n.dato;nf.bildetekst.value=n.bildetekst||'';nyhetValg(n.kategori,n.skribent);$('nyhet-tittel-skjema').textContent='Rediger sak';nf.scrollIntoView();

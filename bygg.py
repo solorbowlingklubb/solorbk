@@ -435,7 +435,7 @@ def portalsider():
         '<label for="jo-emne">Hva skal saken handle om?</label><textarea id="jo-emne" rows="6" maxlength="4000" placeholder="For eksempel: Jenny Mathiesen spilte 245 i går kveld i Solør Open. Det er hennes beste serie i år. Jonas Dammen sier at hun ligger an til finalen."></textarea>'
         '<div class="rad2"><div><label for="jo-lengde">Lengde</label><select id="jo-lengde"><option value="kort">Kort</option><option value="middels" selected>Middels</option><option value="lang">Lang</option></select></div>'
         '<div><label class="valg"><input type="checkbox" id="jo-bilde" checked> Lag bildekort</label></div></div>'
-        '<p class="knapperad"><button type="button" class="btn" id="jo-knapp">Skriv saken</button></p><p class="status" id="jo-status" role="status"></p></details>'
+        '<p class="knapperad"><button type="button" class="btn" id="jo-knapp">Skriv saken</button><button type="button" class="btn sek" id="jo-oppsummer">Lag oppsummering av turneringen</button></p><p class="status" id="jo-status" role="status"></p></details>'
         '<form id="nyhet-form" class="skjema skriv" novalidate><input type="hidden" name="id">'
         '<h4 id="nyhet-tittel-skjema">Ny sak</h4>'
         '<div class="rad2"><div><label for="nyhet-kategori">Kategori</label><select id="nyhet-kategori" name="kategori"></select>'
