@@ -519,3 +519,8 @@ main .btn.alt:hover,main .btn.alt:focus-visible{background:var(--ink);color:#fff
 .videre .vsum{white-space:nowrap}
 .videreboks h4+.videre{margin-bottom:6px}
 .videreboks .videre+p.when+h4,.videreboks .videre+h4{border-top:3px solid #5bc2e7;margin-top:22px;padding-top:14px}
+
+/* Pallen i double: premie til topp 3 */
+.rtab tr.pall1 td{background:#fbe9a6;color:#3d3000}.rtab tr.pall2 td{background:#e3e7eb;color:#2a3138}.rtab tr.pall3 td{background:#f0d0ad;color:#3d2410}
+.rtab tr.pall td:first-child{font-weight:800}
+.rtab tr.pall1 td:first-child{box-shadow:inset 5px 0 #d4a514}.rtab tr.pall2 td:first-child{box-shadow:inset 5px 0 #9aa5af}.rtab tr.pall3 td:first-child{box-shadow:inset 5px 0 #b8743a}
