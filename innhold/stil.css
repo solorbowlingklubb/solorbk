@@ -536,3 +536,5 @@ button.foelg{border:0;background:none;cursor:pointer;font-size:1.05rem;line-heig
 .videreboks.mine{border-color:#b58b00}
 .sok .when,.sok .avs,.sok strong,.sok button{display:inline}
 .avs.pluss{color:#1f7a4d}.avs.minus{color:#a8402f}.avs{font-weight:700;font-size:.8rem}
+
+.vinnere{list-style:none;padding:0}.vinnere li{padding:4px 0}.vinnere .when{display:inline}.arkiv summary{cursor:pointer}

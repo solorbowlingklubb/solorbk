@@ -6,7 +6,7 @@ import glob, os, sys, json, base64, re, urllib.parse, datetime as dt
 import hent_kamper as HK
 from html import escape as e, unescape
 
-SIDER = [("index","Forside"),("nyheter","Nyheter"),("liga","Liga"),("bildegalleri","Bildegalleri"),("turneringer","Turneringer"),("bli-med","Bli med"),("ny-i-klubben","Ny i klubben"),("ungdom","Ungdom"),
+SIDER = [("index","Forside"),("nyheter","Nyheter"),("liga","Liga"),("bildegalleri","Bildegalleri"),("turneringer","Turneringer"),("arkiv","Arkiv"),("bli-med","Bli med"),("ny-i-klubben","Ny i klubben"),("ungdom","Ungdom"),
          ("medlemskap","Medlemskap og priser"),("klubben","Om klubben"),("sponsorer","Sponsorer"),("kontakt","Kontakt"),("trygghet","Trygghet og personvern"),
          ("medlem","Medlemsside"),("admin","Admin")]
 # Underpunktene på medlemsside og adminside
@@ -42,7 +42,7 @@ MENY = [("index","Forside"),("nyheter","Nyheter"),("liga","Liga"),("turneringer"
         ("Bli med",[("bli-med","Oversikt"),("ny-i-klubben","Ny i klubben"),("ungdom","Ungdom"),("medlemskap","Medlemskap og priser")]),
         ("Klubben",[("klubben","Om klubben"),("bildegalleri","Bildegalleri"),("sponsorer","Sponsorer"),("kontakt","Kontakt"),("trygghet","Trygghet og personvern")]),
         ("Medlem",[("medlem","Oversikt")]+[("medlem/k-"+k,t) for k,t,_,_ in MEDLEMSKAT])]
-FORELDER = {"nyheter":"index","liga":"index","bildegalleri":"klubben","turneringer":"index","bli-med":"index","ny-i-klubben":"bli-med","ungdom":"bli-med","medlemskap":"bli-med",
+FORELDER = {"nyheter":"index","liga":"index","bildegalleri":"klubben","turneringer":"index","arkiv":"turneringer","bli-med":"index","ny-i-klubben":"bli-med","ungdom":"bli-med","medlemskap":"bli-med",
             "klubben":"index","sponsorer":"klubben","kontakt":"klubben","trygghet":"klubben","medlem":"index","admin":"index"}
 # Versjon av Statistikk og Merker (BETA). Øk med 0.1 for hver endring på de to sidene, og noter det i LESMEG.txt.
 STAT_VERSJON = "1.4"
@@ -642,6 +642,7 @@ def innhold(utkast):
       "index": (forside, KD),
       "liga": ('<section id="kamper"><h2>Liga</h2><p class="when" id="oppdatert"></p><div id="ligaer"></div></section>', KD),
       "bildegalleri": (les("innhold/bildegalleri.html"), ""),
+      "arkiv": (arkivside(), ""),
       "nyheter": (f'<section><h2>Nyheter</h2>{katfilter(saker)}<div class="avis">{"".join(x[1] for x in saker) or "<p>Ingen nyheter er publisert ennå.</p>"}</div>{gamle[0] if gamle else ""}</section>', NYHETERJS),
       "ny-i-klubben": (les("innhold/nyiklubben.html"), ""),
       "kontakt": (f'<section><h2>Kontakt oss</h2>{"" if SKJEMA_URL else IKKE_KOBLET}{skjema_html(True)}</section>', ""),
@@ -733,6 +734,39 @@ def side(navn, kropp, hero, script, klubb_url=None, forhånd=False):
 <header><div class="wrap"><nav aria-label="Hovedmeny"><a class="brand" href="index.html"><img src="bilder/logo.png" alt="Solør Bowlingklubb"></a><div class="meny"><button type="button" class="menyknapp" aria-expanded="false" aria-controls="menyliste">Meny</button><div class="menyliste" id="menyliste">{meny_html()}</div></div></nav></div>{hero}<div class="stripe"></div></header>
 <main class="wrap"><nav class="sti" aria-label="Du er her" hidden></nav>{kropp}</main>{les("innhold/bunn.html")}
 <script>{VIPPSJS}{FELLES}{script}\n{klubbjs}\n{les('innhold/galleri.js')}\n{navjs(navn, forhånd)}</script></body></html>''')
+
+def rens_celle(c, rad, hode):
+    c = str(c).replace("**", "").replace("\n", " ").strip()
+    if "Klubb" in hode and "Navn" in hode and c == str(rad[hode.index("Navn")]).replace("**", ""):
+        k = str(rad[hode.index("Klubb")]).strip()
+        if k and c.endswith(k) and len(c) > len(k): c = c[:-len(k)].strip()
+    return c
+
+def arkivside():
+    """Arkiv: sluttresultater fra tidligere turneringer (arkiv/*.json, skrevet av lag_arkiv.py)."""
+    utg = []
+    for f in sorted(glob.glob("arkiv/*.json"), reverse=True):
+        try: a = json.load(open(f, encoding="utf-8"))
+        except Exception: continue
+        pall = ""
+        for r in a["rapporter"]:
+            if not re.search(r"singel|doub|dobb", r["tittel"], re.I): continue
+            for t in r["tabeller"]:
+                if re.search(r"alle|early", t["overskrift"], re.I): continue
+                h = t["hode"]; ni = h.index("Navn") if "Navn" in h else 0; ki = h.index("Klubb") if "Klubb" in h else -1; ti = h.index("Total") if "Total" in h else -1
+                vinner = next((x for x in t["rader"] if str(x[0]).strip() == "1"), None)
+                if vinner:
+                    nm = e(re.sub(r"\s*\(UF\)", "", vinner[ni])); kl = vinner[ki] if ki >= 0 else ""
+                    if kl and nm.endswith(e(kl)): nm = nm[:-len(e(kl))].strip()
+                    pall += f"<li><strong>{e((r['tittel'].replace('Double','') + ' ' + t['overskrift'].replace('Dobbel','')).strip() if re.search('doub|dobb', r['tittel'], re.I) is None else 'Dobbel')}:</strong> {nm}" + (f" <span class=\"when\">· {e(kl)}</span>" if kl else "") + (f" <span class=\"when\">· {e(vinner[ti])}</span>" if ti >= 0 else "") + "</li>"
+        tabeller = ""
+        for r in a["rapporter"]:
+            for t in r["tabeller"]:
+                tabeller += f"<h4>{e(r['tittel'])}: {e(t['overskrift'])}</h4><div class=\"rtab\"><table><thead><tr>" + "".join(f"<th scope=\"col\">{e(x)}</th>" for x in t["hode"]) + "</tr></thead><tbody>" + "".join("<tr>" + "".join(f"<td>{e(rens_celle(c, x, t['hode']))}</td>" for c in x) + "</tr>" for x in t["rader"]) + "</tbody></table></div>"
+        dato = dt.date.fromisoformat(a["dato"]).strftime("%d.%m.%Y").lstrip("0")
+        utg.append(f"<details class=\"card arkiv\"><summary><strong>{e(a['navn'])}</strong> <span class=\"when\">{dato}</span></summary>" + (f"<h3>Vinnere</h3><ul class=\"vinnere\">{pall}</ul>" if pall else "") + f"<h3>Resultater</h3>{tabeller}" + (f"<p><a href=\"{e(a['lenke'])}\">Turneringen på BowlingRes</a></p>" if a.get("lenke") else "") + "</details>")
+    tom = "<p>Arkivet fylles på når en turnering er ferdig. Sluttresultatene fra Solør Open 2026 legges inn etter finalen.</p>"
+    return '<section><h2>Arkiv</h2><p>Sluttresultater fra turneringer arrangert av Solør Bowlingklubb.</p>' + ("".join(utg) or tom) + '<p><a href="turneringer.html">Til turneringer</a></p></section>'
 
 def storskjerm():
     """Egen side for TV i hallen: roterer mellom kvalifisering og lister. Bruker samme resultatkode som turneringssiden."""
