@@ -37,6 +37,7 @@ window.lagLive=(boks,K,R)=>{
   const nk=navnKol(L),kk=klubbKol(L),hk=L.hode.indexOf('Hcp'),n=L.hode.length;
   const topp=L.rader.filter(r=>{const p=ep(L,r);return p!=null&&p<=cut.topp&&!UF.has(nøkkel(navnAv(L,r)))});
   const iTopp=new Set(topp.map(r=>nøkkel(navnAv(L,r))));
+  const tkol=L.hode.indexOf('Total'),totAv=p=>{const r=L.rader.find(x=>ep(L,x)===p&&!UF.has(nøkkel(navnAv(L,x))));return r&&tkol>=0?num(r[tkol]):null},refInn=totAv(cut.topp),refUt=totAv(cut.topp+1);
   let ebKand=[],eb=[];
   const E=finn('Early Bird',kj),ebAntall=(EB&&EB.gateway&&EB.gateway[kj])||0;
   if(E&&ebAntall){const en=navnKol(E),ek=klubbKol(E);let et=E.hode.indexOf('Total');if(et<0)et=E.hode.indexOf('Sum');
@@ -68,7 +69,7 @@ window.lagLive=(boks,K,R)=>{
     .sort((a,b)=>b.b.sum-a.b.sum||a.x.p-b.x.p)[0];if(kand){tatt.add(nøkkel(kand.x.navn));tg.push({...kand.x,...kand.b})}});
   tKand.forEach(x=>{if(tg.length<G&&!tatt.has(nøkkel(x.navn))){tatt.add(nøkkel(x.navn));tg.push(x)}});
   tg.sort((a,b)=>b.sum-a.sum||a.p-b.p);
-  const harFett=harFett1||harFett2;return {cut,L,nk,kk,topp,iTopp,ebKand,eb,iEb,tKand,tg,iTurbo:new Set(tg.map(x=>nøkkel(x.navn))),harFett,ebAntall};
+  const harFett=harFett1||harFett2;return {refInn,refUt,cut,L,nk,kk,topp,iTopp,ebKand,eb,iEb,tKand,tg,iTurbo:new Set(tg.map(x=>nøkkel(x.navn))),harFett,ebAntall};
  };
  const AV={Menn:avgjor('Menn'),Kvinner:avgjor('Kvinner')};
   const tabell=(t,tittel)=>{const n=t.hode.length,kj=kjonn(t),a=kj&&AV[kj],singel=tittel===HOVED,early=tittel==='Early Bird',cut=singel&&a?a.cut:null;
@@ -87,9 +88,11 @@ window.lagLive=(boks,K,R)=>{
    const uf=!!k&&UF.has(k)&&p!=null;
    const klasse=uf?'uf':sv?'gate':!a?'':singel?(a.iEb.has(k)?'gateeb':a.iTurbo.has(k)?'gate':''):early?(a.iEb.has(k)?'gateeb':a.iTopp.has(k)?'itopp':''):'';
    const tag=uf?'<span class="vei uf">Uten finale</span>':sv?`<span class="vei tu">Videre</span>`:!a?'':singel?(a.iEb.has(k)?'<span class="vei eb">Early Bird</span>':a.iTurbo.has(k)?'<span class="vei tu">Turbo</span>':''):early?(a.iEb.has(k)?'<span class="vei eb">Videre</span>':a.iTopp.has(k)?'<span class="vei top">Topp '+a.cut.topp+' nå</span>':''):'';
+   let avs='';if(singel&&a&&!uf&&p!=null&&a.refInn!=null&&a.refUt!=null){const tt=num(r[t.hode.indexOf('Total')]);if(tt!=null){const pp=ep(t,r),d=pp<=a.cut.topp?tt-a.refUt:tt-a.refInn;avs=`<span class="avs ${d>=0?'pluss':'minus'}">${d>=0?'+':'−'}${Math.abs(Math.round(d))}</span>`}}
    const ekstra=p==null&&!navn&&t.rader.length&&r.some(c=>tall.test(rens(c))&&rens(c).trim())?' start2':'';
-   rader+=`<tr class="${(klasse+ekstra+(pall&&p!=null?' '+pall:'')).trim()}">${r.map((c,j)=>{const turboKol=turbo.some(s=>t.hode[j]===String(s)||t.hode[j]==='Serie '+s);
-     const tx=e(j===nk?navn:rens(c));const tel=turboKol&&fett(c)&&a&&a.tg.some(x=>nøkkel(x.navn)===kr&&String(x.serie)===t.hode[j].replace(/\D/g,'')&&x.pinner===num(c));return `<td${tall.test(rens(c))?' class="t"':''}>${turboKol&&fett(c)?`<span class="turbo${tel?' tel':''}" title="${tel?'Turbo-serien som teller':'Turbo-serie'}">${tx}</span>`:tx}${j===nk?tag:''}</td>`}).join('')}</tr>`});
+   const tot=num(r[t.hode.indexOf('Total')]),da=k&&p!=null?` data-k="${e(k)}" data-n="${e(navn)}" data-p="${p}" data-t="${tot==null?'':tot}" data-a="${e(avs.replace(/<[^>]+>/g,''))}"`:'';
+   rader+=`<tr${da} class="${(klasse+ekstra+(pall&&p!=null?' '+pall:'')).trim()}">${r.map((c,j)=>{const turboKol=turbo.some(s=>t.hode[j]===String(s)||t.hode[j]==='Serie '+s);
+     const tx=e(j===nk?navn:rens(c));const tel=turboKol&&fett(c)&&a&&a.tg.some(x=>nøkkel(x.navn)===kr&&String(x.serie)===t.hode[j].replace(/\D/g,'')&&x.pinner===num(c));return `<td${tall.test(rens(c))?' class="t"':''}>${j===nk&&da?`<button type="button" class="foelg" data-k="${e(k)}" data-n="${e(navn)}" aria-pressed="false" aria-label="Følg ${e(navn)}" title="Følg spiller">☆</button>`:''}${turboKol&&fett(c)?`<span class="turbo${tel?' tel':''}" title="${tel?'Turbo-serien som teller':'Turbo-serie'}">${tx}</span>`:tx}${j===nk?tag+avs:''}</td>`}).join('')}</tr>`});
   const forkl=turbo.length&&(singel||tittel==='Alle starter')?`<p class="turboforklaring"><span class="turbo">123</span> Turbo-serie (serie ${turbo.join(' og ')}). <span class="turbo tel">123</span> Serien som teller for Gateway turbo. Turbo kan være spilt i en start som ikke teller på hovedlista (den svakere raden).</p>`:'';
   return `<h4>${e(t.overskrift)}</h4>${forkl}<div class="rtab"><table><thead><tr>${t.hode.map((h,i)=>`<th scope="col"${t.rader[0]&&t.rader[0][i]!=null&&tall.test(rens(t.rader[0][i]))?' class="t"':''}>${e(h)}</th>`).join('')}</tr></thead><tbody>${rader}</tbody></table></div>`};
  // Oversikt over hvem som er videre, øverst over resultatlistene
@@ -146,6 +149,8 @@ window.lagLive=(boks,K,R)=>{
  const vid=['Menn','Kvinner'].map(videre).join('');
  boks.innerHTML=`<h3 class="livetittel"><span class="liveikon" aria-hidden="true"></span>Live resultater</h3>
   <p class="when">Oppdatert ${e(d)} kl. ${e(R.klokka||'')}. Tallene hentes fra BowlingRes og oppdateres jevnlig mens turneringen pågår.</p>
+  <div class="finn"><label for="live-sok" class="vh">Finn spiller</label><input type="search" id="live-sok" placeholder="Finn spiller …" autocomplete="off" maxlength="40"><div id="live-treff" class="treff" hidden></div></div>
+  <div id="live-mine" class="videreboks mine" hidden></div>
   ${vid?`<div class="videreboks"><h3>Kvalifisering</h3><p class="when">Stillingen akkurat nå.</p>${vid}</div>`:''}
   ${progBoks()}
   ${regler().length?`<details class="merknad regler"><summary>Cut, Gateways og turbo</summary>${regler().map(x=>`<p>${e(x)}</p>`).join('')}</details>`:''}
@@ -153,6 +158,24 @@ window.lagLive=(boks,K,R)=>{
   ${R.rapporter.map((r,i)=>`<div class="fanedel" data-del="${i}"${i?' hidden':''}>${r.fast?'<p class="when">Early Bird er ferdigspilt. Resultatene ligger fast.</p>':''}${r.tabeller.map(t=>tabell(t,r.tittel)).join('')}<p><a href="${e(r.url)}">Full rapport på BowlingRes</a></p></div>`).join('')}
   ${K.lenke?`<p><a href="${e(K.lenke)}">Turneringssiden på BowlingRes</a></p>`:''}`;
  boks.hidden=false;
+
+ // Finn spiller og følg spiller (valget lagres bare i denne nettleseren)
+ const LS='live_foelg',les=()=>{try{return JSON.parse(localStorage.getItem(LS)||'[]')}catch(f){return[]}},lagre=l=>{try{localStorage.setItem(LS,JSON.stringify(l))}catch(f){}};
+ const norm=x=>rens(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),
+  indeks=()=>[...boks.querySelectorAll('tr[data-k]')].filter(tr=>!tr.closest('.rtab').previousElementSibling||true).map(tr=>({k:tr.dataset.k,n:tr.dataset.n,p:tr.dataset.p,t:tr.dataset.t,a:tr.dataset.a,tab:(()=>{let h=tr.closest('.rtab');h=h&&h.previousElementSibling;while(h&&h.tagName!=='H4')h=h.previousElementSibling;return h?h.textContent:''})(),fane:(tr.closest('.fanedel')||{dataset:{}}).dataset.del})).filter((x,i,l)=>l.findIndex(y=>y.k===x.k&&y.tab===x.tab)===i);
+ const linje=x=>`<li><button type="button" class="foelg" data-k="${e(x.k)}" data-n="${e(x.n)}" aria-pressed="${les().some(f=>f.k===x.k)}" title="Følg spiller">${les().some(f=>f.k===x.k)?'★':'☆'}</button> <strong>${e(x.n)}</strong> <span class="when">· ${e(x.tab)} · plass ${e(x.p)}${x.t?' · '+e(x.t):''}</span>${x.a?` <span class="avs ${x.a[0]==='+'?'pluss':'minus'}">${e(x.a)}</span>`:''}</li>`;
+ const tegnFoelg=()=>{const f=les(),ks=new Set(f.map(x=>x.k));
+  boks.querySelectorAll('button.foelg').forEach(b=>{const p=ks.has(b.dataset.k);b.textContent=p?'★':'☆';b.setAttribute('aria-pressed',p)});
+  boks.querySelectorAll('tr[data-k]').forEach(tr=>tr.classList.toggle('foelger',ks.has(tr.dataset.k)));
+  const m=boks.querySelector('#live-mine'),ix=indeks();
+  m.hidden=!f.length;m.innerHTML=f.length?`<h3>Dine spillere</h3><ul class="sok">${f.map(x=>{const r=ix.filter(y=>y.k===x.k&&!/early/i.test(y.tab));return r.length?r.map(linje).join(''):`<li><button type="button" class="foelg" data-k="${e(x.k)}" data-n="${e(x.n)}" aria-pressed="true">★</button> <strong>${e(x.n)}</strong> <span class="when">· ikke på listene akkurat nå</span></li>`}).join('')}</ul>`:''};
+ const sok=boks.querySelector('#live-sok'),treff=boks.querySelector('#live-treff');
+ sok.addEventListener('input',()=>{const q=norm(sok.value);if(q.length<2){treff.hidden=true;treff.innerHTML='';return}
+  const r=indeks().filter(x=>norm(x.n).includes(q)&&!/early/i.test(x.tab)).slice(0,10);treff.hidden=false;treff.innerHTML=r.length?`<ul class="sok">${r.map(linje).join('')}</ul>`:'<p class="when">Ingen treff.</p>'});
+ if(!boks._foelg){boks._foelg=1;boks.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('button.foelg');if(!b)return;ev.preventDefault();
+   const f=les(),i=f.findIndex(x=>x.k===b.dataset.k);if(i>=0)f.splice(i,1);else f.push({k:b.dataset.k,n:b.dataset.n});lagre(f.slice(0,12));tegnFoelg();
+   const t=boks.querySelector('#live-treff');if(t&&!t.hidden)boks.querySelector('#live-sok').dispatchEvent(new Event('input'))})}
+ tegnFoelg();
  boks.querySelector('.faner').addEventListener('click',ev=>{const i=ev.target.dataset.fane;if(i==null)return;
   boks.querySelectorAll('.faner button').forEach(b=>b.setAttribute('aria-selected',b.dataset.fane===i));
   boks.querySelectorAll('.fanedel').forEach(x=>x.hidden=x.dataset.del!==i)});
