@@ -19,6 +19,9 @@
  const hov=RESULTATER.rapporter.findIndex(r=>/singel/i.test(r.tittel)),dob=RESULTATER.rapporter.findIndex(r=>/doub|dobb/i.test(r.tittel));
  if(hov>=0){tab(hov,'Menn',20,'Singel');tab(hov,'Kvinner',14,'Singel')}
  if(dob>=0)tab(dob,'',14,'');
+ // Søndagens spill (mellomspill, semifinale, matchplay): når de første resultatene er inne vises bare disse. ?alle=1 viser alt.
+ {const før=S.length;RESULTATER.rapporter.forEach((r,ix)=>{if(/mellomspill|semifinale|matchplay/i.test(r.tittel))tab(ix,'',99,r.tittel.replace(/\s+(Herrer|Damer)$/i,''))});
+  const fin=S.splice(før);if(fin.length&&!new URLSearchParams(location.search).get('alle'))S.length=0;S.push(...fin)}
  if(!S.length){sak.innerHTML='<div class="tvsak"><h2>Venter på resultater</h2></div>';setTimeout(()=>location.reload(),60000);return}
  pr.innerHTML=S.map(()=>'<i></i>').join('');let i=-1;
  const vis=()=>{i=(i+1)%S.length;sak.innerHTML=`<div class="tvsak">${S[i].h}</div>`;const kort=sak.firstChild;let rr=[...kort.querySelectorAll('tbody tr')];const tabell=kort.querySelector('table'),grense=()=>sak.getBoundingClientRect().bottom-parseFloat(getComputedStyle(sak).paddingBottom)-parseFloat(getComputedStyle(kort).paddingBottom)-4;const spillere=()=>rr.filter(x=>!x.classList.contains('skille')).length;while(tabell&&spillere()>14&&tabell.getBoundingClientRect().bottom>grense()){rr.pop().remove()}tit.textContent=S[i].t.split(' · ')[0]==='Kvalifisering'?'Live · Kvalifisering':'Live resultater';[...pr.children].forEach((p,j)=>p.classList.toggle('pa',j===i))};
