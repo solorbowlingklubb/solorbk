@@ -486,6 +486,258 @@
        "514"
       ]
      ]
+    },
+    {
+     "overskrift": "Herrer 1",
+     "hode": [
+      "#",
+      "Kl",
+      "Navn",
+      "Klubb",
+      "1",
+      "2",
+      "3",
+      "Sum",
+      "Snitt",
+      "Hcp",
+      "Total"
+     ],
+     "rader": [
+      [
+       "1",
+       "A",
+       "Geir Ståle Kristiansen",
+       "Glåmdal BK",
+       "257",
+       "259",
+       "222",
+       "738",
+       "246,00",
+       "0",
+       "738"
+      ],
+      [
+       "2",
+       "B",
+       "Kim Frode Aasterud",
+       "Briskebyen BK",
+       "188",
+       "279",
+       "208",
+       "675",
+       "225,00",
+       "15",
+       "690"
+      ],
+      [
+       "3",
+       "C",
+       "Evald Slaggerud Sandberg",
+       "Solør BK",
+       "220",
+       "201",
+       "211",
+       "632",
+       "210,67",
+       "30",
+       "662"
+      ],
+      [
+       "4",
+       "C",
+       "Håvard Brandett",
+       "Solør BK",
+       "235",
+       "208",
+       "177",
+       "620",
+       "206,67",
+       "30",
+       "650"
+      ],
+      [
+       "5",
+       "A",
+       "Gjermund Mathiesen",
+       "Solør BK",
+       "237",
+       "185",
+       "208",
+       "630",
+       "210,00",
+       "0",
+       "630"
+      ],
+      [
+       "6",
+       "A",
+       "Espen Bangshaug",
+       "Briskebyen BK",
+       "233",
+       "232",
+       "164",
+       "629",
+       "209,67",
+       "0",
+       "629"
+      ],
+      [
+       "7",
+       "B",
+       "Per Frode Sterud",
+       "Briskebyen BK",
+       "234",
+       "143",
+       "223",
+       "600",
+       "200,00",
+       "15",
+       "615"
+      ],
+      [
+       "8",
+       "A",
+       "Nils Holmgren",
+       "Orkla BK",
+       "153",
+       "216",
+       "237",
+       "606",
+       "202,00",
+       "0",
+       "606"
+      ],
+      [
+       "9",
+       "A",
+       "Jan Cato Sparby",
+       "Solør BK",
+       "185",
+       "232",
+       "188",
+       "605",
+       "201,67",
+       "0",
+       "605"
+      ],
+      [
+       "10",
+       "C",
+       "Marcus Kristoffer W Lillegjære",
+       "Orkla BK",
+       "192",
+       "161",
+       "216",
+       "569",
+       "189,67",
+       "30",
+       "599"
+      ],
+      [
+       "11",
+       "B",
+       "Pål Sigurd Romskaug",
+       "Briskebyen BK",
+       "225",
+       "213",
+       "143",
+       "581",
+       "193,67",
+       "15",
+       "596"
+      ],
+      [
+       "12",
+       "A",
+       "Joachim Herigstad Hinna",
+       "Elverum BK",
+       "200",
+       "213",
+       "180",
+       "593",
+       "197,67",
+       "0",
+       "593"
+      ],
+      [
+       "13",
+       "B",
+       "Bjørnar Sandberg",
+       "Solør BK",
+       "220",
+       "180",
+       "172",
+       "572",
+       "190,67",
+       "15",
+       "587"
+      ],
+      [
+       "14",
+       "B",
+       "Frank Tangen",
+       "Kvam BK",
+       "234",
+       "162",
+       "114",
+       "510",
+       "170,00",
+       "15",
+       "525"
+      ],
+      [
+       "15",
+       "B",
+       "Geir Ronnie Dammen",
+       "Solør BK",
+       "189",
+       "124",
+       "180",
+       "493",
+       "164,33",
+       "15",
+       "508"
+      ],
+      [
+       "16",
+       "B",
+       "Inge Hamnes",
+       "Elverum BK",
+       "177",
+       "137",
+       "151",
+       "465",
+       "155,00",
+       "15",
+       "480"
+      ],
+      [
+       "17",
+       "B",
+       "Mathias Berntsen Vermund",
+       "Solør BK",
+       "154",
+       "102",
+       "180",
+       "436",
+       "145,33",
+       "15",
+       "451"
+      ],
+      [
+       "18",
+       "B",
+       "Geir Beck",
+       "Solør BK",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0,00",
+       "15",
+       "15"
+      ]
+     ]
     }
    ]
   },
@@ -559,28 +811,142 @@
    ]
   },
   {
-   "tittel": "Innledende, de to beste i hver gruppe",
+   "tittel": "Innledende",
    "tabeller": [
     {
      "overskrift": "Kvinner",
      "hode": [
       "#",
+      "Kl",
       "Navn",
       "Klubb",
-      "Total (3 serier)"
+      "Serie 1",
+      "Serie 2",
+      "Serie 3",
+      "Hcp",
+      "Total"
      ],
      "rader": [
       [
        "1",
+       "A",
        "Jenny Mathiesen",
        "Solør BK",
+       "747",
+       "673",
+       "647",
+       "0",
        "2067"
       ],
       [
        "2",
+       "B",
        "Mia Linnea Lillegjære",
        "Orkla BK",
+       "632",
+       "600",
+       "585",
+       "45",
        "1862"
+      ],
+      [
+       "3",
+       "B",
+       "Grace Kristiansen",
+       "Glåmdal BK",
+       "668",
+       "557",
+       "552",
+       "45",
+       "1822"
+      ],
+      [
+       "4",
+       "B",
+       "Lillian Larsen",
+       "Gjøvik BK",
+       "583",
+       "577",
+       "572",
+       "45",
+       "1777"
+      ],
+      [
+       "5",
+       "C",
+       "Gerd Brandett",
+       "Solør BK",
+       "557",
+       "527",
+       "521",
+       "90",
+       "1695"
+      ],
+      [
+       "6",
+       "B",
+       "Grethe Barbro Bergersen",
+       "Glåmdal BK",
+       "595",
+       "549",
+       "498",
+       "45",
+       "1687"
+      ],
+      [
+       "7",
+       "B",
+       "Emilie Marie Aas",
+       "Orkla BK",
+       "554",
+       "536",
+       "524",
+       "45",
+       "1659"
+      ],
+      [
+       "8",
+       "B",
+       "Jane Kjeldseth Arntzen (UF)",
+       "Fredrikstad BK",
+       "552",
+       "532",
+       "508",
+       "45",
+       "1637"
+      ],
+      [
+       "9",
+       "D",
+       "Elin Mathiesen",
+       "Solør BK",
+       "523",
+       "493",
+       "485",
+       "135",
+       "1636"
+      ],
+      [
+       "10",
+       "C",
+       "Anita Meiningen",
+       "Solør BK",
+       "535",
+       "517",
+       "482",
+       "90",
+       "1624"
+      ],
+      [
+       "11",
+       "C",
+       "Trine Aas Stenvik",
+       "Orkla BK",
+       "504",
+       "503",
+       "446",
+       "90",
+       "1543"
       ]
      ]
     },
@@ -588,22 +954,345 @@
      "overskrift": "Menn",
      "hode": [
       "#",
+      "Kl",
       "Navn",
       "Klubb",
-      "Total (3 serier)"
+      "Serie 1",
+      "Serie 2",
+      "Serie 3",
+      "Hcp",
+      "Total"
      ],
      "rader": [
       [
        "1",
+       "A",
        "John Fossum",
        "Briskebyen BK",
+       "733",
+       "696",
+       "633",
+       "0",
        "2062"
       ],
       [
        "2",
+       "A",
        "Mathias Danielsen Otting",
        "Molde BK",
+       "700",
+       "687",
+       "668",
+       "0",
        "2055"
+      ],
+      [
+       "3",
+       "A",
+       "Jonas Dammen",
+       "Solør BK",
+       "700",
+       "671",
+       "669",
+       "0",
+       "2040"
+      ],
+      [
+       "4",
+       "B",
+       "Ove Osgjelten",
+       "Elverum BK",
+       "692",
+       "609",
+       "600",
+       "45",
+       "1946"
+      ],
+      [
+       "5",
+       "A",
+       "Jan Cato Sparby",
+       "Solør BK",
+       "692",
+       "632",
+       "619",
+       "0",
+       "1943"
+      ],
+      [
+       "6",
+       "B",
+       "Per Frode Sterud",
+       "Briskebyen BK",
+       "700",
+       "600",
+       "595",
+       "45",
+       "1940"
+      ],
+      [
+       "7",
+       "B",
+       "Mathias Berntsen Vermund",
+       "Solør BK",
+       "664",
+       "625",
+       "591",
+       "45",
+       "1925"
+      ],
+      [
+       "8",
+       "A",
+       "Geir Ståle Kristiansen",
+       "Glåmdal BK",
+       "641",
+       "634",
+       "620",
+       "0",
+       "1895"
+      ],
+      [
+       "9",
+       "B",
+       "Frank Tangen",
+       "Kvam BK",
+       "623",
+       "613",
+       "609",
+       "45",
+       "1890"
+      ],
+      [
+       "10",
+       "A",
+       "Joachim Herigstad Hinna",
+       "Elverum BK",
+       "718",
+       "581",
+       "563",
+       "0",
+       "1862"
+      ],
+      [
+       "11",
+       "B",
+       "Bjørnar Sandberg",
+       "Solør BK",
+       "630",
+       "599",
+       "532",
+       "45",
+       "1806"
+      ],
+      [
+       "12",
+       "A",
+       "Nils Holmgren",
+       "Orkla BK",
+       "653",
+       "607",
+       "545",
+       "0",
+       "1805"
+      ],
+      [
+       "13",
+       "C",
+       "Håvard Brandett",
+       "Solør BK",
+       "601",
+       "566",
+       "540",
+       "90",
+       "1797"
+      ],
+      [
+       "14",
+       "A",
+       "Espen Bangshaug",
+       "Briskebyen BK",
+       "670",
+       "607",
+       "518",
+       "0",
+       "1795"
+      ],
+      [
+       "15",
+       "B",
+       "Geir Beck",
+       "Solør BK",
+       "596",
+       "552",
+       "544",
+       "45",
+       "1737"
+      ],
+      [
+       "16",
+       "B",
+       "Inge Hamnes",
+       "Elverum BK",
+       "585",
+       "577",
+       "530",
+       "45",
+       "1737"
+      ],
+      [
+       "17",
+       "C",
+       "Marcus Kristoffer W Lillegjære",
+       "Orkla BK",
+       "576",
+       "556",
+       "507",
+       "90",
+       "1729"
+      ],
+      [
+       "18",
+       "B",
+       "Pål Sigurd Romskaug",
+       "Briskebyen BK",
+       "582",
+       "564",
+       "536",
+       "45",
+       "1727"
+      ],
+      [
+       "19",
+       "B",
+       "Geir Ronnie Dammen",
+       "Solør BK",
+       "577",
+       "556",
+       "545",
+       "45",
+       "1723"
+      ],
+      [
+       "20",
+       "B",
+       "Jesper Hammelow-Berg Skjelland",
+       "Drammen Tigers BK",
+       "567",
+       "555",
+       "552",
+       "45",
+       "1719"
+      ],
+      [
+       "21",
+       "A",
+       "Gjermund Mathiesen",
+       "Solør BK",
+       "581",
+       "574",
+       "560",
+       "0",
+       "1715"
+      ],
+      [
+       "22",
+       "C",
+       "Finn Erik Svartholt",
+       "Solør BK",
+       "560",
+       "531",
+       "531",
+       "90",
+       "1712"
+      ],
+      [
+       "23",
+       "C",
+       "Evald Slaggerud Sandberg",
+       "Solør BK",
+       "555",
+       "542",
+       "523",
+       "90",
+       "1710"
+      ],
+      [
+       "24",
+       "B",
+       "Per Andersen",
+       "BK Skru",
+       "570",
+       "548",
+       "543",
+       "45",
+       "1706"
+      ],
+      [
+       "25",
+       "B",
+       "Jan Frode Karlsen",
+       "Glåmdal BK",
+       "568",
+       "532",
+       "522",
+       "45",
+       "1667"
+      ],
+      [
+       "26",
+       "C",
+       "Erling Skjerpen",
+       "Solør BK",
+       "575",
+       "553",
+       "408",
+       "90",
+       "1626"
+      ],
+      [
+       "27",
+       "B",
+       "Hans Erik Menkerud",
+       "Gjøvik BK",
+       "557",
+       "515",
+       "490",
+       "45",
+       "1607"
+      ],
+      [
+       "28",
+       "B",
+       "Kim Frode Aasterud",
+       "Briskebyen BK",
+       "540",
+       "488",
+       "453",
+       "45",
+       "1526"
+      ],
+      [
+       "29",
+       "C",
+       "Jan Ivar Sparby",
+       "Solør BK",
+       "500",
+       "495",
+       "429",
+       "90",
+       "1514"
+      ],
+      [
+       "30",
+       "E",
+       "Jan Olav Gjedtjernet",
+       "Solør BK",
+       "425",
+       "386",
+       "371",
+       "180",
+       "1362"
       ]
      ]
     },
@@ -611,22 +1300,59 @@
      "overskrift": "Junior",
      "hode": [
       "#",
+      "Kl",
       "Navn",
       "Klubb",
-      "Total (3 serier)"
+      "Serie 1",
+      "Serie 2",
+      "Serie 3",
+      "Hcp",
+      "Total"
      ],
      "rader": [
       [
        "1",
+       "C",
        "Jens Skjerpen",
        "Solør BK",
+       "594",
+       "570",
+       "469",
+       "90",
        "1723"
       ],
       [
        "2",
+       "C",
        "Magnus Midtlie",
        "Elverum BK",
+       "629",
+       "484",
+       "434",
+       "90",
        "1637"
+      ],
+      [
+       "3",
+       "E",
+       "Tuva Amalie Fagerli",
+       "Solør BK",
+       "523",
+       "463",
+       "436",
+       "180",
+       "1602"
+      ],
+      [
+       "4",
+       "C",
+       "Theodor Bøhler-Hansen",
+       "Solør BK",
+       "500",
+       "492",
+       "474",
+       "90",
+       "1556"
       ]
      ]
     }
