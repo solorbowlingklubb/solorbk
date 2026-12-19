@@ -61,8 +61,8 @@ function visTurneringer(egne){
   const solT=sol&&l.find(t=>/Solør Open/i.test(t.navn));
   const paneler=l.map((t,i)=>({t,id:t===solT?'solor-open':'turnering-'+i,navn:kortnavn(t.navn)}));
   if(!paneler.some(p=>p.id===valgtTurnering))valgtTurnering=paneler.length?paneler[0].id:'';
-  fane.hidden=!paneler.length;
-  fane.innerHTML=paneler.map(p=>`<button type="button" role="tab" id="fane-${p.id}" aria-controls="${p.id}" aria-selected="${p.id===valgtTurnering}" data-turnering="${p.id}">${e(p.navn)}</button>`).join('');
+  fane.hidden=false;
+  fane.innerHTML='<a class="arkivknapp" href="arkiv.html">Arkiv</a>'+paneler.map(p=>`<button type="button" role="tab" id="fane-${p.id}" aria-controls="${p.id}" aria-selected="${p.id===valgtTurnering}" data-turnering="${p.id}">${e(p.navn)}</button>`).join('');
   liste.innerHTML=paneler.length?paneler.filter(p=>p.id!=='solor-open').map(p=>`<div class="turnside" role="tabpanel" id="${p.id}" aria-labelledby="fane-${p.id}"${p.id===valgtTurnering?'':' hidden'}>${turDeler(p.t).logo}${infokort(p.t,p.t.navn)}${turDeler(p.t).deler}${p.t.live&&p.t.live.ja?'<div class="card livebokstur" hidden></div>':''}</div>`).join(''):'<p>Ingen turneringer er lagt ut akkurat nå.</p>';
   merkBrede();setTimeout(turfilReserve,0);
   if(window.lagLive&&typeof RESULTATER_TUR!=='undefined')paneler.forEach(p=>{const el=p.id!=='solor-open'&&p.t.live&&p.t.live.ja?document.querySelector('#'+p.id+' .livebokstur'):null;if(el)lagLive(el,p.t.live,RESULTATER_TUR.turneringer[p.t.id])});
