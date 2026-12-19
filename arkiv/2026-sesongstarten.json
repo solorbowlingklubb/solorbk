@@ -1,0 +1,636 @@
+{
+ "navn": "Sesongstarten 2026 by Gundersen Skog AS",
+ "slug": "2026-sesongstarten",
+ "aar": 2026,
+ "dato": "2026-08-23",
+ "lenke": "https://www.bowlingres.no/turneringer/2026/sesongstarten2026mcnr1/resultater",
+ "rapporter": [
+  {
+   "tittel": "Finale",
+   "tabeller": [
+    {
+     "overskrift": "Kvinner",
+     "hode": [
+      "#",
+      "Kl",
+      "Navn",
+      "Klubb",
+      "Innl.",
+      "1",
+      "2",
+      "3",
+      "Sum",
+      "Snitt",
+      "Hcp",
+      "Total"
+     ],
+     "rader": [
+      [
+       "1",
+       "A",
+       "Jenny Mathiesen",
+       "Solør BK",
+       "610",
+       "186",
+       "182",
+       "237",
+       "605",
+       "201,67",
+       "0",
+       "1215"
+      ],
+      [
+       "2",
+       "C",
+       "Gerd Brandett",
+       "Solør BK",
+       "656",
+       "179",
+       "180",
+       "123",
+       "482",
+       "160,67",
+       "30",
+       "1168"
+      ],
+      [
+       "3",
+       "B",
+       "Grace Kristiansen",
+       "Glåmdal BK",
+       "572",
+       "182",
+       "151",
+       "216",
+       "549",
+       "183,00",
+       "15",
+       "1136"
+      ],
+      [
+       "4",
+       "C",
+       "Trine Aas Stenvik",
+       "Orkla BK",
+       "568",
+       "156",
+       "161",
+       "176",
+       "493",
+       "164,33",
+       "30",
+       "1091"
+      ]
+     ]
+    },
+    {
+     "overskrift": "Menn",
+     "hode": [
+      "#",
+      "Kl",
+      "Navn",
+      "Klubb",
+      "Innl.",
+      "1",
+      "2",
+      "3",
+      "Sum",
+      "Snitt",
+      "Hcp",
+      "Total"
+     ],
+     "rader": [
+      [
+       "1",
+       "A",
+       "Jonas Dammen",
+       "Solør BK",
+       "676",
+       "204",
+       "235",
+       "223",
+       "662",
+       "220,67",
+       "0",
+       "1338"
+      ],
+      [
+       "2",
+       "A",
+       "Mathias Danielsen Otting",
+       "Molde BK",
+       "634",
+       "227",
+       "241",
+       "205",
+       "673",
+       "224,33",
+       "0",
+       "1307"
+      ],
+      [
+       "3",
+       "B",
+       "Per Frode Sterud",
+       "Briskebyen BK",
+       "626",
+       "214",
+       "215",
+       "201",
+       "630",
+       "210,00",
+       "15",
+       "1271"
+      ],
+      [
+       "4",
+       "A",
+       "Nils Holmgren",
+       "Orkla BK",
+       "636",
+       "267",
+       "184",
+       "179",
+       "630",
+       "210,00",
+       "0",
+       "1266"
+      ],
+      [
+       "5",
+       "C",
+       "Håvard Brandett",
+       "Solør BK",
+       "638",
+       "175",
+       "166",
+       "159",
+       "500",
+       "166,67",
+       "30",
+       "1168"
+      ],
+      [
+       "6",
+       "C",
+       "Evald Slaggerud Sandberg",
+       "Solør BK",
+       "575",
+       "191",
+       "151",
+       "150",
+       "492",
+       "164,00",
+       "30",
+       "1097"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "tittel": "Mellomspill",
+   "tabeller": [
+    {
+     "overskrift": "Damer",
+     "hode": [
+      "#",
+      "Kl",
+      "Navn",
+      "Klubb",
+      "1",
+      "2",
+      "3",
+      "Sum",
+      "Snitt",
+      "Hcp",
+      "Total"
+     ],
+     "rader": [
+      [
+       "1",
+       "C",
+       "Gerd Brandett",
+       "Solør BK",
+       "179",
+       "235",
+       "212",
+       "626",
+       "208,67",
+       "30",
+       "656"
+      ],
+      [
+       "2",
+       "A",
+       "Jenny Mathiesen",
+       "Solør BK",
+       "192",
+       "193",
+       "225",
+       "610",
+       "203,33",
+       "0",
+       "610"
+      ],
+      [
+       "3",
+       "B",
+       "Grace Kristiansen",
+       "Glåmdal BK",
+       "209",
+       "167",
+       "181",
+       "557",
+       "185,67",
+       "15",
+       "572"
+      ],
+      [
+       "4",
+       "C",
+       "Trine Aas Stenvik",
+       "Orkla BK",
+       "195",
+       "186",
+       "157",
+       "538",
+       "179,33",
+       "30",
+       "568"
+      ],
+      [
+       "5",
+       "B",
+       "Grethe Barbro Bergersen",
+       "Glåmdal BK",
+       "159",
+       "186",
+       "207",
+       "552",
+       "184,00",
+       "15",
+       "567"
+      ],
+      [
+       "6",
+       "D",
+       "Elin Mathiesen",
+       "Solør BK",
+       "164",
+       "166",
+       "171",
+       "501",
+       "167,00",
+       "45",
+       "546"
+      ],
+      [
+       "7",
+       "B",
+       "Mia Linnea Lillegjære",
+       "Orkla BK",
+       "156",
+       "191",
+       "175",
+       "522",
+       "174,00",
+       "15",
+       "537"
+      ],
+      [
+       "8",
+       "B",
+       "Lillian Larsen",
+       "Gjøvik BK",
+       "157",
+       "158",
+       "181",
+       "496",
+       "165,33",
+       "15",
+       "511"
+      ]
+     ]
+    },
+    {
+     "overskrift": "Herrer 2",
+     "hode": [
+      "#",
+      "Kl",
+      "Navn",
+      "Klubb",
+      "1",
+      "2",
+      "3",
+      "Sum",
+      "Snitt",
+      "Hcp",
+      "Total"
+     ],
+     "rader": [
+      [
+       "1",
+       "A",
+       "Jonas Dammen",
+       "Solør BK",
+       "215",
+       "245",
+       "216",
+       "676",
+       "225,33",
+       "0",
+       "676"
+      ],
+      [
+       "2",
+       "C",
+       "Håvard Brandett",
+       "Solør BK",
+       "212",
+       "192",
+       "204",
+       "608",
+       "202,67",
+       "30",
+       "638"
+      ],
+      [
+       "3",
+       "A",
+       "Nils Holmgren",
+       "Orkla BK",
+       "217",
+       "222",
+       "197",
+       "636",
+       "212,00",
+       "0",
+       "636"
+      ],
+      [
+       "4",
+       "A",
+       "Mathias Danielsen Otting",
+       "Molde BK",
+       "183",
+       "184",
+       "267",
+       "634",
+       "211,33",
+       "0",
+       "634"
+      ],
+      [
+       "5",
+       "B",
+       "Per Frode Sterud",
+       "Briskebyen BK",
+       "199",
+       "196",
+       "216",
+       "611",
+       "203,67",
+       "15",
+       "626"
+      ],
+      [
+       "6",
+       "C",
+       "Evald Slaggerud Sandberg",
+       "Solør BK",
+       "170",
+       "195",
+       "180",
+       "545",
+       "181,67",
+       "30",
+       "575"
+      ],
+      [
+       "7",
+       "A",
+       "Geir Ståle Kristiansen",
+       "Glåmdal BK",
+       "170",
+       "217",
+       "185",
+       "572",
+       "190,67",
+       "0",
+       "572"
+      ],
+      [
+       "8",
+       "B",
+       "Ove Osgjelten",
+       "Elverum BK",
+       "172",
+       "191",
+       "193",
+       "556",
+       "185,33",
+       "15",
+       "571"
+      ],
+      [
+       "9",
+       "A",
+       "Espen Bangshaug",
+       "Briskebyen BK",
+       "221",
+       "166",
+       "176",
+       "563",
+       "187,67",
+       "0",
+       "563"
+      ],
+      [
+       "10",
+       "A",
+       "Gjermund Mathiesen",
+       "Solør BK",
+       "185",
+       "168",
+       "182",
+       "535",
+       "178,33",
+       "0",
+       "535"
+      ],
+      [
+       "11",
+       "A",
+       "John Fossum",
+       "Briskebyen BK",
+       "172",
+       "183",
+       "174",
+       "529",
+       "176,33",
+       "0",
+       "529"
+      ],
+      [
+       "12",
+       "B",
+       "Kim Frode Aasterud",
+       "Briskebyen BK",
+       "157",
+       "172",
+       "170",
+       "499",
+       "166,33",
+       "15",
+       "514"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "tittel": "Desperado",
+   "tabeller": [
+    {
+     "overskrift": "Menn",
+     "hode": [
+      "#",
+      "Kl",
+      "Navn",
+      "Klubb",
+      "Serie",
+      "Hcp",
+      "Total"
+     ],
+     "rader": [
+      [
+       "1",
+       "C",
+       "Evald Slaggerud Sandberg",
+       "Solør BK",
+       "197",
+       "10",
+       "207"
+      ],
+      [
+       "2",
+       "B",
+       "Jesper Hammelow-Berg Skjelland",
+       "Drammen Tigers BK",
+       "190",
+       "5",
+       "195"
+      ],
+      [
+       "3",
+       "C",
+       "Finn Erik Svartholt",
+       "Solør BK",
+       "127",
+       "10",
+       "137"
+      ]
+     ]
+    },
+    {
+     "overskrift": "Junior",
+     "hode": [
+      "#",
+      "Kl",
+      "Navn",
+      "Klubb",
+      "Serie",
+      "Hcp",
+      "Total"
+     ],
+     "rader": [
+      [
+       "1",
+       "C",
+       "Trine Aas Stenvik",
+       "Orkla BK",
+       "164",
+       "10",
+       "174"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "tittel": "Innledende, de to beste i hver gruppe",
+   "tabeller": [
+    {
+     "overskrift": "Kvinner",
+     "hode": [
+      "#",
+      "Navn",
+      "Klubb",
+      "Total (3 serier)"
+     ],
+     "rader": [
+      [
+       "1",
+       "Jenny Mathiesen",
+       "Solør BK",
+       "2067"
+      ],
+      [
+       "2",
+       "Mia Linnea Lillegjære",
+       "Orkla BK",
+       "1862"
+      ]
+     ]
+    },
+    {
+     "overskrift": "Menn",
+     "hode": [
+      "#",
+      "Navn",
+      "Klubb",
+      "Total (3 serier)"
+     ],
+     "rader": [
+      [
+       "1",
+       "John Fossum",
+       "Briskebyen BK",
+       "2062"
+      ],
+      [
+       "2",
+       "Mathias Danielsen Otting",
+       "Molde BK",
+       "2055"
+      ]
+     ]
+    },
+    {
+     "overskrift": "Junior",
+     "hode": [
+      "#",
+      "Navn",
+      "Klubb",
+      "Total (3 serier)"
+     ],
+     "rader": [
+      [
+       "1",
+       "Jens Skjerpen",
+       "Solør BK",
+       "1723"
+      ],
+      [
+       "2",
+       "Magnus Midtlie",
+       "Elverum BK",
+       "1637"
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

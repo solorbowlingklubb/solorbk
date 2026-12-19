@@ -742,15 +742,20 @@ def rens_celle(c, rad, hode):
         if k and c.endswith(k) and len(c) > len(k): c = c[:-len(k)].strip()
     return c
 
+def _arkivfiler():
+    ut = []
+    for f in glob.glob("arkiv/*.json"):
+        try: ut.append(json.load(open(f, encoding="utf-8")))
+        except Exception: pass
+    return ut
+
 def arkivside():
     """Arkiv: sluttresultater fra tidligere turneringer (arkiv/*.json, skrevet av lag_arkiv.py)."""
     utg = []
-    for f in sorted(glob.glob("arkiv/*.json"), reverse=True):
-        try: a = json.load(open(f, encoding="utf-8"))
-        except Exception: continue
+    for a in sorted(_arkivfiler(), key=lambda x: x["dato"], reverse=True):
         pall = ""
         for r in a["rapporter"]:
-            if not re.search(r"singel|doub|dobb", r["tittel"], re.I): continue
+            if not re.search(r"singel|doub|dobb|^finale", r["tittel"], re.I): continue
             for t in r["tabeller"]:
                 if re.search(r"alle|early", t["overskrift"], re.I): continue
                 h = t["hode"]; ni = h.index("Navn") if "Navn" in h else 0; ki = h.index("Klubb") if "Klubb" in h else -1; ti = h.index("Total") if "Total" in h else -1
