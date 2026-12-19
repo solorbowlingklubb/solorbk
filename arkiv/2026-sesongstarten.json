@@ -811,7 +811,7 @@
    ]
   },
   {
-   "tittel": "Innledende",
+   "tittel": "Innledende (3 beste starter à 3 serier)",
    "tabeller": [
     {
      "overskrift": "Kvinner",
@@ -820,9 +820,9 @@
       "Kl",
       "Navn",
       "Klubb",
-      "Serie 1",
-      "Serie 2",
-      "Serie 3",
+      "Start 1",
+      "Start 2",
+      "Start 3",
       "Hcp",
       "Total"
      ],
@@ -957,9 +957,9 @@
       "Kl",
       "Navn",
       "Klubb",
-      "Serie 1",
-      "Serie 2",
-      "Serie 3",
+      "Start 1",
+      "Start 2",
+      "Start 3",
       "Hcp",
       "Total"
      ],
@@ -1303,9 +1303,9 @@
       "Kl",
       "Navn",
       "Klubb",
-      "Serie 1",
-      "Serie 2",
-      "Serie 3",
+      "Start 1",
+      "Start 2",
+      "Start 3",
       "Hcp",
       "Total"
      ],
