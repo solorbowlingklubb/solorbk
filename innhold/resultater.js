@@ -103,14 +103,14 @@ window.lagLive=(boks,K,R)=>{
   const gr=(tittel,li,kl)=>li?`<div class="vgr ${kl||''}"><h5>${e(tittel)}</h5><ul>${li}</ul></div>`:'';
   const dir=[],top=[];
   a.topp.forEach(x=>{const p=nr(x),d=a.cut.direkte&&p<=a.cut.direkte;(d?dir:top).push(nm(navnAv(a.L,x),a.kk>=0?rens(x[a.kk]):'',null,ep(a.L,x)))});
-  const gL=a.eb.map(x=>nm(x.navn,x.klubb,'Early Bird')).join('')+a.tg.slice().sort((x,y)=>String(x.serie).localeCompare(String(y.serie),'nb',{numeric:true})||y.sum-x.sum).map(x=>nm(x.navn,x.klubb,'Serie '+x.serie,null,x.pinner!=null?`<strong>${f1(x.sum)}</strong>`:'')).join('');
   const des=(K.desperado&&K.desperado[kj])||0,dato=K.desperado&&K.desperado.dato,tekst=dato?new Date(dato+'T12:00').toLocaleDateString('nb-NO',{weekday:'long',day:'numeric',month:'long'}):'',ferdig=dato&&iDagStr()>dato;
+  const dr=R.rapporter.find(r=>/desperado/i.test(r.tittel)),dt=dr&&dr.tabeller.find(x=>kjonn(x)===kj),ti=dt?dt.hode.indexOf('Total'):-1;
+  const dn=dt&&des?dt.rader.filter(r=>nr(r)!=null&&nr(r)<=des).map(r=>nm(navnAv(dt,r),klubbKol(dt)>=0?rens(r[klubbKol(dt)]||''):'','Desperado',null,ti>=0?`<strong>${e(rens(r[ti]))}</strong>`:'')):[];
+  const gL=a.eb.map(x=>nm(x.navn,x.klubb,'Early Bird')).join('')+dn.join('')+a.tg.slice().sort((x,y)=>String(x.serie).localeCompare(String(y.serie),'nb',{numeric:true})||y.sum-x.sum).map(x=>nm(x.navn,x.klubb,'Serie '+x.serie,null,x.pinner!=null?`<strong>${f1(x.sum)}</strong>`:'')).join('');
   const mangler=[];
   if(a.ebAntall&&a.eb.length<a.ebAntall)mangler.push(`${a.ebAntall-a.eb.length} Early Bird-plass${a.ebAntall-a.eb.length>1?'er':''} ledig`);
   if(a.cut.gateway&&a.tg.length<a.cut.gateway)mangler.push(a.harFett?`${a.cut.gateway-a.tg.length} turbo-plass${a.cut.gateway-a.tg.length>1?'er':''} ledig`:'venter på turbo-markering fra BowlingRes');
-  const dr=R.rapporter.find(r=>/desperado/i.test(r.tittel)),dt=dr&&dr.tabeller.find(x=>kjonn(x)===kj),ti=dt?dt.hode.indexOf('Total'):-1;
-  const dn=dt&&des?dt.rader.filter(r=>nr(r)!=null&&nr(r)<=des).map(r=>nm(navnAv(dt,r),klubbKol(dt)>=0?rens(r[klubbKol(dt)]||''):'','Desperado',null,ti>=0?`<strong>${e(rens(r[ti]))}</strong>`:'')):[];
-  const desL=dn.length?`<div class="vgr desp"><h5>Desperado</h5><ul>${dn.join('')}</ul></div>`:des?`<div class="vgr desp"><h5>Desperado</h5><p class="when">${des>1?des+' plasser':'1 plass'}: ${ferdig?'avgjort':'avgjøres '+e(tekst)}</p></div>`:'';
+  const desL=dn.length?'':des?`<div class="vgr desp"><h5>Desperado</h5><p class="when">${des>1?des+' plasser':'1 plass'}: ${ferdig?'avgjort':'avgjøres '+e(tekst)}</p></div>`:'';
   const mal=a.cut.direkte?'Mellomspill Herrer':kj==='Kvinner'?'Semifinale Damer':'Videre',fra=(a.cut.direkte||0)+1;
   const mid=(top.length?`<h6>${a.cut.topp>fra?`Plass ${fra}–${a.cut.topp}`:`Plass ${fra}`}</h6><ul>${top.join('')}</ul>`:'')+(gL?`<h6>Gateways</h6><ul>${gL}</ul>`:'');
   return `<h4>${e(kj)}: ${a.cut.topp+a.ebAntall+(a.cut.gateway||0)+des} videre</h4><div class="videre">${gr('Rett til Semifinale Herrer',dir.join(''),'direkte')}${mid?`<div class="vgr mal"><h5>${e(mal)}</h5>${mid}</div>`:''}${desL}</div>${mangler.length?`<p class="when">${e(mangler.join(', '))}.</p>`:''}`};
