@@ -1751,6 +1751,23 @@ function startBygging() {   // ber GitHub bygge nettsiden på nytt. Uten token t
   } catch (feil) { console.error(feil); return 'venter'; }
 }
 
+// Rask oppdatering av resultatene på turneringsdagen: GitHub kjører sin egen tidsplan så sjelden som hver halvtime. Med denne starter
+// Google bygging hvert minutt (GitHub kjører én om gangen, så det blir omtrent hvert 2.–3. minutt) bare innenfor dato og tid under.
+// Krever GITHUB_TOKEN og GITHUB_REPO i Script properties (samme som for nyheter). Valgfritt: RASK_DATO (åååå-mm-dd), RASK_FRA og RASK_TIL (tt:mm).
+function startRaskOppdatering() {   // kjør én gang
+  stoppRaskOppdatering();
+  ScriptApp.newTrigger('raskOppdatering').timeBased().everyMinutes(1).create();
+}
+function stoppRaskOppdatering() {
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'raskOppdatering').forEach(t => ScriptApp.deleteTrigger(t));
+}
+function raskOppdatering() {
+  const eg = PropertiesService.getScriptProperties(), nå = Utilities.formatDate(new Date(), 'Europe/Oslo', 'yyyy-MM-dd HH:mm');
+  const dato = eg.getProperty('RASK_DATO') || '2026-12-20', fra = eg.getProperty('RASK_FRA') || '09:30', til = eg.getProperty('RASK_TIL') || '18:00';
+  if (nå.slice(0, 10) !== dato || nå.slice(11) < fra || nå.slice(11) > til) return;
+  startBygging();
+}
+
 // ---------- Skjemaer ----------
 function skjemaInn(p) {
   const skjema = DATA.skjema.find(s => s.id === p.skjema);
