@@ -770,7 +770,7 @@ def arkivside():
         tabeller = ""
         for r in a["rapporter"]:
             for t in r["tabeller"]:
-                tabeller += f"<h4>{e(r['tittel'])}: {e(t['overskrift'])}</h4><div class=\"rtab\"><table><thead><tr>" + "".join(f"<th scope=\"col\">{e(x)}</th>" for x in t["hode"]) + "</tr></thead><tbody>" + "".join("<tr>" + "".join(f"<td>{e(rens_celle(c, x, t['hode']))}</td>" for c in x) + "</tr>" for x in t["rader"]) + "</tbody></table></div>"
+                tabeller += f"<h4>{e(r['tittel'])}: {e(t['overskrift'])}</h4><div class=\"rtab\"><table><thead><tr>" + "".join(f"<th scope=\"col\">{e(x)}</th>" for x in t["hode"]) + "</tr></thead><tbody>" + "".join((f"<tr class=\"skille\"><td colspan=\"{len(t['hode'])}\">{e(x[1])}</td></tr>" if x[0] == "#skille" else "<tr>" + "".join(f"<td>{e(rens_celle(c, x, t['hode']))}</td>" for c in x) + "</tr>") for x in t["rader"]) + "</tbody></table></div>"
         dato = a.get("dato_tekst") or dt.date.fromisoformat(a["dato"]).strftime("%d.%m.%Y").lstrip("0")
         utg.append(f"<details class=\"card arkiv\"><summary><strong>{e(a['navn'])}</strong> <span class=\"when\">{dato}</span></summary>" + (f"<h3>Vinnere</h3><ul class=\"vinnere\">{pall}</ul>" if pall else "") + f"<h3>Resultater</h3>{tabeller}" + (f"<p><a href=\"{e(a['lenke'])}\">Turneringen på BowlingRes</a></p>" if a.get("lenke") else "") + "</details>")
     tom = "<p>Arkivet fylles på når en turnering er ferdig. Sluttresultatene fra Solør Open 2026 legges inn etter finalen.</p>"

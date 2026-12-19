@@ -260,6 +260,10 @@
        "568"
       ],
       [
+       "#skille",
+       "Over streken: til finalen"
+      ],
+      [
        "5",
        "B",
        "Grethe Barbro Bergersen",
@@ -406,6 +410,10 @@
        "181,67",
        "30",
        "575"
+      ],
+      [
+       "#skille",
+       "Over streken: til finalen"
       ],
       [
        "7",
@@ -606,6 +614,10 @@
        "202,00",
        "0",
        "606"
+      ],
+      [
+       "#skille",
+       "Over streken: til Mellomspill 2"
       ],
       [
        "9",
@@ -894,6 +906,10 @@
        "1687"
       ],
       [
+       "#skille",
+       "Over streken: til Mellomspill damer"
+      ],
+      [
        "7",
        "B",
        "Emilie Marie Aas",
@@ -1007,6 +1023,10 @@
        "600",
        "45",
        "1946"
+      ],
+      [
+       "#skille",
+       "Over streken: direkte til Mellomspill 2"
       ],
       [
        "5",
@@ -1172,6 +1192,10 @@
        "545",
        "45",
        "1723"
+      ],
+      [
+       "#skille",
+       "Over streken: til Mellomspill 1"
       ],
       [
        "20",
@@ -1353,6 +1377,41 @@
        "474",
        "90",
        "1556"
+      ]
+     ]
+    },
+    {
+     "overskrift": "Gateways",
+     "hode": [
+      "Gateway",
+      "Navn",
+      "Klubb"
+     ],
+     "rader": [
+      [
+       "Early Bird, herrer",
+       "Gjermund Mathiesen",
+       "Solør BK"
+      ],
+      [
+       "Early Bird, damer",
+       "Elin Mathiesen",
+       "Solør BK"
+      ],
+      [
+       "Røver, herrer (beste tre serier utenfor cuten)",
+       "Kim Frode Aasterud",
+       "Briskebyen BK"
+      ],
+      [
+       "Desperado, herrer",
+       "Evald Slaggerud Sandberg",
+       "Solør BK"
+      ],
+      [
+       "Desperado, damer",
+       "Trine Aas Stenvik",
+       "Orkla BK"
       ]
      ]
     }
