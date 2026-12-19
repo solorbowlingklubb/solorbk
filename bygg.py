@@ -338,9 +338,9 @@ def portalsider():
       '<label for="kort-dato">Dato kjøpt</label><input id="kort-dato" name="kjopt" type="date" required><button class="btn">Registrer</button></form><p id="kort-status" role="status"></p>'
       '<p class="when">Kortet varer én måned. Påminnelse sendes på e-post dagen før det går ut.</p>'
       + tabell("kort-liste", ["Navn", "Kjøpt", "Utløper", "Dager igjen", "Påminnelse", "Valg"]))
-    medlemsliste = ('<p>Alle medlemmer i listen. Telefon og e-post vises bare her for styret og for medlemmer med personlig kode.</p>'
-      '<label for="ml-sok">Søk</label><input id="ml-sok" type="search" autocomplete="off" placeholder="Navn, telefon eller e-post"><p id="ml-sum" class="when" role="status"></p>'
-      + tabell("ml-liste", ["Navn", "Lisens", "Månedskort", "Personlig kode", "Telefon", "E-post", "Varsler"]))
+    medlemsliste = ('<p>Alle medlemmer i listen. Telefon og e-post vises bare her for styret og for medlemmer med personlig kode. «Fjern» tar medlemmet ut av listen (med kontaktinfo og personlig kode), og import eller klubbsiden legger det ikke inn igjen. «Finn duplikater» slår sammen navn der samme person står med flere etternavn.</p>'
+      '<label for="ml-sok">Søk</label><input id="ml-sok" type="search" autocomplete="off" placeholder="Navn, telefon eller e-post"><p id="ml-sum" class="when" role="status"></p><p><button class="btn" type="button" id="ml-rydd">Finn duplikater</button></p><div id="ml-dup" hidden></div><p id="ml-status" role="status"></p>'
+      + tabell("ml-liste", ["Navn", "Lisens", "Månedskort", "Personlig kode", "Telefon", "E-post", "Varsler", "Valg"]))
     lisens = '<p id="lisens-sum"></p><p id="lisens-status" role="status"></p>' + tabell("lisens-liste", ["Navn", "Lisens til NBF"])
     profilkoder = '<p>Spillere kan lage en personlig kode som låser «Min profil». Glemmer noen koden, nullstiller du den her. Spilleren kan da lage en ny.</p><p id="pk-status" role="status"></p><ul id="pk-liste" class="liste"></ul>'
     varselliste = ('<p>Medlemmer melder seg selv på varsler, men du kan også legge til folk her. De får en e-post om at de er lagt til, med lenke for å melde seg av. Meldinger fra styret går til alle på lista. Alle som har e-post i kontaktinfoen legges automatisk på lista (laguttak). De kan melde seg av med lenken i hver e-post, og blir da ikke lagt inn igjen.</p>'

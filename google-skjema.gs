@@ -501,6 +501,7 @@ const ARK = {
   Tidligere: ['id', 'navn'], Rapporter: ['id', 'navn', 'dato', 'url'], Autoturn: ['id', 'navn', 'dato', 'url', 'forsok'],
   Kontakt: ['id', 'telefon', 'epost', 'oppdatert'],   // telefon og e-post per spiller (vises bare for dem som har personlig kode)
   Profilkoder: ['id', 'salt', 'hash', 'opprettet'],   // personlige koder (bare saltet kontrollsum, aldri selve koden)
+  Fjernede: ['id', 'navn'],   // medlemmer styret har fjernet eller slått sammen: legges ikke inn igjen av import eller klubbsiden
   Avmeldte: ['epost', 'dato'],   // adresser som har meldt seg av varslene (eller er fjernet av styret): legges ikke automatisk inn igjen
   Abonnenter: ['token', 'navn', 'epost', 'uttak', 'meldinger', 'turneringer', 'opprettet'],   // e-postvarsler (bare synlig for scriptet)
   Turfiler: ['id', 'type', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10']   // plakat og oljeprofil lastet opp i admin (bilde eller PDF)
@@ -988,7 +989,8 @@ function oppdaterMedlemmer() {
   const funnet = tolkMedlemmer(UrlFetchApp.fetch(KLUBB_URL).getContentText());
   if (!funnet.length) throw new Error('Fant ingen medlemmer på klubbsiden');
   const rad = rader('Medlemmer');
-  funnet.filter(m => !rad.some(r => String(r[0]) === m.id || String(r[1]) === m.navn))
+  const fj = rader('Fjernede').map(r => ({ id: String(r[0]), navn: String(r[1]) }));
+  funnet.filter(m => !rad.some(r => String(r[0]) === m.id || erSammeNavn(String(r[1]), m.navn)) && !fj.some(f => f.id === m.id || erSammeNavn(f.navn, m.navn)))
     .forEach(m => ark('Medlemmer').appendRow([m.id, ren(m.navn, 80), '']));
   kontaktTilVarsler();   // fanger opp kontaktinfo som er lagt inn direkte i arket
 }
@@ -1042,6 +1044,8 @@ function handling(p) {
     case 'profil_nullstill': krev(p.kode, ['STYREKODE']); return profilNullstill(p);
     case 'kontakt_hent': { krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); profilSjekk(p); const sv = kontaktSvar(pfId(p)); sv.kort = minKort(pfId(p)); return sv; }
     case 'kontakt_lagre': krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); profilSjekk(p); lagreKontakt(pfId(p), p.telefon, p.epost); return kontaktSvar(pfId(p));
+    case 'medlem_fjern': krev(p.kode, ['STYREKODE']); return medlemFjern(p);
+    case 'medlem_rydd': krev(p.kode, ['STYREKODE']); return medlemRydd(p);
     case 'import_medlemmer': krev(p.kode, ['STYREKODE']); return { resultat: importMedlemmer(p), oversikt: medlemsliste(), abonnenter: abonnentliste() };
     case 'kontakt_styre': krev(p.kode, ['STYREKODE']); lagreKontakt(pfId(p), p.telefon, p.epost); return { kontakter: kontaktliste(), spillere: spillerliste(), oversikt: medlemsliste(), abonnenter: abonnentliste() };
     case 'abonnent_ny': krev(p.kode, ['STYREKODE']); p.av = 'nei'; meldPåVarsler(p, true); return { abonnenter: abonnentliste(), oversikt: medlemsliste() };
@@ -1329,19 +1333,21 @@ function importMedlemmer(p) {
   if (!Array.isArray(inn)) inn = [];
   if (!inn.length) throw new Error('Fant ingen rader å importere');
   if (inn.length > 1000) throw new Error('For mange rader (maks 1000)');
-  const rad = rader('Medlemmer'), ider = {}, navnene = {};
-  rad.forEach(r => { ider[String(r[0])] = true; navnene[navnNokkel(String(r[1]))] = String(r[0]); });
+  const rad = rader('Medlemmer'), ider = {}, alle = [], fj = rader('Fjernede').map(r => ({ id: String(r[0]), navn: String(r[1]) }));
+  rad.forEach(r => { ider[String(r[0])] = true; alle.push({ id: String(r[0]), navn: String(r[1]) }); });
   const kt = {}; kontaktliste().forEach(k => { kt[k.id] = k; });
-  const nye = [], ut = { nye: 0, fantes: 0, kontakt: 0, ugyldig: 0, utenId: 0 };
+  const nye = [], ut = { nye: 0, fantes: 0, kontakt: 0, ugyldig: 0, utenId: 0, fjernet: 0 };
   inn.forEach(x => {
     const navn = ren(x.navn, 80), nokkel = navnNokkel(navn);
     if (!navn) return;
     let id = String(x.id || '').trim().replace(/[^\w-]/g, '').slice(0, 20);
-    if (navnene[nokkel]) { id = navnene[nokkel]; ut.fantes++; }
+    const treff = alle.filter(m => navnNokkel(m.navn) === nokkel), flere = treff.length ? treff : alle.filter(m => erSammeNavn(m.navn, navn));
+    if (fj.some(f => (id && f.id === id) || erSammeNavn(f.navn, navn)) && !flere.length) { ut.fjernet++; return; }   // fjernet av styret
+    if (flere.length === 1) { id = flere[0].id; ut.fantes++; }
     else if (id && ider[id]) { ut.fantes++; }
     else {
       if (!id) { id = 'k' + (rad.length + nye.length + 1000); ut.utenId++; }
-      ider[id] = true; navnene[nokkel] = id; nye.push([id, navn, '']); ut.nye++;
+      ider[id] = true; alle.push({ id, navn }); nye.push([id, navn, '']); ut.nye++;
     }
     if (p.kontakt === 'ja' && (x.tlf || x.epost) && !(kt[id] && (kt[id].telefon || kt[id].epost))) {
       try { lagreKontakt(id, x.tlf, x.epost, true); ut.kontakt++; } catch (f) { ut.ugyldig++; }
@@ -1960,6 +1966,60 @@ function kontaktTilVarsler() {
     });
     return lagt;
   } catch (f) { console.error(f); return 0; }
+}
+// Samme person med flere etternavn: samme fornavn og samme siste etternavn, og det korteste navnet står i det lengste i samme rekkefølge.
+// «Jan Cato Sparby» og «Jan Ivar Sparby» er ikke samme person.
+function erSammeNavn(a, b) {
+  const x = navnNokkel(a).split(' ').filter(String), y = navnNokkel(b).split(' ').filter(String);
+  if (!x.length || !y.length) return false;
+  if (x.join(' ') === y.join(' ')) return true;
+  const k = x.length <= y.length ? x : y, l = x.length <= y.length ? y : x;
+  if (k.length < 2 || k[0] !== l[0] || k[k.length - 1] !== l[l.length - 1]) return false;
+  let i = 0; l.forEach(t => { if (i < k.length && t === k[i]) i++; });
+  return i === k.length;
+}
+function duplikater() {
+  const m = rader('Medlemmer').map((r, i) => ({ id: String(r[0]), navn: String(r[1]).replace(/^'/, ''), lisens: String(r[2]).trim().toLowerCase(), rad: i + 2 })).filter(x => x.navn);
+  const kjent = {}; ['Snitt', 'Ranking'].forEach(n => rader(n).forEach(r => { if (r[0]) kjent[String(r[0])] = true; }));
+  const brukt = {}, ut = [];
+  m.forEach((a, i) => {
+    if (brukt[i]) return;
+    const gr = [i]; m.forEach((b, j) => { if (j > i && !brukt[j] && erSammeNavn(a.navn, b.navn)) gr.push(j); });
+    if (gr.length < 2 || !gr.every(x => gr.every(y => x === y || erSammeNavn(m[x].navn, m[y].navn)))) return;
+    if (m.some((b, j) => !gr.includes(j) && gr.some(x => erSammeNavn(m[x].navn, b.navn)))) return;   // uklart: kan være flere personer
+    gr.forEach(x => { brukt[x] = true; });
+    const poeng = x => (kjent[x.id] ? 4 : 0) + (/^k\d+$/.test(x.id) ? 0 : 2) + (x.lisens ? 1 : 0);
+    const l = gr.map(x => m[x]).sort((p, q) => poeng(q) - poeng(p) || p.rad - q.rad);
+    ut.push({ behold: l[0], fjern: l.slice(1) });
+  });
+  return ut;
+}
+function fjernRader(arkNavn, id) {
+  const l = rader(arkNavn); for (let i = l.length - 1; i >= 0; i--) if (String(l[i][0]) === id) ark(arkNavn).deleteRow(i + 2);
+}
+function medlemFjern(p) {
+  const id = String(p.id || ''), r = rader('Medlemmer').find(x => String(x[0]) === id);
+  if (!r) throw new Error('Fant ikke medlemmet');
+  ark('Fjernede').appendRow([id, "'" + String(r[1]).replace(/^'/, '')]);
+  fjernRader('Medlemmer', id); fjernRader('Kontakt', id); fjernRader('Profilkoder', id);
+  return { oversikt: medlemsliste(), spillere: spillerliste(), kontakter: kontaktliste() };
+}
+function medlemRydd(p) {
+  const d = duplikater();
+  if (p.utfor !== 'ja') return { forslag: d.map(g => ({ behold: g.behold.navn, fjern: g.fjern.map(x => x.navn) })) };
+  d.forEach(g => {
+    const k = g.behold;
+    g.fjern.forEach(f => {
+      if (!k.lisens && f.lisens) { const i = rader('Medlemmer').findIndex(r => String(r[0]) === k.id); if (i >= 0) ark('Medlemmer').getRange(i + 2, 3).setValue(f.lisens); k.lisens = f.lisens; }
+      ['Kontakt', 'Profilkoder'].forEach(n => {   // kontaktinfo og personlig kode flyttes over hvis den som beholdes ikke har egen
+        const l = rader(n), fi = l.findIndex(r => String(r[0]) === f.id);
+        if (fi >= 0 && !l.some(r => String(r[0]) === k.id)) ark(n).getRange(fi + 2, 1).setValue(k.id);
+      });
+      ark('Fjernede').appendRow([f.id, "'" + f.navn]);
+      fjernRader('Medlemmer', f.id); fjernRader('Kontakt', f.id); fjernRader('Profilkoder', f.id);
+    });
+  });
+  return { sammenslatt: d.length, oversikt: medlemsliste(), spillere: spillerliste(), kontakter: kontaktliste() };
 }
 function medlemsliste() {   // oversikt for styret: lisens, månedskort, personlig kode, kontaktinfo og om medlemmet er på varsellisten
   const kt = {}; kontaktliste().forEach(k => { kt[k.id] = k; });

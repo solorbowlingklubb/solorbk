@@ -213,8 +213,16 @@ let mlData=[];
 function mlTegn(l){if(l)mlData=l;const q=($('ml-sok').value||'').trim().toLowerCase(),f=mlData.filter(m=>!q||(m.navn+' '+m.telefon+' '+m.epost).toLowerCase().includes(q));
   const ant=g=>mlData.filter(g).length;
   $('ml-sum').textContent=`${mlData.length} medlemmer · ${ant(m=>m.lisens==='ja')} med betalt lisens · ${ant(m=>m.kode)} med personlig kode · ${ant(m=>m.epost||m.telefon)} med kontaktinfo · ${ant(m=>m.varsler)} på varsellisten`+(q?` · viser ${f.length}`:'');
-  $('ml-liste').innerHTML=f.map(m=>`<tr><td>${e(m.navn)}</td><td>${m.lisens==='ja'?'Betalt':m.lisens==='nei'?'Ikke betalt':'–'}</td><td>${m.kort?(m.kort.dager<0?'Utløpt ':'Til ')+e(m.kort.utloper):'–'}</td><td>${m.kode?'Ja':'–'}</td><td>${e(m.telefon)||'–'}</td><td>${e(m.epost)||'–'}</td><td>${m.varsler?'Ja':'–'}</td></tr>`).join('')}
+  $('ml-liste').innerHTML=f.map(m=>`<tr><td>${e(m.navn)}</td><td>${m.lisens==='ja'?'Betalt':m.lisens==='nei'?'Ikke betalt':'–'}</td><td>${m.kort?(m.kort.dager<0?'Utløpt ':'Til ')+e(m.kort.utloper):'–'}</td><td>${m.kode?'Ja':'–'}</td><td>${e(m.telefon)||'–'}</td><td>${e(m.epost)||'–'}</td><td>${m.varsler?'Ja':'–'}</td><td><button type="button" class="lenke" data-mfjern="${e(m.id)}">Fjern</button></td></tr>`).join('')}
 $('ml-sok').addEventListener('input',()=>mlTegn());
+async function mlKall(data,ok){const ut=$('ml-status');ut.textContent='Jobber ...';try{const d=await api({...data,kode});ut.textContent=ok(d)||'';return d}catch(f){ut.textContent=f.message}}
+$('ml-liste').addEventListener('click',async ev=>{const b=ev.target.closest('[data-mfjern]');if(!b)return;
+  if(b.textContent!=='Bekreft'){b.textContent='Bekreft';setTimeout(()=>{if(b.isConnected)b.textContent='Fjern'},4000);return}
+  const d=await mlKall({handling:'medlem_fjern',id:b.dataset.mfjern},()=>'Medlemmet er fjernet.');if(d){mlTegn(d.oversikt);ktListe(d)}});
+$('ml-rydd').addEventListener('click',async()=>{const d=await mlKall({handling:'medlem_rydd'},x=>x.forslag.length?'':'Fant ingen duplikater.');if(!d)return;const bx=$('ml-dup');
+  if(!d.forslag.length){bx.hidden=true;return}
+  bx.hidden=false;bx.innerHTML=`<p>${d.forslag.length} ${d.forslag.length===1?'navn':'navn'} står dobbelt. Det første navnet beholdes, resten slås sammen med det (lisens, kontaktinfo og personlig kode flyttes over):</p><ul class="liste">${d.forslag.map(g=>`<li><strong>${e(g.behold)}</strong> ← ${g.fjern.map(e).join(', ')}</li>`).join('')}</ul><button class="btn" type="button" id="ml-slaa">Slå sammen alle</button>`;
+  $('ml-slaa').addEventListener('click',async()=>{const r=await mlKall({handling:'medlem_rydd',utfor:'ja'},x=>`Ryddet: ${x.sammenslatt} navn slått sammen.`);if(r){mlTegn(r.oversikt);ktListe(r);bx.hidden=true}})});
 let ktData={kontakter:[],spillere:[]};
 function ktListe(d){if(d.oversikt)mlTegn(d.oversikt);if(d.abonnenter&&typeof abListe==='function')abListe(d.abonnenter);if(d.kontakter)ktData.kontakter=d.kontakter;if(d.spillere)ktData.spillere=d.spillere;
   const sel=$('kt-navn'),v=sel.value;sel.innerHTML='<option value="">Velg medlem</option>'+ktData.spillere.map(s=>`<option value="${e(s.id)}">${e(s.navn)}</option>`).join('');sel.value=v;
