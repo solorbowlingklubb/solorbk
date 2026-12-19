@@ -120,7 +120,7 @@ window.lagLive=(boks,K,R)=>{
   const serier=t=>t.hode.map((h,i)=>/^\d+$/.test(h)?i:-1).filter(i=>i>=0);
   const total=(t,r)=>{const si=serier(t).map(i=>num(r[i])).filter(x=>x!=null);const sI=t.hode.findIndex(h=>/^(sum|total)$/i.test(h));return {n:si.length,sum:si.length?si.reduce((a,b)=>a+b,0):(sI>=0?num(r[sI]):null),si}};
   const semi=P.find(x=>x.rapport==='Semifinale'),mp=P.find(x=>x.rapport==='Matchplay');
-  const kort=x=>{const har=tab(x).length>0,k=x.kl||'',t=har?'Pågår eller ferdig. Se fanen «'+x.rapport+'».':(x.dato&&x.dato>iDagStr()?'Spilles '+dagStr(x.dato)+(k?' kl. '+k:'')+'.':(k?'Starter kl. '+k+'. Resultatene kommer så snart første serie er lagt inn.':'Resultatene kommer her.'));
+  const kort=x=>{const har=tab(x).length>0,k=x.kl||'',t=har?'Resultatene ligger under «'+x.rapport+'» lenger ned.':(x.dato&&x.dato>iDagStr()?'Spilles '+dagStr(x.dato)+(k?' kl. '+k:'')+'.':(k?'Starter kl. '+k+'. Resultatene kommer så snart første serie er lagt inn.':'Resultatene kommer her.'));
    return `<li><strong>${e(x.tittel)}</strong>${x.videre?` <span class="when">· topp ${x.videre} videre${x.til?' til '+e(x.til):''}</span>`:''}<br><span class="when">${e(t)}</span></li>`};
   // Matchplay: 1 mot 4 og 2 mot 3 fra semifinalen, to serier, totalsummen avgjør hvem som går til finalen
   let mk='';
@@ -147,6 +147,18 @@ window.lagLive=(boks,K,R)=>{
   if(K.merknad)l.push(K.merknad);return l};
  const d=R.dato?R.dato.slice(8)+'.'+R.dato.slice(5,7)+'.':'';
  const vid=['Menn','Kvinner'].map(videre).join('');
+ // Resultatene er ordnet etter hvor i turneringen vi er: innledende, desperado, mellomspill, semifinale, matchplay. Hvert trinn er en knapp som folder ut listene.
+ const stadier=()=>{const ST=[{n:'Innledende',re:/singel|alle starter|doub|dobb|early/i},{n:'Desperado',re:/desperado/i},{n:'Mellomspill',re:/mellomspill/i},{n:'Semifinale',re:/semifinale/i},{n:'Matchplay',re:/matchplay|finale/i}];
+  const rest=R.rapporter.map((r,i)=>({r,i}));ST.forEach(t=>{t.l=rest.filter(x=>t.re.test(x.r.tittel))});
+  const ukjent=rest.filter(x=>!ST.some(t=>t.l.includes(x)));ukjent.forEach(x=>ST.push({n:x.r.tittel,l:[x]}));
+  const P=K.program||[],dagK=x=>new Date(x+'T12:00').toLocaleDateString('nb-NO',{weekday:'short',day:'numeric',month:'short'}).replace('.','');
+  ST.forEach(t=>{t.p=P.find(x=>t.re&&t.re.test(x.rapport))});
+  const sist=ST.map((t,i)=>t.l.length?i:-1).filter(i=>i>=0).pop();
+  return `<div class="stadier">${ST.map((t,si)=>{
+   if(!t.l.length){if(!t.p)return '';return `<div class="stadium kommer"><span class="stnavn">${e(t.n)}</span><span class="stchip">${e(t.p.dato?dagK(t.p.dato):'')}${t.p.kl?' kl. '+e(t.p.kl):''}</span></div>`}
+   const nyest=si===sist,chip=nyest?'<span class="stchip nyest">Nyeste</span>':'<span class="stchip ferdig">Ferdig</span>';
+   const faner=t.l.length>1?`<div class="faner liten" role="tablist">${t.l.map((x,k)=>`<button type="button" role="tab" aria-selected="${k===0}" data-fane="${x.i}">${e(x.r.tittel)}</button>`).join('')}</div>`:'';
+   return `<details class="stadium"${nyest?' open':''}><summary><span class="stnavn">${e(t.n)}</span>${chip}</summary>${faner}${t.l.map((x,k)=>`<div class="fanedel" data-del="${x.i}"${k?' hidden':''}>${x.r.fast?'<p class="when">Early Bird er ferdigspilt. Resultatene ligger fast.</p>':''}${x.r.tabeller.map(tb=>tabell(tb,x.r.tittel)).join('')}<p><a href="${e(x.r.url)}">Full rapport på BowlingRes</a></p></div>`).join('')}</details>`}).join('')}</div>`};
  boks.innerHTML=`<h3 class="livetittel"><span class="liveikon" aria-hidden="true"></span>Live resultater</h3>
   <p class="when">Oppdatert ${e(d)} kl. ${e(R.klokka||'')}. Tallene hentes fra BowlingRes og oppdateres jevnlig mens turneringen pågår.</p>
   <div class="finn"><label for="live-sok" class="vh">Finn spiller</label><input type="search" id="live-sok" placeholder="Finn spiller …" autocomplete="off" maxlength="40"><div id="live-treff" class="treff" hidden></div></div>
@@ -154,8 +166,7 @@ window.lagLive=(boks,K,R)=>{
   ${vid?`<div class="videreboks"><h3>Kvalifisering</h3><p class="when">Stillingen akkurat nå.</p>${vid}</div>`:''}
   ${progBoks()}
   ${regler().length?`<details class="merknad regler"><summary>Cut, Gateways og turbo</summary>${regler().map(x=>`<p>${e(x)}</p>`).join('')}</details>`:''}
-  <div class="faner" role="tablist">${R.rapporter.map((r,i)=>`<button type="button" role="tab" aria-selected="${i===0}" data-fane="${i}">${e(r.tittel)}</button>`).join('')}</div>
-  ${R.rapporter.map((r,i)=>`<div class="fanedel" data-del="${i}"${i?' hidden':''}>${r.fast?'<p class="when">Early Bird er ferdigspilt. Resultatene ligger fast.</p>':''}${r.tabeller.map(t=>tabell(t,r.tittel)).join('')}<p><a href="${e(r.url)}">Full rapport på BowlingRes</a></p></div>`).join('')}
+  ${stadier()}
   ${K.lenke?`<p><a href="${e(K.lenke)}">Turneringssiden på BowlingRes</a> · <a href="storskjerm.html">Storskjermvisning</a></p>`:''}`;
  boks.hidden=false;
 
@@ -176,8 +187,8 @@ window.lagLive=(boks,K,R)=>{
    const f=les(),i=f.findIndex(x=>x.k===b.dataset.k);if(i>=0)f.splice(i,1);else f.push({k:b.dataset.k,n:b.dataset.n});lagre(f.slice(0,12));tegnFoelg();
    const t=boks.querySelector('#live-treff');if(t&&!t.hidden)boks.querySelector('#live-sok').dispatchEvent(new Event('input'))})}
  tegnFoelg();
- boks.querySelector('.faner').addEventListener('click',ev=>{const i=ev.target.dataset.fane;if(i==null)return;
-  boks.querySelectorAll('.faner button').forEach(b=>b.setAttribute('aria-selected',b.dataset.fane===i));
-  boks.querySelectorAll('.fanedel').forEach(x=>x.hidden=x.dataset.del!==i)});
+ boks.querySelectorAll('.stadium .faner').forEach(f=>f.addEventListener('click',ev=>{const i=ev.target.dataset.fane;if(i==null)return;const st=f.closest('.stadium');
+  f.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.fane===i));
+  st.querySelectorAll('.fanedel').forEach(x=>x.hidden=x.dataset.del!==i)}));
 };
 (()=>{const b=document.getElementById('resultater');if(b&&RESULTATER.rapporter&&RESULTATER.rapporter.length)lagLive(b,RESULTATKONFIG,RESULTATER)})();

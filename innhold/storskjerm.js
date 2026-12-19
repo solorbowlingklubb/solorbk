@@ -12,7 +12,7 @@
  const vb=[...b.querySelectorAll('.videreboks')].find(x=>x.querySelector('h3')&&/Kvalifisering/.test(x.querySelector('h3').textContent));
  if(vb)[...vb.querySelectorAll(':scope>h4')].forEach(h=>{const d=document.createElement('div');d.appendChild(h.cloneNode(true));const v=h.nextElementSibling;if(v)d.appendChild(v.cloneNode(true));const k=h.textContent.split(':')[0];
    S.push({t:'Kvalifisering · '+k+' · '+h.textContent.split(':')[1].trim(),h:`<h2>Kvalifisering ${k}: ${h.textContent.split(':')[1].trim()}</h2>`+d.lastChild.outerHTML})});
- const rap=[...b.querySelectorAll('.fanedel')];
+ const rap=[];b.querySelectorAll('.fanedel').forEach(f=>{rap[+f.dataset.del]=f});
  const tab=(del,navn,maks,tittel)=>{const f=rap[del];if(!f)return;[...f.querySelectorAll('.rtab')].forEach(t=>{const o=overskr(t);if(!new RegExp('^'+navn,'i').test(o)||/alle|early/i.test(o))return;
    const c=t.cloneNode(true);let n=0;[...c.querySelectorAll('tbody tr')].forEach(tr=>{if(tr.classList.contains('skille')){if(/^Cut/.test(tr.textContent.trim())){tr.classList.add('tvcut');tr.firstElementChild.textContent='';return}return tr.remove()}if(tr.classList.contains('start2')||tr.classList.contains('del'))return tr.remove();if(!tr.classList.contains('del')){n++}if(n>maks)tr.remove()});
    c.querySelectorAll('.avs').forEach(x=>x.remove());S.push({t:(tittel||'Live')+' · '+o,h:`<h2>${(tittel+' '+o).trim()}</h2>`+c.outerHTML})})};
