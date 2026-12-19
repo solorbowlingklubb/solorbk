@@ -13,7 +13,7 @@ SIDER = [("index","Forside"),("nyheter","Nyheter"),("liga","Liga"),("bildegaller
 MEDLEMSDELER = [("laguttak","Laguttak","Hvem som spiller neste runde"),("lagleder","Lagleder og egenandeler","Info til lagledere"),("kalender","Kalender","Turneringer og aktivitet i kretsen"),("forfall","Meld forfall","Si fra hvis du ikke kan spille"),
                 ("snitt","Snittliste","Topp 10 og resten av klubben"),("ranking","Ranking","Klubbens spillere på landsrankingen"),("statistikk","Statistikk (beta)","Under utvikling: topplister og spillerprofiler"),("merker","Merker (beta)","Under utvikling: merker og hvem som har dem"),("minprofil","Min profil","Dine tall, merker og utvikling"),("kontakter","Kontaktliste","Telefon og e-post til medlemmene"),("varsler","Varsler på e-post","Laguttak, meldinger og turneringer"),("manedskort","Månedskort","Betal med Vipps"),
                 ("skjema","Skjema","Kjøregodtgjørelse, utlegg og andre skjema"),("dokumenter","Dokumenter","Filer fra styret")]
-STYREDELER = [("nyheter","Skriv nyheter","Artikler med bilde og kategori"),("melding","Melding fra styret","Skriv til medlemmene på oversikten"),("manedskort","Månedskort","Hvem har kort, og når går det ut"),("lisens","Lisens","Betalt og ikke betalt til NBF"),("profilkoder","Personlige koder","Nullstill glemt kode"),("importer","Importer medlemmer","Last opp liste fra klubbadmin"),("kontaktinfo","Kontaktinfo","Telefon og e-post for medlemmer"),("varselliste","Varselliste","Hvem som får e-post fra klubben"),
+STYREDELER = [("nyheter","Skriv nyheter","Artikler med bilde og kategori"),("melding","Melding fra styret","Skriv til medlemmene på oversikten"),("manedskort","Månedskort","Hvem har kort, og når går det ut"),("lisens","Lisens","Betalt og ikke betalt til NBF"),("profilkoder","Personlige koder","Nullstill glemt kode"),("medlemsliste","Medlemsliste","Alle medlemmer med lisens, kort, kode og kontaktinfo"),("importer","Importer medlemmer","Last opp liste fra klubbadmin"),("kontaktinfo","Kontaktinfo","Telefon og e-post for medlemmer"),("varselliste","Varselliste","Hvem som får e-post fra klubben"),
               ("klubbinfo","Klubbinfo og styre","Kontakt og styresammensetning"),("priser","Kontingent og priser","Kontingent og treningspriser"),
               ("ungdom","Ungdom","Tider, sted og pris"),("turneringer","Turneringer","Legg til og rediger"),("rapporter","Turneringsrapporter","Hent serier fra resultater"),
               ("sponsorer","Sponsorer","Logoer og lenker"),("dokumenter","Dokumenter","Last opp og del")]
@@ -23,7 +23,7 @@ MEDLEMSKAT = [("kamp","Kamper og laguttak","Runder, kalender og forfall",["forfa
               ("penger","Skjema og penger","Skjema, månedskort og dokumenter",["dokumenter","manedskort","skjema"]),
               ("stat","Statistikk og lister","Snitt, ranking, merker og topplister",["merker","ranking","snitt","statistikk"])]
 STYREKAT = [("klubb","Klubben og nettsiden","Kontakt, priser, ungdom og sponsorer",["klubbinfo","priser","sponsorer","ungdom"]),
-            ("medlemmer","Medlemmer","Lisens, månedskort, varselliste, koder og dokumenter",["dokumenter","importer","kontaktinfo","lisens","manedskort","profilkoder","varselliste"]),
+            ("medlemmer","Medlemmer","Lisens, månedskort, varselliste, koder og dokumenter",["dokumenter","importer","kontaktinfo","lisens","manedskort","medlemsliste","profilkoder","varselliste"]),
             ("nytt","Nyheter og meldinger","Skriv til nettsiden og medlemmene",["melding","nyheter"]),
             ("turnering","Turneringer","Turneringer og rapporter",["rapporter","turneringer"])]
 def kategori_fliser(kat, deler, prefiks):
@@ -338,9 +338,12 @@ def portalsider():
       '<label for="kort-dato">Dato kjøpt</label><input id="kort-dato" name="kjopt" type="date" required><button class="btn">Registrer</button></form><p id="kort-status" role="status"></p>'
       '<p class="when">Kortet varer én måned. Påminnelse sendes på e-post dagen før det går ut.</p>'
       + tabell("kort-liste", ["Navn", "Kjøpt", "Utløper", "Dager igjen", "Påminnelse", "Valg"]))
+    medlemsliste = ('<p>Alle medlemmer i listen. Telefon og e-post vises bare her for styret og for medlemmer med personlig kode.</p>'
+      '<label for="ml-sok">Søk</label><input id="ml-sok" type="search" autocomplete="off" placeholder="Navn, telefon eller e-post"><p id="ml-sum" class="when" role="status"></p>'
+      + tabell("ml-liste", ["Navn", "Lisens", "Månedskort", "Personlig kode", "Telefon", "E-post", "Varsler"]))
     lisens = '<p id="lisens-sum"></p><p id="lisens-status" role="status"></p>' + tabell("lisens-liste", ["Navn", "Lisens til NBF"])
     profilkoder = '<p>Spillere kan lage en personlig kode som låser «Min profil». Glemmer noen koden, nullstiller du den her. Spilleren kan da lage en ny.</p><p id="pk-status" role="status"></p><ul id="pk-liste" class="liste"></ul>'
-    varselliste = ('<p>Medlemmer melder seg selv på varsler, men du kan også legge til folk her. De får en e-post om at de er lagt til, med lenke for å melde seg av. Meldinger fra styret går til alle på lista.</p>'
+    varselliste = ('<p>Medlemmer melder seg selv på varsler, men du kan også legge til folk her. De får en e-post om at de er lagt til, med lenke for å melde seg av. Meldinger fra styret går til alle på lista. Alle som har e-post i kontaktinfoen legges automatisk på lista (laguttak). De kan melde seg av med lenken i hver e-post, og blir da ikke lagt inn igjen.</p>'
       '<form id="ab-form" class="card skjema"><label for="ab-navn">Navn</label><input id="ab-navn" name="navn" list="ab-navnliste" maxlength="80" autocomplete="off" placeholder="Velg fra lista, så virker uttaksvarselet"><datalist id="ab-navnliste"></datalist>'
       '<label for="ab-epost">E-post</label><input id="ab-epost" name="epost" type="email" maxlength="120" autocomplete="off" required>'
       '<fieldset class="avhuk"><legend>E-post om</legend><label><input type="checkbox" name="uttak" checked> Laguttak</label> <label><input type="checkbox" name="turneringer"> Nye turneringer</label></fieldset>'
@@ -466,7 +469,7 @@ def portalsider():
                '<label for="melding-tekst">Melding</label><textarea id="melding-tekst" name="tekst" rows="8" maxlength="3000" required></textarea>'
                '<button class="btn">Publiser melding</button><p class="status" role="status"></p></form>'
                '<h4>Tidligere meldinger</h4><ul id="melding-liste"></ul><p id="melding-status" role="status"></p>')
-    deler = {"nyheter": nyhet, "melding": melding, "manedskort": kort, "lisens": lisens, "profilkoder": profilkoder, "varselliste": varselliste, "kontaktinfo": kontaktinfo, "importer": importer, "klubbinfo": klubb, "priser": priser, "ungdom": ungdom, "turneringer": turnering, "rapporter": rapport, "sponsorer": sponsor, "dokumenter": dokstyre}
+    deler = {"nyheter": nyhet, "melding": melding, "manedskort": kort, "lisens": lisens, "medlemsliste": medlemsliste, "profilkoder": profilkoder, "varselliste": varselliste, "kontaktinfo": kontaktinfo, "importer": importer, "klubbinfo": klubb, "priser": priser, "ungdom": ungdom, "turneringer": turnering, "rapporter": rapport, "sponsorer": sponsor, "dokumenter": dokstyre}
     styre = ('<div id="styre-verktoy" hidden>' + del_("", kategori_fliser(STYREKAT, STYREDELER, "admin")) + kategori_sider(STYREKAT, STYREDELER, "admin")
              + "".join(del_(i, deler[i]) for i,_,_ in STYREDELER) + '</div>')
     admin = (f'<section class="portal"><h2>Admin</h2>{av}<p>UK og styret har hver sin kode.</p>' + innlogging("admin-inn", "UK-kode eller styrekode")
@@ -755,7 +758,7 @@ def arkivside():
     for a in sorted(_arkivfiler(), key=lambda x: x["dato"], reverse=True):
         pall = ""
         for r in a["rapporter"]:
-            if not re.search(r"singel|doub|dobb|^finale", r["tittel"], re.I): continue
+            if not re.search(r"singel|doub|dobb|^finale|klubbmester", r["tittel"], re.I): continue
             for t in r["tabeller"]:
                 if re.search(r"alle|early", t["overskrift"], re.I): continue
                 h = t["hode"]; ni = h.index("Navn") if "Navn" in h else 0; ki = h.index("Klubb") if "Klubb" in h else -1; ti = h.index("Total") if "Total" in h else -1
@@ -768,7 +771,7 @@ def arkivside():
         for r in a["rapporter"]:
             for t in r["tabeller"]:
                 tabeller += f"<h4>{e(r['tittel'])}: {e(t['overskrift'])}</h4><div class=\"rtab\"><table><thead><tr>" + "".join(f"<th scope=\"col\">{e(x)}</th>" for x in t["hode"]) + "</tr></thead><tbody>" + "".join("<tr>" + "".join(f"<td>{e(rens_celle(c, x, t['hode']))}</td>" for c in x) + "</tr>" for x in t["rader"]) + "</tbody></table></div>"
-        dato = dt.date.fromisoformat(a["dato"]).strftime("%d.%m.%Y").lstrip("0")
+        dato = a.get("dato_tekst") or dt.date.fromisoformat(a["dato"]).strftime("%d.%m.%Y").lstrip("0")
         utg.append(f"<details class=\"card arkiv\"><summary><strong>{e(a['navn'])}</strong> <span class=\"when\">{dato}</span></summary>" + (f"<h3>Vinnere</h3><ul class=\"vinnere\">{pall}</ul>" if pall else "") + f"<h3>Resultater</h3>{tabeller}" + (f"<p><a href=\"{e(a['lenke'])}\">Turneringen på BowlingRes</a></p>" if a.get("lenke") else "") + "</details>")
     tom = "<p>Arkivet fylles på når en turnering er ferdig. Sluttresultatene fra Solør Open 2026 legges inn etter finalen.</p>"
     return '<section><h2>Arkiv</h2><p>Sluttresultater fra turneringer arrangert av Solør Bowlingklubb.</p>' + ("".join(utg) or tom) + '<p><a href="turneringer.html">Til turneringer</a></p></section>'

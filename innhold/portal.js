@@ -209,8 +209,14 @@ $('kort-liste').addEventListener('click',ev=>{const k=ev.target,d=k.dataset;
   if(d.forny){const f=$('kort-form'),x=styre.kort.find(y=>y.navn===d.forny);f.navn.value=x.navn;f.epost.value=x.epost;f.kjopt.value=idag();f.scrollIntoView({block:'center'});$('kort-status').textContent='Sjekk kjøpsdatoen og trykk Registrer.'}
   if(d.varsle)styreKall({handling:'kort_varsle',navn:d.varsle},'Påminnelsen er sendt til '+d.varsle+'.');
   if(d.fjernKort){if(k.textContent!=='Bekreft sletting'){k.textContent='Bekreft sletting';return}styreKall({handling:'kort_slett',navn:d.fjernKort},'Slettet.')}});
+let mlData=[];
+function mlTegn(l){if(l)mlData=l;const q=($('ml-sok').value||'').trim().toLowerCase(),f=mlData.filter(m=>!q||(m.navn+' '+m.telefon+' '+m.epost).toLowerCase().includes(q));
+  const ant=g=>mlData.filter(g).length;
+  $('ml-sum').textContent=`${mlData.length} medlemmer · ${ant(m=>m.lisens==='ja')} med betalt lisens · ${ant(m=>m.kode)} med personlig kode · ${ant(m=>m.epost||m.telefon)} med kontaktinfo · ${ant(m=>m.varsler)} på varsellisten`+(q?` · viser ${f.length}`:'');
+  $('ml-liste').innerHTML=f.map(m=>`<tr><td>${e(m.navn)}</td><td>${m.lisens==='ja'?'Betalt':m.lisens==='nei'?'Ikke betalt':'–'}</td><td>${m.kort?(m.kort.dager<0?'Utløpt ':'Til ')+e(m.kort.utloper):'–'}</td><td>${m.kode?'Ja':'–'}</td><td>${e(m.telefon)||'–'}</td><td>${e(m.epost)||'–'}</td><td>${m.varsler?'Ja':'–'}</td></tr>`).join('')}
+$('ml-sok').addEventListener('input',()=>mlTegn());
 let ktData={kontakter:[],spillere:[]};
-function ktListe(d){if(d.kontakter)ktData.kontakter=d.kontakter;if(d.spillere)ktData.spillere=d.spillere;
+function ktListe(d){if(d.oversikt)mlTegn(d.oversikt);if(d.abonnenter&&typeof abListe==='function')abListe(d.abonnenter);if(d.kontakter)ktData.kontakter=d.kontakter;if(d.spillere)ktData.spillere=d.spillere;
   const sel=$('kt-navn'),v=sel.value;sel.innerHTML='<option value="">Velg medlem</option>'+ktData.spillere.map(s=>`<option value="${e(s.id)}">${e(s.navn)}</option>`).join('');sel.value=v;
   $('kt-sum').textContent=ktData.kontakter.length?`${ktData.kontakter.length} har kontaktinfo. Trykk et navn for å endre.`:'Ingen har lagt inn kontaktinfo ennå.';
   $('kt-liste').innerHTML=ktData.kontakter.map(k=>`<li><button type="button" class="lenke" data-kt="${e(k.id)}">${e(k.navn)}</button> <span class="when">${e(k.telefon)}${k.telefon&&k.epost?' · ':''}${e(k.epost)}</span></li>`).join('')}
@@ -470,7 +476,7 @@ $('styre-liste').addEventListener('click',async ev=>{const d=ev.target.dataset;
   if(!rader.length){ut.textContent='Velg kolonnen med navn.';return}
   $('imp-knapp').disabled=true;ut.textContent='Importerer '+rader.length+' rader ...';
   try{const d=await api({handling:'import_medlemmer',kode,rader:JSON.stringify(rader),kontakt:$('imp-kontakt').checked?'ja':'nei'}),r=d.resultat;
-   ut.textContent=`Ferdig: ${r.nye} nye medlemmer, ${r.fantes} fantes fra før`+(r.kontakt?`, kontaktinfo lagt inn for ${r.kontakt}`:'')+(r.ugyldig?`, ${r.ugyldig} ugyldige telefonnumre/e-poster hoppet over`:'')+(r.utenId?`. ${r.utenId} manglet id og fikk en midlertidig id`:'')+'.';varsel('Medlemmer importert',r.nye+' nye medlemmer');H.hidden=true;fil.value=''}
+   ut.textContent=`Ferdig: ${r.nye} nye medlemmer, ${r.fantes} fantes fra før`+(r.kontakt?`, kontaktinfo lagt inn for ${r.kontakt}`:'')+(r.varsler?`, ${r.varsler} lagt på varsellisten`:'')+(r.ugyldig?`, ${r.ugyldig} ugyldige telefonnumre/e-poster hoppet over`:'')+(r.utenId?`. ${r.utenId} manglet id og fikk en midlertidig id`:'')+'.';varsel('Medlemmer importert',r.nye+' nye medlemmer');H.hidden=true;fil.value='';ktListe(d)}
   catch(x){ut.textContent='Ikke importert. '+x.message}$('imp-knapp').disabled=false})})();
 
 })();

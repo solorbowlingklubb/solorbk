@@ -501,6 +501,7 @@ const ARK = {
   Tidligere: ['id', 'navn'], Rapporter: ['id', 'navn', 'dato', 'url'], Autoturn: ['id', 'navn', 'dato', 'url', 'forsok'],
   Kontakt: ['id', 'telefon', 'epost', 'oppdatert'],   // telefon og e-post per spiller (vises bare for dem som har personlig kode)
   Profilkoder: ['id', 'salt', 'hash', 'opprettet'],   // personlige koder (bare saltet kontrollsum, aldri selve koden)
+  Avmeldte: ['epost', 'dato'],   // adresser som har meldt seg av varslene (eller er fjernet av styret): legges ikke automatisk inn igjen
   Abonnenter: ['token', 'navn', 'epost', 'uttak', 'meldinger', 'turneringer', 'opprettet'],   // e-postvarsler (bare synlig for scriptet)
   Turfiler: ['id', 'type', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10']   // plakat og oljeprofil lastet opp i admin (bilde eller PDF)
 };
@@ -989,6 +990,7 @@ function oppdaterMedlemmer() {
   const rad = rader('Medlemmer');
   funnet.filter(m => !rad.some(r => String(r[0]) === m.id || String(r[1]) === m.navn))
     .forEach(m => ark('Medlemmer').appendRow([m.id, ren(m.navn, 80), '']));
+  kontaktTilVarsler();   // fanger opp kontaktinfo som er lagt inn direkte i arket
 }
 function tolkMedlemmer(html) {   // bare delen etter medlemsoverskriften, så styre og kontaktpersoner ikke telles
   const start = html.search(/har totalt/);
@@ -1040,17 +1042,17 @@ function handling(p) {
     case 'profil_nullstill': krev(p.kode, ['STYREKODE']); return profilNullstill(p);
     case 'kontakt_hent': { krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); profilSjekk(p); const sv = kontaktSvar(pfId(p)); sv.kort = minKort(pfId(p)); return sv; }
     case 'kontakt_lagre': krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); profilSjekk(p); lagreKontakt(pfId(p), p.telefon, p.epost); return kontaktSvar(pfId(p));
-    case 'import_medlemmer': krev(p.kode, ['STYREKODE']); return { resultat: importMedlemmer(p) };
-    case 'kontakt_styre': krev(p.kode, ['STYREKODE']); lagreKontakt(pfId(p), p.telefon, p.epost); return { kontakter: kontaktliste(), spillere: spillerliste() };
-    case 'abonnent_ny': krev(p.kode, ['STYREKODE']); p.av = 'nei'; meldPåVarsler(p, true); return { abonnenter: abonnentliste() };
-    case 'abonnent_fjern': krev(p.kode, ['STYREKODE']); fjernAbonnent(p.epost); return { abonnenter: abonnentliste() };
+    case 'import_medlemmer': krev(p.kode, ['STYREKODE']); return { resultat: importMedlemmer(p), oversikt: medlemsliste(), abonnenter: abonnentliste() };
+    case 'kontakt_styre': krev(p.kode, ['STYREKODE']); lagreKontakt(pfId(p), p.telefon, p.epost); return { kontakter: kontaktliste(), spillere: spillerliste(), oversikt: medlemsliste(), abonnenter: abonnentliste() };
+    case 'abonnent_ny': krev(p.kode, ['STYREKODE']); p.av = 'nei'; meldPåVarsler(p, true); return { abonnenter: abonnentliste(), oversikt: medlemsliste() };
+    case 'abonnent_fjern': krev(p.kode, ['STYREKODE']); fjernAbonnent(p.epost); return { abonnenter: abonnentliste(), oversikt: medlemsliste() };
     case 'varsel_meld': krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); return meldPåVarsler(p);
     case 'kvittering': krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); return kvittering(p);
     case 'forfall': krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); return forfall(p);
     case 'dok_hent': return dokHent(p, krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']));
     case 'admin_hent': {
       const rolle = krev(p.kode, ['UKKODE', 'STYREKODE']);
-      return rolle === 'UKKODE' ? { rolle: 'uk', uk: ukData() } : Object.assign({ rolle: 'styre', dokumenter: dokumenter(), klubb: klubbinfo(), sponsorer: sponsorer(), turneringer: turneringer(), rapporter: rapporter(), meldinger: meldinger(), nyheter: nyheter(false), skribenter: skribenter(), kategorier: kategorier(), abonnenter: abonnentliste(), kontakter: kontaktliste(), spillere: spillerliste() }, styreData());
+      return rolle === 'UKKODE' ? { rolle: 'uk', uk: ukData() } : Object.assign({ rolle: 'styre', oversikt: medlemsliste(), dokumenter: dokumenter(), klubb: klubbinfo(), sponsorer: sponsorer(), turneringer: turneringer(), rapporter: rapporter(), meldinger: meldinger(), nyheter: nyheter(false), skribenter: skribenter(), kategorier: kategorier(), abonnenter: abonnentliste(), kontakter: kontaktliste(), spillere: spillerliste() }, styreData());
     }
     case 'uk_lagre': krev(p.kode, ['UKKODE']); lagre(JSON.parse(p.data), p.publiser === 'ja'); return { uk: ukData() };
     case 'dok_last_opp': krev(p.kode, ['STYREKODE']); lastOpp(p); return { dokumenter: dokumenter() };
@@ -1342,10 +1344,11 @@ function importMedlemmer(p) {
       ider[id] = true; navnene[nokkel] = id; nye.push([id, navn, '']); ut.nye++;
     }
     if (p.kontakt === 'ja' && (x.tlf || x.epost) && !(kt[id] && (kt[id].telefon || kt[id].epost))) {
-      try { lagreKontakt(id, x.tlf, x.epost); ut.kontakt++; } catch (f) { ut.ugyldig++; }
+      try { lagreKontakt(id, x.tlf, x.epost, true); ut.kontakt++; } catch (f) { ut.ugyldig++; }
     }
   });
   if (nye.length) ark('Medlemmer').getRange(ark('Medlemmer').getLastRow() + 1, 1, nye.length, 3).setValues(nye);
+  ut.varsler = ut.kontakt ? kontaktTilVarsler() : 0;
   return ut;
 }
 function settLisens(p) {
@@ -1803,9 +1806,11 @@ function meldPåVarsler(p, avStyret) {
   const alle = rader('Abonnenter'), i = alle.findIndex(r => String(r[2]).toLowerCase() === epost);
   if (p.av === 'ja') {   // bare en tydelig avmelding fjerner adressen
     if (i >= 0) ark('Abonnenter').deleteRow(i + 2);
+    noterAvmeldt(epost);
     return { varsler: 'av' };
   }
   let token;
+  fjernAvmeldt(epost);
   if (i >= 0) { token = String(alle[i][0]); ark('Abonnenter').getRange(i + 2, 2, 1, 5).setValues([["'" + navn, epost, uttak, meld, tur]]); }
   else {
     if (alle.length >= MAKS_ABONNENTER) throw new Error('Listen er full. Si fra til styret.');
@@ -1822,6 +1827,7 @@ function meldPåVarsler(p, avStyret) {
 function avmeld(token) {
   const alle = rader('Abonnenter'), i = token ? alle.findIndex(r => String(r[0]) === token) : -1;
   if (i < 0) return 'Du er ikke på varsellisten (eller er allerede meldt av).';
+  noterAvmeldt(String(alle[i][2]));
   ark('Abonnenter').deleteRow(i + 2);
   return 'Du er meldt av varslene fra Solør Bowlingklubb. Du kan melde deg på igjen på medlemssidene.';
 }
@@ -1929,6 +1935,42 @@ function fjernAbonnent(epost) {
   const e = String(epost || '').trim().toLowerCase(), i = rader('Abonnenter').findIndex(r => String(r[2]).toLowerCase() === e);
   if (i < 0) throw new Error('Fant ikke adressen');
   ark('Abonnenter').deleteRow(i + 2);
+  noterAvmeldt(e);
+}
+function noterAvmeldt(epost) {
+  const e = String(epost || '').trim().toLowerCase();
+  if (e && !rader('Avmeldte').some(r => String(r[0]).toLowerCase() === e)) ark('Avmeldte').appendRow(["'" + e, "'" + idag()]);
+}
+function fjernAvmeldt(epost) {
+  const e = String(epost || '').trim().toLowerCase(), i = rader('Avmeldte').findIndex(r => String(r[0]).toLowerCase() === e);
+  if (i >= 0) ark('Avmeldte').deleteRow(i + 2);
+}
+// Alle som har e-post i kontaktinfoen legges automatisk på varsellisten (laguttak). De kan melde seg av med lenken i hver e-post,
+// og de som har meldt seg av (eller er fjernet av styret) legges ikke inn igjen. Kjøres ved lagring, ved import og hver natt.
+function kontaktTilVarsler() {
+  try {
+    const abo = {}, av = {}, navn = kjenteSpillere();
+    rader('Abonnenter').forEach(r => { abo[String(r[2]).toLowerCase()] = true; });
+    rader('Avmeldte').forEach(r => { av[String(r[0]).replace(/^'/, '').toLowerCase()] = true; });
+    let lagt = 0;
+    rader('Kontakt').forEach(r => {
+      const ep = String(r[2]).replace(/^'/, '').trim().toLowerCase();
+      if (!ep || abo[ep] || av[ep] || MailApp.getRemainingDailyQuota() < 5) return;
+      try { meldPåVarsler({ navn: navn[String(r[0])] || '', epost: ep, uttak: 'ja', turneringer: 'nei' }, true); abo[ep] = true; lagt++; } catch (f) { console.error(f); }
+    });
+    return lagt;
+  } catch (f) { console.error(f); return 0; }
+}
+function medlemsliste() {   // oversikt for styret: lisens, månedskort, personlig kode, kontaktinfo og om medlemmet er på varsellisten
+  const kt = {}; kontaktliste().forEach(k => { kt[k.id] = k; });
+  const koder = {}; rader('Profilkoder').forEach(r => { koder[String(r[0])] = true; });
+  const kort = {}; kortliste().forEach(k => { kort[navnNokkel(k.navn)] = k; });
+  const abo = {}; rader('Abonnenter').forEach(r => { abo[String(r[2]).toLowerCase()] = true; });
+  return rader('Medlemmer').filter(r => r[1]).map(r => {
+    const id = String(r[0]), navn = String(r[1]).replace(/^'/, ''), k = kt[id] || {}, kk = kort[navnNokkel(navn)];
+    return { id, navn, lisens: String(r[2]).trim().toLowerCase(), telefon: k.telefon || '', epost: k.epost || '', kode: !!koder[id],
+      kort: kk ? { utloper: kk.utloper, dager: kk.dager } : null, varsler: !!(k.epost && abo[String(k.epost).toLowerCase()]) };
+  }).sort((a, b) => a.navn.localeCompare(b.navn, 'nb'));
 }
 
 // ---------- Kontaktinfo: telefon og e-post. Vises bare for medlemmer som har logget på med sin egen personlige kode ----------
@@ -1944,7 +1986,7 @@ function minKort(id) {   // månedskortet til spilleren, koblet via navn. Bare t
   return k ? { kjopt: k.kjopt, utloper: k.utloper, dager: k.dager } : null;
 }
 function kontaktSvar(id) { const l = kontaktliste(); return { kontakt: l.find(x => x.id === id) || { id, telefon: '', epost: '' }, liste: l }; }
-function lagreKontakt(id, telefon, epost) {
+function lagreKontakt(id, telefon, epost, noAuto) {
   let tlf = String(telefon || '').replace(/[\s().-]/g, '');
   if (tlf && !/^\+?\d{8,15}$/.test(tlf)) throw new Error('Skriv et gyldig telefonnummer, for eksempel 986 36 801');
   if (/^\d{8}$/.test(tlf)) tlf = tlf.replace(/(\d{3})(\d{2})(\d{3})/, '$1 $2 $3');
@@ -1954,4 +1996,5 @@ function lagreKontakt(id, telefon, epost) {
   if (!tlf && !ep) { if (i >= 0) ark('Kontakt').deleteRow(i + 2); return; }   // tomme felt sletter kontaktinfoen
   const rad = [id, tlf ? "'" + tlf : '', ep ? "'" + ep : '', "'" + idag()];
   if (i >= 0) ark('Kontakt').getRange(i + 2, 1, 1, 4).setValues([rad]); else ark('Kontakt').appendRow(rad);
+  if (ep && !noAuto) kontaktTilVarsler();
 }
