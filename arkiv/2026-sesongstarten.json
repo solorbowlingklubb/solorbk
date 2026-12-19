@@ -754,75 +754,6 @@
    ]
   },
   {
-   "tittel": "Desperado",
-   "tabeller": [
-    {
-     "overskrift": "Menn",
-     "hode": [
-      "#",
-      "Kl",
-      "Navn",
-      "Klubb",
-      "Serie",
-      "Hcp",
-      "Total"
-     ],
-     "rader": [
-      [
-       "1",
-       "C",
-       "Evald Slaggerud Sandberg",
-       "Solør BK",
-       "197",
-       "10",
-       "207"
-      ],
-      [
-       "2",
-       "B",
-       "Jesper Hammelow-Berg Skjelland",
-       "Drammen Tigers BK",
-       "190",
-       "5",
-       "195"
-      ],
-      [
-       "3",
-       "C",
-       "Finn Erik Svartholt",
-       "Solør BK",
-       "127",
-       "10",
-       "137"
-      ]
-     ]
-    },
-    {
-     "overskrift": "Junior",
-     "hode": [
-      "#",
-      "Kl",
-      "Navn",
-      "Klubb",
-      "Serie",
-      "Hcp",
-      "Total"
-     ],
-     "rader": [
-      [
-       "1",
-       "C",
-       "Trine Aas Stenvik",
-       "Orkla BK",
-       "164",
-       "10",
-       "174"
-      ]
-     ]
-    }
-   ]
-  },
-  {
    "tittel": "Innledende (3 beste starter à 3 serier)",
    "tabeller": [
     {
@@ -1412,6 +1343,75 @@
        "Desperado, damer",
        "Trine Aas Stenvik",
        "Orkla BK"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "tittel": "Desperado",
+   "tabeller": [
+    {
+     "overskrift": "Menn",
+     "hode": [
+      "#",
+      "Kl",
+      "Navn",
+      "Klubb",
+      "Serie",
+      "Hcp",
+      "Total"
+     ],
+     "rader": [
+      [
+       "1",
+       "C",
+       "Evald Slaggerud Sandberg",
+       "Solør BK",
+       "197",
+       "10",
+       "207"
+      ],
+      [
+       "2",
+       "B",
+       "Jesper Hammelow-Berg Skjelland",
+       "Drammen Tigers BK",
+       "190",
+       "5",
+       "195"
+      ],
+      [
+       "3",
+       "C",
+       "Finn Erik Svartholt",
+       "Solør BK",
+       "127",
+       "10",
+       "137"
+      ]
+     ]
+    },
+    {
+     "overskrift": "Junior",
+     "hode": [
+      "#",
+      "Kl",
+      "Navn",
+      "Klubb",
+      "Serie",
+      "Hcp",
+      "Total"
+     ],
+     "rader": [
+      [
+       "1",
+       "C",
+       "Trine Aas Stenvik",
+       "Orkla BK",
+       "164",
+       "10",
+       "174"
       ]
      ]
     }
