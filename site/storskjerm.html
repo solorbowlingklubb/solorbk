@@ -642,14 +642,16 @@ const RESULTATKONFIG={
  },
  "desperado": {
   "dato": "2026-12-19",
-  "Menn": 2,
-  "Kvinner": 1
+  "Menn": 2
  },
  "program": [
   {
    "rapport": "Desperado",
    "tittel": "Desperado",
-   "dato": "2026-12-19"
+   "dato": "2026-12-19",
+   "videre": 2,
+   "til": "Mellomspill Herrer",
+   "kjonn": "Menn"
   },
   {
    "rapport": "Mellomspill Herrer",
@@ -797,13 +799,14 @@ window.lagLive=(boks,K,R)=>{
   const skille=tekst=>`<tr class="skille"><td colspan="${n}">${e(tekst)}</td></tr>`;
   let rader='',par=[],delNr=0;
   const lead=Math.max(t.hode.indexOf('1'),0);   // dobbel: spillerradene har bare seriene, sum og snitt
-  const seg=(K.program||[]).find(x=>x.rapport===tittel&&x.videre);let sistK='';
+  const seg0=(K.program||[]).find(x=>x.rapport===tittel&&x.videre),seg=seg0&&(!seg0.kjonn||kj===seg0.kjonn)?seg0:null;let sistK='';
   let pall='';t.rader.forEach(r=>{const p=nr(r),del=r.length<n,navn=navnAv(t,r),k=nøkkel(navn),kr=k||sistK;if(k)sistK=k;
    if(del){const nm=par[delNr++]||'',rest=n-lead-r.length;
     rader+=`<tr class="del${pall?' '+pall:''}">${Array.from({length:lead},(_,j)=>`<td>${j===nk?e(nm):''}</td>`).join('')}${r.map(c=>`<td class="t">${e(rens(c))}</td>`).join('')}${rest>0?`<td colspan="${rest}"></td>`:''}</tr>`;return}
    par=navn.includes('&')?navn.split(/\s*&\s*/):[];delNr=0;pall=/^doub/i.test(tittel)&&p!=null&&p>=1&&p<=3?'pall pall'+p:'';
    const pe=cut&&p!=null&&!UF.has(k)?ep(t,r):null;
    if(cut&&pe!=null){if(cut.direkte&&pe===cut.direkte+1)rader+=skille(`Over streken: topp ${cut.direkte}, rett til Semifinale Herrer`);if(pe===cut.topp+1)rader+=skille(`Cut: topp ${cut.topp} er kvalifisert. Under streken gjelder bare Gateways`)}
+   if(seg&&p!=null&&p===seg.videre+1)rader+=skille(`Cut: topp ${seg.videre} går videre${seg.til?' til '+seg.til:''}`);
    const sv=seg&&p!=null&&p<=seg.videre;
    const uf=!!k&&UF.has(k)&&p!=null;
    const klasse=uf?'uf':sv?'gate':!a?'':singel?(a.iEb.has(k)?'gateeb':a.iTurbo.has(k)?'gate':''):early?(a.iEb.has(k)?'gateeb':a.iTopp.has(k)?'itopp':''):'';
@@ -827,7 +830,9 @@ window.lagLive=(boks,K,R)=>{
   const mangler=[];
   if(a.ebAntall&&a.eb.length<a.ebAntall)mangler.push(`${a.ebAntall-a.eb.length} Early Bird-plass${a.ebAntall-a.eb.length>1?'er':''} ledig`);
   if(a.cut.gateway&&a.tg.length<a.cut.gateway)mangler.push(a.harFett?`${a.cut.gateway-a.tg.length} turbo-plass${a.cut.gateway-a.tg.length>1?'er':''} ledig`:'venter på turbo-markering fra BowlingRes');
-  const desL=des?`<div class="vgr desp"><h5>Desperado</h5><p class="when">${des>1?des+' plasser':'1 plass'}: ${ferdig?'avgjort':'avgjøres '+e(tekst)}</p></div>`:'';
+  const dr=R.rapporter.find(r=>/desperado/i.test(r.tittel)),dt=dr&&dr.tabeller.find(x=>kjonn(x)===kj),ti=dt?dt.hode.indexOf('Total'):-1;
+  const dn=dt&&des?dt.rader.filter(r=>nr(r)!=null&&nr(r)<=des).map(r=>nm(navnAv(dt,r),klubbKol(dt)>=0?rens(r[klubbKol(dt)]||''):'','Desperado',null,ti>=0?`<strong>${e(rens(r[ti]))}</strong>`:'')):[];
+  const desL=dn.length?`<div class="vgr desp"><h5>Desperado</h5><ul>${dn.join('')}</ul></div>`:des?`<div class="vgr desp"><h5>Desperado</h5><p class="when">${des>1?des+' plasser':'1 plass'}: ${ferdig?'avgjort':'avgjøres '+e(tekst)}</p></div>`:'';
   const mal=a.cut.direkte?'Mellomspill Herrer':kj==='Kvinner'?'Semifinale Damer':'Videre',fra=(a.cut.direkte||0)+1;
   const mid=(top.length?`<h6>${a.cut.topp>fra?`Plass ${fra}–${a.cut.topp}`:`Plass ${fra}`}</h6><ul>${top.join('')}</ul>`:'')+(gL?`<h6>Gateways</h6><ul>${gL}</ul>`:'');
   return `<h4>${e(kj)}: ${a.cut.topp+a.ebAntall+(a.cut.gateway||0)+des} videre</h4><div class="videre">${gr('Rett til Semifinale Herrer',dir.join(''),'direkte')}${mid?`<div class="vgr mal"><h5>${e(mal)}</h5>${mid}</div>`:''}${desL}</div>${mangler.length?`<p class="when">${e(mangler.join(', '))}.</p>`:''}`};

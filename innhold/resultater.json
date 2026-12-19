@@ -64,14 +64,16 @@
  },
  "desperado": {
   "dato": "2026-12-19",
-  "Menn": 2,
-  "Kvinner": 1
+  "Menn": 2
  },
  "program": [
   {
    "rapport": "Desperado",
    "tittel": "Desperado",
-   "dato": "2026-12-19"
+   "dato": "2026-12-19",
+   "videre": 2,
+   "til": "Mellomspill Herrer",
+   "kjonn": "Menn"
   },
   {
    "rapport": "Mellomspill Herrer",
