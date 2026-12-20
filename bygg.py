@@ -81,7 +81,8 @@ def sak_html(s, kort=False):
     bilde = f'<div class="sbilde">{lenke(s["bilde"], "bildelenke", " tabindex=\"-1\" aria-hidden=\"true\"")}</div>' if s["bilde"] else ""
     bunn = f'<div class="rest" hidden>{"".join(rest)}<p class="tilbake"><a href="nyheter.html">← Alle nyheter</a></p></div>' if not kort else ""
     del_ = "" if kort or s["utkast"] else f'<p class="del"><button type="button" class="delknapp" data-slug="{s["slug"]}">Del på Facebook</button> <button type="button" class="kopierlenke" data-slug="{s["slug"]}">Kopier lenke</button></p>'
-    return (f'<article class="sak s-{st}{" lenket" if lenket else ""}"{"" if kort else f' id="sak-{s["slug"]}"'} data-kat="{e(s["kat"])}" style="--kat:{s["farge"]}">{bilde}'
+    flis = s.get("flis")
+    return (f'<article class="sak s-{st}{" lenket" if lenket else ""}{" farget" if flis else ""}"{"" if kort else f' id="sak-{s["slug"]}"'} data-kat="{e(s["kat"])}" style="--kat:{s["farge"]}{f";--flis:{flis[0]};--flisfg:{flis[1]}" if flis else ""}">{bilde}'
             f'<div class="stekst"><p class="tilbake"><a href="nyheter.html">← Alle nyheter</a></p><p class="kattopp"><span class="kat">{e(s["kat"])}</span><span class="when">{s["merke"]}{s["dato"]}{s["av"]}</span></p>'
             f'<h3>{lenke(e(s["tittel"]), "tittel")}</h3>{første}{bunn}{del_}</div></article>')
 
@@ -130,6 +131,15 @@ def blokk(a):
     t = re.sub(r"\[([^\]]+)\]\((turneringer\.html|liga\.html|arkiv\.html|https://[^)\s\"<]+)\)", lambda m: f'<a href="{m[2]}">{m[1]}</a>', e(a))
     return "<p>" + t.replace("\n", "<br>") + "</p>"
 
+FLISFARGER = {"rød": "#c8102e", "gul": "#ffd100", "oransje": "#e4570f", "grønn": "#1f7a4d", "blå": "#0a678f", "svart": "#111418", "lilla": "#6b2fa0", "rosa": "#d6336c"}
+def flisfarge(v):
+    """Valgfri bakgrunnsfarge på selve nyhetsflisa (ikke på den åpnede saken). Navn fra FLISFARGER eller #rrggbb. Gir (bakgrunn, tekst) eller None."""
+    v = str(v or "").strip().lower()
+    bg = FLISFARGER.get(v) or (v if re.fullmatch(r"#[0-9a-f]{6}", v) else None)
+    if not bg: return None
+    r, g, bl = (int(bg[i:i+2], 16) for i in (1, 3, 5))
+    return bg, ("#111418" if 0.299*r + 0.587*g + 0.114*bl > 150 else "#ffffff")
+
 def tidnorm(t):
     m = re.match(r"\s*(\d{1,2})[.:](\d{2})\s*$", str(t or ""))
     return f"{int(m[1]):02d}:{m[2]}" if m and int(m[1]) < 24 and int(m[2]) < 60 else ""
@@ -149,7 +159,7 @@ def adminnyheter():
         bilde = f'<img src="bilder/{e(n["bilde"])}" alt="{e(n.get("bildetekst", ""))}">' if n["bilde"] else ""
         st = n["storrelse"] if n["storrelse"] in ("stor", "normal", "liten") else None
         saker.append({"fil": f'{n["dato"]}-{n["id"]}', "utkast": False, "kat": KATALIAS.get(n["kategori"].lower(), n["kategori"]), "farge": katfarge(KATALIAS.get(n["kategori"].lower(), n["kategori"])), "tittel": n["tittel"],
-            "slug": slugg(n["tittel"])[:40].strip("-") + "-" + n["id"], "storrelse": st, "dato": f"{d.day}. {MND[d.month-1]} {d.year}" + tidstekst(n.get("tid")), "sort": n["dato"] + "T" + (tidnorm(n.get("tid")) or "00:00") + n["id"],
+            "slug": slugg(n["tittel"])[:40].strip("-") + "-" + n["id"], "storrelse": st, "dato": f"{d.day}. {MND[d.month-1]} {d.year}" + tidstekst(n.get("tid")), "sort": n["dato"] + "T" + (tidnorm(n.get("tid")) or "00:00") + n["id"], "flis": flisfarge(n.get("farge")),
             "av": f' · {e(n["skribent"])}' if n["skribent"] else "", "merke": "", "bilde": bilde, "blokker": ingress + [blokk(a) for a in blokker]})
     return saker
 
@@ -163,12 +173,12 @@ def nyheter(utkast=False):
         kategori = KATALIAS.get(kategori.lower(), kategori)
         d = dt.date.fromisoformat(os.path.basename(f)[:10])
         meta = {}
-        while resten and (m := re.match(r"(Bilde|Av|Tid|St[øo]rrelse):\s*(.+)", resten[0])): meta[m[1].lower().replace("o", "ø") if m[1].lower().startswith("st") else m[1]] = m[2].strip(); resten.pop(0)
+        while resten and (m := re.match(r"(Bilde|Av|Tid|Farge|St[øo]rrelse):\s*(.+)", resten[0])): meta[m[1].lower().replace("o", "ø") if m[1].lower().startswith("st") else m[1]] = m[2].strip(); resten.pop(0)
         blokker = [a.strip() for a in "\n".join(resten).split("\n\n") if a.strip()]
         st = meta.get("størrelse", "").lower()
         saker.append({"fil": os.path.basename(f), "utkast": "utkast" in f, "kat": kategori, "farge": katfarge(kategori), "tittel": tittel,
             "slug": slugg(os.path.basename(f)[11:-4]), "storrelse": st if st in ("stor", "normal", "liten") else None,
-            "dato": f"{d.day}. {MND[d.month-1]} {d.year}" + tidstekst(meta.get("Tid")), "sort": os.path.basename(f)[:10] + "T" + (tidnorm(meta.get("Tid")) or "00:00") + os.path.basename(f), "av": f' · {e(meta["Av"])}' if "Av" in meta else "", "merke": "Utkast · " if "utkast" in f else "",
+            "dato": f"{d.day}. {MND[d.month-1]} {d.year}" + tidstekst(meta.get("Tid")), "sort": os.path.basename(f)[:10] + "T" + (tidnorm(meta.get("Tid")) or "00:00") + os.path.basename(f), "flis": flisfarge(meta.get("Farge")), "av": f' · {e(meta["Av"])}' if "Av" in meta else "", "merke": "Utkast · " if "utkast" in f else "",
             "bilde": f'<img src="bilder/{e(meta["Bilde"])}" alt="">' if "Bilde" in meta else "", "blokker": list(map(blokk, blokker))})
     saker += adminnyheter()
     for a in autonyheter():
