@@ -158,13 +158,13 @@ window.lagLive=(boks,K,R)=>{
  const vid=['Menn','Kvinner'].map(videre).join('');
  // Resultatene er ordnet etter hvor i turneringen vi er: innledende, desperado, mellomspill, semifinale, matchplay. Hvert trinn er en knapp som folder ut listene.
  // Matchplay: 1 mot 4 og 2 mot 3 over to serier, vinnerne i finale. Tegnes som en kamptavle, med tabellene under.
- const matchplay=()=>{const sem=R.rapporter.find(r=>/semifinale/i.test(r.tittel)),mp=R.rapporter.find(r=>/matchplay|finale/i.test(r.tittel)&&!/semifinale/i.test(r.tittel));if(!mp)return '';
+ const matchplay=()=>{const sem=R.rapporter.find(r=>/semifinale/i.test(r.tittel)),mp=R.rapporter.find(r=>/matchplay|finale/i.test(r.tittel)&&!/semifinale/i.test(r.tittel));if(!sem||!sem.tabeller.length)return '';
   const kol=(t,re)=>t.hode.map((h,i)=>re.test(String(h).trim())?i:-1).filter(i=>i>=0);
-  const lag=kj=>{const st=sem&&sem.tabeller.find(x=>kjonn(x)===kj),mt=mp.tabeller.find(x=>kjonn(x)===kj);if(!mt)return '';
-   const seeds=st?st.rader.filter(r=>nr(r)!=null&&nr(r)<=4).map(r=>({p:nr(r),navn:navnAv(st,r),klubb:klubbKol(st)>=0?rens(r[klubbKol(st)]||''):''})):mt.rader.filter(r=>nr(r)!=null&&nr(r)<=4).map(r=>({p:nr(r),navn:navnAv(mt,r),klubb:''}));
+  const lag=kj=>{const st=sem&&sem.tabeller.find(x=>kjonn(x)===kj),mt=mp?mp.tabeller.find(x=>kjonn(x)===kj):null;if(!st)return '';
+   const seeds=st?st.rader.filter(r=>nr(r)!=null&&nr(r)<=4).map(r=>({p:nr(r),navn:navnAv(st,r),klubb:klubbKol(st)>=0?rens(r[klubbKol(st)]||''):''})):[];
    if(seeds.length<2)return '';seeds.sort((x,y)=>x.p-y.p);
-   const serier=kol(mt,/^(serie\s*)?\d$/i),sumK=kol(mt,/^(sum|total)$/i).pop();
-   const rad=sd=>{const r=mt.rader.find(x=>nøkkel(navnAv(mt,x))===nøkkel(sd.navn));return r||null};
+   const serier=mt?kol(mt,/^(serie\s*)?\d$/i):[];
+   const rad=sd=>{if(!mt)return null;const r=mt.rader.find(x=>nøkkel(navnAv(mt,x))===nøkkel(sd.navn));return r||null};
    const res=sd=>{const r=rad(sd);if(!r)return{s:[],sum:null};const s=serier.map(i=>num(r[i]));return{s,sum:s.slice(0,2).every(v=>v!=null)?s[0]+s[1]:null,f:s.slice(2,4)}};
    const kamp=(x,y)=>{if(!x||!y)return null;const a=res(x),b=res(y),vi=a.sum!=null&&b.sum!=null&&a.sum!==b.sum?(a.sum>b.sum?x:y):null;return{a:{...x,...a},b:{...y,...b},vinner:vi}};
    const k1=kamp(seeds[0],seeds[3]),k2=kamp(seeds[1],seeds[2]);
@@ -184,7 +184,7 @@ window.lagLive=(boks,K,R)=>{
   ST.forEach(t=>{t.p=P.find(x=>t.re&&t.re.test(x.rapport))});
   const sist=ST.map((t,i)=>t.l.length?i:-1).filter(i=>i>=0).pop();
   return `<div class="stadier">${ST.map((t,si)=>{
-   if(!t.l.length){if(!t.p)return '';return `<div class="stadium kommer"><span class="stnavn">${e(t.n)}</span><span class="stchip">${e(t.p.dato?dagK(t.p.dato):'')}${t.p.kl?' kl. '+e(t.p.kl):''}</span></div>`}
+   if(!t.l.length){const mpx=/matchplay/i.test(t.n)?matchplay():'';if(mpx)return `<details class="stadium" open><summary><span class="stnavn">${e(t.n)}</span><span class="stchip">${t.p&&t.p.kl?'kl. '+e(t.p.kl):'Foreløpig'}</span></summary>${mpx}${K.livescoring?livePanel():''}</details>`;if(!t.p)return '';return `<div class="stadium kommer"><span class="stnavn">${e(t.n)}</span><span class="stchip">${e(t.p.dato?dagK(t.p.dato):'')}${t.p.kl?' kl. '+e(t.p.kl):''}</span></div>`}
    const nyest=si===sist,chip=nyest?'<span class="stchip nyest">Nyeste</span>':'<span class="stchip ferdig">Ferdig</span>';
    const faner=t.l.length>1?`<div class="faner liten" role="tablist">${t.l.map((x,k)=>`<button type="button" role="tab" aria-selected="${k===0}" data-fane="${x.i}">${e(x.r.tittel)}</button>`).join('')}</div>`:'';
    const mpHtml=/matchplay/i.test(t.n)?matchplay():'';
