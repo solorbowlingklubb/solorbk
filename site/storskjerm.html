@@ -552,6 +552,8 @@ button.foelg{border:0;background:none;cursor:pointer;font-size:1.05rem;line-heig
 .stchip{font-size:.78rem;font-weight:700;padding:2px 9px;border-radius:99px;background:rgba(0,0,0,.08);white-space:nowrap}.stchip.ferdig{background:rgba(0,120,60,.15);color:#0a6a38}.stchip.nyest{background:#5bc2e7;color:#111418}
 .stadium.kommer{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:0 14px;border-style:dashed;opacity:.75;font-weight:700}
 
+.kval .videreboks{border:0;padding:0 14px 8px;margin:0;background:none}.kval[open]{padding-bottom:6px}
+
 
 body.tv{margin:0;background:#111418;color:#fff;font-family:"Source Sans 3",system-ui,sans-serif;height:100vh;overflow:hidden;display:flex;flex-direction:column;font-size:min(1.55vw,2.75vh)}
 .tvtopp{display:flex;align-items:center;gap:2vw;padding:.7vh 3vw;border-bottom:.6vh solid #5bc2e7}.tvtopp img{height:7vh}
@@ -888,7 +890,7 @@ window.lagLive=(boks,K,R)=>{
   <p class="when">Oppdatert ${e(d)} kl. ${e(R.klokka||'')}. Tallene hentes fra BowlingRes og oppdateres jevnlig mens turneringen pågår.</p>
   <div class="finn"><label for="live-sok" class="vh">Finn spiller</label><input type="search" id="live-sok" placeholder="Finn spiller …" autocomplete="off" maxlength="40"><div id="live-treff" class="treff" hidden></div></div>
   <div id="live-mine" class="videreboks mine" hidden></div>
-  ${vid?`<div class="videreboks"><h3>Kvalifisering</h3><p class="when">Stillingen akkurat nå.</p>${vid}</div>`:''}
+  ${vid?`<details class="stadium kval"><summary><span class="stnavn">Kvalifisering innledende</span></summary><div class="videreboks"><h3 class="vh">Kvalifisering</h3><p class="when">Hvem som er videre fra innledende.</p>${vid}</div></details>`:''}
   ${progBoks()}
   ${regler().length?`<details class="merknad regler"><summary>Cut, Gateways og turbo</summary>${regler().map(x=>`<p>${e(x)}</p>`).join('')}</details>`:''}
   ${stadier()}

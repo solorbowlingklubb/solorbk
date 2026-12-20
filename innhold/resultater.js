@@ -166,7 +166,7 @@ window.lagLive=(boks,K,R)=>{
   <p class="when">Oppdatert ${e(d)} kl. ${e(R.klokka||'')}. Tallene hentes fra BowlingRes og oppdateres jevnlig mens turneringen pågår.</p>
   <div class="finn"><label for="live-sok" class="vh">Finn spiller</label><input type="search" id="live-sok" placeholder="Finn spiller …" autocomplete="off" maxlength="40"><div id="live-treff" class="treff" hidden></div></div>
   <div id="live-mine" class="videreboks mine" hidden></div>
-  ${vid?`<div class="videreboks"><h3>Kvalifisering</h3><p class="when">Stillingen akkurat nå.</p>${vid}</div>`:''}
+  ${vid?`<details class="stadium kval"><summary><span class="stnavn">Kvalifisering innledende</span></summary><div class="videreboks"><h3 class="vh">Kvalifisering</h3><p class="when">Hvem som er videre fra innledende.</p>${vid}</div></details>`:''}
   ${progBoks()}
   ${regler().length?`<details class="merknad regler"><summary>Cut, Gateways og turbo</summary>${regler().map(x=>`<p>${e(x)}</p>`).join('')}</details>`:''}
   ${stadier()}
