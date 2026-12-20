@@ -1,8 +1,0 @@
-name: Bowlit test
-on: workflow_dispatch
-jobs:
-  t:
-    runs-on: ubuntu-latest
-    steps:
-      - run: |
-          curl -sS -m 30 -X POST "https://livescoring.bowlit.nu/api/getlanes" --data-urlencode "Slug=bowlinghallen-solor" --data-urlencode "Range=5-10" -H "X-Requested-With: XMLHttpRequest" | head -c 3500
