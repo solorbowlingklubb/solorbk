@@ -851,7 +851,7 @@ window.lagLive=(boks,K,R)=>{
   // Matchplay: 1 mot 4 og 2 mot 3 fra semifinalen, to serier, totalsummen avgjør hvem som går til finalen
   let mk='';
   if(semi&&mp){mk=tab(semi).map(st=>{const kj=kjonn(st)||st.overskrift,t4=topp(st,4);if(t4.length<4)return '';
-    const mt=tab(mp).find(x=>kjonn(x)===kjonn(st))||tab(mp)[0],tot=n=>{if(!mt)return null;const r=mt.rader.find(x=>nøkkel(navnR(mt,x))===nøkkel(n.navn));return r?total(mt,r):null};
+    const mt=tab(mp).find(x=>kjonn(x)===kjonn(st)&&!erFin(x))||tab(mp).find(x=>!erFin(x))||tab(mp)[0],tot=n=>{if(!mt)return null;const r=mt.rader.find(x=>nøkkel(navnR(mt,x))===nøkkel(n.navn));return r?total(mt,r):null};
     const par=[[t4[0],t4[3]],[t4[1],t4[2]]].map(([x,y])=>{const a1=tot(x),b1=tot(y),klar=a1&&b1&&a1.n>=2&&b1.n>=2&&a1.sum!=null&&b1.sum!=null,v=klar?(a1.sum>b1.sum?x:b1.sum>a1.sum?y:null):null;
       const side=(n,t)=>`<span class="mpl${v===n?' vinner':''}"><strong>${e(n.navn)}</strong><span class="when"> · plass ${n.p} i semifinalen</span>${t?`<span class="mps">${t.si.map(f1).join(' + ')} = <strong>${f1(t.sum)}</strong></span>`:''}${v===n?'<span class="vei tu">Til finalen</span>':''}</span>`;
       return `<li>${side(x,a1)}<span class="mpmot">mot</span>${side(y,b1)}</li>`}).join('');
@@ -875,17 +875,21 @@ window.lagLive=(boks,K,R)=>{
  const vid=['Menn','Kvinner'].map(videre).join('');
  // Resultatene er ordnet etter hvor i turneringen vi er: innledende, desperado, mellomspill, semifinale, matchplay. Hvert trinn er en knapp som folder ut listene.
  // Matchplay: 1 mot 4 og 2 mot 3 over to serier, vinnerne i finale. Tegnes som en kamptavle, med tabellene under.
+ const erFin=t=>/^(gull|sølv|bronse)?finale/i.test((t.overskrift||'').trim());
  const matchplay=()=>{const sem=R.rapporter.find(r=>/semifinale/i.test(r.tittel)),mp=R.rapporter.find(r=>/matchplay|finale/i.test(r.tittel)&&!/semifinale/i.test(r.tittel));if(!sem||!sem.tabeller.length)return '';
   const kol=(t,re)=>t.hode.map((h,i)=>re.test(String(h).trim())?i:-1).filter(i=>i>=0);
-  const lag=kj=>{const st=sem&&sem.tabeller.find(x=>kjonn(x)===kj),mt=mp?mp.tabeller.find(x=>kjonn(x)===kj):null;if(!st)return '';
+  const lag=kj=>{const st=sem&&sem.tabeller.find(x=>kjonn(x)===kj),mt=mp?mp.tabeller.find(x=>kjonn(x)===kj&&!erFin(x)):null,ft=mp?mp.tabeller.find(x=>kjonn(x)===kj&&erFin(x)):null;if(!st)return '';
    const seeds=st?st.rader.filter(r=>nr(r)!=null&&nr(r)<=4).map(r=>({p:nr(r),navn:navnAv(st,r),klubb:klubbKol(st)>=0?rens(r[klubbKol(st)]||''):''})):[];
    if(seeds.length<2)return '';seeds.sort((x,y)=>x.p-y.p);
    const serier=mt?kol(mt,/^(serie\s*)?\d$/i):[],totK=mt?kol(mt,/^total$/i)[0]:undefined;
    const rad=sd=>{if(!mt)return null;const r=mt.rader.find(x=>nøkkel(navnAv(mt,x))===nøkkel(sd.navn));return r||null};
-   const res=sd=>{const r=rad(sd);if(!r)return{s:[],sum:null};let s=serier.map(i=>num(r[i]));{const k=s.filter(v=>v!=null),sk=kol(mt,/^sum$/i)[0],sv=sk!=null?num(r[sk]):null;if(k.length===1&&sv!=null&&serier.length>=2&&sv>k[0])s=[k[0],sv-k[0]].concat(s.slice(2))}const tv=totK!=null?num(r[totK]):null;return{s,sum:tv!=null?tv:(s.slice(0,2).every(v=>v!=null)?s[0]+s[1]:null),f:s.slice(2,4)}};
+   const res=sd=>{const r=rad(sd);if(!r)return{s:[],sum:null};let s=serier.map(i=>num(r[i]));{const k=s.filter(v=>v!=null),sk=kol(mt,/^sum$/i)[0],sv=sk!=null?num(r[sk]):null;if(k.length===1&&sv!=null&&serier.length>=2&&sv>k[0])s=[k[0],sv-k[0]].concat(s.slice(2))}const tv=totK!=null?num(r[totK]):null;const ferdig=s.slice(0,2).every(v=>v!=null);return{s,sum:ferdig?(tv!=null?tv:s[0]+s[1]):null,f:s.slice(2,4)}};
    const kamp=(x,y)=>{if(!x||!y)return null;const a=res(x),b=res(y),vi=a.sum!=null&&b.sum!=null&&a.sum!==b.sum?(a.sum>b.sum?x:y):null;return{a:{...x,...a},b:{...y,...b},vinner:vi}};
    const k1=kamp(seeds[0],seeds[3]),k2=kamp(seeds[1],seeds[2]);
-   const f=k1&&k2&&k1.vinner&&k2.vinner?(()=>{const a=res(k1.vinner),b=res(k2.vinner),fa=a.f||[],fb=b.f||[],sa=fa.length&&fa.every(v=>v!=null)?fa.reduce((u,v)=>u+v,0):null,sb=fb.length&&fb.every(v=>v!=null)?fb.reduce((u,v)=>u+v,0):null;return{a:{...k1.vinner,s:fa,sum:sa},b:{...k2.vinner,s:fb,sum:sb},vinner:sa!=null&&sb!=null&&sa!==sb?(sa>sb?k1.vinner:k2.vinner):null}})():null;
+   const fres=n=>{if(!ft)return{s:[],sum:null};const r=ft.rader.find(x=>nøkkel(navnAv(ft,x))===nøkkel(n.navn));if(!r)return{s:[],sum:null};const tk=kol(ft,/^total$/i)[0],tv=tk!=null?num(r[tk]):null;const fs=kol(ft,/^\d$/).map(i=>num(r[i]));return{s:fs,sum:tv>0&&fs.length>=2&&fs.slice(0,2).every(v=>v!=null)?tv:null}};
+   const seedAv=n=>seeds.find(x=>nøkkel(x.navn)===nøkkel(n))||{p:'',navn:n,klubb:''};
+   const fin=ft?ft.rader.filter(x=>navnAv(ft,x)).slice(0,2).map(x=>seedAv(navnAv(ft,x))):(k1&&k2&&k1.vinner&&k2.vinner?[k1.vinner,k2.vinner]:null);
+   const f=fin&&fin.length===2?(()=>{const a={...fin[0],...fres(fin[0])},b={...fin[1],...fres(fin[1])};return{a,b,vinner:a.sum!=null&&b.sum!=null&&a.sum!==b.sum?(a.sum>b.sum?fin[0]:fin[1]):null}})():null;
    const side=(x,k)=>x?`<div class="mpside${k&&k.vinner===undefined?'':''}${k&&k.vinner&&k.vinner.navn===x.navn?' vant':''}"><span class="mpseed">${x.p}</span><span class="mpnavn"><strong>${e(x.navn)}</strong>${x.klubb?`<span class="when">${e(x.klubb)}</span>`:''}</span><span class="mpserier">${(x.s||[]).slice(0,2).map(v=>`<i>${v==null?'–':e(String(Math.round(v)))}</i>`).join('')}</span><span class="mpsum">${x.sum==null?'':Math.round(x.sum)}</span></div>`:`<div class="mpside tom"><span class="mpnavn when">Venter</span></div>`;
    const boks=(k,tittel)=>`<div class="mpkamp"><h5>${e(tittel)}</h5>${k?side(k.a,k)+side(k.b,k):side(null)+side(null)}</div>`;
    const fs=f?(side({...f.a,p:f.a.p},f)+side({...f.b,p:f.b.p},f)):side(null)+side(null);
