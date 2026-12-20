@@ -5,7 +5,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          curl -sSL -m 30 -D - "https://livescoring.bowlit.nu/bowlinghallen-solor?range=5-10" -o /tmp/p.html | head -30
-          echo ---- ; wc -c /tmp/p.html; head -c 6000 /tmp/p.html
-          echo ---- SCRIPTS; grep -o 'src="[^"]*"' /tmp/p.html | head -20
-          grep -oiE '(wss?|https?)://[^"'"'"' )<]*(api|socket|signalr|hub|livescor)[^"'"'"' )<]*' /tmp/p.html | sort -u | head -20
+          B=https://livescoring.bowlit.nu
+          for u in top base liveView; do
+            h=$(curl -sS -m 30 "$B/bowlinghallen-solor?range=5-10" | grep -o "/bundles/$u?v=[^\"]*"|head -1)
+            curl -sSL -m 30 "$B$h" -o /tmp/$u.js; echo "== $u $(wc -c </tmp/$u.js)"
+            grep -oiE "(\"|')(/[a-z0-9_/.-]*(hub|api|live|lane|center|centre|status|data|result)[a-z0-9_/.-]*)(\"|')" /tmp/$u.js | sort -u | head -40
+            grep -oiE "(signalr|websocket|EventSource|hubConnection|\.ajax\(|getJSON|fetch\()" /tmp/$u.js | sort | uniq -c | head
+          done
