@@ -664,7 +664,7 @@ def innhold(utkast):
             '<p class="btns"><a class="btn" href="https://medlemskap.nif.no/493534">Bli medlem</a><a class="btn alt" href="ny-i-klubben.html">Les mer for deg som er ny</a></p></section>')
     ligaguide = ('<section class="ligaguide"><h2>Liga</h2><p>Kamper, tabeller og resultater for alle lagene våre, i alle divisjonene, finner du på ligasiden.</p>'
                  '<p class="alle"><a class="btn" href="liga.html">Gå til ligasiden</a></p></section>')
-    forside = (les("innhold/omraade.html").replace("__EMBED__", "https://www.google.com/maps?q=" + urllib.parse.quote_plus(json.loads(les("innhold/klubbinfo.json"))["adresse"]) + "&z=16&output=embed") + turnering + f'<section><h2>Siste nytt</h2>{nyeste}<p class="alle"><a class="btn" href="nyheter.html">Alle nyheter</a></p></section>'
+    forside = (f'<section><h2>Siste nytt</h2>{nyeste}<p class="alle"><a class="btn" href="nyheter.html">Alle nyheter</a></p></section>' + turnering + les("innhold/omraade.html").replace("__EMBED__", "https://www.google.com/maps?q=" + urllib.parse.quote_plus(json.loads(les("innhold/klubbinfo.json"))["adresse"]) + "&z=16&output=embed")
                + prøv +
                '<section><h2>Slik ligger vi an</h2><div class="grid" id="status"></div></section>'
                '<section><h2>Siste resultater</h2><p class="when" id="oppdatert"></p><div class="grid" id="siste"></div></section>'
