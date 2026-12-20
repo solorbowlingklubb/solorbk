@@ -5,9 +5,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          B=https://livescoring.bowlit.nu
-          h=$(curl -sS -m 30 "$B/bowlinghallen-solor?range=5-10" | grep -o "/bundles/liveView?v=[^\"]*"|head -1)
-          curl -sSL -m 30 "$B$h" -o /tmp/l.js
-          echo "== CONTEXT"; grep -o ".\{700\}/api/getlanes.\{500\}" /tmp/l.js | head -c 2500
-          echo; echo "== CALL"
-          curl -sS -m 30 -i "$B/api/getlanes?center=bowlinghallen-solor" | head -c 1500
+          curl -sS -m 30 -X POST "https://livescoring.bowlit.nu/api/getlanes" --data-urlencode "Slug=bowlinghallen-solor" --data-urlencode "Range=5-10" -H "X-Requested-With: XMLHttpRequest" | head -c 3500
