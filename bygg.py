@@ -785,7 +785,7 @@ def mesterliste():
     return ('<details class="card arkiv" open><summary><strong>Mestere gjennom årene</strong></summary>'
             '<div class="rtab"><table class="mestere"><thead><tr><th scope="col">År</th><th scope="col">Herrer</th><th scope="col">Damer</th></tr></thead>'
             f'<tbody>{rader}</tbody></table></div>'
-            '<p class="when">Turneringen ble spilt som Flisa Open i 2009 og 2010, og har hett Solør Open siden 2010. År som mangler i tabellen har ingen registrert mester.</p></details>')
+            '<p class="when">Turneringen ble spilt som Flisa Open i 2009 og 2010, og har hett Solør Open siden 2010. Turneringen ble ikke arrangert i 2018 og 2021.</p></details>')
 
 def arkivside():
     """Arkiv: sluttresultater fra tidligere turneringer (arkiv/*.json, skrevet av lag_arkiv.py)."""
