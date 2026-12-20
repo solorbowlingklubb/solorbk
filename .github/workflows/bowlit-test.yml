@@ -6,9 +6,8 @@ jobs:
     steps:
       - run: |
           B=https://livescoring.bowlit.nu
-          for u in top base liveView; do
-            h=$(curl -sS -m 30 "$B/bowlinghallen-solor?range=5-10" | grep -o "/bundles/$u?v=[^\"]*"|head -1)
-            curl -sSL -m 30 "$B$h" -o /tmp/$u.js; echo "== $u $(wc -c </tmp/$u.js)"
-            grep -oiE "(\"|')(/[a-z0-9_/.-]*(hub|api|live|lane|center|centre|status|data|result)[a-z0-9_/.-]*)(\"|')" /tmp/$u.js | sort -u | head -40
-            grep -oiE "(signalr|websocket|EventSource|hubConnection|\.ajax\(|getJSON|fetch\()" /tmp/$u.js | sort | uniq -c | head
-          done
+          h=$(curl -sS -m 30 "$B/bowlinghallen-solor?range=5-10" | grep -o "/bundles/liveView?v=[^\"]*"|head -1)
+          curl -sSL -m 30 "$B$h" -o /tmp/l.js
+          echo "== CONTEXT"; grep -o ".\{700\}/api/getlanes.\{500\}" /tmp/l.js | head -c 2500
+          echo; echo "== CALL"
+          curl -sS -m 30 -i "$B/api/getlanes?center=bowlinghallen-solor" | head -c 1500
