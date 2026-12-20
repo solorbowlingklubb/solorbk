@@ -22,7 +22,7 @@
  // Søndagens spill (mellomspill, semifinale, matchplay): når de første resultatene er inne vises bare disse. ?alle=1 viser alt.
  {const før=S.length,mpStart=RESULTATER.rapporter.some(r=>/matchplay/i.test(r.tittel)&&(r.tabeller||[]).some(t=>(t.rader||[]).some(x=>x.slice(3).some(v=>String(v).replace(/\D/g,'')))));
   RESULTATER.rapporter.forEach((r,ix)=>{if(mpStart&&/mellomspill|semifinale/i.test(r.tittel))return;if(/matchplay/i.test(r.tittel)&&b.querySelector('.mptavle'))return;if(/mellomspill|semifinale|matchplay/i.test(r.tittel))tab(ix,'',99,r.tittel.replace(/\s+(Herrer|Damer)$/i,''))});
-  b.querySelectorAll('.mptavle').forEach(m=>{const h=m.querySelector('h4');S.push({t:'Matchplay · '+(h?h.textContent:''),h:`<h2>Matchplay ${h?h.textContent:''}</h2>`+m.querySelector('.mprunder').outerHTML,mp:1})});
+  b.querySelectorAll('.mptavle').forEach(m=>{const h=m.querySelector('h4');S.push({t:'Matchplay · '+(h?h.textContent:''),h:`<h2>Matchplay ${h?h.textContent:''}</h2>`+(m.querySelector('.mpnote')?m.querySelector('.mpnote').outerHTML:'')+m.querySelector('.mprunder').outerHTML,mp:1})});
   const fin=S.splice(før);if(fin.length&&!new URLSearchParams(location.search).get('alle'))S.length=0;S.push(...fin)}
  if(!S.length){sak.innerHTML='<div class="tvsak"><h2>Venter på resultater</h2></div>';setTimeout(()=>location.reload(),60000);return}
  pr.innerHTML=S.map(()=>'<i></i>').join('');let i=-1;

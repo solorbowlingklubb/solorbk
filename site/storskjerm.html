@@ -578,6 +578,7 @@ button.foelg{border:0;background:none;cursor:pointer;font-size:1.05rem;line-heig
  .mpr1 .mpkamp{position:relative}.mpr1 .mpkamp::after{right:-14px;width:14px;border-top:2px solid var(--navy)}
  .mpr1::before{content:"";position:absolute;right:-14px;top:25%;bottom:25%;border-right:2px solid var(--navy)}
  .mpfinale::before{left:-14px;right:auto;top:50%;bottom:auto;width:14px;height:0;border-left:0;border-top:2px solid var(--navy)}}
+.mpnote{margin:0 0 8px;padding:6px 10px;border-left:4px solid #b58b00;background:rgba(181,139,0,.12);font-size:.88rem;font-weight:600}
 
 
 body.tv{margin:0;background:#111418;color:#fff;font-family:"Source Sans 3",system-ui,sans-serif;height:100vh;overflow:hidden;display:flex;flex-direction:column;font-size:min(1.55vw,2.75vh)}
@@ -601,6 +602,7 @@ body.tv{margin:0;background:#111418;color:#fff;font-family:"Source Sans 3",syste
 .tvsak tr.tvcut td{padding:0;height:0;line-height:0;font-size:0;border:0;border-top:.7vh solid #5bc2e7}
 .tvsak .mprunder{font-size:2.3vh;margin-top:1vh}.tvsak .mpkamp h5{font-size:.7em}.tvsak .mpserier i{min-width:3.2em}
 .tvsak .mpsum{font-size:1.1em}.tvsak .mpnavn .when{font-size:.7em}.tvsak .mpside{padding:1.2vh 1vw}
+.tvsak .mpnote{font-size:2vh;margin:.5vh 0 1.2vh}
 </style></head><body class="tv">
 <header class="tvtopp"><img src="bilder/logo.png" alt="Solør Bowlingklubb"><h1 id="tv-tittel">Live resultater</h1><div id="tv-spons" class="tvspons"></div><p id="tv-info" class="tvinfo"></p></header>
 <main id="tv-sak"></main><footer class="tvbunn"><div id="tv-prikker"></div><span>solorbk.no</span></footer>
@@ -867,6 +869,9 @@ window.lagLive=(boks,K,R)=>{
   const mal=a.cut.direkte?'Mellomspill Herrer':kj==='Kvinner'?'Semifinale Damer':'Videre',fra=(a.cut.direkte||0)+1;
   const mid=(top.length?`<h6>${a.cut.topp>fra?`Plass ${fra}–${a.cut.topp}`:`Plass ${fra}`}</h6><ul>${top.join('')}</ul>`:'')+(gL?`<h6>Gateways</h6><ul>${gL}</ul>`:'');
   return `<h4>${e(kj)}: ${a.cut.topp+a.ebAntall+(a.cut.gateway||0)+des} videre</h4><div class="videre">${gr('Rett til Semifinale Herrer',dir.join(''),'direkte')}${mid?`<div class="vgr mal"><h5>${e(mal)}</h5>${mid}</div>`:''}${desL}</div>${mangler.length?`<p class="when">${e(mangler.join(', '))}.</p>`:''}`};
+ // Semifinalen går over tre serier: matchplay-oppsettet er foreløpig til alle har spilt alle tre
+ const semiStat=st=>{const ks=st.hode.map((h,i)=>/^\d+$/.test(String(h).trim())?i:-1).filter(i=>i>=0),ns=st.rader.filter(r=>nr(r)!=null).map(r=>ks.filter(i=>num(r[i])!=null).length);return{n:ns.length?Math.min(...ns):0,ferdig:ns.length>0&&ns.every(x=>x>=3)}};
+ const semiNotat=st=>{const q=semiStat(st);return q.ferdig?'':`<p class="mpnote">Foreløpig oppsett etter ${q.n} av 3 serier i semifinalen. Hvem som møtes i matchplay avgjøres når alle tre seriene er ferdige.</p>`};
  // Programmet etter innledende: Mellomspill, Semifinale og Matchplay (settes opp i RESULTATKONFIG.program)
  const progBoks=()=>{const P=K.program||[];if(!P.length)return '';
   const dagStr=x=>new Date(x+'T12:00').toLocaleDateString('nb-NO',{weekday:'long',day:'numeric',month:'long'});
@@ -885,7 +890,7 @@ window.lagLive=(boks,K,R)=>{
     const par=[[t4[0],t4[3]],[t4[1],t4[2]]].map(([x,y])=>{const a1=tot(x),b1=tot(y),klar=a1&&b1&&a1.n>=2&&b1.n>=2&&a1.sum!=null&&b1.sum!=null,v=klar?(a1.sum>b1.sum?x:b1.sum>a1.sum?y:null):null;
       const side=(n,t)=>`<span class="mpl${v===n?' vinner':''}"><strong>${e(n.navn)}</strong><span class="when"> · plass ${n.p} i semifinalen</span>${t?`<span class="mps">${t.si.map(f1).join(' + ')} = <strong>${f1(t.sum)}</strong></span>`:''}${v===n?'<span class="vei tu">Til finalen</span>':''}</span>`;
       return `<li>${side(x,a1)}<span class="mpmot">mot</span>${side(y,b1)}</li>`}).join('');
-    return `<div class="vgr"><h5>Matchplay ${e(kj==='Menn'?'Herrer':kj==='Kvinner'?'Damer':kj)}</h5><ul class="mpl-liste">${par}</ul></div>`}).join('');
+    return `<div class="vgr"><h5>Matchplay ${e(kj==='Menn'?'Herrer':kj==='Kvinner'?'Damer':kj)}</h5>${semiNotat(st)}<ul class="mpl-liste">${par}</ul></div>`}).join('');
    if(mk)mk=`<p class="when">Matchplay: to serier, og totalsummen avgjør hvem som går til finalen. Plass 1 møter plass 4, plass 2 møter plass 3.</p>${mk}`}
   return `<div class="videreboks prog"><h3>Videre i turneringen</h3><ol class="progliste">${P.filter(x=>x.rapport!=='Desperado').map(kort).join('')}</ol>${mk}<p class="when">Til Semifinale Herrer: topp 2 fra innledende og topp 8 fra Mellomspill Herrer, til sammen 10. Fra Semifinale Herrer og Semifinale Damer går 4 videre til Matchplay.</p></div>`};
  const regler=()=>{const l=[];const c=K.cut||{},tu=K.turbo||{},eg=(EB&&EB.gateway)||{};
@@ -920,7 +925,7 @@ window.lagLive=(boks,K,R)=>{
    const boks=(k,tittel)=>`<div class="mpkamp"><h5>${e(tittel)}</h5>${k?side(k.a,k)+side(k.b,k):side(null)+side(null)}</div>`;
    const fs=f?(side({...f.a,p:f.a.p},f)+side({...f.b,p:f.b.p},f)):side(null)+side(null);
    const mester=f&&f.vinner?`<div class="mpmester"><span aria-hidden="true">🏆</span> <strong>${e(f.vinner.navn)}</strong><span class="when"> er mester</span></div>`:'';
-   return `<div class="mptavle"><h4>${kj==='Menn'?'Herrer':'Damer'}</h4><div class="mprunder"><div class="mpr1">${boks(k1,'Kamp 1: plass 1 mot 4')}${boks(k2,'Kamp 2: plass 2 mot 3')}</div><div class="mpr2"><div class="mpkamp mpfinale"><h5>Finale</h5>${fs}</div>${mester}</div></div></div>`};
+   return `<div class="mptavle"><h4>${kj==='Menn'?'Herrer':'Damer'}</h4>${st?semiNotat(st):''}<div class="mprunder"><div class="mpr1">${boks(k1,'Kamp 1: plass 1 mot 4')}${boks(k2,'Kamp 2: plass 2 mot 3')}</div><div class="mpr2"><div class="mpkamp mpfinale"><h5>Finale</h5>${fs}</div>${mester}</div></div></div>`};
   return `<div class="matchplay">${lag('Menn')}${lag('Kvinner')}<p class="when">Hver kamp spilles over to serier, og den med flest kjegler samlet går videre.</p></div>`};
  const stadier=()=>{const ST=[{n:'Innledende',re:/singel|alle starter|doub|dobb|early/i},{n:'Desperado',re:/desperado/i},{n:'Mellomspill',re:/mellomspill/i},{n:'Semifinale',re:/semifinale/i},{n:'Matchplay',re:/matchplay|^finale/i}];
   const rest=R.rapporter.map((r,i)=>({r,i}));ST.forEach(t=>{t.l=rest.filter(x=>t.re.test(x.r.tittel))});
@@ -992,7 +997,7 @@ window.lagLive=(boks,K,R)=>{
  // Søndagens spill (mellomspill, semifinale, matchplay): når de første resultatene er inne vises bare disse. ?alle=1 viser alt.
  {const før=S.length,mpStart=RESULTATER.rapporter.some(r=>/matchplay/i.test(r.tittel)&&(r.tabeller||[]).some(t=>(t.rader||[]).some(x=>x.slice(3).some(v=>String(v).replace(/\D/g,'')))));
   RESULTATER.rapporter.forEach((r,ix)=>{if(mpStart&&/mellomspill|semifinale/i.test(r.tittel))return;if(/matchplay/i.test(r.tittel)&&b.querySelector('.mptavle'))return;if(/mellomspill|semifinale|matchplay/i.test(r.tittel))tab(ix,'',99,r.tittel.replace(/\s+(Herrer|Damer)$/i,''))});
-  b.querySelectorAll('.mptavle').forEach(m=>{const h=m.querySelector('h4');S.push({t:'Matchplay · '+(h?h.textContent:''),h:`<h2>Matchplay ${h?h.textContent:''}</h2>`+m.querySelector('.mprunder').outerHTML,mp:1})});
+  b.querySelectorAll('.mptavle').forEach(m=>{const h=m.querySelector('h4');S.push({t:'Matchplay · '+(h?h.textContent:''),h:`<h2>Matchplay ${h?h.textContent:''}</h2>`+(m.querySelector('.mpnote')?m.querySelector('.mpnote').outerHTML:'')+m.querySelector('.mprunder').outerHTML,mp:1})});
   const fin=S.splice(før);if(fin.length&&!new URLSearchParams(location.search).get('alle'))S.length=0;S.push(...fin)}
  if(!S.length){sak.innerHTML='<div class="tvsak"><h2>Venter på resultater</h2></div>';setTimeout(()=>location.reload(),60000);return}
  pr.innerHTML=S.map(()=>'<i></i>').join('');let i=-1;

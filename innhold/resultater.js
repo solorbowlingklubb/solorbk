@@ -116,6 +116,9 @@ window.lagLive=(boks,K,R)=>{
   const mal=a.cut.direkte?'Mellomspill Herrer':kj==='Kvinner'?'Semifinale Damer':'Videre',fra=(a.cut.direkte||0)+1;
   const mid=(top.length?`<h6>${a.cut.topp>fra?`Plass ${fra}–${a.cut.topp}`:`Plass ${fra}`}</h6><ul>${top.join('')}</ul>`:'')+(gL?`<h6>Gateways</h6><ul>${gL}</ul>`:'');
   return `<h4>${e(kj)}: ${a.cut.topp+a.ebAntall+(a.cut.gateway||0)+des} videre</h4><div class="videre">${gr('Rett til Semifinale Herrer',dir.join(''),'direkte')}${mid?`<div class="vgr mal"><h5>${e(mal)}</h5>${mid}</div>`:''}${desL}</div>${mangler.length?`<p class="when">${e(mangler.join(', '))}.</p>`:''}`};
+ // Semifinalen går over tre serier: matchplay-oppsettet er foreløpig til alle har spilt alle tre
+ const semiStat=st=>{const ks=st.hode.map((h,i)=>/^\d+$/.test(String(h).trim())?i:-1).filter(i=>i>=0),ns=st.rader.filter(r=>nr(r)!=null).map(r=>ks.filter(i=>num(r[i])!=null).length);return{n:ns.length?Math.min(...ns):0,ferdig:ns.length>0&&ns.every(x=>x>=3)}};
+ const semiNotat=st=>{const q=semiStat(st);return q.ferdig?'':`<p class="mpnote">Foreløpig oppsett etter ${q.n} av 3 serier i semifinalen. Hvem som møtes i matchplay avgjøres når alle tre seriene er ferdige.</p>`};
  // Programmet etter innledende: Mellomspill, Semifinale og Matchplay (settes opp i RESULTATKONFIG.program)
  const progBoks=()=>{const P=K.program||[];if(!P.length)return '';
   const dagStr=x=>new Date(x+'T12:00').toLocaleDateString('nb-NO',{weekday:'long',day:'numeric',month:'long'});
@@ -134,7 +137,7 @@ window.lagLive=(boks,K,R)=>{
     const par=[[t4[0],t4[3]],[t4[1],t4[2]]].map(([x,y])=>{const a1=tot(x),b1=tot(y),klar=a1&&b1&&a1.n>=2&&b1.n>=2&&a1.sum!=null&&b1.sum!=null,v=klar?(a1.sum>b1.sum?x:b1.sum>a1.sum?y:null):null;
       const side=(n,t)=>`<span class="mpl${v===n?' vinner':''}"><strong>${e(n.navn)}</strong><span class="when"> · plass ${n.p} i semifinalen</span>${t?`<span class="mps">${t.si.map(f1).join(' + ')} = <strong>${f1(t.sum)}</strong></span>`:''}${v===n?'<span class="vei tu">Til finalen</span>':''}</span>`;
       return `<li>${side(x,a1)}<span class="mpmot">mot</span>${side(y,b1)}</li>`}).join('');
-    return `<div class="vgr"><h5>Matchplay ${e(kj==='Menn'?'Herrer':kj==='Kvinner'?'Damer':kj)}</h5><ul class="mpl-liste">${par}</ul></div>`}).join('');
+    return `<div class="vgr"><h5>Matchplay ${e(kj==='Menn'?'Herrer':kj==='Kvinner'?'Damer':kj)}</h5>${semiNotat(st)}<ul class="mpl-liste">${par}</ul></div>`}).join('');
    if(mk)mk=`<p class="when">Matchplay: to serier, og totalsummen avgjør hvem som går til finalen. Plass 1 møter plass 4, plass 2 møter plass 3.</p>${mk}`}
   return `<div class="videreboks prog"><h3>Videre i turneringen</h3><ol class="progliste">${P.filter(x=>x.rapport!=='Desperado').map(kort).join('')}</ol>${mk}<p class="when">Til Semifinale Herrer: topp 2 fra innledende og topp 8 fra Mellomspill Herrer, til sammen 10. Fra Semifinale Herrer og Semifinale Damer går 4 videre til Matchplay.</p></div>`};
  const regler=()=>{const l=[];const c=K.cut||{},tu=K.turbo||{},eg=(EB&&EB.gateway)||{};
@@ -169,7 +172,7 @@ window.lagLive=(boks,K,R)=>{
    const boks=(k,tittel)=>`<div class="mpkamp"><h5>${e(tittel)}</h5>${k?side(k.a,k)+side(k.b,k):side(null)+side(null)}</div>`;
    const fs=f?(side({...f.a,p:f.a.p},f)+side({...f.b,p:f.b.p},f)):side(null)+side(null);
    const mester=f&&f.vinner?`<div class="mpmester"><span aria-hidden="true">🏆</span> <strong>${e(f.vinner.navn)}</strong><span class="when"> er mester</span></div>`:'';
-   return `<div class="mptavle"><h4>${kj==='Menn'?'Herrer':'Damer'}</h4><div class="mprunder"><div class="mpr1">${boks(k1,'Kamp 1: plass 1 mot 4')}${boks(k2,'Kamp 2: plass 2 mot 3')}</div><div class="mpr2"><div class="mpkamp mpfinale"><h5>Finale</h5>${fs}</div>${mester}</div></div></div>`};
+   return `<div class="mptavle"><h4>${kj==='Menn'?'Herrer':'Damer'}</h4>${st?semiNotat(st):''}<div class="mprunder"><div class="mpr1">${boks(k1,'Kamp 1: plass 1 mot 4')}${boks(k2,'Kamp 2: plass 2 mot 3')}</div><div class="mpr2"><div class="mpkamp mpfinale"><h5>Finale</h5>${fs}</div>${mester}</div></div></div>`};
   return `<div class="matchplay">${lag('Menn')}${lag('Kvinner')}<p class="when">Hver kamp spilles over to serier, og den med flest kjegler samlet går videre.</p></div>`};
  const stadier=()=>{const ST=[{n:'Innledende',re:/singel|alle starter|doub|dobb|early/i},{n:'Desperado',re:/desperado/i},{n:'Mellomspill',re:/mellomspill/i},{n:'Semifinale',re:/semifinale/i},{n:'Matchplay',re:/matchplay|^finale/i}];
   const rest=R.rapporter.map((r,i)=>({r,i}));ST.forEach(t=>{t.l=rest.filter(x=>t.re.test(x.r.tittel))});

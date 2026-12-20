@@ -20,3 +20,4 @@ body.tv{margin:0;background:#111418;color:#fff;font-family:"Source Sans 3",syste
 .tvsak tr.tvcut td{padding:0;height:0;line-height:0;font-size:0;border:0;border-top:.7vh solid #5bc2e7}
 .tvsak .mprunder{font-size:2.3vh;margin-top:1vh}.tvsak .mpkamp h5{font-size:.7em}.tvsak .mpserier i{min-width:3.2em}
 .tvsak .mpsum{font-size:1.1em}.tvsak .mpnavn .when{font-size:.7em}.tvsak .mpside{padding:1.2vh 1vw}
+.tvsak .mpnote{font-size:2vh;margin:.5vh 0 1.2vh}
