@@ -128,6 +128,13 @@ def blokk(a):
     t = re.sub(r"\[([^\]]+)\]\((turneringer\.html|liga\.html|https://[^)\s\"<]+)\)", lambda m: f'<a href="{m[2]}">{m[1]}</a>', e(a))
     return "<p>" + t.replace("\n", "<br>") + "</p>"
 
+def tidnorm(t):
+    m = re.match(r"\s*(\d{1,2})[.:](\d{2})\s*$", str(t or ""))
+    return f"{int(m[1]):02d}:{m[2]}" if m and int(m[1]) < 24 and int(m[2]) < 60 else ""
+def tidstekst(t):
+    n = tidnorm(t)
+    return f" kl. {n.replace(':', '.')}" if n else ""
+
 def adminnyheter():
     """Saker skrevet under Admin, Skriv nyheter. hent_kamper.py henter dem fra Google-tjenesten til site/nyheter_admin.json."""
     try: liste = json.loads(les("site/nyheter_admin.json"))["nyheter"]
@@ -140,7 +147,7 @@ def adminnyheter():
         bilde = f'<img src="bilder/{e(n["bilde"])}" alt="{e(n.get("bildetekst", ""))}">' if n["bilde"] else ""
         st = n["storrelse"] if n["storrelse"] in ("stor", "normal", "liten") else None
         saker.append({"fil": f'{n["dato"]}-{n["id"]}', "utkast": False, "kat": KATALIAS.get(n["kategori"].lower(), n["kategori"]), "farge": katfarge(KATALIAS.get(n["kategori"].lower(), n["kategori"])), "tittel": n["tittel"],
-            "slug": slugg(n["tittel"])[:40].strip("-") + "-" + n["id"], "storrelse": st, "dato": f"{d.day}. {MND[d.month-1]} {d.year}",
+            "slug": slugg(n["tittel"])[:40].strip("-") + "-" + n["id"], "storrelse": st, "dato": f"{d.day}. {MND[d.month-1]} {d.year}" + tidstekst(n.get("tid")), "sort": n["dato"] + "T" + (tidnorm(n.get("tid")) or "00:00") + n["id"],
             "av": f' · {e(n["skribent"])}' if n["skribent"] else "", "merke": "", "bilde": bilde, "blokker": ingress + [blokk(a) for a in blokker]})
     return saker
 
@@ -154,20 +161,20 @@ def nyheter(utkast=False):
         kategori = KATALIAS.get(kategori.lower(), kategori)
         d = dt.date.fromisoformat(os.path.basename(f)[:10])
         meta = {}
-        while resten and (m := re.match(r"(Bilde|Av|St[øo]rrelse):\s*(.+)", resten[0])): meta[m[1].lower().replace("o", "ø") if m[1].lower().startswith("st") else m[1]] = m[2].strip(); resten.pop(0)
+        while resten and (m := re.match(r"(Bilde|Av|Tid|St[øo]rrelse):\s*(.+)", resten[0])): meta[m[1].lower().replace("o", "ø") if m[1].lower().startswith("st") else m[1]] = m[2].strip(); resten.pop(0)
         blokker = [a.strip() for a in "\n".join(resten).split("\n\n") if a.strip()]
         st = meta.get("størrelse", "").lower()
         saker.append({"fil": os.path.basename(f), "utkast": "utkast" in f, "kat": kategori, "farge": katfarge(kategori), "tittel": tittel,
             "slug": slugg(os.path.basename(f)[11:-4]), "storrelse": st if st in ("stor", "normal", "liten") else None,
-            "dato": f"{d.day}. {MND[d.month-1]} {d.year}", "av": f' · {e(meta["Av"])}' if "Av" in meta else "", "merke": "Utkast · " if "utkast" in f else "",
+            "dato": f"{d.day}. {MND[d.month-1]} {d.year}" + tidstekst(meta.get("Tid")), "sort": os.path.basename(f)[:10] + "T" + (tidnorm(meta.get("Tid")) or "00:00") + os.path.basename(f), "av": f' · {e(meta["Av"])}' if "Av" in meta else "", "merke": "Utkast · " if "utkast" in f else "",
             "bilde": f'<img src="bilder/{e(meta["Bilde"])}" alt="">' if "Bilde" in meta else "", "blokker": list(map(blokk, blokker))})
     saker += adminnyheter()
     for a in autonyheter():
         avs = [f"<p>{e(t)}</p>" for t in a["tekst"][:-1]] + [f'<p class="when">{e(a["tekst"][-1])}</p>']
         saker.append({"fil": a["dato"] + "-" + a["id"], "utkast": False, "kat": "Resultater", "farge": katfarge("Resultater"), "tittel": a["tittel"], "slug": slugg(a["id"]),
-            "storrelse": None, "dato": f"{int(a['dato'][8:])}. {MND[int(a['dato'][5:7])-1]} {a['dato'][:4]}", "av": "", "merke": "",
+            "storrelse": None, "dato": f"{int(a['dato'][8:])}. {MND[int(a['dato'][5:7])-1]} {a['dato'][:4]}", "sort": a["dato"] + "T00:00" + a["id"], "av": "", "merke": "",
             "bilde": f'<img src="bilder/{a["id"]}.png" alt="Resultatgrafikk for {e(a["tittel"])}">' if a.get("bilde") else "", "blokker": avs})
-    saker.sort(key=lambda x: x["fil"], reverse=True)
+    saker.sort(key=lambda x: x["sort"], reverse=True)
     # uten valgt størrelse blir nyeste sak toppsak og resten vanlige, med mindre noen har valgt «stor» selv
     if not any(s["storrelse"] == "stor" for s in saker) and saker: saker[0]["storrelse"] = saker[0]["storrelse"] or "stor"
     for s in saker: s["storrelse"] = s["storrelse"] or "normal"
