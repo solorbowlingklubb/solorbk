@@ -1,0 +1,11 @@
+name: Bowlit test
+on: workflow_dispatch
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -sSL -m 30 -D - "https://livescoring.bowlit.nu/bowlinghallen-solor?range=5-10" -o /tmp/p.html | head -30
+          echo ---- ; wc -c /tmp/p.html; head -c 6000 /tmp/p.html
+          echo ---- SCRIPTS; grep -o 'src="[^"]*"' /tmp/p.html | head -20
+          grep -oiE '(wss?|https?)://[^"'"'"' )<]*(api|socket|signalr|hub|livescor)[^"'"'"' )<]*' /tmp/p.html | sort -u | head -20
