@@ -553,6 +553,20 @@ button.foelg{border:0;background:none;cursor:pointer;font-size:1.05rem;line-heig
 .stadium.kommer{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:0 14px;border-style:dashed;opacity:.75;font-weight:700}
 
 .kval .videreboks{border:0;padding:0 14px 8px;margin:0;background:none}.kval[open]{padding-bottom:6px}
+
+.matchplay{margin:6px 12px 10px}.mptavle h4{margin:14px 0 8px}
+.mprunder{display:grid;grid-template-columns:1fr;gap:12px}
+.mpkamp{border:2px solid var(--navy);border-radius:8px;overflow:hidden;background:var(--card,#fff)}.mpkamp h5{margin:0;padding:5px 10px;background:#111418;color:#fff;font-size:.8rem;letter-spacing:.04em;text-transform:uppercase}
+.mpr1{display:grid;gap:12px}.mpr2{display:grid;gap:8px}
+.mpside{display:grid;grid-template-columns:28px 1fr auto 52px;align-items:center;gap:8px;padding:8px 10px;border-top:1px solid rgba(0,0,0,.12)}.mpkamp h5+.mpside{border-top:0}
+.mpside.tom{grid-template-columns:1fr}.mpseed{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#5bc2e7;color:#111418;font-weight:700;font-size:.8rem}
+.mpnavn{display:flex;flex-direction:column;min-width:0}.mpnavn .when{font-size:.78rem}.mpserier{display:flex;gap:6px}.mpserier i{font-style:normal;min-width:34px;text-align:right;color:#444}
+.mpsum{text-align:right;font-weight:700;font-size:1.05rem}.mpside.vant{background:rgba(91,194,231,.2)}.mpside.vant .mpsum::after{content:" ✓";color:#1f7a4d}
+.mpfinale{border-color:#b58b00}.mpfinale h5{background:#b58b00}.mpmester{padding:10px 12px;border:2px solid #b58b00;border-radius:8px;background:rgba(181,139,0,.12)}
+.mptab{margin:12px 0 0}
+@media(min-width:760px){.mprunder{grid-template-columns:1fr 1fr;align-items:center}.mpr1{align-content:center}
+ .mpr1 .mpkamp{position:relative}.mpr1 .mpkamp::after{content:"";position:absolute;right:-12px;top:50%;width:12px;border-top:2px solid var(--navy)}}
+@media(max-width:520px){.mpside{grid-template-columns:24px 1fr auto 40px;gap:6px;padding:7px 8px}.mpnavn strong{font-size:.9rem}.mpserier{gap:3px}.mpserier i{min-width:26px;font-size:.85rem}.mpsum{font-size:.98rem}}
 </style></head><body>
 <header><div class="wrap"><nav aria-label="Hovedmeny"><a class="brand" href="index.html"><img src="bilder/logo.png" alt="Solør Bowlingklubb"></a><div class="meny"><button type="button" class="menyknapp" aria-expanded="false" aria-controls="menyliste">Meny</button><div class="menyliste" id="menyliste"><a href="index.html">Forside</a><a href="nyheter.html">Nyheter</a><a href="liga.html">Liga</a><a href="turneringer.html">Turneringer</a><div class="gruppe"><div class="gtopp"><a href="bli-med.html">Bli med</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Bli med"></button></div><div class="under"><a href="ny-i-klubben.html">Ny i klubben</a><a href="ungdom.html">Ungdom</a><a href="medlemskap.html">Medlemskap og priser</a></div></div><div class="gruppe"><div class="gtopp"><a href="klubben.html">Klubben</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Klubben"></button></div><div class="under"><a href="klubben.html">Om klubben</a><a href="bildegalleri.html">Bildegalleri</a><a href="sponsorer.html">Sponsorer</a><a href="kontakt.html">Kontakt</a><a href="trygghet.html">Trygghet og personvern</a></div></div><a href="medlem.html" data-utlogget>Medlem</a><div class="gruppe" hidden data-innlogget><div class="gtopp"><a href="medlem.html">Medlem</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Medlem"></button></div><div class="under"><a href="medlem.html#k-kamp">Kamper og laguttak</a><a href="medlem.html#k-meg">Min side</a><a href="medlem.html#k-penger">Skjema og penger</a><a href="medlem.html#k-stat">Statistikk og lister</a></div></div></div></div></nav></div><div class="stripe"></div></header>
 <main class="wrap"><nav class="sti" aria-label="Du er her" hidden></nav><section id="ungdom"><h2>Ungdomsidrett, 6–18 år</h2>
