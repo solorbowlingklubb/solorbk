@@ -6,6 +6,7 @@ addEventListener('DOMContentLoaded',()=>{   // Solør Open-bokser: skjules når 
 });
 // Live-resultater for én turnering: boks, oppsett (cut, turbo, early bird …) og data fra BowlingRes.
 // Solør Open bruker RESULTATKONFIG og RESULTATER. Andre turneringer får oppsettet fra admin (live) og data fra RESULTATER_TUR.
+document.addEventListener('toggle',ev=>{const d=ev.target;if(d&&d.classList&&d.classList.contains('livescoring')&&d.open){const r=d.querySelector('.livefelt-ramme');if(r&&!r.firstChild){const f=document.createElement('iframe');f.src=d.dataset.src;f.title='Live scoring fra banene';f.loading='lazy';f.referrerPolicy='no-referrer';r.appendChild(f)}}},true);
 window.lagLive=(boks,K,R)=>{
  if(!boks)return;
  if(new Date().toISOString().slice(0,10)>(K.vis_til||'9999')){boks.hidden=true;return}
@@ -174,6 +175,8 @@ window.lagLive=(boks,K,R)=>{
    const mester=f&&f.vinner?`<div class="mpmester"><span aria-hidden="true">🏆</span> <strong>${e(f.vinner.navn)}</strong><span class="when"> er mester</span></div>`:'';
    return `<div class="mptavle"><h4>${kj==='Menn'?'Herrer':'Damer'}</h4>${st?semiNotat(st):''}<div class="mprunder"><div class="mpr1">${boks(k1,'Kamp 1: plass 1 mot 4')}${boks(k2,'Kamp 2: plass 2 mot 3')}</div><div class="mpr2"><div class="mpkamp mpfinale"><h5>Finale</h5>${fs}</div>${mester}</div></div></div>`};
   return `<div class="matchplay">${lag('Menn')}${lag('Kvinner')}<p class="when">Hver kamp spilles over to serier, og den med flest kjegler samlet går videre.</p></div>`};
+ // Hallens live scoring bygges inn under matchplay (lastes først når boksen åpnes). Lenke i tillegg, i tilfelle visningen ikke kan bygges inn.
+ const livePanel=()=>{const u=K.livescoring+(K.livescoring_baner?'?range='+encodeURIComponent(K.livescoring_baner):'');return `<details class="merknad livescoring" data-src="${e(u)}"><summary>Live scoring fra banene</summary><p class="when">Poengene kommer rett fra hallen. Vises ikke bildet, kan du <a href="${e(u)}" target="_blank" rel="noopener">åpne live scoring i egen fane</a>.</p><div class="livefelt-ramme"></div></details>`};
  const stadier=()=>{const ST=[{n:'Innledende',re:/singel|alle starter|doub|dobb|early/i},{n:'Desperado',re:/desperado/i},{n:'Mellomspill',re:/mellomspill/i},{n:'Semifinale',re:/semifinale/i},{n:'Matchplay',re:/matchplay|^finale/i}];
   const rest=R.rapporter.map((r,i)=>({r,i}));ST.forEach(t=>{t.l=rest.filter(x=>t.re.test(x.r.tittel))});
   const ukjent=rest.filter(x=>!ST.some(t=>t.l.includes(x)));ukjent.forEach(x=>ST.push({n:x.r.tittel,l:[x]}));
@@ -185,7 +188,7 @@ window.lagLive=(boks,K,R)=>{
    const nyest=si===sist,chip=nyest?'<span class="stchip nyest">Nyeste</span>':'<span class="stchip ferdig">Ferdig</span>';
    const faner=t.l.length>1?`<div class="faner liten" role="tablist">${t.l.map((x,k)=>`<button type="button" role="tab" aria-selected="${k===0}" data-fane="${x.i}">${e(x.r.tittel)}</button>`).join('')}</div>`:'';
    const mpHtml=/matchplay/i.test(t.n)?matchplay():'';
-   return `<details class="stadium"${nyest?' open':''}><summary><span class="stnavn">${e(t.n)}</span>${chip}</summary>${mpHtml}${mpHtml?'<details class="merknad mptab"><summary>Tabeller fra BowlingRes</summary>':''}${faner}${t.l.map((x,k)=>`<div class="fanedel" data-del="${x.i}"${k?' hidden':''}>${x.r.fast?'<p class="when">Early Bird er ferdigspilt. Resultatene ligger fast.</p>':''}${x.r.tabeller.map(tb=>tabell(tb,x.r.tittel)).join('')}<p><a href="${e(x.r.url)}">Full rapport på BowlingRes</a></p></div>`).join('')}${mpHtml?'</details>':''}</details>`}).join('')}</div>`};
+   return `<details class="stadium"${nyest?' open':''}><summary><span class="stnavn">${e(t.n)}</span>${chip}</summary>${mpHtml}${mpHtml&&K.livescoring?livePanel():''}${mpHtml?'<details class="merknad mptab"><summary>Tabeller fra BowlingRes</summary>':''}${faner}${t.l.map((x,k)=>`<div class="fanedel" data-del="${x.i}"${k?' hidden':''}>${x.r.fast?'<p class="when">Early Bird er ferdigspilt. Resultatene ligger fast.</p>':''}${x.r.tabeller.map(tb=>tabell(tb,x.r.tittel)).join('')}<p><a href="${e(x.r.url)}">Full rapport på BowlingRes</a></p></div>`).join('')}${mpHtml?'</details>':''}</details>`}).join('')}</div>`};
  boks.innerHTML=`<h3 class="livetittel"><span class="liveikon" aria-hidden="true"></span>Live resultater</h3>
   <p class="when">Oppdatert ${e(d)} kl. ${e(R.klokka||'')}. Tallene hentes fra BowlingRes og oppdateres jevnlig mens turneringen pågår.</p>
   <div class="finn"><label for="live-sok" class="vh">Finn spiller</label><input type="search" id="live-sok" placeholder="Finn spiller …" autocomplete="off" maxlength="40"><div id="live-treff" class="treff" hidden></div></div>
