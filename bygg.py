@@ -75,14 +75,14 @@ def sak_html(s, kort=False):
     st = "front" if kort else s["storrelse"]
     første = s["blokker"][0] if s["blokker"] and s["blokker"][0].startswith("<p") else ""
     rest = s["blokker"][1:] if første else s["blokker"]
-    lenket = kort or bool(rest)
+    lenket = True
     href = f'nyheter.html#sak-{s["slug"]}'
     def lenke(inn, kl, skjul=""): return f'<a class="{kl}" href="{href}"{skjul}>{inn}</a>' if lenket else inn
     bilde = f'<div class="sbilde">{lenke(s["bilde"], "bildelenke", " tabindex=\"-1\" aria-hidden=\"true\"")}</div>' if s["bilde"] else ""
-    bunn = f'<div class="rest" hidden>{"".join(rest)}<p><button type="button" class="lukk">Lukk saken</button></p></div>' if rest and not kort else ""
+    bunn = f'<div class="rest" hidden>{"".join(rest)}<p class="tilbake"><a href="nyheter.html">← Alle nyheter</a></p></div>' if not kort else ""
     del_ = "" if kort or s["utkast"] else f'<p class="del"><button type="button" class="delknapp" data-slug="{s["slug"]}">Del på Facebook</button> <button type="button" class="kopierlenke" data-slug="{s["slug"]}">Kopier lenke</button></p>'
     return (f'<article class="sak s-{st}{" lenket" if lenket else ""}"{"" if kort else f' id="sak-{s["slug"]}"'} data-kat="{e(s["kat"])}" style="--kat:{s["farge"]}">{bilde}'
-            f'<div class="stekst"><p class="kattopp"><span class="kat">{e(s["kat"])}</span><span class="when">{s["merke"]}{s["dato"]}{s["av"]}</span></p>'
+            f'<div class="stekst"><p class="tilbake"><a href="nyheter.html">← Alle nyheter</a></p><p class="kattopp"><span class="kat">{e(s["kat"])}</span><span class="when">{s["merke"]}{s["dato"]}{s["av"]}</span></p>'
             f'<h3>{lenke(e(s["tittel"]), "tittel")}</h3>{første}{bunn}{del_}</div></article>')
 
 def katfilter(saker):
@@ -92,20 +92,35 @@ def katfilter(saker):
             + "".join(f'<button type="button" aria-pressed="false" data-kat="{e(k)}" style="--kat:{f}">{e(k)}</button>' for k, f in kat) + "</div>")
 
 NYHETERJS = r"""(()=>{const avis=document.querySelector('.avis');if(!avis)return;
-const åpne=(a,på)=>{const r=a.querySelector('.rest');if(!r)return;r.hidden=!på;a.classList.toggle('åpen',på)};
+const seksjon=avis.closest('section'),sakene=[...avis.querySelectorAll('.sak')],filter=document.querySelector('.katfilter');
+let kat='',forslag=null,sist=null;
 const delUrl=sl=>new URL('sak/'+sl+'.html',location.href).href;
-avis.addEventListener('click',ev=>{const a=ev.target.closest('.sak');if(!a)return;
+const lister=()=>sakene.forEach(a=>{a.hidden=!!kat&&a.dataset.kat!==kat;a.classList.remove('åpen');const r=a.querySelector('.rest');if(r)r.hidden=true});
+const lagForslag=a=>{const i=sakene.indexOf(a),ant=sakene.length,kø=[];
+ for(let k=1;k<ant&&kø.length<3;k++){const x=sakene[(i+k)%ant];if(x!==a)kø.push(x)}
+ if(!kø.length)return null;
+ const d=document.createElement('section');d.className='forslag';
+ d.innerHTML='<h3>Flere saker</h3><div class="forslagliste"></div>';
+ kø.forEach(x=>{const l=document.createElement('a'),im=x.querySelector('.sbilde img'),t=x.querySelector('h3');
+  l.href='#'+x.id;l.className='forslagkort';l.style.setProperty('--kat',x.style.getPropertyValue('--kat'));
+  l.innerHTML=(im?'<img src="'+im.getAttribute('src')+'" alt="">':'')+'<span class="kat"></span><strong></strong>';
+  l.querySelector('.kat').textContent=x.dataset.kat;l.querySelector('strong').textContent=t.textContent;d.lastChild.appendChild(l)});
+ return d};
+const vis=()=>{const m=location.hash.match(/(sak-[\w-]+)$/),a=m&&document.getElementById(m[1]);
+ if(forslag){forslag.remove();forslag=null}
+ if(a&&avis.contains(a)){seksjon.classList.add('enkeltsak');sist=a;
+  sakene.forEach(x=>{x.hidden=x!==a;x.classList.toggle('åpen',x===a);const r=x.querySelector('.rest');if(r)r.hidden=x!==a});
+  forslag=lagForslag(a);if(forslag)avis.after(forslag);
+  document.title=a.querySelector('h3').textContent+' | Solør Bowlingklubb';scrollTo(0,0)}
+ else{seksjon.classList.remove('enkeltsak');lister();document.title='Nyheter | Solør Bowlingklubb';if(sist){sist.scrollIntoView();sist=null}}};
+seksjon.addEventListener('click',ev=>{
  const dk=ev.target.closest('.delknapp'),kl=ev.target.closest('.kopierlenke');
  if(dk){window.open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(delUrl(dk.dataset.slug)),'_blank','noopener,width=640,height=560');return}
  if(kl){const u=delUrl(kl.dataset.slug),ok=()=>{kl.textContent='Lenke kopiert'};(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(ok,()=>{prompt('Kopier lenken:',u)});return}
- if(ev.target.closest('.lukk')){åpne(a,false);a.scrollIntoView();return}
- if(ev.target.closest('a.tittel,a.bildelenke')&&a.querySelector('.rest')){ev.preventDefault();const på=a.querySelector('.rest').hidden;åpne(a,på);if(på)a.scrollIntoView()}});
-const filter=document.querySelector('.katfilter');
+ if(ev.target.closest('.tilbake a')){ev.preventDefault();location.hash=''}});
 if(filter)filter.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
- filter.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
- avis.querySelectorAll('.sak').forEach(a=>a.hidden=!!b.dataset.kat&&a.dataset.kat!==b.dataset.kat)});
-const tilHash=()=>{const m=location.hash.match(/(sak-[\w-]+)$/),a=m&&document.getElementById(m[1]);if(a&&avis.contains(a)){a.hidden=false;åpne(a,true);a.scrollIntoView()}};
-addEventListener('hashchange',tilHash);addEventListener('load',tilHash);tilHash();})();"""
+ filter.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));kat=b.dataset.kat||'';lister()});
+addEventListener('hashchange',vis);vis();})();"""
 
 def blokk(a):
     if a.startswith("### "): return f"<h4>{e(a[4:])}</h4>"

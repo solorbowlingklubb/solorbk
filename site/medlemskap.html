@@ -580,6 +580,30 @@ button.foelg{border:0;background:none;cursor:pointer;font-size:1.05rem;line-heig
  .mpfinale::before{left:-14px;right:auto;top:50%;bottom:auto;width:14px;height:0;border-left:0;border-top:2px solid var(--navy)}}
 .mpnote{margin:0 0 8px;padding:6px 10px;border-left:4px solid #b58b00;background:rgba(181,139,0,.12);font-size:.88rem;font-weight:600}
 .livescoring{margin:10px 0}.livescoring .livefelt-ramme iframe{width:100%;height:70vh;min-height:420px;border:2px solid var(--navy);border-radius:8px;background:#fff}
+
+/* Nyheter som nettavis: hele flisa er en lenke, saken åpnes alene med forslag nederst */
+.sak{position:relative}
+.sak .tittel::after{content:"";position:absolute;inset:0;z-index:1}
+.sak .tilbake,.sak .del{display:none}
+.sak.åpen .tilbake{display:block;font:600 .95rem "Source Sans 3",system-ui,sans-serif;margin:16px 0 0}
+.sak.åpen .stekst>.tilbake{margin:18px 0 0}
+.sak.åpen .del{display:flex}
+.sak.åpen .tittel::after{content:none}
+.sak.åpen .tittel{pointer-events:none}
+.sak.åpen:hover,.sak.åpen.lenket:hover{transform:none}
+.sak.lenket .stekst a:not(.tittel){position:relative;z-index:2}
+.sak.s-front .tilbake{display:none}
+.enkeltsak>h2,.enkeltsak .katfilter{display:none}
+.enkeltsak .avis{display:block}
+.enkeltsak>div:not(.avis):not(.katfilter):not(.forslagliste){display:none}
+.forslag{max-width:980px;margin:42px auto 0}
+.forslag h3{font:800 1.4rem "League Spartan",system-ui,sans-serif;margin:0 0 14px;border-top:3px solid var(--ink);padding-top:12px}
+.forslagliste{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}
+.forslagkort{display:flex;flex-direction:column;gap:8px;color:inherit;text-decoration:none;background:var(--card);border:1px solid var(--line);border-top:5px solid var(--kat,var(--ink));border-radius:var(--rad);padding:0 0 14px;transition:transform .15s}
+.forslagkort:hover{transform:translateY(-3px)}
+.forslagkort img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.forslagkort .kat{align-self:flex-start;margin:6px 14px 0;background:var(--kat);color:#fff;border-radius:2px;padding:1px 9px;font:700 .75rem/1.7 "League Spartan",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.07em}
+.forslagkort strong{padding:0 14px;font:800 1.1rem/1.15 "League Spartan",system-ui,sans-serif}
 </style></head><body>
 <header><div class="wrap"><nav aria-label="Hovedmeny"><a class="brand" href="index.html"><img src="bilder/logo.png" alt="Solør Bowlingklubb"></a><div class="meny"><button type="button" class="menyknapp" aria-expanded="false" aria-controls="menyliste">Meny</button><div class="menyliste" id="menyliste"><a href="index.html">Forside</a><a href="nyheter.html">Nyheter</a><a href="liga.html">Liga</a><a href="turneringer.html">Turneringer</a><div class="gruppe"><div class="gtopp"><a href="bli-med.html">Bli med</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Bli med"></button></div><div class="under"><a href="ny-i-klubben.html">Ny i klubben</a><a href="ungdom.html">Ungdom</a><a href="medlemskap.html">Medlemskap og priser</a></div></div><div class="gruppe"><div class="gtopp"><a href="klubben.html">Klubben</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Klubben"></button></div><div class="under"><a href="klubben.html">Om klubben</a><a href="bildegalleri.html">Bildegalleri</a><a href="sponsorer.html">Sponsorer</a><a href="kontakt.html">Kontakt</a><a href="trygghet.html">Trygghet og personvern</a></div></div><a href="medlem.html" data-utlogget>Medlem</a><div class="gruppe" hidden data-innlogget><div class="gtopp"><a href="medlem.html">Medlem</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Medlem"></button></div><div class="under"><a href="medlem.html#k-kamp">Kamper og laguttak</a><a href="medlem.html#k-meg">Min side</a><a href="medlem.html#k-penger">Skjema og penger</a><a href="medlem.html#k-stat">Statistikk og lister</a></div></div></div></div></nav></div><div class="stripe"></div></header>
 <main class="wrap"><nav class="sti" aria-label="Du er her" hidden></nav><section id="medlem"><h2>Medlemskap og trening</h2>
