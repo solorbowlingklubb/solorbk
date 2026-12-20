@@ -884,7 +884,7 @@ window.lagLive=(boks,K,R)=>{
    const mester=f&&f.vinner?`<div class="mpmester"><span aria-hidden="true">🏆</span> <strong>${e(f.vinner.navn)}</strong><span class="when"> er mester</span></div>`:'';
    return `<div class="mptavle"><h4>${kj==='Menn'?'Herrer':'Damer'}</h4><div class="mprunder"><div class="mpr1">${boks(k1,'Kamp 1: plass 1 mot 4')}${boks(k2,'Kamp 2: plass 2 mot 3')}</div><div class="mpr2"><div class="mpkamp mpfinale"><h5>Finale</h5>${fs}</div>${mester}</div></div></div>`};
   return `<div class="matchplay">${lag('Menn')}${lag('Kvinner')}<p class="when">Hver kamp spilles over to serier, og den med flest kjegler samlet går videre.</p></div>`};
- const stadier=()=>{const ST=[{n:'Innledende',re:/singel|alle starter|doub|dobb|early/i},{n:'Desperado',re:/desperado/i},{n:'Mellomspill',re:/mellomspill/i},{n:'Semifinale',re:/semifinale/i},{n:'Matchplay',re:/matchplay|finale/i}];
+ const stadier=()=>{const ST=[{n:'Innledende',re:/singel|alle starter|doub|dobb|early/i},{n:'Desperado',re:/desperado/i},{n:'Mellomspill',re:/mellomspill/i},{n:'Semifinale',re:/semifinale/i},{n:'Matchplay',re:/matchplay|^finale/i}];
   const rest=R.rapporter.map((r,i)=>({r,i}));ST.forEach(t=>{t.l=rest.filter(x=>t.re.test(x.r.tittel))});
   const ukjent=rest.filter(x=>!ST.some(t=>t.l.includes(x)));ukjent.forEach(x=>ST.push({n:x.r.tittel,l:[x]}));
   const P=K.program||[],dagK=x=>new Date(x+'T12:00').toLocaleDateString('nb-NO',{weekday:'short',day:'numeric',month:'short'}).replace('.','');
