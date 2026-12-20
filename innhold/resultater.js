@@ -16,7 +16,7 @@ window.lagLive=(boks,K,R)=>{
  const tall=/^[\d\s.,+\-–]+$/, rens=c=>String(c==null?'':c).replace(/^\*\*|\*\*$/g,''), fett=c=>/^\*\*.+\*\*$/.test(c);
  const dd=x=>x.slice(8)+'.'+x.slice(5,7)+'.';
  const EB=K.early_bird;
- const kjonn=t=>/^(menn|herrer)$/i.test(t.overskrift)?'Menn':/^(kvinner|damer)$/i.test(t.overskrift)?'Kvinner':null;
+ const kjonn=t=>/(^|\s)(menn|herrer)$/i.test((t.overskrift||'').trim())?'Menn':/(^|\s)(kvinner|damer)$/i.test((t.overskrift||'').trim())?'Kvinner':null;
  const nr=r=>{const x=parseInt(rens(r[0]),10);return isNaN(x)?null:x};
  const num=c=>{const x=parseFloat(rens(c||'').replace(/\s/g,'').replace(',','.'));return isNaN(x)?null:x};
  const nøkkel=s=>rens(s).toLowerCase().replace(/\s+/g,' ').trim();
@@ -127,7 +127,7 @@ window.lagLive=(boks,K,R)=>{
   const navnR=(t,r)=>navnAv(t,r),klR=(t,r)=>klubbKol(t)>=0?rens(r[klubbKol(t)]||''):'';
   const topp=(t,n)=>t.rader.filter(r=>nr(r)!=null&&nr(r)<=n).map(r=>({p:nr(r),navn:navnR(t,r),klubb:klR(t,r),r,t}));
   const serier=t=>t.hode.map((h,i)=>/^\d+$/.test(h)?i:-1).filter(i=>i>=0);
-  const total=(t,r)=>{const si=serier(t).map(i=>num(r[i])).filter(x=>x!=null);const sI=t.hode.findIndex(h=>/^(sum|total)$/i.test(h));return {n:si.length,sum:si.length?si.reduce((a,b)=>a+b,0):(sI>=0?num(r[sI]):null),si}};
+  const total=(t,r)=>{const si=serier(t).map(i=>num(r[i])).filter(x=>x!=null);let sI=t.hode.findIndex(h=>/^total$/i.test(h));if(sI<0)sI=t.hode.findIndex(h=>/^sum$/i.test(h));const tv=sI>=0?num(r[sI]):null;return {n:si.length,sum:tv!=null?tv:(si.length?si.reduce((a,b)=>a+b,0):null),si}};
   const semi=P.find(x=>x.rapport==='Semifinale'),mp=P.find(x=>x.rapport==='Matchplay');
   const kort=x=>{const har=tab(x).length>0,k=x.kl||'',t=har?'Resultatene ligger under «'+x.rapport+'» lenger ned.':(x.dato&&x.dato>iDagStr()?'Spilles '+dagStr(x.dato)+(k?' kl. '+k:'')+'.':(k?'Starter kl. '+k+'. Resultatene kommer så snart første serie er lagt inn.':'Resultatene kommer her.'));
    return `<li><strong>${e(x.tittel)}</strong>${x.videre?` <span class="when">· topp ${x.videre} videre${x.til?' til '+e(x.til):''}</span>`:''}<br><span class="when">${e(t)}</span></li>`};
@@ -163,9 +163,9 @@ window.lagLive=(boks,K,R)=>{
   const lag=kj=>{const st=sem&&sem.tabeller.find(x=>kjonn(x)===kj),mt=mp?mp.tabeller.find(x=>kjonn(x)===kj):null;if(!st)return '';
    const seeds=st?st.rader.filter(r=>nr(r)!=null&&nr(r)<=4).map(r=>({p:nr(r),navn:navnAv(st,r),klubb:klubbKol(st)>=0?rens(r[klubbKol(st)]||''):''})):[];
    if(seeds.length<2)return '';seeds.sort((x,y)=>x.p-y.p);
-   const serier=mt?kol(mt,/^(serie\s*)?\d$/i):[];
+   const serier=mt?kol(mt,/^(serie\s*)?\d$/i):[],totK=mt?kol(mt,/^total$/i)[0]:undefined;
    const rad=sd=>{if(!mt)return null;const r=mt.rader.find(x=>nøkkel(navnAv(mt,x))===nøkkel(sd.navn));return r||null};
-   const res=sd=>{const r=rad(sd);if(!r)return{s:[],sum:null};const s=serier.map(i=>num(r[i]));return{s,sum:s.slice(0,2).every(v=>v!=null)?s[0]+s[1]:null,f:s.slice(2,4)}};
+   const res=sd=>{const r=rad(sd);if(!r)return{s:[],sum:null};const s=serier.map(i=>num(r[i]));const tv=totK!=null?num(r[totK]):null;return{s,sum:tv!=null?tv:(s.slice(0,2).every(v=>v!=null)?s[0]+s[1]:null),f:s.slice(2,4)}};
    const kamp=(x,y)=>{if(!x||!y)return null;const a=res(x),b=res(y),vi=a.sum!=null&&b.sum!=null&&a.sum!==b.sum?(a.sum>b.sum?x:y):null;return{a:{...x,...a},b:{...y,...b},vinner:vi}};
    const k1=kamp(seeds[0],seeds[3]),k2=kamp(seeds[1],seeds[2]);
    const f=k1&&k2&&k1.vinner&&k2.vinner?(()=>{const a=res(k1.vinner),b=res(k2.vinner),fa=a.f||[],fb=b.f||[],sa=fa.length&&fa.every(v=>v!=null)?fa.reduce((u,v)=>u+v,0):null,sb=fb.length&&fb.every(v=>v!=null)?fb.reduce((u,v)=>u+v,0):null;return{a:{...k1.vinner,s:fa,sum:sa},b:{...k2.vinner,s:fb,sum:sb},vinner:sa!=null&&sb!=null&&sa!==sb?(sa>sb?k1.vinner:k2.vinner):null}})():null;
