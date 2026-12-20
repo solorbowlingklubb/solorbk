@@ -131,7 +131,7 @@ def blokk(a):
     t = re.sub(r"\[([^\]]+)\]\((turneringer\.html|liga\.html|arkiv\.html|https://[^)\s\"<]+)\)", lambda m: f'<a href="{m[2]}">{m[1]}</a>', e(a))
     return "<p>" + t.replace("\n", "<br>") + "</p>"
 
-FLISFARGER = {"rød": "#c8102e", "gul": "#ffd100", "oransje": "#e4570f", "grønn": "#1f7a4d", "blå": "#0a678f", "svart": "#111418", "lilla": "#6b2fa0", "rosa": "#d6336c"}
+FLISFARGER = {"gull": "#e0ac28", "rød": "#c8102e", "gul": "#ffd100", "oransje": "#e4570f", "grønn": "#1f7a4d", "blå": "#0a678f", "svart": "#111418", "lilla": "#6b2fa0", "rosa": "#d6336c"}
 def flisfarge(v):
     """Valgfri bakgrunnsfarge på selve nyhetsflisa (ikke på den åpnede saken). Navn fra FLISFARGER eller #rrggbb. Gir (bakgrunn, tekst) eller None."""
     v = str(v or "").strip().lower()
