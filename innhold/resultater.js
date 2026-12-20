@@ -78,6 +78,7 @@ window.lagLive=(boks,K,R)=>{
   let rader='',par=[],delNr=0;
   const lead=Math.max(t.hode.indexOf('1'),0);   // dobbel: spillerradene har bare seriene, sum og snitt
   const seg0=(K.program||[]).find(x=>x.rapport===tittel&&x.videre),seg=seg0&&(!seg0.kjonn||kj===seg0.kjonn)?seg0:null;let sistK='';
+  let segIn=null,segUt=null;if(seg){const ti=t.hode.indexOf('Total');if(ti>=0)t.rader.forEach(r=>{const p=nr(r);if(p==null)return;const v=num(r[ti]);if(p===seg.videre)segIn=v;if(p===seg.videre+1)segUt=v})}
   let pall='';t.rader.forEach(r=>{const p=nr(r),del=r.length<n,navn=navnAv(t,r),k=nøkkel(navn),kr=k||sistK;if(k)sistK=k;
    if(del){const nm=par[delNr++]||'',rest=n-lead-r.length;
     rader+=`<tr class="del${pall?' '+pall:''}">${Array.from({length:lead},(_,j)=>`<td>${j===nk?e(nm):''}</td>`).join('')}${r.map(c=>`<td class="t">${e(rens(c))}</td>`).join('')}${rest>0?`<td colspan="${rest}"></td>`:''}</tr>`;return}
@@ -90,6 +91,7 @@ window.lagLive=(boks,K,R)=>{
    const klasse=uf?'uf':sv?'gate':!a?'':singel?(a.iEb.has(k)?'gateeb':a.iTurbo.has(k)?'gate':''):early?(a.iEb.has(k)?'gateeb':a.iTopp.has(k)?'itopp':''):'';
    const tag=uf?'<span class="vei uf">Uten finale</span>':sv?`<span class="vei tu">Videre</span>`:!a?'':singel?(a.iEb.has(k)?'<span class="vei eb">Early Bird</span>':a.iTurbo.has(k)?'<span class="vei tu">Turbo</span>':''):early?(a.iEb.has(k)?'<span class="vei eb">Videre</span>':a.iTopp.has(k)?'<span class="vei top">Topp '+a.cut.topp+' nå</span>':''):'';
    let avs='';if(singel&&a&&!uf&&p!=null&&a.refInn!=null&&a.refUt!=null){const tt=num(r[t.hode.indexOf('Total')]);if(tt!=null){const pp=ep(t,r),d=pp<=a.cut.topp?tt-a.refUt:tt-a.refInn;avs=`<span class="avs ${d>=0?'pluss':'minus'}">${d>=0?'+':'−'}${Math.abs(Math.round(d))}</span>`}}
+   if(!avs&&seg&&p!=null&&segIn!=null&&segUt!=null){const tt=num(r[t.hode.indexOf('Total')]);if(tt!=null){const d=p<=seg.videre?tt-segUt:tt-segIn;avs=`<span class="avs ${d>=0?'pluss':'minus'}">${d>=0?'+':'−'}${Math.abs(Math.round(d))}</span>`}}
    const ekstra=p==null&&!navn&&t.rader.length&&r.some(c=>tall.test(rens(c))&&rens(c).trim())?' start2':'';
    const tot=num(r[t.hode.indexOf('Total')]),da=k&&p!=null?` data-k="${e(k)}" data-n="${e(navn)}" data-p="${p}" data-t="${tot==null?'':tot}" data-a="${e(avs.replace(/<[^>]+>/g,''))}"`:'';
    rader+=`<tr${da} class="${(klasse+ekstra+(pall&&p!=null?' '+pall:'')).trim()}">${r.map((c,j)=>{const turboKol=turbo.some(s=>t.hode[j]===String(s)||t.hode[j]==='Serie '+s);
