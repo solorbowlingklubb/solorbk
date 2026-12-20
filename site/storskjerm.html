@@ -641,6 +641,7 @@ const RESULTATKONFIG={
   }
  ],
  "lenke": "https://www.bowlingres.no/turneringer/2026/solropen2026mcnr6",
+ "livescoring": "https://livescoring.bowlit.nu/bowlinghallen-solor",
  "merknad": "",
  "cut": {
   "Menn": {
@@ -947,7 +948,7 @@ window.lagLive=(boks,K,R)=>{
   ${progBoks()}
   ${regler().length?`<details class="merknad regler"><summary>Cut, Gateways og turbo</summary>${regler().map(x=>`<p>${e(x)}</p>`).join('')}</details>`:''}
   ${stadier()}
-  ${K.lenke?`<p><a href="${e(K.lenke)}">Turneringssiden på BowlingRes</a> · <a href="storskjerm.html">Storskjermvisning</a></p>`:''}`;
+  ${K.lenke?`<p><a href="${e(K.lenke)}">Turneringssiden på BowlingRes</a> · <a href="storskjerm.html">Storskjermvisning</a>${K.livescoring?` · <a href="${e(K.livescoring)}">Live scoring fra banene</a>`:''}</p>`:''}`;
  boks.hidden=false;
 
  // Finn spiller og følg spiller (valget lagres bare i denne nettleseren)
