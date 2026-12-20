@@ -776,6 +776,17 @@ def _arkivfiler():
         except Exception: pass
     return ut
 
+def mesterliste():
+    """Mestere gjennom årene (innhold/mestere.json)."""
+    try: m = json.loads(les("innhold/mestere.json"))
+    except (OSError, ValueError): return ""
+    ar = sorted(set(m["herrer"]) | set(m["damer"]), reverse=True)
+    rader = "".join(f'<tr><th scope="row">{e(a)}</th><td>{e(m["herrer"].get(a, "–"))}</td><td>{e(m["damer"].get(a, "–"))}</td></tr>' for a in ar)
+    return ('<details class="card arkiv" open><summary><strong>Mestere gjennom årene</strong></summary>'
+            '<div class="rtab"><table class="mestere"><thead><tr><th scope="col">År</th><th scope="col">Herrer</th><th scope="col">Damer</th></tr></thead>'
+            f'<tbody>{rader}</tbody></table></div>'
+            '<p class="when">Turneringen ble spilt som Flisa Open i 2009 og 2010, og har hett Solør Open siden 2010. År som mangler i tabellen har ingen registrert mester.</p></details>')
+
 def arkivside():
     """Arkiv: sluttresultater fra tidligere turneringer (arkiv/*.json, skrevet av lag_arkiv.py)."""
     utg = []
@@ -798,7 +809,7 @@ def arkivside():
         dato = a.get("dato_tekst") or dt.date.fromisoformat(a["dato"]).strftime("%d.%m.%Y").lstrip("0")
         utg.append(f"<details class=\"card arkiv\"><summary><strong>{e(a['navn'])}</strong> <span class=\"when\">{dato}</span></summary>" + (f"<h3>Vinnere</h3><ul class=\"vinnere\">{pall}</ul>" if pall else "") + f"<h3>Resultater</h3>{tabeller}" + (f"<p><a href=\"{e(a['lenke'])}\">Turneringen på BowlingRes</a></p>" if a.get("lenke") else "") + "</details>")
     tom = "<p>Arkivet fylles på når en turnering er ferdig. Sluttresultatene fra Solør Open 2026 legges inn etter finalen.</p>"
-    return '<section><h2>Arkiv</h2><p>Sluttresultater fra turneringer arrangert av Solør Bowlingklubb.</p>' + ("".join(utg) or tom) + '<p><a href="turneringer.html">Til turneringer</a></p></section>'
+    return '<section><h2>Arkiv</h2><p>Sluttresultater fra turneringer arrangert av Solør Bowlingklubb.</p>' + mesterliste() + ("".join(utg) or tom) + '<p><a href="turneringer.html">Til turneringer</a></p></section>'
 
 def storskjerm():
     """Egen side for TV i hallen: roterer mellom kvalifisering og lister. Bruker samme resultatkode som turneringssiden."""
