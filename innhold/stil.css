@@ -642,3 +642,19 @@ table.topp tr.meg{background:rgba(91,194,231,.2)} table.serie td{text-align:cent
 #program h2{font-size:clamp(1.5rem,7vw,2.2rem);overflow-wrap:anywhere}
 .rtab table.serie,.rtab table.topp{min-width:0;width:100%} table.serie th,table.serie td{padding:6px 2px;font-size:.85rem}
 table.serie{table-layout:fixed;width:100%} table.serie th{text-align:center}
+/* bowlingspill: farger og ikoner */
+#spill-meny a{--sf:#0a678f;position:relative;border:0!important;border-radius:16px!important;background:var(--sf)!important;color:#fff!important;padding:78px 16px 16px!important;overflow:hidden;box-shadow:0 3px 10px rgba(0,0,0,.18);transition:transform .15s}
+#spill-meny a:hover,#spill-meny a:focus-visible{transform:translateY(-3px) rotate(-.6deg)}
+#spill-meny a strong,#spill-meny a span{color:#fff!important}
+#spill-meny a::before{content:"";position:absolute;right:-26px;top:-26px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.16)}
+#spill-meny a::after{content:"";position:absolute;left:0;bottom:0;width:100%;height:6px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 14px,transparent 14px 28px)}
+.spill-ikon{position:absolute;left:16px;top:14px;width:52px;height:52px;background:var(--ikon) center/contain no-repeat;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+.spill-vis[data-spill]>h3:first-of-type,.spill-vis[data-spill] h3:first-of-type{display:flex;align-items:center;gap:14px;background:var(--sf);color:#fff;border-radius:16px;padding:16px 18px;margin:8px 0 14px;box-shadow:0 3px 10px rgba(0,0,0,.18);position:relative;overflow:hidden}
+.spill-vis[data-spill] h3:first-of-type::before{content:"";flex:none;width:48px;height:48px;background:var(--ikon) center/contain no-repeat}
+.spill-vis[data-spill] h3:first-of-type small{color:rgba(255,255,255,.85)}
+.spill-vis[data-spill] .spill-regler{border-left:6px solid var(--sf)}
+.spill-vis[data-spill] .spill-knapper button:not(.alt){background:var(--sf);border-color:var(--sf);color:#fff}
+.spill-vis[data-spill] .spill-knapper button:not(.alt):hover,.spill-vis[data-spill] .spill-knapper button:not(.alt):focus-visible{filter:brightness(1.15);background:var(--sf);color:#fff}
+.spill-vis[data-spill] .spill-stor{color:var(--sf)}
+.spill-ikon.med-bilde{background-color:#fff;border-radius:14px;background-size:78%;filter:none;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.spill-vis[data-bilde=ja] h3:first-of-type::before{background-color:#fff;border-radius:12px;background-size:78%}
