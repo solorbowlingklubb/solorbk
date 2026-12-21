@@ -68,13 +68,25 @@ function bingo(){oppsett('Bingo Bowling',`<p>Målet er <strong>fem kryss på rad
  tegn()},`<label>Vanskelighetsgrad<select name="niva"><option value="4">Lett: 4 kjegler</option><option value="6">Medium: 6 kjegler</option><option value="8">Vanskelig: 8 kjegler</option><option value="strike">Pro: strike</option></select></label>`)}
 // ---------- Bowlingspillet (brett) ----------
 const RUTER=['Max 8 kjegler','X (strike)','Få kjegle nr. 1 til å stå igjen','Minimum 8 kjegler','Ta ned kun kjegle nr. 10','Få en splitt','7/','Få nøyaktig 8 kjegler ned','Max 3 kjegler','X eller /','9/'];
-function brett(){oppsett('Bowlingspillet',`<p>1 til 4 spillere. Prøv å gjennomføre oppgavene i rutene med <strong>2 kast</strong>. Følg pilene til neste oppgave. Første til mål vinner.</p><p>Spill etter rekkefølge. Kast ett kast først: den som får ned flest kjegler kaster først, og så videre.</p>`,4,navn=>{
- const pos=navn.map(()=>0);let sp=0,vant=null;
- const tegn=()=>{const steg=RUTER.map((t,i)=>`<li class="${pos.includes(i)?'her':''}"><span class="spill-nr">${i+1}</span><span>${esc(t)}</span><span class="spill-brikker">${pos.map((p,k)=>p===i?`<i style="background:${FARGE[k]}" title="${esc(navn[k])}">${esc(navn[k][0]||'?')}</i>`:'').join('')}</span></li>`).join('');
-  const mal=`<li class="mal${vant!==null?' her':''}"><span class="spill-nr">🏁</span><span><strong>MÅL</strong></span><span class="spill-brikker">${pos.map((p,k)=>p>=RUTER.length?`<i style="background:${FARGE[k]}">${esc(navn[k][0]||'?')}</i>`:'').join('')}</span></li>`;
-  const inn=vant!==null?`<h4>🏆 ${esc(navn[vant])} vant!</h4><p><button class="btn" data-ny>Spill igjen</button></p>`:`<h4 style="color:${FARGE[sp]}">${esc(navn[sp])} sin tur</h4><p class="when">Oppgave: <strong>${esc(RUTER[pos[sp]])}</strong>. Du har 2 kast.</p><div class="spill-knapper"><button data-ok>Klarte det, neste oppgave</button><button data-nei class="alt">Klarte ikke</button></div>`;
-  vis.innerHTML=`${tilbake}<h3>Bowlingspillet</h3><div class="card">${inn}</div><ol class="spill-brett">${steg}${mal}</ol>`};
- vis.onclick=ev=>{const d=ev.target.dataset;if('ok' in d){pos[sp]++;if(pos[sp]>=RUTER.length){vant=sp}else sp=(sp+1)%navn.length}else if('nei' in d){sp=(sp+1)%navn.length}else if('ny' in d)return brett();else return;tegn()};
+function brett(){oppsett('Bowlingspillet',`<p>1 til 4 spillere. Prøv å gjennomføre oppgaven du står på med <strong>2 kast</strong>. Klarer du den, flytter brikka di til neste felt. Første til mål vinner.</p><p>Spill etter rekkefølge. Kast ett kast først: den som får ned flest kjegler kaster først, og så videre.</p>`,4,navn=>{
+ const N=RUTER.length+1,KOL=[17,50,83],RAD=[12,37,63,89],B=100,H=101,HW=13.5,HH=6.5;
+ const pt=i=>{const r=Math.floor(i/3),k=i%3;return{x:KOL[r%2?2-k:k],y:RAD[r]}};
+ const pos=navn.map(()=>0);let sp=0,vant=null,opptatt=false;
+ // piler (SVG) mellom feltene
+ let piler='';for(let i=0;i<N-1;i++){const p=pt(i),q=pt(i+1),dx=q.x-p.x,dy=q.y-p.y,tx=dx?HW/Math.abs(dx):9,ty=dy?HH/Math.abs(dy):9,t=Math.min(tx,ty),g=2.2/Math.hypot(dx,dy);
+  const x1=p.x+dx*(t+g),y1=p.y+dy*(t+g),x2=q.x-dx*(t+g),y2=q.y-dy*(t+g);
+  piler+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" marker-end="url(#pil)"/>`}
+ const felt=Array.from({length:N},(_,i)=>{const p=pt(i),mal=i===N-1;return `<div class="bb-felt${mal?' bb-mal':''}" data-f="${i}" style="left:${p.x}%;top:${p.y/H*100}%"><span class="bb-nr">${mal?'':i+1}</span><span class="bb-tekst">${mal?'MÅL':esc(RUTER[i])}</span>${i===0?'<em class="bb-start">START</em>':''}</div>`}).join('');
+ vis.innerHTML=`${tilbake}<h3>Bowlingspillet</h3><div class="card spill-spillpanel" id="bb-panel" aria-live="polite"></div><div class="bb-brett" id="bb-brett"><svg viewBox="0 0 ${B} ${H}" aria-hidden="true"><defs><marker id="pil" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f7a4d"/></marker></defs>${piler}</svg>${felt}${navn.map((n,k)=>`<i class="bb-brikke" data-b="${k}" style="--bf:${FARGE[k]}" title="${esc(n)}"><b>${esc((n[0]||'?').toUpperCase())}</b></i>`).join('')}</div><p class="when">Brikkene flyttes av seg selv når dere trykker på knappene.</p>`;
+ const brett_=document.getElementById('bb-brett'),panel=document.getElementById('bb-panel');
+ const flytt=()=>{brett_.querySelectorAll('.bb-felt').forEach(f=>f.classList.toggle('her',pos.includes(+f.dataset.f)&&vant===null&&+f.dataset.f===pos[sp]));
+  brett_.querySelectorAll('.bb-brikke').forEach(b=>{const k=+b.dataset.b,i=pos[k],p=pt(i),pa=pos.map((x,j)=>x===i?j:-1).filter(j=>j>=0),n=pa.length,idx=pa.indexOf(k);
+   b.style.left=(p.x+(idx-(n-1)/2)*7)+'%';b.style.top=((p.y+HH-.8)/H*100)+'%';b.classList.toggle('tur',k===sp&&vant===null);b.style.zIndex=k===sp?5:2})};
+ const tegn=()=>{panel.innerHTML=vant!==null?`<h4>🏆 ${esc(navn[vant])} vant!</h4><p><button class="btn" data-ny>Spill igjen</button></p>`:`<h4 style="color:${FARGE[sp]}">${esc(navn[sp])} sin tur</h4><p class="when">Oppgave: <strong>${esc(RUTER[pos[sp]])}</strong>. Du har 2 kast.</p><div class="spill-knapper"><button data-ok>Klarte det!</button><button data-nei class="alt">Klarte ikke</button></div>`;flytt()};
+ vis.onclick=ev=>{const d=ev.target.dataset;if('ny' in d)return brett();if(opptatt)return;
+  if('ok' in d){const br=brett_.querySelector(`.bb-brikke[data-b="${sp}"]`);pos[sp]++;opptatt=true;br.classList.add('hopp');flytt();
+   setTimeout(()=>{br.classList.remove('hopp');opptatt=false;if(pos[sp]>=N-1)vant=sp;else sp=(sp+1)%navn.length;tegn()},850)}
+  else if('nei' in d){sp=(sp+1)%navn.length;tegn()}};
  tegn()})}
 // ---------- Bowling Checklist ----------
 const SJEKK=['2 strikes på rad','7-9 eller 8-10 splitt','2 spares på rad','Få ned 9 to ganger på rad','Strike','Få ned 6 to ganger på rad','Spare med motsatt hånd','Sett igjen kjegle 1','Få ned 3 to ganger på rad','Sett igjen kjegle 7 og 10','Spare','7-10 splitt','Sett igjen kjegle 7','Få ned 7 to ganger på rad','3 strikes på rad','Sett igjen kjegle 10','3 spares på rad','Få ned 4 to ganger på rad','Få ned 1 tre ganger på rad','Strike med motsatt hånd'];
