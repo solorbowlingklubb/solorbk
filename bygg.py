@@ -128,7 +128,7 @@ def blokk(a):
         return f'<figure class="saksfigur"><img src="bilder/{m[2]}" alt="{e(m[1])}" loading="lazy"><figcaption>{e(m[1])}</figcaption></figure>'
     if a.startswith("### "): return f"<h4>{e(a[4:])}</h4>"
     if a.startswith("## "): return f'<h3 class="mellom">{e(a[3:])}</h3>'
-    t = re.sub(r"\[([^\]]+)\]\((turneringer\.html|liga\.html|arkiv\.html|ungdom\.html|https://[^)\s\"<]+)\)", lambda m: f'<a href="{m[2]}">{m[1]}</a>', e(a))
+    t = re.sub(r"\[([^\]]+)\]\((turneringer\.html|liga\.html|arkiv\.html|ungdom\.html|spill\.html|https://[^)\s\"<]+)\)", lambda m: f'<a href="{m[2]}">{m[1]}</a>', e(a))
     return "<p>" + t.replace("\n", "<br>") + "</p>"
 
 FLISFARGER = {"gull": "#e0ac28", "rød": "#c8102e", "gul": "#ffd100", "oransje": "#e4570f", "grønn": "#1f7a4d", "blå": "#0a678f", "svart": "#111418", "lilla": "#6b2fa0", "rosa": "#d6336c"}
