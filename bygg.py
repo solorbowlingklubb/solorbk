@@ -852,7 +852,7 @@ def bygg():
         if navn in ("medlem","admin"):
             # skriptet forventer begge sidene; den andre ligger skjult og uten innhold
             annen = sider["admin" if navn == "medlem" else "medlem"][0]
-            kropp, js = kropp + f"<div hidden>{annen}</div>", data("TERMINLISTE","site/terminliste.json") + (data("KAMPER","site/kamper.json") if navn in ("admin","medlem") else "") + portal_js(SKJEMA_URL)
+            kropp, js = kropp + f"<div hidden>{annen}</div>", data("TERMINLISTE","site/terminliste.json") + ((data("KAMPER","site/kamper.json") + f"const LIGAER={json.dumps([[i, n, HK.AVDELING[i]] for i, n in HK.LIGAER.items()],ensure_ascii=False)};\n") if navn in ("admin","medlem") else "") + portal_js(SKJEMA_URL)
         open(f"site/{navn}.html","w",encoding="utf-8").write(side(navn, kropp, hero if navn=="index" else "", js))
     storskjerm()
     delingssider(nyheter(False))

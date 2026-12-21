@@ -18,13 +18,21 @@ if(!SKJEMA_URL)document.querySelectorAll('.innlogging button').forEach(k=>k.disa
 let medlemskode='';
 (()=>{
 let m=null;
-const visning=u=>`<h3>Runde ${e(u.runde)}, ${e(kort(u.dato))}</h3><div class="grid">${u.lag.map(l=>`<div class="card"><h4>${e(l.lag)}</h4>${l.kamp?`<span class="when">${e(l.kamp)}</span>`:''}<ul>${l.spillere.map(s=>`<li>${e(s)}${s===l.lagleder?` (lagleder)<span class="ll-tlf" data-ll="${e(s)}"></span>`:''}</li>`).join('')}</ul>${l.info?`<p>${e(l.info)}</p>`:''}</div>`).join('')}</div>`;
+const LF=["#b3202e","#0a678f","#2a7a56","#e87423","#7b3fb0","#8a6d0b"];
+const divIdx=n=>{const i=typeof LIGAER==='undefined'?-1:LIGAER.findIndex(x=>x[1]===n);return i<0?99:i};
+const divFarge=n=>divIdx(n)>=99?'#5a6a75':LF[divIdx(n)%LF.length];
+const lagDiv=(()=>{const o={};if(typeof KAMPER!=='undefined')KAMPER.kamper.filter(k=>!/ungdom|veteran/i.test(k.liga)).forEach(k=>[k.hjemme,k.borte].forEach(t=>{if(/^Solør/.test(t))o[t]=k.liga}));return o})();
+const finnDiv=navn=>{const n=String(navn).trim().replace(/\s+/g,' ');return lagDiv[n]||lagDiv[n.replace(/\s*1$/,'')]||lagDiv[Object.keys(lagDiv).find(k=>k.toLowerCase()===n.toLowerCase())||'']||''};
+const visning=u=>{const lag=u.lag.map(l=>({...l,div:finnDiv(l.lag)})).sort((a,b)=>divIdx(a.div)-divIdx(b.div)||a.lag.localeCompare(b.lag,'nb',{numeric:true}));
+ return `<h3 class="uttak-runde">Runde ${e(u.runde)}, ${e(kort(u.dato))}</h3><div class="grid lagrutenett">${lag.map(l=>{const sp=[...l.spillere].sort((x,y)=>(y===l.lagleder)-(x===l.lagleder));
+  return `<div class="card lagflis" style="--lf:${divFarge(l.div)}"><div class="lag-topp"><h4>${e(l.lag)}</h4>${l.div?`<span class="lag-div">${e(l.div)}</span>`:''}${l.kamp?`<span class="lag-kamp">${e(l.kamp)}</span>`:''}</div><div class="lag-kropp"><ul class="lagliste">${sp.map(s=>s===l.lagleder?`<li class="lagleder"><strong>${e(s)}</strong><span class="lagleder-merke">Lagleder</span><span class="ll-tlf" data-ll="${e(s)}"></span></li>`:`<li>${e(s)}</li>`).join('')}</ul>${l.info?`<p class="lag-info">${e(l.info)}</p>`:''}</div></div>`}).join('')}</div>`};
 // Solørs kamper i runden (lørdag og søndag), uten ungdom og veteran: skjemaet gjelder bare de ordinære lagene
 const kamperIRunde=r=>{if(typeof KAMPER==='undefined'||!r)return [];const s=new Date(r.dato+'T12:00');s.setDate(s.getDate()+1);const til=s.toLocaleDateString('sv-SE');
   return KAMPER.kamper.filter(k=>!k['strøket']&&k.dato&&k.dato>=r.dato&&k.dato<=til&&(/^Solør/.test(k.hjemme)||/^Solør/.test(k.borte))&&!/ungdom|veteran/i.test(k.liga))
     .sort((a,b)=>a.dato.localeCompare(b.dato)||(a.tid||'').localeCompare(b.tid||''))};
-const forfallKamper=r=>{const ks=kamperIRunde(r),ut=$('forfall-kamper');
-  ut.innerHTML=!r?'':ks.length?`<h4>Kamper i runde ${e(r.runde)}</h4><ul class="kampliste">${ks.map(k=>`<li><strong>${e(k.hjemme)} – ${e(k.borte)}</strong><span class="when">${e(k.liga)} · ${e(new Date(k.dato+'T12:00').toLocaleDateString('nb-NO',{weekday:'long',day:'numeric',month:'long'}))}${k.tid?' kl. '+e(k.tid):''}</span></li>`).join('')}</ul>`
+const forfallKamper=r=>{const ks=kamperIRunde(r).sort((a,b)=>divIdx(a.liga)-divIdx(b.liga)||a.dato.localeCompare(b.dato)||(a.tid||'').localeCompare(b.tid||'')),ut=$('forfall-kamper');
+  const grupper=[];ks.forEach(k=>{let g=grupper.find(x=>x.liga===k.liga);if(!g)grupper.push(g={liga:k.liga,k:[]});g.k.push(k)});
+  ut.innerHTML=!r?'':ks.length?`<h4>Kamper i runde ${e(r.runde)}</h4>`+grupper.map(g=>`<div class="divgruppe" style="--lf:${divFarge(g.liga)}"><h5 class="divhode">${e(g.liga)}</h5><ul class="kampliste">${g.k.map(k=>`<li><strong>${e(k.hjemme)} – ${e(k.borte)}</strong><span class="when">${e(new Date(k.dato+'T12:00').toLocaleDateString('nb-NO',{weekday:'long',day:'numeric',month:'long'}))}${k.tid?' kl. '+e(k.tid):''}</span></li>`).join('')}</ul></div>`).join('')
     :'<p class="when">Kampene i denne runden er ikke lagt inn i terminlisten ennå.</p>'};
 const fristtekst=()=>{const r=m.runder.find(x=>x.runde===+$('forfall-runde').value);const f=r&&frist(r.dato);forfallKamper(r);$('forfall-frist').textContent=r?'Frist for å melde forfall: '+kort(f)+' kl. 18.00.'+(Date.now()>fristTid(f)?' Fristen er ute. Meldingen registreres likevel, men ta også kontakt med UK.':''):''};
 // ---- Kalender: turneringer i kretsen (terminlisten) og Solørs ligakamper
