@@ -487,7 +487,6 @@ $('styre-liste').addEventListener('click',async ev=>{const d=ev.target.dataset;
    ut.textContent=`Ferdig: ${r.nye} nye medlemmer, ${r.fantes} fantes fra før`+(r.kontakt?`, kontaktinfo lagt inn for ${r.kontakt}`:'')+(r.varsler?`, ${r.varsler} lagt på varsellisten`:'')+(r.ugyldig?`, ${r.ugyldig} ugyldige telefonnumre/e-poster hoppet over`:'')+(r.utenId?`. ${r.utenId} manglet id og fikk en midlertidig id`:'')+'.';varsel('Medlemmer importert',r.nye+' nye medlemmer');H.hidden=true;fil.value='';ktListe(d)}
   catch(x){ut.textContent='Ikke importert. '+x.message}$('imp-knapp').disabled=false})})();
 
-})();
 // ---- Ungdomsprogram (admin) ----
 const ungKoder=k=>{const b=$('ung-koder');if(!k){b.hidden=true;return}b.hidden=false;b.innerHTML=`<h4>Koder for ${e(k.gruppe)}</h4><p>Skriv dem ned nå. De vises ikke igjen.</p><p>Treningskode: <strong class="spill-kode">${e(k.trening)}</strong><br>Trenerkode: <strong class="spill-kode">${e(k.trener)}</strong></p>`};
 const ungListe=d=>{$('ung-liste').innerHTML=d.grupper.length?d.grupper.map(g=>`<li class="valgt"><span><strong>${e(g.navn)}</strong> <span class="when">${g.spillere} spillere${g.aktiv?'':', stengt'}</span></span><span><button type="button" data-ung-nykode="${e(g.id)}">Nye koder</button> <button type="button" data-ung-aktiv="${e(g.id)}" data-til="${g.aktiv?'nei':'ja'}">${g.aktiv?'Steng':'Åpne'}</button> <button type="button" data-ung-slett="${e(g.id)}">Slett</button></span></li>`).join(''):'<li>Ingen grupper ennå.</li>';$('ung-utf').value=d.utfordringer.filter(u=>u.aktiv).map(u=>`${u.kategori} | ${u.poeng} | ${u.tekst}`).join('\n')};
@@ -501,3 +500,5 @@ $('ung-liste').addEventListener('click',async ev=>{const t=ev.target,ds=t.datase
  }catch(x){$('ung-status').textContent=x.message}});
 $('ung-utf-form').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,ut=f.querySelector('.status');ut.textContent='Lagrer ...';
   try{ungListe(await api({handling:'ung_utf_lagre',kode,tekst:f.tekst.value}));ut.textContent='Lagret.'}catch(x){ut.textContent=x.message}});
+
+})();
