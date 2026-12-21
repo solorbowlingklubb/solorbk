@@ -1,4 +1,4 @@
-// Digitale versjoner av øvelser og spill fra Ungbowling. Alt kjører i nettleseren, ingenting lagres eller sendes.
+// Solør BKs bowlingspill. Alt kjører i nettleseren, ingenting lagres eller sendes.
 (()=>{const vis=document.getElementById('spill-vis'),meny=document.getElementById('spill-meny');if(!vis||!meny)return;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const SPILL=[
