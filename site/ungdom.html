@@ -699,6 +699,40 @@ table.serie{table-layout:fixed;width:100%} table.serie th{text-align:center}
 .spill-sporsmal{background:#fff3e8;border-left:6px solid #e4570f;border-radius:12px;padding:16px}
 .spill-poeng .card{text-align:center} .spill-stor{animation:bbpop .35s}
 @keyframes bbpop{0%{transform:scale(1.5)}100%{transform:scale(1)}}
+/* brett med løype rundt og logo i midten */
+.bb-stor{background:radial-gradient(circle at 50% 50%,#f4fbf7,#cfe9da)}
+.bb-stor .bb-felt{width:23%;min-height:12.4%;font-size:clamp(.58rem,2.55vw,.8rem);padding:3px 3px 5px}
+.bb-midt{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:48%;padding:16px 10px 14px;border-radius:20px;background:linear-gradient(160deg,#111418,#1b3a4b);border:3px solid #e0ac28;box-shadow:0 6px 18px rgba(0,0,0,.3);text-align:center;color:#fff}
+.bb-midt img{display:block;width:78%;height:auto;margin:0 auto 10px}
+.bb-tittel{display:flex;align-items:center;justify-content:center;gap:6px;font:800 clamp(.9rem,4.6vw,1.35rem) "League Spartan",system-ui,sans-serif;color:#e0ac28;text-transform:uppercase;letter-spacing:.04em}
+.bb-tittel svg{width:1.5em;height:1.5em;color:#fff;flex:none} .bb-midt p{margin:6px 0 0;font-size:clamp(.65rem,3vw,.85rem);color:#5bc2e7}
+.bb-brikke.bb-ikon{background:#fff;border:3px solid var(--bf);color:var(--bf);width:8.8%;padding:0}
+.bb-ikon svg{width:70%;height:70%;display:block} .bb-brikke.bb-ikon.hopp svg{animation:bbhopp .85s}
+.bb-velg{margin:12px 0;padding:10px;border-left:6px solid var(--bf);background:rgba(0,0,0,.04);border-radius:10px} .bb-velg>div{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.bb-valg{width:56px;height:56px;border-radius:14px;border:3px solid transparent;background:#fff;color:var(--bf);padding:8px;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.2)} .bb-valg svg{width:100%;height:100%}
+.bb-valg.er{border-color:var(--bf);background:#fff8dc} .bb-valg:disabled{opacity:.25;cursor:not-allowed}
+.bb-liten{display:inline-block;width:1.2em;height:1.2em;vertical-align:-.2em} .bb-liten svg{width:100%;height:100%}
+.bb-tittel{font-size:clamp(.78rem,3.9vw,1.15rem);white-space:normal;line-height:1.1}
+/* pallplassering */
+.pall{position:fixed;inset:0;z-index:10000;background:rgba(10,16,22,.72);display:grid;place-items:center;padding:16px;overflow:auto;animation:pallinn .25s}
+.pall-boks{position:relative;z-index:2;width:min(440px,100%);background:#fff;color:#111418;border-radius:22px;padding:22px 16px 18px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.5);border-top:8px solid #e0ac28;animation:pallpop .45s cubic-bezier(.2,1.4,.4,1)}
+.pall-over{margin:0;font:700 .85rem "League Spartan",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#5a6a75}
+.pall-boks h2{margin:4px 0 14px;font:800 1.7rem/1.1 "League Spartan",system-ui,sans-serif;overflow-wrap:anywhere}
+.pall-podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:6px;align-items:end;margin:6px 0 14px}
+.pall-kol{display:flex;flex-direction:column;justify-content:flex-end;min-width:0}
+.pall-navn{padding:0 2px 6px;display:flex;flex-direction:column;gap:4px} .pall-navn strong{display:block;font:800 1.05rem/1.1 "League Spartan",system-ui,sans-serif;overflow-wrap:anywhere} .pall-navn small{display:block;color:#5a6a75;font-size:.78rem}
+.pall-blokk{border-radius:12px 12px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:8px;color:#fff;font:800 1.5rem "League Spartan",sans-serif;transform-origin:bottom;animation:pallopp .7s .25s both}
+.pall-blokk span{font-size:2.2rem;line-height:1}
+.pall-1 .pall-blokk{height:150px;background:linear-gradient(#f5cf5c,#c98a00)} .pall-2 .pall-blokk{height:112px;background:linear-gradient(#d9dee3,#8d99a3);animation-delay:.1s} .pall-3 .pall-blokk{height:84px;background:linear-gradient(#e0a070,#9a5a2a);animation-delay:0s}
+.pall-ene{font:700 1.2rem "League Spartan",sans-serif}
+.pall-rest{list-style:none;margin:0 0 12px;padding:8px 0 0;border-top:1px solid #d3dee5;text-align:left} .pall-rest li{padding:3px 0} .pall-rest small{color:#5a6a75}
+.pall .spill-knapper{justify-content:center}
+.pall-konf{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.pall-konf i{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:pallkonf 3s linear infinite}
+@keyframes pallinn{from{opacity:0}to{opacity:1}} @keyframes pallpop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}} @keyframes pallopp{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes pallkonf{to{transform:translateY(110vh) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){.pall-boks,.pall-blokk,.pall-konf i,.pall{animation:none}}
+.pall-boks h2::after{display:none!important}
 </style></head><body>
 <header><div class="wrap"><nav aria-label="Hovedmeny"><a class="brand" href="index.html"><img src="bilder/logo.png" alt="Solør Bowlingklubb"></a><div class="meny"><button type="button" class="menyknapp" aria-expanded="false" aria-controls="menyliste">Meny</button><div class="menyliste" id="menyliste"><a href="index.html">Forside</a><a href="nyheter.html">Nyheter</a><a href="liga.html">Liga</a><a href="turneringer.html">Turneringer</a><div class="gruppe"><div class="gtopp"><a href="bli-med.html">Bli med</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Bli med"></button></div><div class="under"><a href="ny-i-klubben.html">Ny i klubben</a><a href="ungdom.html">Ungdom</a><a href="spill.html">Bowlingspill</a><a href="medlemskap.html">Medlemskap og priser</a></div></div><div class="gruppe"><div class="gtopp"><a href="klubben.html">Klubben</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Klubben"></button></div><div class="under"><a href="klubben.html">Om klubben</a><a href="bildegalleri.html">Bildegalleri</a><a href="sponsorer.html">Sponsorer</a><a href="kontakt.html">Kontakt</a><a href="trygghet.html">Trygghet og personvern</a></div></div><a href="medlem.html" data-utlogget>Medlem</a><div class="gruppe" hidden data-innlogget><div class="gtopp"><a href="medlem.html">Medlem</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Medlem"></button></div><div class="under"><a href="medlem.html#k-kamp">Kamper og laguttak</a><a href="medlem.html#k-meg">Min side</a><a href="medlem.html#k-penger">Skjema og penger</a><a href="medlem.html#k-stat">Statistikk og lister</a></div></div></div></div></nav></div><div class="stripe"></div></header>
 <main class="wrap"><nav class="sti" aria-label="Du er her" hidden></nav><section id="ungdom"><h2>Ungdomsidrett, 6–18 år</h2>
