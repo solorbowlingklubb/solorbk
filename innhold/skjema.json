@@ -275,6 +275,54 @@
      null
     ]
    ]
+  },
+  {
+   "id": "ungsoknad",
+   "tittel": "Søknad om tilgang til ungdomsprogrammet",
+   "felt": [
+    [
+     "klubb",
+     "Klubb",
+     "text",
+     true,
+     null
+    ],
+    [
+     "kontakt",
+     "Kontaktperson (trener eller leder)",
+     "text",
+     true,
+     null
+    ],
+    [
+     "epost",
+     "E-post",
+     "email",
+     true,
+     null
+    ],
+    [
+     "telefon",
+     "Telefon",
+     "tel",
+     false,
+     null
+    ],
+    [
+     "antall",
+     "Omtrent hvor mange ungdommer og trenere?",
+     "text",
+     false,
+     null
+    ],
+    [
+     "melding",
+     "Fortell kort om gruppa",
+     "textarea",
+     false,
+     null
+    ]
+   ]
   }
  ]
 }

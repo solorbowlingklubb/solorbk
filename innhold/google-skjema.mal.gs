@@ -31,6 +31,11 @@ const ARK = {
   Fjernede: ['id', 'navn'],   // medlemmer styret har fjernet eller slått sammen: legges ikke inn igjen av import eller klubbsiden
   Avmeldte: ['epost', 'dato'],   // adresser som har meldt seg av varslene (eller er fjernet av styret): legges ikke automatisk inn igjen
   Abonnenter: ['token', 'navn', 'epost', 'uttak', 'meldinger', 'turneringer', 'opprettet'],   // e-postvarsler (bare synlig for scriptet)
+  UngGrupper: ['id', 'navn', 'salt', 'hash', 'tsalt', 'thash', 'opprettet', 'aktiv'],   // klubbgrupper i ungdomsprogrammet (bare saltede kontrollsummer av kodene)
+  UngSpillere: ['gruppe', 'id', 'kallenavn', 'salt', 'hash', 'opprettet'],   // kallenavn og PIN (saltet kontrollsum), aldri ekte navn
+  UngUtfordringer: ['id', 'tekst', 'poeng', 'kategori', 'aktiv'],
+  UngFullfort: ['gruppe', 'spiller', 'utfordring', 'dato'],
+  UngSerier: ['gruppe', 'spiller', 'dato', 'kast', 'sum', 'strikes', 'spares', 'renner'],
   Turfiler: ['id', 'type', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10']   // plakat og oljeprofil lastet opp i admin (bilde eller PDF)
 };
 const STARTRUNDER = [[5, '2026-12-05'], [7, '2027-01-30'], [8, '2027-02-06'], [9, '2027-02-27'], [10, '2027-03-13']];
@@ -606,6 +611,20 @@ function handling(p) {
     case 'turnering_lagre': { krev(p.kode, ['STYREKODE']); const bygg = lagreTurnering(p); return { turneringer: turneringer(), bygg }; }
     case 'turnering_slett': krev(p.kode, ['STYREKODE']); ark('Turneringer').deleteRow(turneringsrad(p.id)); slettTurfiler(p.id); return { turneringer: turneringer() };
     case 'dok_slett': krev(p.kode, ['STYREKODE']); slett(p.id); return { dokumenter: dokumenter() };
+    case 'ung_hent': { const k = ungFinn(p.kode); return Object.assign({ rolle: k.rolle }, ungData(k.g, '')); }
+    case 'ung_ny': { const k = ungFinn(p.kode); return ungData(k.g, ungNy(p, k.g)); }
+    case 'ung_inn': { const k = ungFinn(p.kode); return ungData(k.g, ungInn(p, k.g).id); }
+    case 'ung_fullfor': { const k = ungFinn(p.kode), s = ungInn(p, k.g); ungFullfor(k.g, s.id, p.utfordring); return ungData(k.g, s.id); }
+    case 'ung_serie': { const k = ungFinn(p.kode), s = ungInn(p, k.g); ungLagreSerie(k.g, s.id, p.kast); return ungData(k.g, s.id); }
+    case 'ung_trener_hent': { const k = ungFinn(p.kode); ungTrener(k); return { spillere: ungSpillerListe(k.g.id) }; }
+    case 'ung_trener_slett': { const k = ungFinn(p.kode); ungTrener(k); ungSlettSpiller(k.g.id, p.id); return { spillere: ungSpillerListe(k.g.id) }; }
+    case 'ung_trener_pin': { const k = ungFinn(p.kode); ungTrener(k); ungNyPin(k.g.id, p.id, p.pin); return { spillere: ungSpillerListe(k.g.id) }; }
+    case 'ung_admin': krev(p.kode, ['STYREKODE']); return ungAdmin();
+    case 'ung_gruppe_ny': krev(p.kode, ['STYREKODE']); return ungGruppeNy(p);
+    case 'ung_gruppe_nykode': krev(p.kode, ['STYREKODE']); return ungGruppeNyKode(p);
+    case 'ung_gruppe_aktiv': krev(p.kode, ['STYREKODE']); ungGruppeAktiv(p); return ungAdmin();
+    case 'ung_gruppe_slett': krev(p.kode, ['STYREKODE']); ungGruppeSlett(p); return ungAdmin();
+    case 'ung_utf_lagre': krev(p.kode, ['STYREKODE']); ungUtfLagre(p); return ungAdmin();
   }
   throw new Error('Ukjent handling');
 }
@@ -1299,7 +1318,7 @@ function raskOppdatering() {
 function skjemaInn(p) {
   const skjema = DATA.skjema.find(s => s.id === p.skjema);
   if (!skjema) throw new Error('Ukjent skjema');
-  if (skjema.id !== 'kontakt') krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']);
+  if (skjema.id !== 'kontakt' && skjema.id !== 'ungsoknad') krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']);
   const felter = [];
   for (const [navn, etikett, type, påkrevd] of skjema.felt) {
     const verdi = String(p[navn] || '').trim().slice(0, 3000);
@@ -1601,4 +1620,230 @@ function lagreKontakt(id, telefon, epost, noAuto) {
   const rad = [id, tlf ? "'" + tlf : '', ep ? "'" + ep : '', "'" + idag()];
   if (i >= 0) ark('Kontakt').getRange(i + 2, 1, 1, 4).setValues([rad]); else ark('Kontakt').appendRow(rad);
   if (ep && !noAuto) kontaktTilVarsler();
+}
+
+
+// ---------- Ungdomsprogram: klubbgrupper, kallenavn og PIN ----------
+// Grupper (en per klubb eller trenerhold) opprettes av styret. Hver gruppe har en treningskode (for dem som er på trening) og en trenerkode.
+// Spillerne har bare kallenavn og en firesifret PIN. Det lagres aldri ekte navn, og ingenting ligger på den åpne nettsiden.
+const UNG_ALFA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const UNG_STANDARD = [
+  ['Strikes', 10, 'Ta en strike'], ['Strikes', 25, 'Ta to strikes på rad'], ['Strikes', 50, 'Ta tre strikes på rad (kalkun)'], ['Strikes', 40, 'Ta en strike med motsatt hånd'],
+  ['Spares', 5, 'Ta en spare'], ['Spares', 15, 'Ta to spares på rad'], ['Spares', 25, 'Ta en spare med motsatt hånd'], ['Spares', 60, 'Plukk en 7-10-splitt'],
+  ['Teknikk', 30, 'Plukk en splitt'], ['Teknikk', 15, 'Spill en serie uten rennekast'], ['Teknikk', 20, 'Spill over eget snitt'], ['Teknikk', 20, 'Sett igjen kjegle 7 og plukk den'],
+  ['Spill og moro', 10, 'Prøv Minus Bowling'], ['Spill og moro', 10, 'Prøv Sparetrening 15-10-5'], ['Spill og moro', 10, 'Prøv Bingo Bowling'], ['Spill og moro', 10, 'Heie på de andre i hele serien']
+];
+function ungKodeNy() {   // 10 tegn uten forvekslbare bokstaver
+  const h = Utilities.getUuid().replace(/-/g, '');
+  let s = '';
+  for (let i = 0; i < 10; i++) s += UNG_ALFA.charAt(parseInt(h.substr(i * 2, 2), 16) % UNG_ALFA.length);
+  return s;
+}
+function ungKodeVis(k) { return k.slice(0, 5) + '-' + k.slice(5); }
+function ungKodeRen(v) { return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+function ungKodeHash(salt, kode) { return pfHex(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, salt + ':' + kode)); }   // koden er tilfeldig og lang, så én runde holder
+function ungGrupper() {
+  return rader('UngGrupper').map((r, i) => ({ rad: i + 2, id: String(r[0]), navn: String(r[1]), salt: String(r[2]), hash: String(r[3]), tsalt: String(r[4]), thash: String(r[5]), opprettet: dag(r[6]), aktiv: String(r[7]) !== 'nei' })).filter(g => g.id);
+}
+function ungFeil() {
+  const cache = CacheService.getScriptCache(), n = Number(cache.get('ungfeil') || 0);
+  if (n >= 60) throw new Error('For mange forsøk. Vent en time.');
+  return () => cache.put('ungfeil', String(n + 1), 3600);
+}
+function ungFinn(kode) {
+  const feil = ungFeil(), k = ungKodeRen(kode);
+  if (k.length === 10) {
+    for (const g of ungGrupper()) {
+      if (!g.aktiv) continue;
+      if (ungKodeHash(g.salt, k) === g.hash) return { g, rolle: 'spiller' };
+      if (ungKodeHash(g.tsalt, k) === g.thash) return { g, rolle: 'trener' };
+    }
+  }
+  feil();
+  throw new Error('Feil kode, eller gruppen er stengt');
+}
+function ungTrener(k) { if (k.rolle !== 'trener') throw new Error('Dette krever trenerkoden'); }
+function ungNavn(v) {
+  const n = String(v || '').trim().replace(/\s+/g, ' ');
+  if (!/^[A-Za-zÆØÅæøå0-9][A-Za-zÆØÅæøå0-9 _\-]{1,13}$/.test(n)) throw new Error('Kallenavnet må ha 2 til 14 tegn, med bokstaver og tall');
+  return n;
+}
+function ungPin(v) { if (!/^\d{4}$/.test(String(v || ''))) throw new Error('PIN må være fire siffer'); return String(v); }
+function ungSpillere(gid) {
+  return rader('UngSpillere').map(r => ({ gruppe: String(r[0]), id: String(r[1]), navn: String(r[2]), salt: String(r[3]), hash: String(r[4]), opprettet: dag(r[5]) })).filter(s => s.gruppe === gid && s.id);
+}
+function ungNy(p, g) {
+  const navn = ungNavn(p.kallenavn), pin = ungPin(p.pin), alle = ungSpillere(g.id);
+  if (alle.length >= 80) throw new Error('Gruppen er full. Si fra til treneren.');
+  if (alle.some(s => s.navn.toLowerCase() === navn.toLowerCase())) throw new Error('Kallenavnet er tatt. Velg et annet, eller logg inn hvis det er ditt.');
+  const salt = Utilities.getUuid().replace(/-/g, ''), id = 's' + Utilities.getUuid().replace(/-/g, '').slice(0, 10);
+  ark('UngSpillere').appendRow([g.id, id, navn, salt, pfHash(salt, pin), "'" + idag()]);
+  return id;
+}
+function ungInn(p, g) {
+  const feil = ungFeil(), cache = CacheService.getScriptCache();
+  const navn = String(p.kallenavn || '').trim().toLowerCase(), s = ungSpillere(g.id).find(x => x.navn.toLowerCase() === navn);
+  if (!s) { feil(); throw new Error('Feil kallenavn eller PIN'); }
+  const nk = 'ungpin' + s.id, n = Number(cache.get(nk) || 0);
+  if (n >= 5) throw new Error('For mange forsøk på dette kallenavnet. Vent en time, eller be treneren nullstille PIN.');
+  if (pfHash(s.salt, String(p.pin || '')) !== s.hash) { cache.put(nk, String(n + 1), 3600); feil(); throw new Error('Feil kallenavn eller PIN'); }
+  cache.remove(nk);
+  return s;
+}
+function ungNyPin(gid, id, pin) {
+  const nytt = ungPin(pin), rad = rader('UngSpillere').findIndex(r => String(r[0]) === gid && String(r[1]) === String(id));
+  if (rad < 0) throw new Error('Fant ikke spilleren');
+  const salt = Utilities.getUuid().replace(/-/g, '');
+  ark('UngSpillere').getRange(rad + 2, 4, 1, 2).setValues([[salt, pfHash(salt, nytt)]]);
+  CacheService.getScriptCache().remove('ungpin' + id);
+}
+function ungSlettSpiller(gid, id) {
+  [['UngSpillere', 1], ['UngFullfort', 1], ['UngSerier', 1]].forEach(([navn, kol]) => {
+    const a = ark(navn), v = a.getDataRange().getValues();
+    for (let i = v.length - 1; i >= 1; i--) if (String(v[i][0]) === gid && String(v[i][kol]) === String(id)) a.deleteRow(i + 1);
+  });
+}
+function ungSpillerListe(gid) {
+  const serier = rader('UngSerier').filter(r => String(r[0]) === gid), utf = rader('UngFullfort').filter(r => String(r[0]) === gid);
+  return ungSpillere(gid).map(s => ({ id: s.id, navn: s.navn, opprettet: s.opprettet, serier: serier.filter(r => String(r[1]) === s.id).length, utfordringer: utf.filter(r => String(r[1]) === s.id).length }))
+    .sort((a, b) => a.navn.localeCompare(b.navn, 'nb'));
+}
+function ungUtfordringer(bareAktive) {
+  let v = rader('UngUtfordringer').filter(r => r[0]);
+  if (!v.length) {   // første gang: legg inn startlisten
+    UNG_STANDARD.forEach((x, i) => ark('UngUtfordringer').appendRow(['u' + (i + 1), x[2], x[1], x[0], 'ja']));
+    v = rader('UngUtfordringer').filter(r => r[0]);
+  }
+  const ut = v.map(r => ({ id: String(r[0]), tekst: String(r[1]), poeng: Number(r[2]) || 0, kategori: String(r[3]), aktiv: String(r[4]) !== 'nei' }));
+  return bareAktive ? ut.filter(u => u.aktiv) : ut;
+}
+// Poengregning for en hel serie (10 ruter). Kaster ugyldige serier.
+function ungPoeng(kast) {
+  const k = kast.slice();
+  const n = (i) => { if (i >= k.length) throw new Error('Serien er ikke ferdig'); return k[i]; };
+  let i = 0, sum = 0, strikes = 0, spares = 0, rekke = 0, maks = 0;
+  for (let f = 0; f < 10; f++) {
+    const a = n(i++);
+    if (f < 9) {
+      if (a === 10) { strikes++; sum += 10 + n(i) + n(i + 1); rekke++; maks = Math.max(maks, rekke); continue; }
+      rekke = 0;
+      const b = n(i++);
+      if (b > 10 - a) throw new Error('Ugyldig serie');
+      if (a + b === 10) { spares++; sum += 10 + n(i); } else sum += a + b;
+    } else {
+      const b = n(i++);
+      if (a === 10) {
+        strikes++; rekke++; if (b === 10) { strikes++; rekke++; }
+        const c = n(i++);
+        if (b === 10) { if (c === 10) { strikes++; rekke++; } } else if (c > 10 - b) throw new Error('Ugyldig serie');
+        if (b < 10 && b + c === 10) spares++;
+        sum += a + b + c;
+      } else {
+        if (b > 10 - a) throw new Error('Ugyldig serie');
+        if (a + b === 10) { spares++; sum += 10 + n(i++); } else sum += a + b;
+        rekke = 0;
+      }
+      maks = Math.max(maks, rekke);
+    }
+  }
+  if (i !== k.length) throw new Error('For mange kast');
+  return { sum, strikes, spares, renner: k.filter(x => x === 0).length, rekke: maks };
+}
+function ungKastListe(v) {
+  const l = String(v || '').split(',').map(x => x.trim()).filter(x => x !== '').map(Number);
+  if (l.length < 12 || l.length > 21 || l.some(x => !(x >= 0 && x <= 10) || x % 1)) throw new Error('Ugyldig serie');
+  return l;
+}
+function ungLagreSerie(g, sid, kastTekst) {
+  const kast = ungKastListe(kastTekst), r = ungPoeng(kast);
+  const idagS = idag(), idag_ = rader('UngSerier').filter(x => String(x[0]) === g.id && String(x[1]) === sid && dag(x[2]) === idagS).length;
+  if (idag_ >= 12) throw new Error('Mange serier i dag! Ta en pause, og prøv igjen i morgen.');
+  ark('UngSerier').appendRow([g.id, sid, "'" + idagS, "'" + kast.join(','), r.sum, r.strikes, r.spares, r.renner]);
+}
+function ungFullfor(g, sid, uid) {
+  const u = ungUtfordringer(true).find(x => x.id === String(uid));
+  if (!u) throw new Error('Ukjent utfordring');
+  const a = ark('UngFullfort'), v = a.getDataRange().getValues(), d = idag();
+  for (let i = v.length - 1; i >= 1; i--) if (String(v[i][0]) === g.id && String(v[i][1]) === sid && String(v[i][2]) === u.id && dag(v[i][3]) === d) { a.deleteRow(i + 1); return; }   // trykk igjen samme dag for å angre
+  a.appendRow([g.id, sid, u.id, "'" + d]);
+}
+function ungStat(g) {
+  const utf = {}; ungUtfordringer(false).forEach(u => utf[u.id] = u.poeng);
+  const S = {}; ungSpillere(g.id).forEach(s => S[s.id] = { navn: s.navn, poeng: 0, beste: 0, serier: 0, utf: 0, dager: {}, strikes: 0, m: {}, sd: {} });
+  rader('UngFullfort').filter(r => String(r[0]) === g.id).forEach(r => { const s = S[String(r[1])]; if (!s) return; s.poeng += utf[String(r[2])] || 0; s.utf++; s.dager[dag(r[3])] = 1; });
+  rader('UngSerier').filter(r => String(r[0]) === g.id).forEach(r => {
+    const s = S[String(r[1])]; if (!s) return;
+    const sum = Number(r[4]) || 0, d = dag(r[2]);
+    s.serier++; s.beste = Math.max(s.beste, sum); s.dager[d] = 1; s.strikes += Number(r[5]) || 0;
+    s.sd[d] = (s.sd[d] || 0) + 1; if (s.sd[d] <= 3) s.poeng += Math.floor(sum / 10);   // bare de tre første seriene hver dag gir poeng
+    if (Number(r[7]) === 0) s.m.ingenrenne = 1;
+    if ((Number(r[6]) || 0) >= 5) s.m.spare5 = 1;
+    try { if (ungPoeng(ungKastListe(String(r[3]).replace(/^'/, ''))).rekke >= 3) s.m.trestrike = 1; } catch (f) {}
+  });
+  return Object.keys(S).map(id => {
+    const s = S[id], m = s.m;
+    if (s.serier >= 1) m.serie1 = 1;
+    [100, 150, 200].forEach(x => { if (s.beste >= x) m['s' + x] = 1; });
+    if (s.strikes >= 1) m.strike = 1;
+    [5, 15, 30].forEach(x => { if (s.utf >= x) m['utf' + x] = 1; });
+    const dager = Object.keys(s.dager).length;
+    [5, 10].forEach(x => { if (dager >= x) m['trofast' + x] = 1; });
+    [100, 500, 1000].forEach(x => { if (s.poeng >= x) m['p' + x] = 1; });
+    return { id, navn: s.navn, poeng: s.poeng, beste: s.beste, serier: s.serier, utf: s.utf, merker: Object.keys(m) };
+  });
+}
+function ungData(g, sid) {
+  const stat = ungStat(g), top = stat.slice().sort((a, b) => b.poeng - a.poeng || b.beste - a.beste || a.navn.localeCompare(b.navn, 'nb'))
+    .map(s => ({ navn: s.navn, poeng: s.poeng, beste: s.beste, serier: s.serier, utf: s.utf, merker: s.merker.length }));
+  const ut = { gruppe: g.navn, utfordringer: ungUtfordringer(true), toppliste: top };
+  if (sid) {
+    const meg = stat.find(s => s.id === sid), d = idag();
+    ut.meg = { navn: meg.navn, poeng: meg.poeng, beste: meg.beste, merker: meg.merker,
+      idag: rader('UngFullfort').filter(r => String(r[0]) === g.id && String(r[1]) === sid && dag(r[3]) === d).map(r => String(r[2])),
+      serier: rader('UngSerier').filter(r => String(r[0]) === g.id && String(r[1]) === sid).map(r => [dag(r[2]), Number(r[4])]).slice(-10).reverse() };
+  }
+  return ut;
+}
+// ----- styret -----
+function ungAdmin() {
+  return { grupper: ungGrupper().map(g => ({ id: g.id, navn: g.navn, aktiv: g.aktiv, opprettet: g.opprettet, spillere: ungSpillere(g.id).length })), utfordringer: ungUtfordringer(false) };
+}
+function ungGruppeNy(p) {
+  const navn = ren(p.navn, 60);
+  if (!navn) throw new Error('Skriv navnet på klubben eller gruppen');
+  if (ungGrupper().length >= 40) throw new Error('Maks 40 grupper');
+  if (ungGrupper().some(g => g.navn.toLowerCase() === navn.toLowerCase())) throw new Error('Det finnes allerede en gruppe med dette navnet');
+  const id = 'g' + Utilities.getUuid().replace(/-/g, '').slice(0, 8), k1 = ungKodeNy(), k2 = ungKodeNy(), s1 = Utilities.getUuid().replace(/-/g, ''), s2 = Utilities.getUuid().replace(/-/g, '');
+  ark('UngGrupper').appendRow([id, navn, s1, ungKodeHash(s1, k1), s2, ungKodeHash(s2, k2), "'" + idag(), 'ja']);
+  return Object.assign(ungAdmin(), { koder: { gruppe: navn, trening: ungKodeVis(k1), trener: ungKodeVis(k2) } });
+}
+function ungGruppeRad(id) {
+  const g = ungGrupper().find(x => x.id === String(id));
+  if (!g) throw new Error('Fant ikke gruppen');
+  return g;
+}
+function ungGruppeNyKode(p) {   // glemt eller lekket kode: lag nye (de gamle slutter å virke)
+  const g = ungGruppeRad(p.id), k1 = ungKodeNy(), k2 = ungKodeNy(), s1 = Utilities.getUuid().replace(/-/g, ''), s2 = Utilities.getUuid().replace(/-/g, '');
+  ark('UngGrupper').getRange(g.rad, 3, 1, 4).setValues([[s1, ungKodeHash(s1, k1), s2, ungKodeHash(s2, k2)]]);
+  return Object.assign(ungAdmin(), { koder: { gruppe: g.navn, trening: ungKodeVis(k1), trener: ungKodeVis(k2) } });
+}
+function ungGruppeAktiv(p) { const g = ungGruppeRad(p.id); ark('UngGrupper').getRange(g.rad, 8).setValue(p.aktiv === 'ja' ? 'ja' : 'nei'); }
+function ungGruppeSlett(p) {
+  const g = ungGruppeRad(p.id);
+  ['UngSpillere', 'UngFullfort', 'UngSerier'].forEach(navn => { const a = ark(navn), v = a.getDataRange().getValues(); for (let i = v.length - 1; i >= 1; i--) if (String(v[i][0]) === g.id) a.deleteRow(i + 1); });
+  ark('UngGrupper').deleteRow(g.rad);
+}
+function ungUtfLagre(p) {   // én utfordring per linje: Kategori | poeng | Tekst
+  const linjer = String(p.tekst || '').split('\n').map(l => l.trim()).filter(String);
+  if (!linjer.length || linjer.length > 80) throw new Error('Legg inn mellom 1 og 80 utfordringer');
+  const gamle = ungUtfordringer(false), rader_ = [];
+  linjer.forEach((l, i) => {
+    const m = l.match(/^([^|]{1,30})\|\s*(\d{1,3})\s*\|\s*(.{2,120})$/);
+    if (!m) throw new Error('Linje ' + (i + 1) + ' må ha formen: Kategori | poeng | Tekst');
+    const tekst = ren(m[3], 120), funnet = gamle.find(u => u.tekst === tekst);
+    rader_.push([funnet ? funnet.id : 'u' + Utilities.getUuid().replace(/-/g, '').slice(0, 8), tekst, Number(m[2]), ren(m[1], 30), 'ja']);
+  });
+  const a = ark('UngUtfordringer');
+  if (a.getLastRow() > 1) a.getRange(2, 1, a.getLastRow() - 1, 5).clearContent();
+  a.getRange(2, 1, rader_.length, 5).setValues(rader_);
 }

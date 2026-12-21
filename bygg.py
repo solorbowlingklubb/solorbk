@@ -13,7 +13,7 @@ SIDER = [("index","Forside"),("nyheter","Nyheter"),("liga","Liga"),("bildegaller
 MEDLEMSDELER = [("laguttak","Laguttak","Hvem som spiller neste runde"),("lagleder","Lagleder og egenandeler","Info til lagledere"),("kalender","Kalender","Turneringer og aktivitet i kretsen"),("forfall","Meld forfall","Si fra hvis du ikke kan spille"),
                 ("snitt","Snittliste","Topp 10 og resten av klubben"),("ranking","Ranking","Klubbens spillere på landsrankingen"),("statistikk","Statistikk (beta)","Under utvikling: topplister og spillerprofiler"),("merker","Merker (beta)","Under utvikling: merker og hvem som har dem"),("minprofil","Min profil","Dine tall, merker og utvikling"),("kontakter","Kontaktliste","Telefon og e-post til medlemmene"),("varsler","Varsler på e-post","Laguttak, meldinger og turneringer"),("manedskort","Månedskort","Betal med Vipps"),
                 ("skjema","Skjema","Kjøregodtgjørelse, utlegg og andre skjema"),("dokumenter","Dokumenter","Filer fra styret")]
-STYREDELER = [("nyheter","Skriv nyheter","Artikler med bilde og kategori"),("melding","Melding fra styret","Skriv til medlemmene på oversikten"),("manedskort","Månedskort","Hvem har kort, og når går det ut"),("lisens","Lisens","Betalt og ikke betalt til NBF"),("profilkoder","Personlige koder","Nullstill glemt kode"),("medlemsliste","Medlemsliste","Alle medlemmer med lisens, kort, kode og kontaktinfo"),("importer","Importer medlemmer","Last opp liste fra klubbadmin"),("kontaktinfo","Kontaktinfo","Telefon og e-post for medlemmer"),("varselliste","Varselliste","Hvem som får e-post fra klubben"),
+STYREDELER = [("nyheter","Skriv nyheter","Artikler med bilde og kategori"),("melding","Melding fra styret","Skriv til medlemmene på oversikten"),("manedskort","Månedskort","Hvem har kort, og når går det ut"),("lisens","Lisens","Betalt og ikke betalt til NBF"),("profilkoder","Personlige koder","Nullstill glemt kode"),("medlemsliste","Medlemsliste","Alle medlemmer med lisens, kort, kode og kontaktinfo"),("ungprogram","Ungdomsprogram","Klubbgrupper, koder og utfordringer"),("importer","Importer medlemmer","Last opp liste fra klubbadmin"),("kontaktinfo","Kontaktinfo","Telefon og e-post for medlemmer"),("varselliste","Varselliste","Hvem som får e-post fra klubben"),
               ("klubbinfo","Klubbinfo og styre","Kontakt og styresammensetning"),("priser","Kontingent og priser","Kontingent og treningspriser"),
               ("ungdom","Ungdom","Tider, sted og pris"),("turneringer","Turneringer","Legg til og rediger"),("rapporter","Turneringsrapporter","Hent serier fra resultater"),
               ("sponsorer","Sponsorer","Logoer og lenker"),("dokumenter","Dokumenter","Last opp og del")]
@@ -22,7 +22,7 @@ MEDLEMSKAT = [("kamp","Kamper og laguttak","Runder, kalender og forfall",["forfa
               ("meg","Min side","Din profil, kontaktliste og varsler",["kontakter","minprofil","varsler"]),
               ("penger","Skjema og penger","Skjema, månedskort og dokumenter",["dokumenter","manedskort","skjema"]),
               ("stat","Statistikk og lister","Snitt, ranking, merker og topplister",["merker","ranking","snitt","statistikk"])]
-STYREKAT = [("klubb","Klubben og nettsiden","Kontakt, priser, ungdom og sponsorer",["klubbinfo","priser","sponsorer","ungdom"]),
+STYREKAT = [("klubb","Klubben og nettsiden","Kontakt, priser, ungdom og sponsorer",["klubbinfo","priser","sponsorer","ungdom","ungprogram"]),
             ("medlemmer","Medlemmer","Lisens, månedskort, varselliste, koder og dokumenter",["dokumenter","importer","kontaktinfo","lisens","manedskort","medlemsliste","profilkoder","varselliste"]),
             ("nytt","Nyheter og meldinger","Skriv til nettsiden og medlemmene",["melding","nyheter"]),
             ("turnering","Turneringer","Turneringer og rapporter",["rapporter","turneringer"])]
@@ -249,7 +249,9 @@ def skjema_html(kontakt):
         return f'<label for="{i}">{e(etikett)}{"" if påkrevd else " (valgfritt)"}</label>{inn}'
     ut = []
     for s in d["skjema"]:
-        if (s["id"] == "kontakt") != kontakt: continue
+        if kontakt == "ung":
+            if s["id"] != "ungsoknad": continue
+        elif (s["id"] in ("kontakt", "ungsoknad")) != bool(kontakt) or (kontakt and s["id"] != "kontakt"): continue
         sats = f'<p class="when">Sats: {d["sats"]:.2f} kr per km.</p><p class="sum" aria-live="polite"></p>' if s["id"].startswith("kjoring") else ""
         form = (f'<form data-skjema="{s["id"]}" data-sats="{d["sats"]}"><input type="hidden" name="skjema" value="{s["id"]}">'
                 '<input class="felle" name="nettside" tabindex="-1" autocomplete="off" aria-hidden="true">'
@@ -503,7 +505,14 @@ def portalsider():
                '<label for="melding-tekst">Melding</label><textarea id="melding-tekst" name="tekst" rows="8" maxlength="3000" required></textarea>'
                '<button class="btn">Publiser melding</button><p class="status" role="status"></p></form>'
                '<h4>Tidligere meldinger</h4><ul id="melding-liste"></ul><p id="melding-status" role="status"></p>')
-    deler = {"nyheter": nyhet, "melding": melding, "manedskort": kort, "lisens": lisens, "medlemsliste": medlemsliste, "profilkoder": profilkoder, "varselliste": varselliste, "kontaktinfo": kontaktinfo, "importer": importer, "klubbinfo": klubb, "priser": priser, "ungdom": ungdom, "turneringer": turnering, "rapporter": rapport, "sponsorer": sponsor, "dokumenter": dokstyre}
+    ungprogram = ('<p>Ungdomsprogrammet på Bowlingspill-siden. Hver klubb eller gruppe får en <strong>treningskode</strong> (til dem som er på trening) og en <strong>trenerkode</strong>. Kodene vises bare én gang når du lager dem. Skriv dem ned og send dem til treneren. Spillerne har bare kallenavn og PIN, aldri ekte navn.</p>'
+        '<div id="ung-koder" class="card" hidden></div>'
+        '<form id="ung-form" class="skjema"><label for="ung-navn">Ny gruppe (klubb eller trenerhold)</label><input id="ung-navn" name="navn" maxlength="60" required placeholder="For eksempel Solør BK ungdom">'
+        '<button class="btn">Lag gruppe og koder</button><p class="status" role="status"></p></form><h4>Grupper</h4><ul id="ung-liste"></ul><p id="ung-status" role="status"></p>'
+        '<p class="when">Søknader fra andre klubber kommer på e-post. Godkjenner dere, lager dere en gruppe her og sender kodene til kontaktpersonen.</p>'
+        '<h4>Utfordringer</h4><p class="when">Én per linje: Kategori | poeng | Tekst. Endringer gjelder alle grupper.</p>'
+        '<form id="ung-utf-form" class="skjema"><textarea id="ung-utf" name="tekst" rows="14" maxlength="6000"></textarea><button class="btn">Lagre utfordringer</button><p class="status" role="status"></p></form>')
+    deler = {"nyheter": nyhet, "melding": melding, "manedskort": kort, "lisens": lisens, "medlemsliste": medlemsliste, "profilkoder": profilkoder, "varselliste": varselliste, "kontaktinfo": kontaktinfo, "importer": importer, "klubbinfo": klubb, "priser": priser, "ungdom": ungdom, "turneringer": turnering, "rapporter": rapport, "sponsorer": sponsor, "dokumenter": dokstyre, "ungprogram": ungprogram}
     styre = ('<div id="styre-verktoy" hidden>' + del_("", kategori_fliser(STYREKAT, STYREDELER, "admin")) + kategori_sider(STYREKAT, STYREDELER, "admin")
              + "".join(del_(i, deler[i]) for i,_,_ in STYREDELER) + '</div>')
     admin = (f'<section class="portal"><h2>Admin</h2>{av}<p>UK og styret har hver sin kode.</p>' + innlogging("admin-inn", "UK-kode eller styrekode")
@@ -683,7 +692,7 @@ def innhold(utkast):
       "nyheter": (f'<section><h2>Nyheter</h2>{katfilter(saker)}<div class="avis">{"".join(x[1] for x in saker) or "<p>Ingen nyheter er publisert ennå.</p>"}</div>{gamle[0] if gamle else ""}</section>', NYHETERJS),
       "ny-i-klubben": (les("innhold/nyiklubben.html"), ""),
       "kontakt": (f'<section><h2>Kontakt oss</h2>{"" if SKJEMA_URL else IKKE_KOBLET}{skjema_html(True)}</section>', ""),
-      "turneringer": (les("innhold/turnering.html"), data("RESULTATER","site/resultater.json") + data("RESULTATER_TUR","site/resultater_turneringer.json") + data("RESULTATKONFIG","innhold/resultater.json") + les("innhold/resultater.js")), "ungdom": (les("innhold/ungdom.html"), ""), "spill": (les("innhold/spill.html"), les("innhold/spill.js")),
+      "turneringer": (les("innhold/turnering.html"), data("RESULTATER","site/resultater.json") + data("RESULTATER_TUR","site/resultater_turneringer.json") + data("RESULTATKONFIG","innhold/resultater.json") + les("innhold/resultater.js")), "ungdom": (les("innhold/ungdom.html"), ""), "spill": (les("innhold/spill.html").replace("__SOKNAD__", skjema_html("ung")), les("innhold/spill.js")),
       "medlemskap": (les("innhold/medlem.html").replace("__VIPPS__", les("innhold/vipps.html")), ""), "sponsorer": (sponsorer_html(), ""),
       "klubben": (klubb_uten, ""),
       "trygghet": (trygghet, ""),
@@ -838,6 +847,7 @@ def bygg():
     sider = innhold(False)
     for navn,(kropp,js) in sider.items():
         if navn == "kontakt": js = f"const SKJEMA_URL={json.dumps(SKJEMA_URL)};\n" + SKJEMAJS
+        if navn == "spill": js = f"const SKJEMA_URL={json.dumps(SKJEMA_URL)};\n" + SKJEMAJS.replace("varsel('Skjemaet er sendt','Takk! Klubben har fått det.');","") + "\n" + js + "\n" + les("innhold/program.js")
         if navn in ("medlem","admin"):
             # skriptet forventer begge sidene; den andre ligger skjult og uten innhold
             annen = sider["admin" if navn == "medlem" else "medlem"][0]

@@ -414,7 +414,7 @@ $('skribent-liste').addEventListener('click',async ev=>{const n=ev.target.datase
 $('admin-inn').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,ut=f.querySelector('.status');ut.textContent='Logger inn ...';
   try{const k=f.kode.value,d=await api({handling:'admin_hent',kode:k});kode=k;try{sessionStorage.setItem('medlemskode',k)}catch{}if(window.medlemsmeny)window.medlemsmeny();f.reset();ut.textContent='';f.hidden=true;f.closest('.portal').querySelectorAll(':scope>p').forEach(p=>p.hidden=true);$('admin-innhold').hidden=false;
     if(d.rolle==='uk'){uk=d.uk;$('uk-verktoy').hidden=false;$('uk-dok-liste').innerHTML=(uk.dokumenter||[]).length?uk.dokumenter.map(x=>`<li><button type="button" class="lenke" data-dok="${e(x.id)}">${e(x.navn)}</button></li>`).join(''):'<li>Ingen dokumenter er lagt ut ennå.</li>';$('uk-runde').innerHTML=valg(uk.runder,neste(uk.runder));velgRunde(neste(uk.runder))}
-    else{$('styre-verktoy').hidden=false;meldingListe(d.meldinger||[]);abListe(d.abonnenter||[]);ktListe(d);nyhetFyll(d);nyhetTom();dokListe(d.dokumenter);styreTegn(d);klubbFyll(d.klubb);sponsorListe(d.sponsorer);rapportListe(d.rapporter||[]);turnListe(d.turneringer);$('kort-form').kjopt.value=idag();$('kort-form').kjopt.max=idag()}}
+    else{$('styre-verktoy').hidden=false;ungLast();meldingListe(d.meldinger||[]);abListe(d.abonnenter||[]);ktListe(d);nyhetFyll(d);nyhetTom();dokListe(d.dokumenter);styreTegn(d);klubbFyll(d.klubb);sponsorListe(d.sponsorer);rapportListe(d.rapporter||[]);turnListe(d.turneringer);$('kort-form').kjopt.value=idag();$('kort-form').kjopt.max=idag()}}
   catch(feil){ut.textContent=feil.message}});
 $('uk-dok-liste').addEventListener('click',ev=>{if(ev.target.dataset.dok)lastNed(kode,ev.target.dataset.dok,$('uk-dok-status'))});
 $('admin-ut').addEventListener('click',()=>{try{sessionStorage.removeItem('medlemskode');localStorage.removeItem('medlemskode_lang')}catch{}location.reload()});
@@ -488,3 +488,16 @@ $('styre-liste').addEventListener('click',async ev=>{const d=ev.target.dataset;
   catch(x){ut.textContent='Ikke importert. '+x.message}$('imp-knapp').disabled=false})})();
 
 })();
+// ---- Ungdomsprogram (admin) ----
+const ungKoder=k=>{const b=$('ung-koder');if(!k){b.hidden=true;return}b.hidden=false;b.innerHTML=`<h4>Koder for ${e(k.gruppe)}</h4><p>Skriv dem ned nå. De vises ikke igjen.</p><p>Treningskode: <strong class="spill-kode">${e(k.trening)}</strong><br>Trenerkode: <strong class="spill-kode">${e(k.trener)}</strong></p>`};
+const ungListe=d=>{$('ung-liste').innerHTML=d.grupper.length?d.grupper.map(g=>`<li class="valgt"><span><strong>${e(g.navn)}</strong> <span class="when">${g.spillere} spillere${g.aktiv?'':', stengt'}</span></span><span><button type="button" data-ung-nykode="${e(g.id)}">Nye koder</button> <button type="button" data-ung-aktiv="${e(g.id)}" data-til="${g.aktiv?'nei':'ja'}">${g.aktiv?'Steng':'Åpne'}</button> <button type="button" data-ung-slett="${e(g.id)}">Slett</button></span></li>`).join(''):'<li>Ingen grupper ennå.</li>';$('ung-utf').value=d.utfordringer.filter(u=>u.aktiv).map(u=>`${u.kategori} | ${u.poeng} | ${u.tekst}`).join('\n')};
+const ungLast=async()=>{try{ungListe(await api({handling:'ung_admin',kode}))}catch(f){$('ung-status').textContent=f.message}};
+$('ung-form').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,ut=f.querySelector('.status');ut.textContent='Lager ...';
+  try{const d=await api({handling:'ung_gruppe_ny',kode,navn:f.navn.value});ungListe(d);ungKoder(d.koder);f.reset();ut.textContent='Gruppen er laget.'}catch(x){ut.textContent=x.message}});
+$('ung-liste').addEventListener('click',async ev=>{const t=ev.target,ds=t.dataset;try{
+  if(ds.ungNykode){if(t.textContent!=='Sikker?'){t.textContent='Sikker?';return}const d=await api({handling:'ung_gruppe_nykode',kode,id:ds.ungNykode});ungListe(d);ungKoder(d.koder)}
+  else if(ds.ungAktiv){ungListe(await api({handling:'ung_gruppe_aktiv',kode,id:ds.ungAktiv,aktiv:ds.til}))}
+  else if(ds.ungSlett){if(t.textContent!=='Bekreft sletting'){t.textContent='Bekreft sletting';return}ungListe(await api({handling:'ung_gruppe_slett',kode,id:ds.ungSlett}));ungKoder(null)}
+ }catch(x){$('ung-status').textContent=x.message}});
+$('ung-utf-form').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,ut=f.querySelector('.status');ut.textContent='Lagrer ...';
+  try{ungListe(await api({handling:'ung_utf_lagre',kode,tekst:f.tekst.value}));ut.textContent='Lagret.'}catch(x){ut.textContent=x.message}});
