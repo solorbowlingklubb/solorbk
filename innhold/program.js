@@ -1,7 +1,7 @@
 // Ungdomsprogrammet: utfordringer, serier, merker, mål, toppliste og klubbkonkurranse. Gruppekode fra treneren, så kallenavn og PIN. Ingen ekte navn.
 (()=>{const vis=document.getElementById('prog-vis');if(!vis||typeof SKJEMA_URL==='undefined')return;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const api=async d=>{if(!SKJEMA_URL)throw new Error('Tjenesten er ikke koblet til ennå');const s=await(await fetch(SKJEMA_URL,{method:'POST',body:new URLSearchParams(d)})).json();if(!s.ok)throw new Error(s.melding);return s};
+const api=async d=>{if(gruppeId&&!d.gruppe)d.gruppe=gruppeId;if(!SKJEMA_URL)throw new Error('Tjenesten er ikke koblet til ennå');const s=await(await fetch(SKJEMA_URL,{method:'POST',body:new URLSearchParams(d)})).json();if(!s.ok)throw new Error(s.melding);return s};
 const MERKER={serie1:['🎳','Første serie','Lagret din første serie'],s100:['💯','Hundrelappen','En serie på 100 eller mer'],s150:['🚀','150-klubben','En serie på 150 eller mer'],s200:['🏆','200-klubben','En serie på 200 eller mer'],
  strike:['🔥','Første strike','Du har tatt en strike'],trestrike:['🦃','Kalkun','Tre strikes på rad i en serie'],ingenrenne:['🛡️','Ren serie','En serie uten rennekast'],spare5:['🎯','Sparekonge','Fem spares eller flere i en serie'],
  utf5:['✅','Utfordrer','5 utfordringer klart'],utf15:['🌟','Super-utfordrer','15 utfordringer klart'],utf30:['👑','Utfordringskonge','30 utfordringer klart'],
@@ -11,9 +11,11 @@ const MAAL=['s100','s150','s200','strike','trestrike','ingenrenne','spare5','utf
 const AVATARER={kule:['Kule',''],kjegle:['Kjegle',''],stjerne:['Stjerne','strike'],lyn:['Lyn','s150'],krone:['Krone','s200'],flamme:['Flamme','trestrike']};
 const FELLES={strikes:'strikes',spares:'spares',serier:'serier',utfordringer:'utfordringer'};
 const FARGER=['#0a678f','#c8102e','#1f7a4d','#e4570f','#7b3fbf','#0b8f8f'];
-let periode='alt',fane='utf',kast=[],klubber=null,T=null,rolle='',d=null,meg=null,spiller=null,
- kode=(()=>{try{return sessionStorage.getItem('ungkode')||''}catch{return''}})();
-const lagreKode=k=>{kode=k;try{k?sessionStorage.setItem('ungkode',k):sessionStorage.removeItem('ungkode')}catch{}};
+const medKode=()=>{try{const k=sessionStorage.getItem('medlemskode');if(k)return k;const o=JSON.parse(localStorage.getItem('medlemskode_lang')||'null');if(o&&o.k&&o.til>Date.now())return o.k}catch{}return''};
+let styre=null,gruppeId='',periode='alt',fane='utf',kast=[],klubber=null,T=null,rolle='',d=null,meg=null,spiller=null,
+ kode=(()=>{try{return sessionStorage.getItem('ungkode')||medKode()}catch{return''}})();
+const viaMedlem=()=>!!kode&&kode===medKode();
+const lagreKode=k=>{const var_=viaMedlem();kode=k;try{if(k){if(k!==medKode())sessionStorage.setItem('ungkode',k)}else if(!var_)sessionStorage.removeItem('ungkode')}catch{}};
 const feilvis=m=>`<p class="spill-feil" role="alert">${esc(m)}</p>`;
 const dato=s=>{if(!s)return'aldri';const p=s.split('-');return +p[2]+'.'+ +p[1]+'.'};
 const dagerSiden=s=>s?Math.round((Date.now()-new Date(s+'T12:00:00'))/864e5):999;
@@ -46,8 +48,8 @@ function trenerboks(){if(rolle!=='trener')return'';if(!T)return `<details class=
  <h4>Fellesmål denne måneden</h4><div class="trener-rad"><select id="t-ftype">${Object.keys(FELLES).map(k=>`<option value="${k}"${T.felles&&T.felles.type===k?' selected':''}>${k}</option>`).join('')}</select><input id="t-fmaal" type="number" min="0" max="5000" placeholder="Mål, f.eks. 50" value="${T.felles?T.felles.maal:''}"><button type="button" class="alt" data-felles>Sett</button></div><p class="when">Skriv 0 som mål for å fjerne fellesmålet.</p>
  <h4>Etter treninga</h4><div class="spill-knapper"><button type="button" data-dag>Avslutt dagen (pall)</button><button type="button" class="alt" data-dipl-alle>Skriv ut diplomer</button></div>
  <p class="status" id="prog-trener-ut" role="status"></p></details>`}
-function tegn(){if(!kode){vis.innerHTML=`<form class="skjema spill-form" id="prog-kode"><label>Treningskode fra treneren<input name="kode" type="password" autocomplete="off" maxlength="14" required></label><p><button class="btn" type="submit">Åpne</button></p><p class="when">Har ikke gruppa di fått kode ennå? Treneren kan søke under «Er du trener i en annen klubb?» lenger ned.</p><p class="status" role="status"></p></form><div class="card prog-ny"><h4>Ny her?</h4><p>Prøv spillene ovenfor først, de er åpne for alle. Vil du være med på ungdomsidretten vår, er du velkommen til en prøvetime.</p><p class="spill-knapper"><a class="btn" href="ungdom.html">Les om ungdomsidretten</a><a class="btn alt" href="kontakt.html">Ta kontakt</a></p></div>`;return}
- const ut=`<p class="spill-gruppe">Gruppe: <strong>${esc(d.gruppe)}</strong> <button type="button" class="lenke" data-ut>Bytt gruppe</button></p>`;
+function tegn(){if(!kode){vis.innerHTML=`<form class="skjema spill-form" id="prog-kode"><label>Treningskode fra treneren, eller medlemskode<input name="kode" type="password" autocomplete="off" maxlength="14" required></label><p><button class="btn" type="submit">Åpne</button></p><p class="when">Har ikke gruppa di fått kode ennå? Treneren kan søke under «Er du trener i en annen klubb?» lenger ned.</p><p class="status" role="status"></p></form><div class="card prog-ny"><h4>Ny her?</h4><p>Prøv spillene ovenfor først, de er åpne for alle. Vil du være med på ungdomsidretten vår, er du velkommen til en prøvetime.</p><p class="spill-knapper"><a class="btn" href="ungdom.html">Les om ungdomsidretten</a><a class="btn alt" href="kontakt.html">Ta kontakt</a></p></div>`;return}
+ const ut=`<p class="spill-gruppe">Gruppe: ${styre&&styre.length>1?`<select id="p-gruppe" aria-label="Velg gruppe">${styre.map(g=>`<option value="${esc(g.id)}"${g.id===(d.gid||gruppeId)?' selected':''}>${esc(g.navn)}</option>`).join('')}</select>`:`<strong>${esc(d.gruppe)}</strong>`} ${viaMedlem()?'<span class="when">(innlogget på nettsiden)</span> <button type="button" class="lenke" data-ut>Bruk kode fra en annen gruppe</button>':'<button type="button" class="lenke" data-ut>Bytt gruppe</button>'}</p>`;
  if(!spiller){vis.innerHTML=ut+felles()+`<div class="card"><h4>Toppliste</h4>${topp()}</div>`+logginn()+trenerboks();return}
  const faner=[['utf','Utfordringer'],['serie','Spill en serie'],['merker','Merker og mål'],['topp','Toppliste'],['klubb','Klubbene']];
  let inn='';
@@ -66,18 +68,18 @@ function tegn(){if(!kode){vis.innerHTML=`<form class="skjema spill-form" id="pro
  else if(fane==='klubb')inn=klubbtab();
  else inn=topp();
  vis.innerHTML=ut+`<div class="card spill-meg">${ikon(meg.avatar,true)}<strong>Hei ${esc(meg.navn)}!</strong> <span class="spill-stor2">${meg.poeng} poeng</span> <button type="button" class="lenke" data-ut-spiller>Logg ut</button></div><div class="faner" role="tablist">${faner.map(f=>`<button type="button" data-fane="${f[0]}" aria-selected="${fane===f[0]}">${f[1]}</button>`).join('')}</div><div class="card">${inn}</div>`+trenerboks()}
-const sett=r=>{d=r;if(r.meg)meg=r.meg};
+const sett=r=>{d=r;if(r.meg)meg=r.meg;if(r.styre&&r.gid&&!gruppeId)gruppeId=r.gid;if(r.styre)styre=r.grupper||styre};
 const auth=()=>({kode,kallenavn:spiller.navn,pin:spiller.pin,periode});
-async function hent(){try{const r=await api({handling:'ung_hent',kode,periode});rolle=r.rolle;sett(r);tegn()}catch(f){lagreKode('');tegn();vis.insertAdjacentHTML('afterbegin',feilvis(f.message))}}
+async function hent(){const via=viaMedlem();try{const r=await api({handling:'ung_hent',kode,periode});rolle=r.rolle;sett(r);tegn()}catch(f){lagreKode('');tegn();if(!via||/gruppe/i.test(f.message))vis.insertAdjacentHTML('afterbegin',feilvis(f.message))}}
 vis.addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,st=f.querySelector('.status');
- try{if(f.id==='prog-kode'){st.textContent='Sjekker ...';const k=f.kode.value;const r=await api({handling:'ung_hent',kode:k,periode});lagreKode(k);rolle=r.rolle;sett(r);tegn()}
+ try{if(f.id==='prog-kode'){st.textContent='Sjekker ...';const k=f.kode.value;const i=await api({handling:'innlogging',kode:k});if(i.type==='medlem'&&window.SBKinn)SBKinn.sett(k,i.rolle);const r=await api({handling:'ung_hent',kode:k,periode});lagreKode(k);rolle=r.rolle;gruppeId='';sett(r);tegn()}
   else if(f.id==='prog-spiller'){const m=ev.submitter&&ev.submitter.dataset.m||'inn';st.textContent='Et øyeblikk ...';const pin=f.pin.value,navn=f.navn.value;const r=await api({handling:m==='ny'?'ung_ny':'ung_inn',kode,kallenavn:navn,pin,periode});spiller={navn,pin};sett(r);fane='utf';kast=[];tegn()}}
  catch(x){if(st)st.textContent=x.message}});
 const trenerUt=m=>{const o=document.getElementById('prog-trener-ut');if(o)o.textContent=m};
 const merkeikoner=ms=>ms.map(m=>MERKER[m]?MERKER[m][0]:'').join(' ');
 vis.addEventListener('click',async ev=>{const t=ev.target.closest('button,a');if(!t||t.tagName==='A')return;const ds=t.dataset;
  try{
- if('ut' in ds){lagreKode('');spiller=null;meg=null;d=null;T=null;klubber=null;tegn()}
+ if('ut' in ds){lagreKode('');gruppeId='';styre=null;spiller=null;meg=null;d=null;T=null;klubber=null;tegn()}
  else if('utSpiller' in ds){spiller=null;meg=null;kast=[];tegn()}
  else if(ds.fane){fane=ds.fane;tegn();if(fane==='klubb'&&!klubber){klubber=(await api({handling:'ung_klubber',kode})).klubber;tegn()}}
  else if(ds.per){periode=ds.per;sett(spiller?await api({handling:'ung_inn',...auth()}):await api({handling:'ung_hent',kode,periode}));tegn()}
@@ -97,7 +99,7 @@ vis.addEventListener('click',async ev=>{const t=ev.target.closest('button,a');if
  else if('dag' in ds){const r=await api({handling:'ung_trener_dag',kode});if(!r.liste.length)trenerUt('Ingen har fått poeng i dag ennå.');else window.SBK.pall('Dagens resultat',r.liste,'hoy')}
  else if('diplAlle' in ds){const l=(await api({handling:'ung_hent',kode,periode:'alt'})).toppliste;if(!l.length)return trenerUt('Ingen spillere ennå.');diplom(l.map(s=>({navn:s.navn,poeng:s.poeng,beste:s.beste,merker:s.merker})))}
  }catch(f){const o=document.getElementById('prog-trener-ut');o&&rolle==='trener'?o.textContent=f.message:vis.insertAdjacentHTML('afterbegin',feilvis(f.message));t.disabled=false}});
-vis.addEventListener('change',async ev=>{const u=ev.target.dataset&&ev.target.dataset.u;if(!u||!spiller)return;ev.target.disabled=true;
+vis.addEventListener('change',async ev=>{if(ev.target.id==='p-gruppe'){gruppeId=ev.target.value;T=null;klubber=null;spiller=null;meg=null;try{sett(await api({handling:'ung_hent',kode,periode}));tegn()}catch(f){vis.insertAdjacentHTML('afterbegin',feilvis(f.message))}return}const u=ev.target.dataset&&ev.target.dataset.u;if(!u||!spiller)return;ev.target.disabled=true;
  try{const r=await api({handling:'ung_fullfor',...auth(),utfordring:u});sett(r);klubber=null;tegn()}catch(f){ev.target.checked=!ev.target.checked;ev.target.disabled=false;vis.insertAdjacentHTML('afterbegin',feilvis(f.message))}});
 if(kode)hent();else tegn();
 })();

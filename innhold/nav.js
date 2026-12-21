@@ -38,8 +38,18 @@ function vis(){
   if(mål)mål.scrollIntoView();else scrollTo(0,0);
 }
 // Nedtrekket under «Medlem» vises først når man er logget inn i denne fanen
-window.medlemsmeny=()=>{let inne=false;try{inne=!!sessionStorage.getItem('medlemskode');if(!inne){const o=JSON.parse(localStorage.getItem('medlemskode_lang')||'null');inne=!!(o&&o.k&&o.til>Date.now())}}catch{}
- document.querySelectorAll('[data-innlogget]').forEach(x=>x.hidden=!inne);document.querySelectorAll('[data-utlogget]').forEach(x=>x.hidden=inne)};
+window.SBKinn={
+ kode(){try{const k=sessionStorage.getItem('medlemskode');if(k)return k;const o=JSON.parse(localStorage.getItem('medlemskode_lang')||'null');if(o&&o.k&&o.til>Date.now())return o.k}catch{}return ''},
+ rolle(){if(!this.kode())return '';try{return sessionStorage.getItem('sbk_rolle')||'MEDLEMSKODE'}catch{return 'MEDLEMSKODE'}},
+ admin(){return ['UKKODE','STYREKODE'].includes(this.rolle())},
+ ung(){try{return sessionStorage.getItem('ungkode')||''}catch{return ''}},
+ sett(kode,rolle,lenge){try{sessionStorage.setItem('medlemskode',kode);sessionStorage.setItem('sbk_rolle',rolle||'MEDLEMSKODE');if(lenge&&rolle==='MEDLEMSKODE')localStorage.setItem('medlemskode_lang',JSON.stringify({k:kode,til:Date.now()+30*864e5}))}catch{}window.medlemsmeny()},
+ settUng(kode){try{sessionStorage.setItem('ungkode',kode)}catch{}},
+ ut(){try{['medlemskode','sbk_rolle','ungkode'].forEach(k=>sessionStorage.removeItem(k));localStorage.removeItem('medlemskode_lang')}catch{}window.medlemsmeny()}};
+// Menyen viser bare det du har tilgang til: Medlem-nedtrekket når du er innlogget, Admin for UK og styret
+window.medlemsmeny=()=>{const inne=!!window.SBKinn.kode();
+ document.querySelectorAll('[data-innlogget]').forEach(x=>x.hidden=!inne);document.querySelectorAll('[data-utlogget]').forEach(x=>x.hidden=inne);
+ document.querySelectorAll('[data-rolle="admin"]').forEach(x=>x.hidden=!window.SBKinn.admin())};
 window.medlemsmeny();
 addEventListener('hashchange',vis);addEventListener('popstate',vis);vis();
 // Lenker til samme side bytter bare visning. Da blir man stående innlogget og slipper å laste siden på nytt.

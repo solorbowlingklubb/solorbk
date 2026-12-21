@@ -96,17 +96,21 @@ function tegn(){
 // Medlemskoden huskes i denne fanen, så man slipper å logge inn på nytt etter en tur innom andre sider.
 // «Forbli pålogget» (bare med medlemskoden, aldri UK- eller styrekoden) huskes i 30 dager på denne enheten.
 const langKode=()=>{try{const o=JSON.parse(localStorage.getItem('medlemskode_lang')||'null');if(o&&o.k&&o.til>Date.now())return o.k;localStorage.removeItem('medlemskode_lang')}catch{}return ''};
-const husk=(k,lenge)=>{try{if(k===null){sessionStorage.removeItem('medlemskode');localStorage.removeItem('medlemskode_lang')}else{sessionStorage.setItem('medlemskode',k);if(lenge)localStorage.setItem('medlemskode_lang',JSON.stringify({k,til:Date.now()+30*864e5}))}}catch{}if(window.medlemsmeny)window.medlemsmeny()};
+const husk=(k,lenge)=>{try{if(k===null){sessionStorage.removeItem('medlemskode');sessionStorage.removeItem('sbk_rolle');localStorage.removeItem('medlemskode_lang')}else{sessionStorage.setItem('medlemskode',k);if(lenge)localStorage.setItem('medlemskode_lang',JSON.stringify({k,til:Date.now()+30*864e5}))}}catch{}if(window.medlemsmeny)window.medlemsmeny()};
+const omrader=()=>{let o=$('omrader');if(!o){o=document.createElement('div');o.id='omrader';o.className='card omrader';$('medlem-innhold').prepend(o)}
+ const tek={MEDLEMSKODE:'medlem',UKKODE:'UK',STYREKODE:'styret'}[SBKinn.rolle()]||'medlem';
+ o.innerHTML=`<h3>Du er innlogget som ${tek}</h3><p class="when">Samme innlogging gjelder for hele nettsiden. Du trenger ikke logge inn flere steder.</p><div class="spill-knapper"><a class="btn" href="spill.html#program">Ungdomsprogram</a>${SBKinn.admin()?'<a class="btn alt" href="admin.html">Admin</a>':''}</div>`};
 async function loggInn(kode,stille,lenge){
   const f=$('medlem-inn'),ut=f.querySelector('.status');if(!stille)ut.textContent='Logger inn ...';
-  try{m=await api({handling:'medlem_hent',kode});medlemskode=kode;husk(kode,!!((lenge||(f.forbli&&f.forbli.checked))&&m.rolle==='MEDLEMSKODE'));f.reset();ut.textContent='';f.hidden=true;f.closest('.portal').querySelectorAll(':scope>p,:scope>.pers').forEach(p=>p.hidden=true);$('medlem-innhold').hidden=false;tegn()}
+  try{if(!stille){const r=await api({handling:'innlogging',kode});if(r.type==='ung'){SBKinn.settUng(kode);ut.textContent='Koden gjelder ungdomsprogrammet. Åpner det ...';location.href='spill.html#program';return}}
+    m=await api({handling:'medlem_hent',kode});medlemskode=kode;SBKinn.sett(kode,m.rolle,!!(lenge||(f.forbli&&f.forbli.checked)));omrader();f.reset();ut.textContent='';f.hidden=true;f.closest('.portal').querySelectorAll(':scope>p,:scope>.pers').forEach(p=>p.hidden=true);$('medlem-innhold').hidden=false;tegn()}
   catch(feil){if(stille){f.hidden=false;f.closest('.portal').querySelectorAll(':scope>p,:scope>.pers').forEach(p=>p.hidden=false);$('medlem-innhold').hidden=true;dispatchEvent(new Event('hashchange'))}
     ut.textContent=feil.message;if(/kode/i.test(feil.message))husk(null)}
 }
 $('medlem-inn').addEventListener('submit',ev=>{ev.preventDefault();loggInn(ev.target.kode.value)});
 $('medlem-pers').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,ut=f.querySelector('.status');ut.textContent='Sjekker ...';
   try{const d=await api({handling:'medlem_logg',navn:f.navn.value,pkode:f.pkode.value});ut.textContent='';const lenge=f.forbli.checked;f.reset();await loggInn(d.kode,false,lenge)}catch(x){ut.textContent=x.message}});
-$('medlem-ut').addEventListener('click',()=>{husk(null);location.reload()});
+$('medlem-ut').addEventListener('click',()=>{SBKinn.ut();location.reload()});
 // bare på selve medlemssiden, ikke der den ligger skjult
 try{const k=sessionStorage.getItem('medlemskode')||langKode();if(k&&SKJEMA_URL&&!$('medlem-inn').closest('div[hidden]:not([data-side])')){
   // vis valgene med en gang. Dataene fylles inn når Google har svart, og feiler det, vises innloggingen igjen
@@ -411,13 +415,20 @@ $('nyhet-liste').addEventListener('click',async ev=>{const k=ev.target,d=k.datas
   if(d.nslett){if(k.textContent!=='Bekreft sletting'){k.textContent='Bekreft sletting';return}
     try{nyhetFyll(await api({handling:'nyhet_slett',kode,id:n.id}));$('nyhet-liste-status').textContent='Slettet.';varsel('Nyheten er slettet','')}catch(f){$('nyhet-liste-status').textContent=f.message}}});
 $('skribent-liste').addEventListener('click',async ev=>{const n=ev.target.dataset.nskrslett;if(!n)return;try{nyhetFyll(await api({handling:'skribent_slett',kode,navn:n}))}catch(f){$('nyhet-liste-status').textContent=f.message}});
-$('admin-inn').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,ut=f.querySelector('.status');ut.textContent='Logger inn ...';
-  try{const k=f.kode.value,d=await api({handling:'admin_hent',kode:k});kode=k;try{sessionStorage.setItem('medlemskode',k)}catch{}if(window.medlemsmeny)window.medlemsmeny();f.reset();ut.textContent='';f.hidden=true;f.closest('.portal').querySelectorAll(':scope>p').forEach(p=>p.hidden=true);$('admin-innhold').hidden=false;
+async function adminInn(k,stille){const f=$('admin-inn'),ut=f.querySelector('.status');if(!stille)ut.textContent='Logger inn ...';
+  try{const r=await api({handling:'innlogging',kode:k});
+    if(r.type==='ung'){SBKinn.settUng(k);ut.textContent='Koden gjelder ungdomsprogrammet. Åpner det ...';location.href='spill.html#program';return}
+    if(r.rolle==='MEDLEMSKODE'){SBKinn.sett(k,r.rolle);ut.textContent='Medlemskoden gir ikke tilgang til admin. Her trengs UK-kode eller styrekode. Du er likevel logget inn som medlem.';return}
+    const d=await api({handling:'admin_hent',kode:k});kode=k;SBKinn.sett(k,r.rolle);f.reset();ut.textContent='';f.hidden=true;f.closest('.portal').querySelectorAll(':scope>p').forEach(p=>p.hidden=true);$('admin-innhold').hidden=false;
     if(d.rolle==='uk'){uk=d.uk;$('uk-verktoy').hidden=false;$('uk-dok-liste').innerHTML=(uk.dokumenter||[]).length?uk.dokumenter.map(x=>`<li><button type="button" class="lenke" data-dok="${e(x.id)}">${e(x.navn)}</button></li>`).join(''):'<li>Ingen dokumenter er lagt ut ennå.</li>';$('uk-runde').innerHTML=valg(uk.runder,neste(uk.runder));velgRunde(neste(uk.runder))}
     else{$('styre-verktoy').hidden=false;ungLast();meldingListe(d.meldinger||[]);abListe(d.abonnenter||[]);ktListe(d);nyhetFyll(d);nyhetTom();dokListe(d.dokumenter);styreTegn(d);klubbFyll(d.klubb);sponsorListe(d.sponsorer);rapportListe(d.rapporter||[]);turnListe(d.turneringer);$('kort-form').kjopt.value=idag();$('kort-form').kjopt.max=idag()}}
-  catch(feil){ut.textContent=feil.message}});
+  catch(feil){if(!stille)ut.textContent=feil.message}}
+$('admin-inn').addEventListener('submit',ev=>{ev.preventDefault();adminInn(ev.target.kode.value)});
+// Allerede innlogget som UK eller styret et annet sted: åpne admin av seg selv
+const autoAdmin=()=>{try{if(SBKinn.admin()&&SKJEMA_URL&&!$('admin-inn').closest('div[hidden]:not([data-side])'))adminInn(SBKinn.kode(),true)}catch{}};
+if(document.readyState==='complete')autoAdmin();else addEventListener('load',autoAdmin);
 $('uk-dok-liste').addEventListener('click',ev=>{if(ev.target.dataset.dok)lastNed(kode,ev.target.dataset.dok,$('uk-dok-status'))});
-$('admin-ut').addEventListener('click',()=>{try{sessionStorage.removeItem('medlemskode');localStorage.removeItem('medlemskode_lang')}catch{}location.reload()});
+$('admin-ut').addEventListener('click',()=>{SBKinn.ut();location.reload()});
 $('uk-runde').addEventListener('change',ev=>velgRunde(+ev.target.value));
 $('uk-ny').addEventListener('click',()=>{const n=+$('uk-nyrunde').value;if(!(n>=1&&n<=30))return;
   if(!uk.runder.some(x=>x.runde===n)){uk.runder.push({runde:n,dato:idag()});uk.runder.sort((a,b)=>a.runde-b.runde)}

@@ -351,7 +351,7 @@ def portalsider():
                   '<button class="btn">Send kvittering til styret</button><p class="status" role="status"></p></form></div>')
     dok = ('<ul id="dok-liste"></ul><p id="dok-status" role="status"></p>'
            )
-    medlem = (f'<section class="portal"><h2>Medlemsside</h2>{av}<p>Logg inn med medlemskoden du har fått fra klubben. </p>' + innlogging("medlem-inn", "Medlemskode", True)
+    medlem = (f'<section class="portal"><h2>Logg inn</h2>{av}<p>Skriv inn koden du har fått. Det er samme innlogging for hele nettsiden: medlemskode, UK-kode, styrekode eller treningskode. Du kommer rett til det koden gir deg tilgang til. Medlemskoden åpner også ungdomsprogrammet.</p>' + innlogging("medlem-inn", "Medlemskode", True)
       + '<details class="card pers"><summary>Har du laget en personlig kode? Logg inn med den</summary><form id="medlem-pers" class="skjema"><label for="pers-navn">Fullt navn</label><input id="pers-navn" name="navn" autocomplete="name" maxlength="80" required placeholder="Slik navnet står i medlemslisten">'
       + kodefelt("pers-kode", "Din personlige kode", "current-password").replace('id="pers-kode"', 'id="pers-kode" name="pkode"')
       + '<label class="forbli"><input type="checkbox" name="forbli"> Forbli pålogget på denne enheten i 30 dager</label><button class="btn">Logg inn</button><p class="status" role="status"></p></form></details>'
@@ -515,7 +515,7 @@ def portalsider():
     deler = {"nyheter": nyhet, "melding": melding, "manedskort": kort, "lisens": lisens, "medlemsliste": medlemsliste, "profilkoder": profilkoder, "varselliste": varselliste, "kontaktinfo": kontaktinfo, "importer": importer, "klubbinfo": klubb, "priser": priser, "ungdom": ungdom, "turneringer": turnering, "rapporter": rapport, "sponsorer": sponsor, "dokumenter": dokstyre, "ungprogram": ungprogram}
     styre = ('<div id="styre-verktoy" hidden>' + del_("", kategori_fliser(STYREKAT, STYREDELER, "admin")) + kategori_sider(STYREKAT, STYREDELER, "admin")
              + "".join(del_(i, deler[i]) for i,_,_ in STYREDELER) + '</div>')
-    admin = (f'<section class="portal"><h2>Admin</h2>{av}<p>UK og styret har hver sin kode.</p>' + innlogging("admin-inn", "UK-kode eller styrekode")
+    admin = (f'<section class="portal"><h2>Admin</h2>{av}<p>Her logger UK og styret inn med sin kode. Er du allerede logget inn et annet sted på nettsiden, åpnes admin av seg selv.</p>' + innlogging("admin-inn", "UK-kode eller styrekode")
       + f'<div id="admin-innhold" hidden>{uk}{styre}<p><button type="button" class="lenke" id="admin-ut">Logg ut</button></p></div></section>')
     return medlem, admin
 
@@ -718,8 +718,9 @@ def meny_html():
             # gruppenavnet er selv en lenke til oversiktssiden; «Oversikt» under gruppen blir dermed overflødig
             hoved = lenke(b[0][0], a, ' class="admin"' if a == "Admin" else "")
             under = "".join(lenke(k, t) for k, t in b if t != "Oversikt")
+            if a == "Medlem": under += '<a href="spill.html#program">Ungdomsprogram</a><a href="admin.html" data-rolle="admin" hidden>Admin</a>' 
             skjult = ' hidden data-innlogget' if a == "Medlem" else ""
-            if a == "Medlem": ut.append(lenke("medlem", "Medlem", ' data-utlogget'))   # uten nedtrekk til man er logget inn
+            if a == "Medlem": ut.append(lenke("medlem", "Logg inn", ' data-utlogget'))   # uten nedtrekk til man er logget inn
             ut.append(f'<div class="gruppe"{skjult}><div class="gtopp">{hoved}<button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for {a}"></button></div><div class="under">{under}</div></div>')
         else: ut.append(lenke(a, b))
     return "".join(ut)

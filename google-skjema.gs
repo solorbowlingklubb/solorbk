@@ -1135,20 +1135,21 @@ function handling(p) {
     case 'turnering_lagre': { krev(p.kode, ['STYREKODE']); const bygg = lagreTurnering(p); return { turneringer: turneringer(), bygg }; }
     case 'turnering_slett': krev(p.kode, ['STYREKODE']); ark('Turneringer').deleteRow(turneringsrad(p.id)); slettTurfiler(p.id); return { turneringer: turneringer() };
     case 'dok_slett': krev(p.kode, ['STYREKODE']); slett(p.id); return { dokumenter: dokumenter() };
-    case 'ung_hent': { const k = ungFinn(p.kode); return Object.assign({ rolle: k.rolle }, ungData(k.g, '', p.periode)); }
-    case 'ung_ny': { const k = ungFinn(p.kode); return ungData(k.g, ungNy(p, k.g), p.periode); }
-    case 'ung_inn': { const k = ungFinn(p.kode); return ungData(k.g, ungInn(p, k.g).id, p.periode); }
-    case 'ung_fullfor': { const k = ungFinn(p.kode), s = ungInn(p, k.g); ungFullfor(k.g, s.id, p.utfordring); return ungData(k.g, s.id, p.periode); }
-    case 'ung_serie': { const k = ungFinn(p.kode), s = ungInn(p, k.g); ungLagreSerie(k.g, s.id, p.kast); return ungData(k.g, s.id, p.periode); }
-    case 'ung_profil': { const k = ungFinn(p.kode), s = ungInn(p, k.g); ungProfil(k.g, s.id, p); return ungData(k.g, s.id, p.periode); }
-    case 'ung_klubber': { ungFinn(p.kode); return { klubber: ungKlubber() }; }
-    case 'ung_trener_hent': { const k = ungFinn(p.kode); ungTrener(k); return ungTrenerData(k.g); }
-    case 'ung_trener_slett': { const k = ungFinn(p.kode); ungTrener(k); ungSlettSpiller(k.g.id, p.id); return ungTrenerData(k.g); }
-    case 'ung_trener_pin': { const k = ungFinn(p.kode); ungTrener(k); ungNyPin(k.g.id, p.id, p.pin); return ungTrenerData(k.g); }
-    case 'ung_trener_bonus': { const k = ungFinn(p.kode); ungTrener(k); ungBonus(k.g, p); return ungTrenerData(k.g); }
-    case 'ung_trener_uke': { const k = ungFinn(p.kode); ungTrener(k); ungUke(k.g, p.utfordring); return ungTrenerData(k.g); }
-    case 'ung_trener_felles': { const k = ungFinn(p.kode); ungTrener(k); ungFelles(k.g, p); return ungTrenerData(k.g); }
-    case 'ung_trener_dag': { const k = ungFinn(p.kode); ungTrener(k); return { liste: ungDagsliste(k.g) }; }
+    case 'ung_hent': { const k = ungFinn(p.kode, p.gruppe); return Object.assign({ rolle: k.rolle, styre: !!k.styre, grupper: k.styre ? ungGrupper().filter(x => x.aktiv).map(x => ({ id: x.id, navn: x.navn })) : undefined }, ungData(k.g, '', p.periode)); }
+    case 'ung_ny': { const k = ungFinn(p.kode, p.gruppe); return ungData(k.g, ungNy(p, k.g), p.periode); }
+    case 'ung_inn': { const k = ungFinn(p.kode, p.gruppe); return ungData(k.g, ungInn(p, k.g).id, p.periode); }
+    case 'ung_fullfor': { const k = ungFinn(p.kode, p.gruppe), s = ungInn(p, k.g); ungFullfor(k.g, s.id, p.utfordring); return ungData(k.g, s.id, p.periode); }
+    case 'ung_serie': { const k = ungFinn(p.kode, p.gruppe), s = ungInn(p, k.g); ungLagreSerie(k.g, s.id, p.kast); return ungData(k.g, s.id, p.periode); }
+    case 'ung_profil': { const k = ungFinn(p.kode, p.gruppe), s = ungInn(p, k.g); ungProfil(k.g, s.id, p); return ungData(k.g, s.id, p.periode); }
+    case 'ung_klubber': { ungFinn(p.kode, p.gruppe); return { klubber: ungKlubber() }; }
+    case 'ung_trener_hent': { const k = ungFinn(p.kode, p.gruppe); ungTrener(k); return ungTrenerData(k.g); }
+    case 'ung_trener_slett': { const k = ungFinn(p.kode, p.gruppe); ungTrener(k); ungSlettSpiller(k.g.id, p.id); return ungTrenerData(k.g); }
+    case 'ung_trener_pin': { const k = ungFinn(p.kode, p.gruppe); ungTrener(k); ungNyPin(k.g.id, p.id, p.pin); return ungTrenerData(k.g); }
+    case 'ung_trener_bonus': { const k = ungFinn(p.kode, p.gruppe); ungTrener(k); ungBonus(k.g, p); return ungTrenerData(k.g); }
+    case 'ung_trener_uke': { const k = ungFinn(p.kode, p.gruppe); ungTrener(k); ungUke(k.g, p.utfordring); return ungTrenerData(k.g); }
+    case 'ung_trener_felles': { const k = ungFinn(p.kode, p.gruppe); ungTrener(k); ungFelles(k.g, p); return ungTrenerData(k.g); }
+    case 'ung_trener_dag': { const k = ungFinn(p.kode, p.gruppe); ungTrener(k); return { liste: ungDagsliste(k.g) }; }
+    case 'innlogging': return innlogging(p.kode);
     case 'ung_admin': krev(p.kode, ['STYREKODE']); return ungAdmin();
     case 'ung_gruppe_ny': krev(p.kode, ['STYREKODE']); return ungGruppeNy(p);
     case 'ung_gruppe_nykode': krev(p.kode, ['STYREKODE']); return ungGruppeNyKode(p);
@@ -2180,8 +2181,16 @@ function ungFeil() {
   if (n >= 60) throw new Error('For mange forsøk. Vent en time.');
   return () => cache.put('ungfeil', String(n + 1), 3600);
 }
-function ungFinn(kode) {
-  const feil = ungFeil(), k = ungKodeRen(kode);
+function ungHjemmegruppe(valgt) {   // klubbens egen gruppe = den eldste aktive. Styret kan velge en annen med p.gruppe.
+  const gr = ungGrupper().filter(g => g.aktiv);
+  if (!gr.length) throw new Error('Ingen ungdomsgrupper er opprettet ennå. Styret lager dem i Admin.');
+  return (valgt && gr.find(g => g.id === String(valgt))) || gr[0];
+}
+function ungFinn(kode, valgtGruppe) {
+  const feil = ungFeil(), k = ungKodeRen(kode), egenskaper = PropertiesService.getScriptProperties();
+  // Én inngang: medlemskoden åpner klubbens egen gruppe, styrekoden gir trenertilgang, UK-koden fungerer som medlemskode
+  const rolle = ['STYREKODE', 'UKKODE', 'MEDLEMSKODE'].find(r => kode && egenskaper.getProperty(r) === kode);
+  if (rolle) return { g: ungHjemmegruppe(valgtGruppe), rolle: rolle === 'STYREKODE' ? 'trener' : 'spiller', styre: rolle === 'STYREKODE' };
   if (k.length === 10) {
     for (const g of ungGrupper()) {
       if (!g.aktiv) continue;
@@ -2191,6 +2200,17 @@ function ungFinn(kode) {
   }
   feil();
   throw new Error('Feil kode, eller gruppen er stengt');
+}
+// Felles innlogging: avgjør hva en kode gir tilgang til, uten å telle som feil forsøk på feil sted
+function innlogging(kode) {
+  const egenskaper = PropertiesService.getScriptProperties();
+  const rolle = ['STYREKODE', 'UKKODE', 'MEDLEMSKODE'].find(r => kode && egenskaper.getProperty(r) === kode);
+  if (rolle) {
+    const gr = ungGrupper().filter(g => g.aktiv);
+    return { type: 'medlem', rolle, ungdom: gr.length > 0, grupper: rolle === 'STYREKODE' ? gr.map(g => ({ id: g.id, navn: g.navn })) : undefined };
+  }
+  const k = ungFinn(kode);
+  return { type: 'ung', rolle: k.rolle, gruppe: k.g.navn };
 }
 function ungTrener(k) { if (k.rolle !== 'trener') throw new Error('Dette krever trenerkoden'); }
 function ungNavn(v) {
@@ -2371,7 +2391,7 @@ function ungData(g, sid, periode) {
   const top = stat.slice().sort((a, b) => b[felt] - a[felt] || b.beste - a.beste || a.navn.localeCompare(b.navn, 'nb'))
     .map(s => ({ navn: s.navn, poeng: s[felt], beste: s.beste, serier: s.serier, utf: s.utf, merker: s.merker.length, avatar: s.avatar }));
   const m30 = stat.slice().sort((a, b) => b.p30 - a.p30 || a.navn.localeCompare(b.navn, 'nb'))[0];
-  const ut = { gruppe: g.navn, utfordringer: ungUtfordringer(true), toppliste: top, periode: felt === 'p30' ? 'maaned' : felt === 'pSes' ? 'sesong' : 'alt',
+  const ut = { gruppe: g.navn, gid: g.id, utfordringer: ungUtfordringer(true), toppliste: top, periode: felt === 'p30' ? 'maaned' : felt === 'pSes' ? 'sesong' : 'alt',
     maaned: m30 && m30.p30 > 0 ? { navn: m30.navn, poeng: m30.p30, avatar: m30.avatar } : null,
     uke: ungInnst(A, g.id, 'uke:' + ungMandag(idag())), felles: ungFellesNaa(A, g) };
   if (sid) {
