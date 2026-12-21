@@ -769,6 +769,11 @@ table.serie{table-layout:fixed;width:100%} table.serie th{text-align:center}
 .divgruppe{margin:14px 0;border-left:8px solid var(--lf);border-radius:10px;background:color-mix(in srgb,var(--lf) 7%,#fff);padding:10px 14px}
 .divhode{margin:0 0 6px;color:var(--lf);font:800 1.05rem "League Spartan",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.05em}
 .divgruppe .kampliste{margin:0}
+.prog-intro{margin:18px 0 26px;padding:18px 22px;border-radius:14px;background:rgba(91,194,231,.1);border-left:6px solid #5bc2e7}
+.prog-intro h3{margin:18px 0 8px}.prog-intro h3:first-child{margin-top:0}
+.prog-intro ul,.prog-intro ol{padding-left:22px;display:grid;gap:6px}
+.prog-intro ul{list-style:disc}.prog-intro ol{list-style:decimal}
+.prog-intro h3{line-height:1.2}
 </style></head><body>
 <header><div class="wrap"><nav aria-label="Hovedmeny"><a class="brand" href="index.html"><img src="bilder/logo.png" alt="Solør Bowlingklubb"></a><div class="meny"><button type="button" class="menyknapp" aria-expanded="false" aria-controls="menyliste">Meny</button><div class="menyliste" id="menyliste"><a href="index.html">Forside</a><a href="nyheter.html">Nyheter</a><a href="liga.html">Liga</a><a href="turneringer.html">Turneringer</a><div class="gruppe"><div class="gtopp"><a href="bli-med.html">Bli med</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Bli med"></button></div><div class="under"><a href="ny-i-klubben.html">Ny i klubben</a><a href="ungdom.html">Ungdom</a><a href="spill.html">Bowlingspill</a><a href="medlemskap.html">Medlemskap og priser</a></div></div><div class="gruppe"><div class="gtopp"><a href="klubben.html">Klubben</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Klubben"></button></div><div class="under"><a href="klubben.html">Om klubben</a><a href="bildegalleri.html">Bildegalleri</a><a href="sponsorer.html">Sponsorer</a><a href="kontakt.html">Kontakt</a><a href="trygghet.html">Trygghet og personvern</a></div></div><a href="medlem.html" data-utlogget>Logg inn</a><div class="gruppe" hidden data-innlogget><div class="gtopp"><a href="medlem.html">Medlem</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Medlem"></button></div><div class="under"><a href="medlem.html#k-kamp">Kamper og laguttak</a><a href="medlem.html#k-meg">Min side</a><a href="medlem.html#k-penger">Skjema og penger</a><a href="medlem.html#k-stat">Statistikk og lister</a><a href="spill.html#program">Ungdomsprogram</a><a href="admin.html" data-rolle="admin" hidden>Admin</a></div></div></div></div></nav></div><div class="stripe"></div></header>
 <main class="wrap"><nav class="sti" aria-label="Du er her" hidden></nav><section id="spill"><h2>Bowlingspill</h2>
@@ -779,6 +784,26 @@ table.serie{table-layout:fixed;width:100%} table.serie th{text-align:center}
 
 <section id="program"><h2>Ungdomsprogrammet</h2>
 <p class="when">Utfordringer, serier, merker og toppliste for ungdom på trening. Du trenger koden som treneren har fått av klubben. Bruk bare kallenavn, aldri ekte navn eller bilde.</p>
+<div class="prog-intro">
+<h3>Hva er Ungdomsprogrammet?</h3>
+<p>Ungdomsprogrammet er Solør BKs digitale treningsprogram for barn og unge. På hver trening får spillerne små utfordringer å løse, for eksempel å treffe en bestemt kjegle, plukke en spare eller holde seg unna rennene. Det de klarer, gir poeng og merker, og resultatene havner på en felles toppliste for gruppa.</p>
+<h3>Målet</h3>
+<ul>
+<li><strong>Mer moro på trening.</strong> Spill og utfordringer gjør at flere har lyst til å komme igjen.</li>
+<li><strong>Bedre bowling.</strong> Utfordringene øver på det som betyr noe: nøyaktighet, spare og jevne serier.</li>
+<li><strong>Mål og utvikling.</strong> Hver spiller kan sette seg egne mål og se at det går fremover, uansett nivå.</li>
+<li><strong>Fellesskap.</strong> Gruppa jobber mot felles mål, og alle bidrar. Det handler like mye om innsats som om resultater.</li>
+<li><strong>Rekruttering.</strong> Programmet er åpent for andre klubber, slik at flere får en god start i bowling.</li>
+</ul>
+<h3>Slik fungerer det</h3>
+<ol>
+<li>Treneren får en kode av klubben og lager spillere i gruppa. Hver spiller har et kallenavn og en firesifret PIN.</li>
+<li>Spillerne logger inn og krysser av utfordringene de har klart, eller legger inn serier.</li>
+<li>Poeng, merker og toppliste oppdateres med en gang. Treneren kan gi bonuspoeng, velge ukens utfordring og sette felles mål.</li>
+<li>Aller best er det å spille sammen på treningene og heie på hverandre.</li>
+</ol>
+<p class="when">Av hensyn til barna bruker vi bare kallenavn, og ingenting er synlig for andre enn gruppa.</p>
+</div>
 <div id="prog-vis" class="spill-vis" aria-live="polite"></div>
 <h3>Er du trener i en annen klubb?</h3>
 <p>Ungdomsprogrammet er åpent for andre klubber som vil prøve det sammen med oss. Send en søknad, så tar styret kontakt og sender koder til gruppa.</p>
