@@ -91,6 +91,7 @@ const BRIKKER={kule:['Kule','<circle cx="24" cy="24" r="19" fill="currentColor"/
  lyn:['Lyn','<path d="M27 2L8 27h12l-4 19 24-27H27z" fill="currentColor"/>'],
  krone:['Krone','<path d="M5 36L3 13l12 11 9-17 9 17 12-11-2 23z" fill="currentColor"/><rect x="5" y="38" width="38" height="6" rx="2" fill="currentColor"/>'],
  flamme:['Flamme','<path d="M24 2c2 8 10 12 10 24 0 9-5 17-10 17s-10-8-10-17c0-5 2-8 4-10 0 4 2 6 4 6-1-6 0-14 2-20z" fill="currentColor"/>']};
+window.SBK={pall,BRIKKER};
 const brikkeSvg=k=>`<svg viewBox="0 0 48 48" aria-hidden="true">${BRIKKER[k][1]}</svg>`;
 function brett(){oppsett('Bowlingspillet',`<p>1 til 4 spillere. Velg hver deres brikke, og følg løypa rundt brettet. Prøv å gjennomføre oppgaven du står på med <strong>2 kast</strong>. Klarer du den, hopper brikka di til neste felt. Første til mål vinner.</p><p>Spill etter rekkefølge. Kast ett kast først: den som får ned flest kjegler kaster først, og så videre.</p>`,4,navn=>{
  const valg=navn.map((_,k)=>Object.keys(BRIKKER)[k]);

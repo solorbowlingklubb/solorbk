@@ -557,6 +557,9 @@ const ARK = {
   UngUtfordringer: ['id', 'tekst', 'poeng', 'kategori', 'aktiv'],
   UngFullfort: ['gruppe', 'spiller', 'utfordring', 'dato'],
   UngSerier: ['gruppe', 'spiller', 'dato', 'kast', 'sum', 'strikes', 'spares', 'renner'],
+  UngBonus: ['gruppe', 'spiller', 'poeng', 'kommentar', 'dato'],   // trenerens bonuspoeng og korte tilbakemeldinger (ingen ekte navn)
+  UngProfil: ['gruppe', 'spiller', 'avatar', 'maal'],
+  UngInnstilling: ['gruppe', 'nokkel', 'verdi'],   // ukens utfordring og felles mål per gruppe
   Turfiler: ['id', 'type', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10']   // plakat og oljeprofil lastet opp i admin (bilde eller PDF)
 };
 const STARTRUNDER = [[5, '2026-12-05'], [7, '2027-01-30'], [8, '2027-02-06'], [9, '2027-02-27'], [10, '2027-03-13']];
@@ -1132,14 +1135,20 @@ function handling(p) {
     case 'turnering_lagre': { krev(p.kode, ['STYREKODE']); const bygg = lagreTurnering(p); return { turneringer: turneringer(), bygg }; }
     case 'turnering_slett': krev(p.kode, ['STYREKODE']); ark('Turneringer').deleteRow(turneringsrad(p.id)); slettTurfiler(p.id); return { turneringer: turneringer() };
     case 'dok_slett': krev(p.kode, ['STYREKODE']); slett(p.id); return { dokumenter: dokumenter() };
-    case 'ung_hent': { const k = ungFinn(p.kode); return Object.assign({ rolle: k.rolle }, ungData(k.g, '')); }
-    case 'ung_ny': { const k = ungFinn(p.kode); return ungData(k.g, ungNy(p, k.g)); }
-    case 'ung_inn': { const k = ungFinn(p.kode); return ungData(k.g, ungInn(p, k.g).id); }
-    case 'ung_fullfor': { const k = ungFinn(p.kode), s = ungInn(p, k.g); ungFullfor(k.g, s.id, p.utfordring); return ungData(k.g, s.id); }
-    case 'ung_serie': { const k = ungFinn(p.kode), s = ungInn(p, k.g); ungLagreSerie(k.g, s.id, p.kast); return ungData(k.g, s.id); }
-    case 'ung_trener_hent': { const k = ungFinn(p.kode); ungTrener(k); return { spillere: ungSpillerListe(k.g.id) }; }
-    case 'ung_trener_slett': { const k = ungFinn(p.kode); ungTrener(k); ungSlettSpiller(k.g.id, p.id); return { spillere: ungSpillerListe(k.g.id) }; }
-    case 'ung_trener_pin': { const k = ungFinn(p.kode); ungTrener(k); ungNyPin(k.g.id, p.id, p.pin); return { spillere: ungSpillerListe(k.g.id) }; }
+    case 'ung_hent': { const k = ungFinn(p.kode); return Object.assign({ rolle: k.rolle }, ungData(k.g, '', p.periode)); }
+    case 'ung_ny': { const k = ungFinn(p.kode); return ungData(k.g, ungNy(p, k.g), p.periode); }
+    case 'ung_inn': { const k = ungFinn(p.kode); return ungData(k.g, ungInn(p, k.g).id, p.periode); }
+    case 'ung_fullfor': { const k = ungFinn(p.kode), s = ungInn(p, k.g); ungFullfor(k.g, s.id, p.utfordring); return ungData(k.g, s.id, p.periode); }
+    case 'ung_serie': { const k = ungFinn(p.kode), s = ungInn(p, k.g); ungLagreSerie(k.g, s.id, p.kast); return ungData(k.g, s.id, p.periode); }
+    case 'ung_profil': { const k = ungFinn(p.kode), s = ungInn(p, k.g); ungProfil(k.g, s.id, p); return ungData(k.g, s.id, p.periode); }
+    case 'ung_klubber': { ungFinn(p.kode); return { klubber: ungKlubber() }; }
+    case 'ung_trener_hent': { const k = ungFinn(p.kode); ungTrener(k); return ungTrenerData(k.g); }
+    case 'ung_trener_slett': { const k = ungFinn(p.kode); ungTrener(k); ungSlettSpiller(k.g.id, p.id); return ungTrenerData(k.g); }
+    case 'ung_trener_pin': { const k = ungFinn(p.kode); ungTrener(k); ungNyPin(k.g.id, p.id, p.pin); return ungTrenerData(k.g); }
+    case 'ung_trener_bonus': { const k = ungFinn(p.kode); ungTrener(k); ungBonus(k.g, p); return ungTrenerData(k.g); }
+    case 'ung_trener_uke': { const k = ungFinn(p.kode); ungTrener(k); ungUke(k.g, p.utfordring); return ungTrenerData(k.g); }
+    case 'ung_trener_felles': { const k = ungFinn(p.kode); ungTrener(k); ungFelles(k.g, p); return ungTrenerData(k.g); }
+    case 'ung_trener_dag': { const k = ungFinn(p.kode); ungTrener(k); return { liste: ungDagsliste(k.g) }; }
     case 'ung_admin': krev(p.kode, ['STYREKODE']); return ungAdmin();
     case 'ung_gruppe_ny': krev(p.kode, ['STYREKODE']); return ungGruppeNy(p);
     case 'ung_gruppe_nykode': krev(p.kode, ['STYREKODE']); return ungGruppeNyKode(p);
@@ -2219,7 +2228,7 @@ function ungNyPin(gid, id, pin) {
   CacheService.getScriptCache().remove('ungpin' + id);
 }
 function ungSlettSpiller(gid, id) {
-  [['UngSpillere', 1], ['UngFullfort', 1], ['UngSerier', 1]].forEach(([navn, kol]) => {
+  [['UngSpillere', 1], ['UngFullfort', 1], ['UngSerier', 1], ['UngBonus', 1], ['UngProfil', 1]].forEach(([navn, kol]) => {
     const a = ark(navn), v = a.getDataRange().getValues();
     for (let i = v.length - 1; i >= 1; i--) if (String(v[i][0]) === gid && String(v[i][kol]) === String(id)) a.deleteRow(i + 1);
   });
@@ -2288,46 +2297,141 @@ function ungFullfor(g, sid, uid) {
   for (let i = v.length - 1; i >= 1; i--) if (String(v[i][0]) === g.id && String(v[i][1]) === sid && String(v[i][2]) === u.id && dag(v[i][3]) === d) { a.deleteRow(i + 1); return; }   // trykk igjen samme dag for å angre
   a.appendRow([g.id, sid, u.id, "'" + d]);
 }
-function ungStat(g) {
-  const utf = {}; ungUtfordringer(false).forEach(u => utf[u.id] = u.poeng);
-  const S = {}; ungSpillere(g.id).forEach(s => S[s.id] = { navn: s.navn, poeng: 0, beste: 0, serier: 0, utf: 0, dager: {}, strikes: 0, m: {}, sd: {} });
-  rader('UngFullfort').filter(r => String(r[0]) === g.id).forEach(r => { const s = S[String(r[1])]; if (!s) return; s.poeng += utf[String(r[2])] || 0; s.utf++; s.dager[dag(r[3])] = 1; });
-  rader('UngSerier').filter(r => String(r[0]) === g.id).forEach(r => {
+// ----- statistikk, merker, perioder -----
+function ungDato(s) { const p = String(s).split('-'); return new Date(+p[0], +p[1] - 1, +p[2], 12); }
+function ungStr(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function ungMandag(s) { const d = ungDato(s); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return ungStr(d); }
+function ungLeggDager(s, n) { const d = ungDato(s); d.setDate(d.getDate() + n); return ungStr(d); }
+function ungSesongStart(s) { const p = s.split('-'); return p[0] + (+p[1] >= 8 ? '-08-01' : '-01-01'); }
+const UNG_MERKER = ['serie1', 's100', 's150', 's200', 'strike', 'trestrike', 'ingenrenne', 'spare5', 'utf5', 'utf15', 'utf30', 'trofast5', 'trofast10', 'uker3', 'uker5', 'trener', 'p100', 'p500', 'p1000'];
+const UNG_MAAL = ['s100', 's150', 's200', 'strike', 'trestrike', 'ingenrenne', 'spare5', 'utf5', 'utf15', 'trofast5', 'uker3', 'p100', 'p500'];
+const UNG_AVATAR = { kule: '', kjegle: '', stjerne: 'strike', lyn: 's150', krone: 's200', flamme: 'trestrike' };   // krav om merke for å låse opp
+function ungAlle() {
+  return { utf: ungUtfordringer(false), fullfort: rader('UngFullfort'), serier: rader('UngSerier'), bonus: rader('UngBonus'), profil: rader('UngProfil'), innst: rader('UngInnstilling'),
+    spillere: rader('UngSpillere').map(r => ({ gruppe: String(r[0]), id: String(r[1]), navn: String(r[2]) })).filter(s => s.id) };
+}
+function ungInnst(A, gid, nokkel) { let v = ''; A.innst.forEach(r => { if (String(r[0]) === gid && String(r[1]) === nokkel) v = String(r[2]); }); return v; }
+function ungSettInnst(gid, nokkel, verdi) {
+  const a = ark('UngInnstilling'), v = a.getDataRange().getValues();
+  for (let i = v.length - 1; i >= 1; i--) if (String(v[i][0]) === gid && String(v[i][1]) === nokkel) { if (verdi === '') a.deleteRow(i + 1); else a.getRange(i + 1, 3).setValue(verdi); return; }
+  if (verdi !== '') a.appendRow([gid, nokkel, verdi]);
+}
+function ungStat(g, A) {
+  const idagS = idag(), f30 = ungLeggDager(idagS, -30), fSes = ungSesongStart(idagS), utfP = {};
+  A.utf.forEach(u => utfP[u.id] = u.poeng);
+  const S = {};
+  A.spillere.filter(s => s.gruppe === g.id).forEach(s => S[s.id] = { navn: s.navn, poeng: 0, p30: 0, pSes: 0, idag: 0, beste: 0, serier: 0, utf: 0, dager: {}, strikes: 0, m: {}, sd: {}, sist: '', avatar: 'kule', maal: '', bonus: 0 });
+  const legg = (s, p, d) => { s.poeng += p; if (d >= f30) s.p30 += p; if (d >= fSes) s.pSes += p; if (d === idagS) s.idag += p; };
+  A.fullfort.filter(r => String(r[0]) === g.id).forEach(r => {
+    const s = S[String(r[1])]; if (!s) return;
+    const d = dag(r[3]), id = String(r[2]); let p = utfP[id] || 0;
+    if (ungInnst(A, g.id, 'uke:' + ungMandag(d)) === id) p *= 2;   // ukens utfordring gir dobbelt
+    legg(s, p, d); s.utf++; s.dager[d] = 1; if (d > s.sist) s.sist = d;
+  });
+  A.serier.filter(r => String(r[0]) === g.id).forEach(r => {
     const s = S[String(r[1])]; if (!s) return;
     const sum = Number(r[4]) || 0, d = dag(r[2]);
-    s.serier++; s.beste = Math.max(s.beste, sum); s.dager[d] = 1; s.strikes += Number(r[5]) || 0;
-    s.sd[d] = (s.sd[d] || 0) + 1; if (s.sd[d] <= 3) s.poeng += Math.floor(sum / 10);   // bare de tre første seriene hver dag gir poeng
+    s.serier++; s.beste = Math.max(s.beste, sum); s.dager[d] = 1; s.strikes += Number(r[5]) || 0; if (d > s.sist) s.sist = d;
+    s.sd[d] = (s.sd[d] || 0) + 1; legg(s, s.sd[d] <= 3 ? Math.floor(sum / 10) : 0, d);   // bare de tre første seriene hver dag gir poeng
     if (Number(r[7]) === 0) s.m.ingenrenne = 1;
     if ((Number(r[6]) || 0) >= 5) s.m.spare5 = 1;
     try { if (ungPoeng(ungKastListe(String(r[3]).replace(/^'/, ''))).rekke >= 3) s.m.trestrike = 1; } catch (f) {}
   });
+  A.bonus.filter(r => String(r[0]) === g.id).forEach(r => {
+    const s = S[String(r[1])]; if (!s) return;
+    const p = Number(r[2]) || 0; legg(s, p, dag(r[4])); s.bonus += p; if (p > 0) s.m.trener = 1;
+  });
+  A.profil.filter(r => String(r[0]) === g.id).forEach(r => { const s = S[String(r[1])]; if (!s) return; if (r[2]) s.avatar = String(r[2]); s.maal = String(r[3] || ''); });
   return Object.keys(S).map(id => {
     const s = S[id], m = s.m;
     if (s.serier >= 1) m.serie1 = 1;
     [100, 150, 200].forEach(x => { if (s.beste >= x) m['s' + x] = 1; });
     if (s.strikes >= 1) m.strike = 1;
     [5, 15, 30].forEach(x => { if (s.utf >= x) m['utf' + x] = 1; });
-    const dager = Object.keys(s.dager).length;
-    [5, 10].forEach(x => { if (dager >= x) m['trofast' + x] = 1; });
+    const dager = Object.keys(s.dager).sort();
+    [5, 10].forEach(x => { if (dager.length >= x) m['trofast' + x] = 1; });
+    const uker = Object.keys(dager.reduce((o, d) => { o[ungMandag(d)] = 1; return o; }, {})).sort();
+    let rad = uker.length ? 1 : 0, maks = rad;
+    for (let i = 1; i < uker.length; i++) { rad = ungLeggDager(uker[i - 1], 7) === uker[i] ? rad + 1 : 1; maks = Math.max(maks, rad); }
+    if (maks >= 3) m.uker3 = 1; if (maks >= 5) m.uker5 = 1;
     [100, 500, 1000].forEach(x => { if (s.poeng >= x) m['p' + x] = 1; });
-    return { id, navn: s.navn, poeng: s.poeng, beste: s.beste, serier: s.serier, utf: s.utf, merker: Object.keys(m) };
+    return { id, navn: s.navn, poeng: s.poeng, p30: s.p30, pSes: s.pSes, idag: s.idag, beste: s.beste, serier: s.serier, utf: s.utf, merker: Object.keys(m), avatar: s.avatar, maal: s.maal, sist: s.sist, bonus: s.bonus, uker: maks };
   });
 }
-function ungData(g, sid) {
-  const stat = ungStat(g), top = stat.slice().sort((a, b) => b.poeng - a.poeng || b.beste - a.beste || a.navn.localeCompare(b.navn, 'nb'))
-    .map(s => ({ navn: s.navn, poeng: s.poeng, beste: s.beste, serier: s.serier, utf: s.utf, merker: s.merker.length }));
-  const ut = { gruppe: g.navn, utfordringer: ungUtfordringer(true), toppliste: top };
+function ungFellesNaa(A, g) {
+  const v = ungInnst(A, g.id, 'felles'); if (!v) return null;
+  const [type, maal] = v.split('|'), mnd = idag().slice(0, 7);
+  let naa = 0;
+  if (type === 'strikes' || type === 'spares' || type === 'serier') A.serier.filter(r => String(r[0]) === g.id && dag(r[2]).slice(0, 7) === mnd).forEach(r => { naa += type === 'strikes' ? Number(r[5]) || 0 : type === 'spares' ? Number(r[6]) || 0 : 1; });
+  else if (type === 'utfordringer') naa = A.fullfort.filter(r => String(r[0]) === g.id && dag(r[3]).slice(0, 7) === mnd).length;
+  return { type, maal: Number(maal) || 0, naa };
+}
+function ungData(g, sid, periode) {
+  const A = ungAlle(), stat = ungStat(g, A), felt = periode === 'maaned' ? 'p30' : periode === 'sesong' ? 'pSes' : 'poeng';
+  const top = stat.slice().sort((a, b) => b[felt] - a[felt] || b.beste - a.beste || a.navn.localeCompare(b.navn, 'nb'))
+    .map(s => ({ navn: s.navn, poeng: s[felt], beste: s.beste, serier: s.serier, utf: s.utf, merker: s.merker.length, avatar: s.avatar }));
+  const m30 = stat.slice().sort((a, b) => b.p30 - a.p30 || a.navn.localeCompare(b.navn, 'nb'))[0];
+  const ut = { gruppe: g.navn, utfordringer: ungUtfordringer(true), toppliste: top, periode: felt === 'p30' ? 'maaned' : felt === 'pSes' ? 'sesong' : 'alt',
+    maaned: m30 && m30.p30 > 0 ? { navn: m30.navn, poeng: m30.p30, avatar: m30.avatar } : null,
+    uke: ungInnst(A, g.id, 'uke:' + ungMandag(idag())), felles: ungFellesNaa(A, g) };
   if (sid) {
     const meg = stat.find(s => s.id === sid), d = idag();
-    ut.meg = { navn: meg.navn, poeng: meg.poeng, beste: meg.beste, merker: meg.merker,
-      idag: rader('UngFullfort').filter(r => String(r[0]) === g.id && String(r[1]) === sid && dag(r[3]) === d).map(r => String(r[2])),
-      serier: rader('UngSerier').filter(r => String(r[0]) === g.id && String(r[1]) === sid).map(r => [dag(r[2]), Number(r[4])]).slice(-10).reverse() };
+    ut.meg = { navn: meg.navn, poeng: meg.poeng, beste: meg.beste, merker: meg.merker, avatar: meg.avatar, maal: meg.maal, uker: meg.uker,
+      idag: A.fullfort.filter(r => String(r[0]) === g.id && String(r[1]) === sid && dag(r[3]) === d).map(r => String(r[2])),
+      serier: A.serier.filter(r => String(r[0]) === g.id && String(r[1]) === sid).map(r => [dag(r[2]), Number(r[4])]).slice(-10).reverse(),
+      kommentarer: A.bonus.filter(r => String(r[0]) === g.id && String(r[1]) === sid && r[3]).map(r => [dag(r[4]), Number(r[2]) || 0, String(r[3])]).slice(-5).reverse() };
   }
   return ut;
 }
+function ungProfil(g, sid, p) {
+  const A = ungAlle(), meg = ungStat(g, A).find(s => s.id === sid), a = ark('UngProfil'), v = a.getDataRange().getValues();
+  let avatar = meg.avatar, maal = meg.maal;
+  if (p.avatar !== undefined && p.avatar !== '') {
+    if (!(p.avatar in UNG_AVATAR)) throw new Error('Ukjent brikke');
+    if (UNG_AVATAR[p.avatar] && meg.merker.indexOf(UNG_AVATAR[p.avatar]) < 0) throw new Error('Denne brikken er ikke låst opp ennå');
+    avatar = p.avatar;
+  }
+  if (p.maal !== undefined) { if (p.maal !== '' && UNG_MAAL.indexOf(p.maal) < 0) throw new Error('Ukjent mål'); maal = p.maal; }
+  for (let i = v.length - 1; i >= 1; i--) if (String(v[i][0]) === g.id && String(v[i][1]) === sid) { a.getRange(i + 1, 3, 1, 2).setValues([[avatar, maal]]); return; }
+  a.appendRow([g.id, sid, avatar, maal]);
+}
+function ungBonus(g, p) {
+  const poeng = Math.round(Number(p.poeng) || 0), tekst = ren(p.tekst, 80);
+  if (poeng < 0 || poeng > 50) throw new Error('Bonuspoeng må være mellom 0 og 50');
+  if (!poeng && !tekst) throw new Error('Skriv bonuspoeng eller en kommentar');
+  if (!ungSpillere(g.id).some(s => s.id === String(p.id))) throw new Error('Fant ikke spilleren');
+  ark('UngBonus').appendRow([g.id, String(p.id), poeng, tekst, "'" + idag()]);
+}
+function ungUke(g, uid) {
+  if (uid && !ungUtfordringer(true).some(u => u.id === String(uid))) throw new Error('Ukjent utfordring');
+  ungSettInnst(g.id, 'uke:' + ungMandag(idag()), uid ? String(uid) : '');
+}
+function ungFelles(g, p) {
+  const maal = Math.round(Number(p.maal) || 0);
+  if (!maal) { ungSettInnst(g.id, 'felles', ''); return; }
+  if (['strikes', 'spares', 'serier', 'utfordringer'].indexOf(p.type) < 0 || maal < 1 || maal > 5000) throw new Error('Ugyldig felles mål');
+  ungSettInnst(g.id, 'felles', p.type + '|' + maal);
+}
+function ungTrenerData(g) {
+  const A = ungAlle(), stat = ungStat(g, A), d14 = ungLeggDager(idag(), -14);
+  return { spillere: stat.map(s => ({ id: s.id, navn: s.navn, serier: s.serier, utfordringer: s.utf, poeng: s.poeng, sist: s.sist, bonus: s.bonus })).sort((a, b) => a.navn.localeCompare(b.navn, 'nb')),
+    oppsummering: { spillere: stat.length, aktive14: stat.filter(s => s.sist >= d14).length, serier: stat.reduce((x, s) => x + s.serier, 0), utfordringer: stat.reduce((x, s) => x + s.utf, 0) },
+    utfordringer: ungUtfordringer(true), uke: ungInnst(A, g.id, 'uke:' + ungMandag(idag())), felles: ungFellesNaa(A, g) };
+}
+function ungDagsliste(g) {
+  return ungStat(g, ungAlle()).filter(s => s.idag > 0).map(s => ({ navn: s.navn, verdi: s.idag, tekst: s.idag + ' poeng i dag' }));
+}
+function ungKlubber() {
+  const A = ungAlle(), f30 = ungLeggDager(idag(), -30);
+  return ungGrupper().filter(g => g.aktiv).map(g => {
+    const st = ungStat(g, A), sum = st.reduce((x, s) => x + s.p30, 0);
+    return { navn: g.navn, spillere: st.length, aktive: st.filter(s => s.sist >= f30).length, poeng: sum, perSpiller: st.length ? Math.round(sum / st.length * 10) / 10 : 0 };
+  }).filter(k => k.spillere > 0).sort((a, b) => b.perSpiller - a.perSpiller || b.poeng - a.poeng);
+}
 // ----- styret -----
 function ungAdmin() {
-  return { grupper: ungGrupper().map(g => ({ id: g.id, navn: g.navn, aktiv: g.aktiv, opprettet: g.opprettet, spillere: ungSpillere(g.id).length })), utfordringer: ungUtfordringer(false) };
+  const A = ungAlle(), f30 = ungLeggDager(idag(), -30);
+  return { grupper: ungGrupper().map(g => { const st = ungStat(g, A); return { id: g.id, navn: g.navn, aktiv: g.aktiv, opprettet: g.opprettet, spillere: st.length, aktive: st.filter(s => s.sist >= f30).length, serier: st.reduce((x, s) => x + s.serier, 0), poeng: st.reduce((x, s) => x + s.poeng, 0) }; }), utfordringer: ungUtfordringer(false) };
 }
 function ungGruppeNy(p) {
   const navn = ren(p.navn, 60);
@@ -2351,7 +2455,7 @@ function ungGruppeNyKode(p) {   // glemt eller lekket kode: lag nye (de gamle sl
 function ungGruppeAktiv(p) { const g = ungGruppeRad(p.id); ark('UngGrupper').getRange(g.rad, 8).setValue(p.aktiv === 'ja' ? 'ja' : 'nei'); }
 function ungGruppeSlett(p) {
   const g = ungGruppeRad(p.id);
-  ['UngSpillere', 'UngFullfort', 'UngSerier'].forEach(navn => { const a = ark(navn), v = a.getDataRange().getValues(); for (let i = v.length - 1; i >= 1; i--) if (String(v[i][0]) === g.id) a.deleteRow(i + 1); });
+  ['UngSpillere', 'UngFullfort', 'UngSerier', 'UngBonus', 'UngProfil', 'UngInnstilling'].forEach(navn => { const a = ark(navn), v = a.getDataRange().getValues(); for (let i = v.length - 1; i >= 1; i--) if (String(v[i][0]) === g.id) a.deleteRow(i + 1); });
   ark('UngGrupper').deleteRow(g.rad);
 }
 function ungUtfLagre(p) {   // én utfordring per linje: Kategori | poeng | Tekst
