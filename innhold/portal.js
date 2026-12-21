@@ -97,7 +97,7 @@ function tegn(){
 // «Forbli pålogget» (bare med medlemskoden, aldri UK- eller styrekoden) huskes i 30 dager på denne enheten.
 const langKode=()=>{try{const o=JSON.parse(localStorage.getItem('medlemskode_lang')||'null');if(o&&o.k&&o.til>Date.now())return o.k;localStorage.removeItem('medlemskode_lang')}catch{}return ''};
 const husk=(k,lenge)=>{try{if(k===null){sessionStorage.removeItem('medlemskode');sessionStorage.removeItem('sbk_rolle');localStorage.removeItem('medlemskode_lang')}else{sessionStorage.setItem('medlemskode',k);if(lenge)localStorage.setItem('medlemskode_lang',JSON.stringify({k,til:Date.now()+30*864e5}))}}catch{}if(window.medlemsmeny)window.medlemsmeny()};
-const omrader=()=>{let o=$('omrader');if(!o){o=document.createElement('div');o.id='omrader';o.className='card omrader';$('medlem-innhold').prepend(o)}
+const omrader=()=>{let o=$('omrader');if(!o){o=document.createElement('div');o.id='omrader';o.className='card omrader';($('medlem-innhold').querySelector(':scope>[data-vis=""]')||$('medlem-innhold')).prepend(o)}
  const tek={MEDLEMSKODE:'medlem',UKKODE:'UK',STYREKODE:'styret'}[SBKinn.rolle()]||'medlem';
  o.innerHTML=`<h3>Du er innlogget som ${tek}</h3><p class="when">Samme innlogging gjelder for hele nettsiden. Du trenger ikke logge inn flere steder.</p><div class="spill-knapper"><a class="btn" href="spill.html#program">Ungdomsprogram</a>${SBKinn.admin()?'<a class="btn alt" href="admin.html">Admin</a>':''}</div>`};
 async function loggInn(kode,stille,lenge){
