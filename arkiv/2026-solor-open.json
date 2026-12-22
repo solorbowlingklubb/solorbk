@@ -552,13 +552,13 @@
        "15",
        "A",
        "SWE",
-       "Kenneth Junior Tomasson Fryken BK",
-       "Fryken BK",
+       "Kenneth Junior Tomasson BK Fryken",
+       "BK Fryken",
        "202",
-       "**181**",
+       "181",
        "178",
        "242",
-       "**258**",
+       "258",
        "199",
        "1260",
        "210,00",
@@ -754,23 +754,6 @@
       ],
       [
        "27",
-       "A",
-       "SWE",
-       "Kenneth Junior Tomasson BK Fryken",
-       "BK Fryken",
-       "226",
-       "143",
-       "209",
-       "189",
-       "178",
-       "229",
-       "1174",
-       "195,67",
-       "0",
-       "1174"
-      ],
-      [
-       "28",
        "C",
        "NOR",
        "Evald Slaggerud Sandberg Solør BK",
@@ -787,7 +770,7 @@
        "1172"
       ],
       [
-       "29",
+       "28",
        "C",
        "NOR",
        "Marcus Kristoffer W Lillegjære Orkla BK",
@@ -804,7 +787,7 @@
        "1166"
       ],
       [
-       "30",
+       "29",
        "C",
        "NOR",
        "Michael Nyberg Drammen Tigers BK",
@@ -821,7 +804,7 @@
        "1163"
       ],
       [
-       "31",
+       "30",
        "B",
        "NOR",
        "Asgeir Borgen Elverum BK",
@@ -838,7 +821,7 @@
        "1155"
       ],
       [
-       "32",
+       "31",
        "B",
        "NOR",
        "Hallgeir Lønstad Gjøvik BK",
@@ -855,7 +838,7 @@
        "1128"
       ],
       [
-       "33",
+       "32",
        "A",
        "NOR",
        "Cornelius Strømmeli Bråthen Drammen Tigers BK",
@@ -872,7 +855,7 @@
        "1126"
       ],
       [
-       "34",
+       "33",
        "B",
        "NOR",
        "William Vålbekken Solør BK",
@@ -889,7 +872,7 @@
        "1111"
       ],
       [
-       "35",
+       "34",
        "B",
        "NOR",
        "Geir Ronnie Dammen Solør BK",
@@ -906,7 +889,7 @@
        "1106"
       ],
       [
-       "36",
+       "35",
        "B",
        "NOR",
        "Tor Andrè Fladmark Gjøvik BK",
@@ -923,7 +906,7 @@
        "1100"
       ],
       [
-       "37",
+       "36",
        "A",
        "swe",
        "Kenneth Thomasson BK Fryken",
@@ -940,7 +923,7 @@
        "1099"
       ],
       [
-       "38",
+       "37",
        "C",
        "NOR",
        "Martin Stenvik Orkla BK",
@@ -957,7 +940,7 @@
        "1082"
       ],
       [
-       "39",
+       "38",
        "C",
        "NOR",
        "Finn Erik Svartholt Solør BK",
@@ -974,7 +957,7 @@
        "1074"
       ],
       [
-       "40",
+       "39",
        "B",
        "NOR",
        "Inge Hamnes Elverum BK",
@@ -991,7 +974,7 @@
        "1070"
       ],
       [
-       "41",
+       "40",
        "B",
        "NOR",
        "Ove Osgjelten (UF) Elverum BK",
@@ -1008,7 +991,7 @@
        "1065"
       ],
       [
-       "42",
+       "41",
        "B",
        "NOR",
        "Thor Olav Torsteinshaugen Gjøvik BK",
@@ -1025,7 +1008,7 @@
        "1065"
       ],
       [
-       "43",
+       "42",
        "C",
        "NOR",
        "Lasse Søberg Bekkelaget BK",
@@ -1042,7 +1025,7 @@
        "1063"
       ],
       [
-       "44",
+       "43",
        "C",
        "NOR",
        "Håvard Brandett Solør BK",
@@ -1059,7 +1042,7 @@
        "1052"
       ],
       [
-       "45",
+       "44",
        "B",
        "SWE",
        "Kenneth Tomasson BK Fryken",
@@ -1076,7 +1059,7 @@
        "1046"
       ],
       [
-       "46",
+       "45",
        "B",
        "NOR",
        "Pål Sigurd Romskaug Briskebyen BK",
@@ -1093,7 +1076,7 @@
        "1029"
       ],
       [
-       "47",
+       "46",
        "D",
        "NOR",
        "Kenneth Lager Bøhler-Hansen Solør BK",
@@ -1110,7 +1093,7 @@
        "1026"
       ],
       [
-       "48",
+       "47",
        "C",
        "NOR",
        "Erling Skjerpen Solør BK",
@@ -1127,7 +1110,7 @@
        "1007"
       ],
       [
-       "49",
+       "48",
        "C",
        "NOR",
        "Jan Ivar Sparby Solør BK",
@@ -1144,7 +1127,7 @@
        "1003"
       ],
       [
-       "50",
+       "49",
        "C",
        "NOR",
        "Jens Skjerpen Solør BK",
@@ -1161,7 +1144,7 @@
        "997"
       ],
       [
-       "51",
+       "50",
        "E",
        "NOR",
        "Jan Olav Gjedtjernet Solør BK",
@@ -2289,18 +2272,52 @@
        "15",
        "A",
        "SWE",
-       "Kenneth Junior Tomasson Fryken BK",
-       "Fryken BK",
+       "Kenneth Junior Tomasson BK Fryken",
+       "BK Fryken",
        "202",
-       "**181**",
+       "181",
        "178",
        "242",
-       "**258**",
+       "258",
        "199",
        "1260",
        "210,00",
        "0",
        "1260"
+      ],
+      [
+       "",
+       "",
+       "",
+       "",
+       "",
+       "226",
+       "143",
+       "209",
+       "189",
+       "178",
+       "229",
+       "1174",
+       "195,67",
+       "",
+       ""
+      ],
+      [
+       "",
+       "",
+       "",
+       "",
+       "",
+       "194",
+       "**198**",
+       "175",
+       "181",
+       "**148**",
+       "183",
+       "1079",
+       "179,83",
+       "",
+       ""
       ],
       [
        "16",
@@ -2814,40 +2831,6 @@
       ],
       [
        "27",
-       "A",
-       "SWE",
-       "Kenneth Junior Tomasson BK Fryken",
-       "BK Fryken",
-       "226",
-       "143",
-       "209",
-       "189",
-       "178",
-       "229",
-       "1174",
-       "195,67",
-       "0",
-       "1174"
-      ],
-      [
-       "",
-       "",
-       "",
-       "",
-       "",
-       "194",
-       "**198**",
-       "175",
-       "181",
-       "**148**",
-       "183",
-       "1079",
-       "179,83",
-       "",
-       ""
-      ],
-      [
-       "28",
        "C",
        "NOR",
        "Evald Slaggerud Sandberg Solør BK",
@@ -2915,7 +2898,7 @@
        ""
       ],
       [
-       "29",
+       "28",
        "C",
        "NOR",
        "Marcus Kristoffer W Lillegjære Orkla BK",
@@ -2949,7 +2932,7 @@
        ""
       ],
       [
-       "30",
+       "29",
        "C",
        "NOR",
        "Michael Nyberg Drammen Tigers BK",
@@ -2983,7 +2966,7 @@
        ""
       ],
       [
-       "31",
+       "30",
        "B",
        "NOR",
        "Asgeir Borgen Elverum BK",
@@ -3000,7 +2983,7 @@
        "1155"
       ],
       [
-       "32",
+       "31",
        "B",
        "NOR",
        "Hallgeir Lønstad Gjøvik BK",
@@ -3017,7 +3000,7 @@
        "1128"
       ],
       [
-       "33",
+       "32",
        "A",
        "NOR",
        "Cornelius Strømmeli Bråthen Drammen Tigers BK",
@@ -3051,7 +3034,7 @@
        ""
       ],
       [
-       "34",
+       "33",
        "B",
        "NOR",
        "William Vålbekken Solør BK",
@@ -3085,7 +3068,7 @@
        ""
       ],
       [
-       "35",
+       "34",
        "B",
        "NOR",
        "Geir Ronnie Dammen Solør BK",
@@ -3119,7 +3102,7 @@
        ""
       ],
       [
-       "36",
+       "35",
        "B",
        "NOR",
        "Tor Andrè Fladmark Gjøvik BK",
@@ -3153,7 +3136,7 @@
        ""
       ],
       [
-       "37",
+       "36",
        "A",
        "swe",
        "Kenneth Thomasson BK Fryken",
@@ -3187,7 +3170,7 @@
        ""
       ],
       [
-       "38",
+       "37",
        "C",
        "NOR",
        "Martin Stenvik Orkla BK",
@@ -3238,7 +3221,7 @@
        ""
       ],
       [
-       "39",
+       "38",
        "C",
        "NOR",
        "Finn Erik Svartholt Solør BK",
@@ -3255,7 +3238,7 @@
        "1074"
       ],
       [
-       "40",
+       "39",
        "B",
        "NOR",
        "Inge Hamnes Elverum BK",
@@ -3289,7 +3272,7 @@
        ""
       ],
       [
-       "41",
+       "40",
        "B",
        "NOR",
        "Ove Osgjelten (UF) Elverum BK",
@@ -3306,7 +3289,7 @@
        "1065"
       ],
       [
-       "42",
+       "41",
        "B",
        "NOR",
        "Thor Olav Torsteinshaugen Gjøvik BK",
@@ -3323,7 +3306,7 @@
        "1065"
       ],
       [
-       "43",
+       "42",
        "C",
        "NOR",
        "Lasse Søberg Bekkelaget BK",
@@ -3340,7 +3323,7 @@
        "1063"
       ],
       [
-       "44",
+       "43",
        "C",
        "NOR",
        "Håvard Brandett Solør BK",
@@ -3357,7 +3340,7 @@
        "1052"
       ],
       [
-       "45",
+       "44",
        "B",
        "SWE",
        "Kenneth Tomasson BK Fryken",
@@ -3374,7 +3357,7 @@
        "1046"
       ],
       [
-       "46",
+       "45",
        "B",
        "NOR",
        "Pål Sigurd Romskaug Briskebyen BK",
@@ -3391,7 +3374,7 @@
        "1029"
       ],
       [
-       "47",
+       "46",
        "D",
        "NOR",
        "Kenneth Lager Bøhler-Hansen Solør BK",
@@ -3425,7 +3408,7 @@
        ""
       ],
       [
-       "48",
+       "47",
        "C",
        "NOR",
        "Erling Skjerpen Solør BK",
@@ -3442,7 +3425,7 @@
        "1007"
       ],
       [
-       "49",
+       "48",
        "C",
        "NOR",
        "Jan Ivar Sparby Solør BK",
@@ -3459,7 +3442,7 @@
        "1003"
       ],
       [
-       "50",
+       "49",
        "C",
        "NOR",
        "Jens Skjerpen Solør BK",
@@ -3476,7 +3459,7 @@
        "997"
       ],
       [
-       "51",
+       "50",
        "E",
        "NOR",
        "Jan Olav Gjedtjernet Solør BK",
@@ -4542,57 +4525,6 @@
       [
        "21",
        "AB",
-       "SWE",
-       "Kenneth Tomasson & Kenneth Junior Tomasson BK Fryken & Fryken BK",
-       "BK Fryken & Fryken BK",
-       "379",
-       "342",
-       "367",
-       "416",
-       "402",
-       "370",
-       "2276",
-       "189,67",
-       "5",
-       "2306"
-      ],
-      [
-       "",
-       "",
-       "",
-       "",
-       "",
-       "177",
-       "**161**",
-       "189",
-       "174",
-       "**144**",
-       "171",
-       "1016",
-       "169,33",
-       "",
-       ""
-      ],
-      [
-       "",
-       "",
-       "",
-       "",
-       "",
-       "202",
-       "**181**",
-       "178",
-       "242",
-       "**258**",
-       "199",
-       "1260",
-       "210,00",
-       "",
-       ""
-      ],
-      [
-       "22",
-       "AB",
        "NOR",
        "Asgeir Borgen & Jenny Mathiesen Elverum BK & Solør BK",
        "Elverum BK & Solør BK",
@@ -4642,7 +4574,7 @@
        ""
       ],
       [
-       "23",
+       "22",
        "BC",
        "NOR",
        "Herman Pabsdorff Hov & Pål Sigurd Romskaug Briskebyen BK",
@@ -4693,7 +4625,7 @@
        ""
       ],
       [
-       "24",
+       "23",
        "BC",
        "NOR",
        "Marcus Kristoffer W Lillegjære & William Vålbekken Orkla BK & Solør BK",
@@ -4744,7 +4676,7 @@
        ""
       ],
       [
-       "25",
+       "24",
        "AA",
        "NOR",
        "Cornelius Strømmeli Bråthen & Kristoffer Berg Nilsen Drammen Tigers BK",
@@ -4795,7 +4727,7 @@
        ""
       ],
       [
-       "26",
+       "25",
        "BC",
        "NOR",
        "Bjørnar Sandberg & Marcus Kristoffer W Lillegjære Solør BK & Orkla BK",
@@ -4846,7 +4778,7 @@
        ""
       ],
       [
-       "27",
+       "26",
        "AA",
        "SWE",
        "Kenneth Junior Tomasson & Kenneth Thomasson BK Fryken",
@@ -4897,7 +4829,7 @@
        ""
       ],
       [
-       "28",
+       "27",
        "AA",
        "NOR",
        "Christian Danielsen Otting & Mathias Danielsen Otting Molde BK",
@@ -4948,7 +4880,7 @@
        ""
       ],
       [
-       "29",
+       "28",
        "AC",
        "NOR",
        "Arne Martin Frigård & Jenny Mathiesen Solør BK",
@@ -4999,7 +4931,7 @@
        ""
       ],
       [
-       "30",
+       "29",
        "BC",
        "NOR",
        "Bjørn Olav Solheim & Thor Olav Torsteinshaugen Gjøvik BK",
@@ -5050,7 +4982,7 @@
        ""
       ],
       [
-       "31",
+       "30",
        "CC",
        "NOR",
        "Håvard Brandett & Gerd Brandett Solør BK",
@@ -5101,7 +5033,7 @@
        ""
       ],
       [
-       "32",
+       "31",
        "AB",
        "SWE",
        "Kenneth Junior Tomasson & Kenneth Thomasson BK Fryken",
@@ -5152,7 +5084,7 @@
        ""
       ],
       [
-       "33",
+       "32",
        "CE",
        "NOR",
        "Martin Stenvik & Tuva Amalie Fagerli Orkla BK & Solør BK",
@@ -5203,7 +5135,7 @@
        ""
       ],
       [
-       "34",
+       "33",
        "AC",
        "NOR",
        "Jan Cato Sparby & Jan Ivar Sparby Solør BK",
@@ -5254,7 +5186,7 @@
        ""
       ],
       [
-       "35",
+       "34",
        "BB",
        "NOR",
        "Inge Hamnes & Ove Osgjelten Elverum BK",
@@ -5305,7 +5237,7 @@
        ""
       ],
       [
-       "36",
+       "35",
        "BB",
        "NOR",
        "Hallgeir Lønstad & Lillian Larsen Gjøvik BK",
@@ -5356,7 +5288,7 @@
        ""
       ],
       [
-       "37",
+       "36",
        "CD",
        "NOR",
        "Kaja Westfjeld Kalgård & Arne Martin Frigård Solør BK",
@@ -5403,6 +5335,40 @@
        "201",
        "1000",
        "166,67",
+       "",
+       ""
+      ],
+      [
+       "37",
+       "AB",
+       "SWE",
+       "Kenneth Tomasson & undefined undefined BK Fryken & undefined",
+       "BK Fryken & undefined",
+       "177",
+       "161",
+       "189",
+       "174",
+       "144",
+       "171",
+       "1016",
+       "169,33",
+       "5",
+       "1016"
+      ],
+      [
+       "",
+       "",
+       "",
+       "",
+       "",
+       "177",
+       "**161**",
+       "189",
+       "174",
+       "**144**",
+       "171",
+       "1016",
+       "169,33",
        "",
        ""
       ],
@@ -6225,7 +6191,7 @@
    "tittel": "Matchplay",
    "tabeller": [
     {
-     "overskrift": "Gullfinale Damer",
+     "overskrift": "Kvinner",
      "hode": [
       "#",
       "Kl",
@@ -6262,11 +6228,35 @@
        "212,50",
        "10",
        "435"
+      ],
+      [
+       "3",
+       "C",
+       "Gerd Brandett Solør BK",
+       "Solør BK",
+       "",
+       "180",
+       "357",
+       "178,50",
+       "20",
+       "377"
+      ],
+      [
+       "4",
+       "B",
+       "Grethe Danielsen Molde BK",
+       "Molde BK",
+       "",
+       "140",
+       "312",
+       "156,00",
+       "10",
+       "322"
       ]
      ]
     },
     {
-     "overskrift": "Gullfinale Herrer",
+     "overskrift": "Menn",
      "hode": [
       "#",
       "Kl",
@@ -6297,100 +6287,6 @@
        "A",
        "Alexander Beck Solør BK",
        "Solør BK",
-       "200",
-       "205",
-       "405",
-       "202,50",
-       "0",
-       "405"
-      ]
-     ]
-    },
-    {
-     "overskrift": "Semifinale damer",
-     "hode": [
-      "#",
-      "Kl",
-      "Navn",
-      "Klubb",
-      "1",
-      "2",
-      "Sum",
-      "Snitt",
-      "Hcp",
-      "Total"
-     ],
-     "rader": [
-      [
-       "1",
-       "B",
-       "Jane Kjeldseth Arntzen Fredrikstad BK",
-       "Fredrikstad BK",
-       "",
-       "185",
-       "394",
-       "197,00",
-       "10",
-       "404"
-      ],
-      [
-       "2",
-       "C",
-       "Trine Aas Stenvik Orkla BK",
-       "Orkla BK",
-       "",
-       "176",
-       "361",
-       "180,50",
-       "20",
-       "381"
-      ],
-      [
-       "3",
-       "C",
-       "Gerd Brandett Solør BK",
-       "Solør BK",
-       "",
-       "180",
-       "357",
-       "178,50",
-       "20",
-       "377"
-      ],
-      [
-       "4",
-       "B",
-       "Grethe Danielsen Molde BK",
-       "Molde BK",
-       "",
-       "140",
-       "312",
-       "156,00",
-       "10",
-       "322"
-      ]
-     ]
-    },
-    {
-     "overskrift": "Semifinale herrer",
-     "hode": [
-      "#",
-      "Kl",
-      "Navn",
-      "Klubb",
-      "1",
-      "2",
-      "Sum",
-      "Snitt",
-      "Hcp",
-      "Total"
-     ],
-     "rader": [
-      [
-       "1",
-       "A",
-       "Alexander Beck Solør BK",
-       "Solør BK",
        "",
        "201",
        "423",
@@ -6399,7 +6295,7 @@
        "423"
       ],
       [
-       "2",
+       "3",
        "A",
        "Viktor Brentebråten Mortensen Sarpsborg BK",
        "Sarpsborg BK",
@@ -6409,18 +6305,6 @@
        "208,00",
        "0",
        "416"
-      ],
-      [
-       "3",
-       "A",
-       "Jonas Dammen Solør BK",
-       "Solør BK",
-       "",
-       "193",
-       "405",
-       "202,50",
-       "0",
-       "405"
       ],
       [
        "4",
