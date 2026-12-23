@@ -801,6 +801,43 @@ body.bb-fullbody{overflow:hidden}
 .bb-full .bb-rad button{padding:12px 18px;font-size:1.05rem}
 .bb-full .spill-knapper button{padding:12px 22px;font-size:1.1rem}
 @media(min-width:700px){.bb-full .bb-stor .bb-felt{font-size:clamp(.6rem,1.9vh,1rem)}}
+
+/* ===== Bowlingspillet i 3D ===== */
+.bb-ramme .bb-brettvrap{perspective:1250px;perspective-origin:50% 28%;padding:2% 0 4%}
+.bb-ramme:not(.bb-flat) .bb-brett{transform:rotateX(34deg);transform-origin:50% 62%;transform-style:preserve-3d;overflow:visible;margin:0 auto;border:0;border-radius:22px;
+ background:radial-gradient(ellipse at 50% 40%,#2b9463,#1c6e47 70%,#155a39);
+ box-shadow:inset 0 0 0 5px #e9d9a8,inset 0 0 0 9px #8a6a2a,0 1px 0 #0d4f2f,0 2px 0 #0d4f2f,0 3px 0 #0d4f2f,0 4px 0 #0d4f2f,0 5px 0 #0d4f2f,0 6px 0 #0d4f2f,0 7px 0 #0d4f2f,0 8px 0 #0d4f2f,0 9px 0 #0d4f2f,0 10px 0 #0d4f2f,0 11px 0 #0d4f2f,0 12px 0 #0d4f2f,0 13px 0 #0d4f2f,0 14px 0 #0d4f2f,0 15px 0 #0d4f2f,0 16px 0 #0d4f2f,0 17px 0 #0d4f2f,0 18px 0 #0d4f2f,0 34px 38px rgba(0,0,0,.38)}
+.bb-ramme:not(.bb-flat) .bb-brett svg line{stroke:#f3e6b5}
+.bb-ramme:not(.bb-flat) .bb-brett marker path{fill:#f3e6b5}
+.bb-ramme:not(.bb-flat) .bb-felt{border:0;border-radius:12px;background:linear-gradient(180deg,#fff,#eef4f0);box-shadow:0 5px 0 #b9c9bf,0 8px 10px rgba(0,0,0,.35);transform:translate(-50%,-50%) translateZ(5px)}
+.bb-ramme:not(.bb-flat) .bb-felt.her{background:linear-gradient(180deg,#fff8dc,#ffe9a3);box-shadow:0 7px 0 #c99a1b,0 0 0 4px #e0ac2899,0 12px 16px rgba(0,0,0,.4);transform:translate(-50%,-50%) translateZ(16px) scale(1.06)}
+.bb-ramme:not(.bb-flat) .bb-mal{background:repeating-conic-gradient(#111418 0 25%,#fff 0 50%) 0 0/16px 16px;box-shadow:0 5px 0 #000,0 8px 10px rgba(0,0,0,.4)}
+.bb-ramme:not(.bb-flat) .bb-midt{transform:translate(-50%,-50%) translateZ(12px);box-shadow:0 8px 0 #0a0d10,0 8px 0 #0a0d10,0 16px 22px rgba(0,0,0,.45)}
+.bb-ramme:not(.bb-flat) .bb-nr{transform:translateZ(2px)}
+.bb-ramme:not(.bb-flat) .bb-start{color:#ffd966;top:-20px}
+/* brikkene står oppreist på brettet */
+.bb-ramme .bb-brikke.bb-ikon{width:10.4%;border:3px solid #fff;color:#fff;
+ background:radial-gradient(circle at 32% 26%,color-mix(in srgb,var(--bf) 62%,#fff),var(--bf) 58%,color-mix(in srgb,var(--bf) 78%,#000));
+ box-shadow:0 1px 0 var(--bfd),0 2px 0 var(--bfd),0 3px 0 var(--bfd),0 4px 0 var(--bfd),0 5px 0 var(--bfd),0 6px 0 var(--bfd),0 7px 0 var(--bfd),0 9px 8px rgba(0,0,0,.4)}
+.bb-ramme .bb-brikke{--bfd:color-mix(in srgb,var(--bf) 55%,#000)}
+.bb-ramme .bb-ikon svg{width:86%;height:86%;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+.bb-ramme:not(.bb-flat) .bb-brikke{transform-origin:50% 100%;transform:translate(-50%,-92%) translateZ(14px) rotateX(-34deg)}
+.bb-ramme:not(.bb-flat) .bb-brikke::before{content:"";position:absolute;left:6%;right:6%;bottom:-14%;height:30%;border-radius:50%;background:rgba(0,0,0,.38);filter:blur(3px);transform:translateZ(-2px)}
+.bb-ramme:not(.bb-flat) .bb-brikke.hopp{animation:bbhopp3d .85s ease-in-out}
+@keyframes bbhopp3d{0%,100%{transform:translate(-50%,-92%) translateZ(14px) rotateX(-34deg)}45%{transform:translate(-50%,-92%) translateZ(100px) rotateX(-34deg) scale(1.15)}}
+.bb-ramme.bb-flat .bb-brikke.hopp{animation:bbhopp .85s}
+.bb-ramme .bb-brikke.hopp svg{animation:none!important}
+/* brikkevalg: samme utseende som brikka */
+.bb-valg{border-radius:50%;padding:0;border:3px solid #fff;color:#fff;background:radial-gradient(circle at 32% 26%,color-mix(in srgb,var(--bf) 62%,#fff),var(--bf) 58%,color-mix(in srgb,var(--bf) 78%,#000));box-shadow:0 4px 0 color-mix(in srgb,var(--bf) 55%,#000),0 6px 8px rgba(0,0,0,.25)}
+.bb-valg svg{width:84%;height:84%;margin:8%}
+.bb-valg.er{outline:4px solid var(--bf);outline-offset:3px;background:radial-gradient(circle at 32% 26%,color-mix(in srgb,var(--bf) 62%,#fff),var(--bf) 58%,color-mix(in srgb,var(--bf) 78%,#000))}
+.bb-valg:disabled{filter:grayscale(1)}
+.bb-full .bb-brett{max-height:100%}
+
+.bb-full:not(.bb-flat) .bb-brett{transform:rotateX(34deg);transform-origin:50% 58%}
+@media(orientation:landscape){.bb-full:not(.bb-flat) .bb-brett{transform:rotateX(34deg) scale(1.28)}}
+.bb-full .spill-spillpanel{position:relative;z-index:2}
+.bb-full .bb-brettvrap{perspective:1500px}
 </style></head><body>
 <header><div class="wrap"><nav aria-label="Hovedmeny"><a class="brand" href="index.html"><img src="bilder/logo.png" alt="Solør Bowlingklubb"></a><div class="meny"><button type="button" class="menyknapp" aria-expanded="false" aria-controls="menyliste">Meny</button><div class="menyliste" id="menyliste"><a href="index.html">Forside</a><a href="nyheter.html">Nyheter</a><a href="liga.html">Liga</a><a href="turneringer.html">Turneringer</a><div class="gruppe"><div class="gtopp"><a href="bli-med.html">Bli med</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Bli med"></button></div><div class="under"><a href="ny-i-klubben.html">Ny i klubben</a><a href="ungdom.html">Ungdom</a><a href="spill.html">Bowlingspill</a><a href="medlemskap.html">Medlemskap og priser</a></div></div><div class="gruppe"><div class="gtopp"><a href="klubben.html">Klubben</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Klubben"></button></div><div class="under"><a href="klubben.html">Om klubben</a><a href="bildegalleri.html">Bildegalleri</a><a href="sponsorer.html">Sponsorer</a><a href="kontakt.html">Kontakt</a><a href="trygghet.html">Trygghet og personvern</a></div></div><a href="medlem.html" data-utlogget>Logg inn</a><div class="gruppe" hidden data-innlogget><div class="gtopp"><a href="medlem.html">Medlem</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Medlem"></button></div><div class="under"><a href="medlem.html#k-kamp">Kamper og laguttak</a><a href="medlem.html#k-meg">Min side</a><a href="medlem.html#k-penger">Skjema og penger</a><a href="medlem.html#k-stat">Statistikk og lister</a><a href="spill.html#program">Ungdomsprogram</a><a href="admin.html" data-rolle="admin" hidden>Admin</a></div></div></div></div></nav></div><div class="stripe"></div></header>
 <main class="wrap"><nav class="sti" aria-label="Du er her" hidden></nav><section><h2>Kontakt oss</h2><div class="card skjema"><form data-skjema="kontakt" data-sats="3.5"><input type="hidden" name="skjema" value="kontakt"><input class="felle" name="nettside" tabindex="-1" autocomplete="off" aria-hidden="true"><label for="kontakt-navn">Navn</label><input id="kontakt-navn" name="navn" required type="text" maxlength="200"><label for="kontakt-epost">E-post</label><input id="kontakt-epost" name="epost" required type="email" maxlength="200"><label for="kontakt-emne">Emne</label><input id="kontakt-emne" name="emne" required type="text" maxlength="200"><label for="kontakt-melding">Melding</label><textarea id="kontakt-melding" name="melding" required rows="5" maxlength="3000"></textarea><button class="btn" type="submit">Send inn</button><p class="status" role="status"></p></form></div></section></main><footer><div class="wrap">
