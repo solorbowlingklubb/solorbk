@@ -919,7 +919,6 @@ a:hover{text-decoration-color:var(--varm)}
 .sidehode h1,.sidehode h2{margin:0;padding:0;text-transform:uppercase;font-weight:800;line-height:1.02;color:#fff;font-size:clamp(2.3rem,6.5vw,4.2rem);text-shadow:0 2px 24px #0008}
 .sidehode h1::after,.sidehode h2::after{content:"";display:block;position:static;width:84px;height:7px;border-radius:4px;margin-top:16px;background:linear-gradient(90deg,var(--aks),var(--varm))}
 main.har-sidehode{padding-top:0}
-@media(max-width:700px){.jule-snø{display:none}}
 .har-sidehode>section:first-of-type{padding-top:10px}
 .har-sidehode>section:first-of-type h1{display:none}
 /* Kort */
@@ -962,3 +961,6 @@ footer .wrap{padding-block:56px 48px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.js .rull-inn{opacity:1;transform:none}}
 @media print{body>header,footer,.tiltopp,.hopp,.sidehode::after,.jule-snø{display:none!important}.sidehode::before{display:none}.sidehode h1{color:#000;text-shadow:none}body{font-size:12pt}}
 #status{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+
+.julehilsen,.julehilsen *{touch-action:pan-y}
+.jule-snø{contain:strict}
