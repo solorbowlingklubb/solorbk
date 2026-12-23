@@ -967,6 +967,10 @@ footer .wrap{padding-block:56px 48px}
 .julehilsen,.julehilsen *{touch-action:pan-y}
 .jule-snø{contain:strict}
 
+/* Julehilsen: snøen er statisk (ingen animasjon) for å unngå tegnefeil/rulleproblemer i Safari på iPhone */
+.jule-snø{contain:none;background:radial-gradient(circle,#fff 0 2px,#fff0 3px) 8% 14%/130px 90px,radial-gradient(circle,#fff 0 1.5px,#fff0 2.5px) 52% 60%/90px 70px,radial-gradient(circle,#fff 0 2.5px,#fff0 3.5px) 30% 80%/170px 120px;opacity:.7}
+.jule-snø i{display:none}
+
 
 body.tv{margin:0;background:#111418;color:#fff;font-family:"Source Sans 3",system-ui,sans-serif;height:100vh;overflow:hidden;display:flex;flex-direction:column;font-size:min(1.55vw,2.75vh)}
 .tvtopp{display:flex;align-items:center;gap:2vw;padding:.7vh 3vw;border-bottom:.6vh solid #5bc2e7}.tvtopp img{height:7vh}
