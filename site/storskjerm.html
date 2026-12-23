@@ -902,7 +902,7 @@ header :focus-visible,footer :focus-visible{outline-color:#ffd966}
 .hopp:focus{top:0}
 main:focus{outline:0}
 /* Topp: fast, med lett glass */
-body>header{position:sticky;top:0;z-index:60;backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);transition:box-shadow .25s}
+body>header{position:sticky;top:0;z-index:60;transition:box-shadow .25s}
 body.rullet>header{box-shadow:0 8px 24px -10px #000a}
 /* Tekst og overskrifter */
 h2{font-size:clamp(1.7rem,3.6vw,2.4rem);letter-spacing:.01em}
@@ -911,9 +911,9 @@ main section>p,main section>ul,main section>ol{max-width:72ch}
 a{text-underline-offset:3px;text-decoration-thickness:2px}
 a:hover{text-decoration-color:var(--varm)}
 /* Sidehode (settes inn av nav.js) */
-.sidehode{position:relative;isolation:isolate;padding:30px 0 40px;margin-bottom:34px}
-.sidehode::before{content:"";position:absolute;inset:0 -100vmax;z-index:-1;background:radial-gradient(800px 300px at 90% 0,#1f6a8c80,#1f6a8c00 70%),radial-gradient(500px 240px at 0 100%,#14394d99,#14394d00 70%),repeating-linear-gradient(115deg,#ffffff08 0 2px,#ffffff00 2px 26px),#0c1a23}
-.sidehode::after{content:"";position:absolute;right:-10px;bottom:-24px;width:min(300px,42vw);aspect-ratio:1;z-index:-1;opacity:.1;transform:rotate(14deg);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%235bc2e7' d='M24 2c-4.500 0-6.200 5.500-4 10 1.300 2.800-3.500 6-3.500 14 0 6 2.500 9 2.500 14.500 0 2.300.8 3.500 2 3.500h6c1.200 0 2-1.200 2-3.500C31 35 33.500 32 33.500 26c0-8-4.800-11.200-3.500-14 2.200-4.500.5-10-4-10z'/%3E%3C/svg%3E") center/contain no-repeat;pointer-events:none}
+.sidehode{position:relative;isolation:isolate;overflow:hidden;padding:30px 0 40px;margin-bottom:34px}
+.sidehode::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(800px 300px at 90% 0,#1f6a8c80,#1f6a8c00 70%),radial-gradient(500px 240px at 0 100%,#14394d99,#14394d00 70%),repeating-linear-gradient(115deg,#ffffff08 0 2px,#ffffff00 2px 26px),#0c1a23}
+.sidehode::after{content:"";position:absolute;right:max(-10px,calc(50% - 600px));bottom:-24px;width:min(300px,42vw);aspect-ratio:1;z-index:-1;opacity:.1;transform:rotate(14deg);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%235bc2e7' d='M24 2c-4.500 0-6.200 5.500-4 10 1.300 2.800-3.500 6-3.500 14 0 6 2.500 9 2.500 14.500 0 2.300.8 3.500 2 3.500h6c1.200 0 2-1.200 2-3.500C31 35 33.500 32 33.500 26c0-8-4.800-11.200-3.500-14 2.200-4.500.5-10-4-10z'/%3E%3C/svg%3E") center/contain no-repeat;pointer-events:none}
 .sidehode .sti{margin:0 0 14px}
 .sidehode .sti ol{color:#b8cdd8}
 .sidehode .sti a{color:#8fd6f0}
@@ -921,6 +921,7 @@ a:hover{text-decoration-color:var(--varm)}
 .sidehode h1,.sidehode h2{margin:0;padding:0;text-transform:uppercase;font-weight:800;line-height:1.02;color:#fff;font-size:clamp(2.3rem,6.5vw,4.2rem);text-shadow:0 2px 24px #0008}
 .sidehode h1::after,.sidehode h2::after{content:"";display:block;position:static;width:84px;height:7px;border-radius:4px;margin-top:16px;background:linear-gradient(90deg,var(--aks),var(--varm))}
 main.har-sidehode{padding-top:0}
+@media(max-width:700px){.jule-snø{display:none}}
 .har-sidehode>section:first-of-type{padding-top:10px}
 .har-sidehode>section:first-of-type h1{display:none}
 /* Kort */
@@ -962,7 +963,6 @@ footer .wrap{padding-block:56px 48px}
 @media(max-width:700px){body{font-size:17px}.sidehode{padding:22px 0 30px;margin-bottom:22px}html{scroll-padding-top:72px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.js .rull-inn{opacity:1;transform:none}}
 @media print{body>header,footer,.tiltopp,.hopp,.sidehode::after,.jule-snø{display:none!important}.sidehode::before{display:none}.sidehode h1{color:#000;text-shadow:none}body{font-size:12pt}}
-html,body{overflow-x:clip}
 #status{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
 
 

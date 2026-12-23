@@ -113,8 +113,8 @@ if(!sett)setTimeout(()=>{if(panel.hidden&&!boks.hidden){snakk.hidden=false;setTi
    const sti=main.querySelector(':scope > .sti');
    if(h1&&sti&&!h1.closest('.sak,.card,[data-side]')){
     const hode=document.createElement('div');hode.className='sidehode';
-    const inn=document.createElement('div');inn.className='sidehode-inn';
-    main.insertBefore(hode,sti);hode.appendChild(inn);inn.appendChild(sti);inn.appendChild(h1);
+    const inn=document.createElement('div');inn.className='sidehode-inn wrap';
+    main.parentNode.insertBefore(hode,main);hode.appendChild(inn);inn.appendChild(sti);inn.appendChild(h1);
     main.classList.add('har-sidehode');
    }
   }
