@@ -1,4 +1,4 @@
-<!doctype html><html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<!doctype html><html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0c1a23">
 <title>Forside | Solør Bowlingklubb</title><meta name="description" content="Bowlingklubb på Flisa. Kamper, tabeller, snitt, ungdomsidrett og turneringer."><link rel="icon" href="bilder/ikon.png"><link rel="apple-touch-icon" href="bilder/ikon.png"><meta property="og:site_name" content="Solør Bowlingklubb"><meta property="og:locale" content="nb_NO"><meta property="og:title" content="Solør Bowlingklubb"><meta property="og:description" content="Bowlingklubb på Flisa. Kamper, tabeller, snitt, ungdomsidrett og turneringer."><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@600;800&family=Merriweather:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap">
 <style>:root{--bg:#f4f7f9;--card:#fff;--ink:#111418;--muted:#52606b;--line:#d3dee5;--navy:#111418;--red:#5bc2e7;--wood:#5bc2e7;--link:#0a678f}
 *{box-sizing:border-box}
@@ -890,7 +890,82 @@ body.bb-fullbody{overflow:hidden}
 @keyframes snø{to{transform:translate(18px,330px)}}
 @media(prefers-reduced-motion:reduce){.jule-snø{display:none}}
 @media(max-width:600px){.julehilsen{padding:18px 16px;gap:10px;flex-wrap:wrap;justify-content:center}.jule-tre,.jule-kjegle{width:64px}.jule-tekst{flex-basis:100%;order:-1}}
+
+/* ======================= Design v3: moderne flater, sidehode, bevegelse, tilgjengelighet ======================= */
+:root{--rad:18px;--sk:0 1px 2px #0d2a3a12,0 10px 30px -14px #0d2a3a40;--sk-hover:0 2px 4px #0d2a3a14,0 22px 40px -16px #0d2a3a55;--gull:#e0ac28;--natt:#0c1a23}
+html{scroll-padding-top:84px;-webkit-text-size-adjust:100%}
+body{font-size:18px;line-height:1.65;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:#5bc2e7;color:#0c1a23}
+:focus-visible{outline:3px solid #ffd966;outline-offset:3px;border-radius:6px}
+header :focus-visible,footer :focus-visible{outline-color:#ffd966}
+.hopp{position:absolute;left:12px;top:-60px;z-index:200;background:#ffd966;color:#0c1a23;padding:10px 16px;border-radius:0 0 10px 10px;font-weight:700;text-decoration:none;transition:top .15s}
+.hopp:focus{top:0}
+main:focus{outline:0}
+/* Topp: fast, med lett glass */
+body>header{position:sticky;top:0;z-index:60;backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);transition:box-shadow .25s}
+body.rullet>header{box-shadow:0 8px 24px -10px #000a}
+/* Tekst og overskrifter */
+h2{font-size:clamp(1.7rem,3.6vw,2.4rem);letter-spacing:.01em}
+h3{font-size:clamp(1.25rem,2.4vw,1.5rem)}
+main section>p,main section>ul,main section>ol{max-width:72ch}
+a{text-underline-offset:3px;text-decoration-thickness:2px}
+a:hover{text-decoration-color:var(--varm)}
+/* Sidehode (settes inn av nav.js) */
+.sidehode{position:relative;isolation:isolate;padding:30px 0 40px;margin-bottom:34px}
+.sidehode::before{content:"";position:absolute;inset:0 -100vmax;z-index:-1;background:radial-gradient(800px 300px at 90% 0,#1f6a8c80,#1f6a8c00 70%),radial-gradient(500px 240px at 0 100%,#14394d99,#14394d00 70%),repeating-linear-gradient(115deg,#ffffff08 0 2px,#ffffff00 2px 26px),#0c1a23}
+.sidehode::after{content:"";position:absolute;right:-10px;bottom:-24px;width:min(300px,42vw);aspect-ratio:1;z-index:-1;opacity:.1;transform:rotate(14deg);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%235bc2e7' d='M24 2c-4.500 0-6.200 5.500-4 10 1.300 2.800-3.500 6-3.500 14 0 6 2.500 9 2.500 14.500 0 2.300.8 3.500 2 3.500h6c1.200 0 2-1.200 2-3.500C31 35 33.500 32 33.500 26c0-8-4.800-11.200-3.500-14 2.200-4.500.5-10-4-10z'/%3E%3C/svg%3E") center/contain no-repeat;pointer-events:none}
+.sidehode .sti{margin:0 0 14px}
+.sidehode .sti ol{color:#b8cdd8}
+.sidehode .sti a{color:#8fd6f0}
+.sidehode .sti li[aria-current]{color:#fff}
+.sidehode h1,.sidehode h2{margin:0;padding:0;text-transform:uppercase;font-weight:800;line-height:1.02;color:#fff;font-size:clamp(2.3rem,6.5vw,4.2rem);text-shadow:0 2px 24px #0008}
+.sidehode h1::after,.sidehode h2::after{content:"";display:block;position:static;width:84px;height:7px;border-radius:4px;margin-top:16px;background:linear-gradient(90deg,var(--aks),var(--varm))}
+main.har-sidehode{padding-top:0}
+.har-sidehode>section:first-of-type{padding-top:10px}
+.har-sidehode>section:first-of-type h1{display:none}
+/* Kort */
+.card{border-radius:var(--rad);border:1px solid #dbe6ec;box-shadow:var(--sk);transition:transform .2s ease,box-shadow .2s ease}
+a.card:hover,.grid>.card:hover{transform:translateY(-3px);box-shadow:var(--sk-hover)}
+.sak{border-radius:var(--rad);overflow:hidden;box-shadow:var(--sk);transition:transform .2s ease,box-shadow .2s ease}
+.sak.lenket:hover{transform:translateY(-4px);box-shadow:var(--sk-hover)}
+.sak .sbilde img{transition:transform .5s ease}
+.sak.lenket:hover .sbilde img{transform:scale(1.04)}
+.snarveier a{border-radius:var(--rad);transition:transform .2s ease,border-color .2s ease,background .2s ease}
+.snarveier a:hover{transform:translateY(-3px);background:#0b1a24;border-color:#a8e4f7}
+.hero img,.toppbilde img{transition:transform .8s ease}
+/* Knapper */
+.btn{border-radius:999px;padding-inline:1.5em}
+.btn.alt{border-radius:999px}
+button,.btn{-webkit-tap-highlight-color:transparent}
+/* Tabeller */
+table{border-collapse:separate;border-spacing:0}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:#eaf6fc}
+th{letter-spacing:.03em}
+/* Skjema */
+input,select,textarea{border-radius:10px;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{border-color:#2a8fb8;box-shadow:0 0 0 4px #5bc2e744;outline:0}
+/* Rull-animasjon */
+.js .rull-inn{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}
+.js .rull-inn.inn{opacity:1;transform:none}
+.js .grid>.card.rull-inn:nth-child(2){transition-delay:.08s}.js .grid>.card.rull-inn:nth-child(3){transition-delay:.16s}.js .grid>.card.rull-inn:nth-child(4){transition-delay:.24s}
+/* Til toppen */
+.tiltopp{position:fixed;left:16px;bottom:16px;z-index:80;width:46px;height:46px;border-radius:50%;border:2px solid #5bc2e7;background:#0c1a23;color:#fff;font:700 1.3rem/1 "League Spartan",system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 20px -6px #000a;transition:transform .15s,background .15s}
+.tiltopp:hover{transform:translateY(-3px);background:#14303f}
+.tiltopp[hidden]{display:none}
+/* Bunn */
+footer{position:relative;background:radial-gradient(700px 260px at 85% 0,#1f6a8c66,#1f6a8c00 70%),#0c1a23;border-top:0}
+footer::before{content:"";position:absolute;inset:0 0 auto;height:6px;background:linear-gradient(90deg,var(--aks),#a8e4f7 40%,var(--aks) 60%,var(--varm))}
+footer a{text-underline-offset:3px}
+footer .wrap{padding-block:56px 48px}
+.bunnlenker{opacity:.8;font-size:.92rem}
+@media(max-width:700px){body{font-size:17px}.sidehode{padding:22px 0 30px;margin-bottom:22px}html{scroll-padding-top:72px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.js .rull-inn{opacity:1;transform:none}}
+@media print{body>header,footer,.tiltopp,.hopp,.sidehode::after,.jule-snø{display:none!important}.sidehode::before{display:none}.sidehode h1{color:#000;text-shadow:none}body{font-size:12pt}}
+html,body{overflow-x:clip}
+#status{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
 </style></head><body>
+<a class="hopp" href="#innhold">Hopp til innhold</a>
 <header><div class="wrap"><nav aria-label="Hovedmeny"><a class="brand" href="index.html"><img src="bilder/logo.png" alt="Solør Bowlingklubb"></a><div class="meny"><button type="button" class="menyknapp" aria-expanded="false" aria-controls="menyliste">Meny</button><div class="menyliste" id="menyliste"><a href="index.html">Forside</a><a href="nyheter.html">Nyheter</a><a href="liga.html">Liga</a><a href="turneringer.html">Turneringer</a><div class="gruppe"><div class="gtopp"><a href="bli-med.html">Bli med</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Bli med"></button></div><div class="under"><a href="ny-i-klubben.html">Ny i klubben</a><a href="ungdom.html">Ungdom</a><a href="spill.html">Bowlingspill</a><a href="medlemskap.html">Medlemskap og priser</a></div></div><div class="gruppe"><div class="gtopp"><a href="klubben.html">Klubben</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Klubben"></button></div><div class="under"><a href="klubben.html">Om klubben</a><a href="bildegalleri.html">Bildegalleri</a><a href="sponsorer.html">Sponsorer</a><a href="kontakt.html">Kontakt</a><a href="trygghet.html">Trygghet og personvern</a></div></div><a href="medlem.html" data-utlogget>Logg inn</a><div class="gruppe" hidden data-innlogget><div class="gtopp"><a href="medlem.html">Medlem</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Medlem"></button></div><div class="under"><a href="medlem.html#k-kamp">Kamper og laguttak</a><a href="medlem.html#k-meg">Min side</a><a href="medlem.html#k-penger">Skjema og penger</a><a href="medlem.html#k-stat">Statistikk og lister</a><a href="spill.html#program">Ungdomsprogram</a><a href="admin.html" data-rolle="admin" hidden>Admin</a></div></div></div></div></nav></div><section class="julehilsen" id="julehilsen" data-slutt="2026-12-24T23:00:00Z" hidden aria-label="Julehilsen fra styret">
 <div class="jule-snø" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <svg class="jule-tre" viewBox="0 0 120 150" aria-hidden="true"><path d="M60 6l9 16-4 1 14 20-6 1 18 26-9 1 20 30H8l20-30-9-1 18-26-6-1 14-20-4-1z" fill="#1f7a4d"/><path d="M60 6l9 16-4 1 14 20-6 1 18 26-9 1 20 30H60z" fill="#165c39"/><rect x="52" y="116" width="16" height="22" rx="2" fill="#7a4a22"/><path d="M60 0l3.500 7.500 8 1-6 5.500 1.700 8L60 18l-7.200 4 1.700-8-6-5.500 8-1z" fill="#e0ac28"/><circle cx="46" cy="64" r="5" fill="#e0453a"/><circle cx="76" cy="84" r="5" fill="#5bc2e7"/><circle cx="52" cy="100" r="5" fill="#e0ac28"/><circle cx="70" cy="48" r="4" fill="#e0453a"/><circle cx="38" cy="112" r="4" fill="#5bc2e7"/><circle cx="84" cy="110" r="4" fill="#e0453a"/></svg>
@@ -910,7 +985,7 @@ body.bb-fullbody{overflow:hidden}
 <div class="wrap toppknapper"><div class="snarveier"><a href="ny-i-klubben.html"><strong>Ny i klubben</strong><span>Første gang, åpningstider og priser</span></a><a href="medlem.html"><strong>For medlemmer</strong><span>Laguttak, forfall, snittliste og skjema</span></a></div></div>
 </div>
 <div class="stripe"></div></header>
-<main class="wrap"><nav class="sti" aria-label="Du er her" hidden></nav><section><h2>Siste nytt</h2><div class="sistenytt"><article class="sak s-front lenket farget" data-kat="Klubbnytt" style="--kat:#0a678f;--flis:#1f7a4d;--flisfg:#ffffff"><div class="sbilde"><a class="bildelenke" href="nyheter.html#sak-1-ungdomsprogram" tabindex="-1" aria-hidden="true"><img src="bilder/2026-12-21-ungdomsprogram.jpg" alt=""></a></div><div class="stekst"><p class="tilbake"><a href="nyheter.html">← Alle nyheter</a></p><p class="kattopp"><span class="kat">Klubbnytt</span><span class="when">21. desember 2026 kl. 23.30 · Solør Bowlingklubb</span></p><h3><a class="tittel" href="nyheter.html#sak-1-ungdomsprogram">Nytt: Ungdomsprogrammet i Solør BK</a></h3><p>Solør Bowlingklubb lanserer Ungdomsprogrammet, et digitalt treningsprogram der barn og unge får utfordringer, poeng og merker mens de bowler. Målet er enkelt: mer moro på trening, bedre bowling og et sterkere fellesskap.</p></div></article><article class="sak s-front lenket farget" data-kat="Klubbnytt" style="--kat:#0a678f;--flis:#1f7a4d;--flisfg:#ffffff"><div class="sbilde"><a class="bildelenke" href="nyheter.html#sak-6-juniorsatsing" tabindex="-1" aria-hidden="true"><img src="bilder/2026-12-20-juniorsatsing.jpg" alt=""></a></div><div class="stekst"><p class="tilbake"><a href="nyheter.html">← Alle nyheter</a></p><p class="kattopp"><span class="kat">Klubbnytt</span><span class="when">20. desember 2026 kl. 19.20 · Solør Bowlingklubb</span></p><h3><a class="tittel" href="nyheter.html#sak-6-juniorsatsing">12 360 kroner går til juniorsatsing</a></h3><p>Under Solør Open 2026 ble det solgt 618 lodd i kulelotteriet, til 20 kroner per lodd. Det gir 12 360 kroner, og hele beløpet går til videre satsing på juniorer i Solør Bowlingklubb.</p></div></article></div><p class="alle"><a class="btn" href="nyheter.html">Alle nyheter</a></p></section><section id="kommende" hidden><h2>Kommende turnering</h2><div class="card"><a id="k-logo" class="turnlogo" href="turneringer.html" hidden><img src="bilder/solor-open-logo.png" alt="Solør Open 2026 by WB Bowling, 10.–20. desember" width="900" height="462"></a><h3 id="k-navn"></h3><p id="k-info"></p><p id="pameldte" data-adresse="https://www.bowlingres.no/turneringer/2026/solropen2026mcnr6/deltagere"></p><p class="btns"><a class="btn" id="k-pamelding">Meld deg på</a><a class="btn alt" href="turneringer.html" id="k-alle">Turneringsside</a></p></div></section><section class="omraade" id="omraade"><div class="omraade-tekst"><h2>Her holder vi til</h2><p>Vi holder til i Bowlinghallen Solør på Flisa og gir barn, unge og voksne i Grue, Våler og Åsnes et aktivitetstilbud.</p><div class="btns"><a class="btn" href="https://medlemskap.nif.no/493534">Bli medlem</a><a class="btn alt" href="#ungdom">Ungdomsidrett</a></div><p class="when kartforklaring"><span class="stjerne" aria-hidden="true">★</span> Bowlinghallen Solør, <span data-klubb="adresse">Industrivegen 13, 2270 Flisa</span>. Trykk på stjernen for å se Flisa på kartet, eller hold musa over en kommune for å se navnet.</p></div><div class="omraade-kart" style="aspect-ratio:520/802"><svg class="solorkart" viewBox="0 0 520 802" role="img" aria-label="Kart over Grue, Åsnes og Våler kommune i Solør. Bowlinghallen Solør ligger på Flisa i Åsnes."><g class="kom" tabindex="0" aria-label="Grue kommune"><path d="M120.4,696.7 L128.7,700.5 L136.3,696.3 L165.1,705.8 L175.8,703.4 L218.9,685.6 L235.5,682.3 L281.6,699.6 L282.0,710.0 L293.1,710.8 L308.9,727.3 L316.2,741.7 L316.8,711.2 L343.6,704.9 L338.3,680.2 L329.2,662.0 L354.8,659.0 L363.7,673.3 L363.7,687.8 L375.7,681.1 L389.1,698.3 L408.2,681.0 L410.6,698.9 L429.2,756.3 L444.9,774.0 L441.5,729.4 L463.3,706.9 L491.8,651.2 L492.1,549.7 L488.1,537.2 L433.8,536.5 L398.5,514.2 L386.5,525.8 L365.2,525.5 L366.4,530.4 L333.1,539.7 L329.1,523.2 L295.9,513.6 L281.3,524.5 L265.5,513.9 L237.5,514.7 L226.6,534.0 L231.7,554.0 L194.8,552.4 L179.1,548.2 L179.1,553.6 L129.2,572.5 L114.0,574.3 L114.0,614.0 L131.6,632.1 L125.4,667.5 L116.6,672.2 L120.4,696.7Z"/><text x="314" y="618" text-anchor="middle" class="kn">Grue</text></g><g class="kom" tabindex="0" aria-label="Åsnes kommune"><path d="M46.2,499.7 L56.0,518.3 L65.0,515.3 L69.0,533.8 L82.2,550.0 L97.6,588.7 L108.8,573.5 L114.0,574.3 L129.2,572.5 L179.1,553.6 L179.1,548.2 L194.8,552.4 L231.7,554.0 L226.6,534.0 L237.5,514.7 L265.5,513.9 L281.3,524.5 L295.9,513.6 L329.1,523.2 L333.1,539.7 L366.4,530.4 L365.2,525.5 L386.5,525.8 L398.5,514.2 L433.8,536.5 L488.1,537.2 L480.4,513.4 L449.5,466.5 L447.3,426.3 L423.9,385.6 L393.1,339.4 L371.6,259.5 L366.3,234.7 L358.9,237.8 L346.6,225.9 L319.1,210.6 L296.5,202.9 L287.4,190.2 L277.6,200.2 L302.6,236.2 L282.9,245.2 L270.5,257.7 L256.9,258.5 L245.4,273.8 L257.8,289.1 L238.2,289.8 L223.8,308.4 L197.3,323.9 L190.2,339.0 L185.4,374.4 L164.3,373.9 L164.9,396.5 L177.1,405.4 L177.4,432.8 L167.5,444.5 L170.3,451.9 L137.3,485.0 L103.8,497.9 L72.4,499.8 L42.5,485.6 L46.2,499.7Z"/><text x="287" y="419" text-anchor="middle" class="kn">Åsnes</text></g><g class="kom" tabindex="0" aria-label="Våler kommune"><path d="M42.5,485.6 L72.4,499.8 L103.8,497.9 L137.3,485.0 L170.3,451.9 L167.5,444.5 L177.4,432.8 L177.1,405.4 L164.9,396.5 L164.3,373.9 L185.4,374.4 L190.2,339.0 L197.3,323.9 L223.8,308.4 L238.2,289.8 L257.8,289.1 L245.4,273.8 L256.9,258.5 L270.5,257.7 L282.9,245.2 L302.6,236.2 L277.6,200.2 L287.4,190.2 L296.5,202.9 L319.1,210.6 L346.6,225.9 L358.9,237.8 L366.3,234.7 L363.8,190.8 L312.9,73.9 L283.4,27.9 L265.6,37.5 L254.6,49.6 L272.3,82.9 L267.9,108.9 L259.0,109.8 L258.3,122.6 L265.0,141.6 L265.9,157.4 L240.5,133.1 L222.6,138.4 L207.6,130.0 L202.3,182.9 L206.7,197.6 L187.3,216.4 L207.9,237.2 L188.9,248.2 L173.1,267.1 L164.9,265.2 L132.5,278.2 L111.3,290.0 L116.1,303.8 L112.1,311.8 L101.6,312.5 L93.8,327.3 L77.3,324.4 L43.9,323.7 L32.0,332.4 L37.3,342.3 L27.9,360.2 L40.8,378.0 L28.6,395.0 L34.2,450.8 L42.5,485.6Z"/><text x="186" y="291" text-anchor="middle" class="kn">Våler</text></g><g class="hall" tabindex="0" role="button" aria-label="Bowlinghallen Solør, Flisa. Trykk for å se Flisa på kartet" data-x="216" data-y="451"><circle class="treff" cx="216" cy="451" r="30"/><polygon points="216.0,433.5 220.5,444.3 232.1,445.3 223.2,452.9 225.9,464.3 216.0,458.2 206.0,464.3 208.7,452.9 199.8,445.3 211.5,444.3"/><text x="216" y="485" text-anchor="middle" class="kn hn">Flisa · Bowlinghallen Solør</text></g></svg><div class="kartzoom" hidden><iframe title="Kart over Flisa med Bowlinghallen Solør" data-src="https://www.google.com/maps?q=Industrivegen+13%2C+2270+Flisa&z=16&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe><div class="kartknapper"><button type="button" class="btn alt" data-tilbake>Tilbake til oversikten</button><a class="btn" data-lenke="kart" href="https://www.google.com/maps/search/?api=1&amp;query=Industrivegen+13%2C+2270+Flisa" target="_blank" rel="noopener">Åpne i Google Maps</a></div></div></div>
+<main class="wrap" id="innhold" tabindex="-1"><nav class="sti" aria-label="Du er her" hidden></nav><section><h2>Siste nytt</h2><div class="sistenytt"><article class="sak s-front lenket farget" data-kat="Klubbnytt" style="--kat:#0a678f;--flis:#1f7a4d;--flisfg:#ffffff"><div class="sbilde"><a class="bildelenke" href="nyheter.html#sak-1-ungdomsprogram" tabindex="-1" aria-hidden="true"><img src="bilder/2026-12-21-ungdomsprogram.jpg" alt=""></a></div><div class="stekst"><p class="tilbake"><a href="nyheter.html">← Alle nyheter</a></p><p class="kattopp"><span class="kat">Klubbnytt</span><span class="when">21. desember 2026 kl. 23.30 · Solør Bowlingklubb</span></p><h3><a class="tittel" href="nyheter.html#sak-1-ungdomsprogram">Nytt: Ungdomsprogrammet i Solør BK</a></h3><p>Solør Bowlingklubb lanserer Ungdomsprogrammet, et digitalt treningsprogram der barn og unge får utfordringer, poeng og merker mens de bowler. Målet er enkelt: mer moro på trening, bedre bowling og et sterkere fellesskap.</p></div></article><article class="sak s-front lenket farget" data-kat="Klubbnytt" style="--kat:#0a678f;--flis:#1f7a4d;--flisfg:#ffffff"><div class="sbilde"><a class="bildelenke" href="nyheter.html#sak-6-juniorsatsing" tabindex="-1" aria-hidden="true"><img src="bilder/2026-12-20-juniorsatsing.jpg" alt=""></a></div><div class="stekst"><p class="tilbake"><a href="nyheter.html">← Alle nyheter</a></p><p class="kattopp"><span class="kat">Klubbnytt</span><span class="when">20. desember 2026 kl. 19.20 · Solør Bowlingklubb</span></p><h3><a class="tittel" href="nyheter.html#sak-6-juniorsatsing">12 360 kroner går til juniorsatsing</a></h3><p>Under Solør Open 2026 ble det solgt 618 lodd i kulelotteriet, til 20 kroner per lodd. Det gir 12 360 kroner, og hele beløpet går til videre satsing på juniorer i Solør Bowlingklubb.</p></div></article></div><p class="alle"><a class="btn" href="nyheter.html">Alle nyheter</a></p></section><section id="kommende" hidden><h2>Kommende turnering</h2><div class="card"><a id="k-logo" class="turnlogo" href="turneringer.html" hidden><img src="bilder/solor-open-logo.png" alt="Solør Open 2026 by WB Bowling, 10.–20. desember" width="900" height="462"></a><h3 id="k-navn"></h3><p id="k-info"></p><p id="pameldte" data-adresse="https://www.bowlingres.no/turneringer/2026/solropen2026mcnr6/deltagere"></p><p class="btns"><a class="btn" id="k-pamelding">Meld deg på</a><a class="btn alt" href="turneringer.html" id="k-alle">Turneringsside</a></p></div></section><section class="omraade" id="omraade"><div class="omraade-tekst"><h2>Her holder vi til</h2><p>Vi holder til i Bowlinghallen Solør på Flisa og gir barn, unge og voksne i Grue, Våler og Åsnes et aktivitetstilbud.</p><div class="btns"><a class="btn" href="https://medlemskap.nif.no/493534">Bli medlem</a><a class="btn alt" href="#ungdom">Ungdomsidrett</a></div><p class="when kartforklaring"><span class="stjerne" aria-hidden="true">★</span> Bowlinghallen Solør, <span data-klubb="adresse">Industrivegen 13, 2270 Flisa</span>. Trykk på stjernen for å se Flisa på kartet, eller hold musa over en kommune for å se navnet.</p></div><div class="omraade-kart" style="aspect-ratio:520/802"><svg class="solorkart" viewBox="0 0 520 802" role="img" aria-label="Kart over Grue, Åsnes og Våler kommune i Solør. Bowlinghallen Solør ligger på Flisa i Åsnes."><g class="kom" tabindex="0" aria-label="Grue kommune"><path d="M120.4,696.7 L128.7,700.5 L136.3,696.3 L165.1,705.8 L175.8,703.4 L218.9,685.6 L235.5,682.3 L281.6,699.6 L282.0,710.0 L293.1,710.8 L308.9,727.3 L316.2,741.7 L316.8,711.2 L343.6,704.9 L338.3,680.2 L329.2,662.0 L354.8,659.0 L363.7,673.3 L363.7,687.8 L375.7,681.1 L389.1,698.3 L408.2,681.0 L410.6,698.9 L429.2,756.3 L444.9,774.0 L441.5,729.4 L463.3,706.9 L491.8,651.2 L492.1,549.7 L488.1,537.2 L433.8,536.5 L398.5,514.2 L386.5,525.8 L365.2,525.5 L366.4,530.4 L333.1,539.7 L329.1,523.2 L295.9,513.6 L281.3,524.5 L265.5,513.9 L237.5,514.7 L226.6,534.0 L231.7,554.0 L194.8,552.4 L179.1,548.2 L179.1,553.6 L129.2,572.5 L114.0,574.3 L114.0,614.0 L131.6,632.1 L125.4,667.5 L116.6,672.2 L120.4,696.7Z"/><text x="314" y="618" text-anchor="middle" class="kn">Grue</text></g><g class="kom" tabindex="0" aria-label="Åsnes kommune"><path d="M46.2,499.7 L56.0,518.3 L65.0,515.3 L69.0,533.8 L82.2,550.0 L97.6,588.7 L108.8,573.5 L114.0,574.3 L129.2,572.5 L179.1,553.6 L179.1,548.2 L194.8,552.4 L231.7,554.0 L226.6,534.0 L237.5,514.7 L265.5,513.9 L281.3,524.5 L295.9,513.6 L329.1,523.2 L333.1,539.7 L366.4,530.4 L365.2,525.5 L386.5,525.8 L398.5,514.2 L433.8,536.5 L488.1,537.2 L480.4,513.4 L449.5,466.5 L447.3,426.3 L423.9,385.6 L393.1,339.4 L371.6,259.5 L366.3,234.7 L358.9,237.8 L346.6,225.9 L319.1,210.6 L296.5,202.9 L287.4,190.2 L277.6,200.2 L302.6,236.2 L282.9,245.2 L270.5,257.7 L256.9,258.5 L245.4,273.8 L257.8,289.1 L238.2,289.8 L223.8,308.4 L197.3,323.9 L190.2,339.0 L185.4,374.4 L164.3,373.9 L164.9,396.5 L177.1,405.4 L177.4,432.8 L167.5,444.5 L170.3,451.9 L137.3,485.0 L103.8,497.9 L72.4,499.8 L42.5,485.6 L46.2,499.7Z"/><text x="287" y="419" text-anchor="middle" class="kn">Åsnes</text></g><g class="kom" tabindex="0" aria-label="Våler kommune"><path d="M42.5,485.6 L72.4,499.8 L103.8,497.9 L137.3,485.0 L170.3,451.9 L167.5,444.5 L177.4,432.8 L177.1,405.4 L164.9,396.5 L164.3,373.9 L185.4,374.4 L190.2,339.0 L197.3,323.9 L223.8,308.4 L238.2,289.8 L257.8,289.1 L245.4,273.8 L256.9,258.5 L270.5,257.7 L282.9,245.2 L302.6,236.2 L277.6,200.2 L287.4,190.2 L296.5,202.9 L319.1,210.6 L346.6,225.9 L358.9,237.8 L366.3,234.7 L363.8,190.8 L312.9,73.9 L283.4,27.9 L265.6,37.5 L254.6,49.6 L272.3,82.9 L267.9,108.9 L259.0,109.8 L258.3,122.6 L265.0,141.6 L265.9,157.4 L240.5,133.1 L222.6,138.4 L207.6,130.0 L202.3,182.9 L206.7,197.6 L187.3,216.4 L207.9,237.2 L188.9,248.2 L173.1,267.1 L164.9,265.2 L132.5,278.2 L111.3,290.0 L116.1,303.8 L112.1,311.8 L101.6,312.5 L93.8,327.3 L77.3,324.4 L43.9,323.7 L32.0,332.4 L37.3,342.3 L27.9,360.2 L40.8,378.0 L28.6,395.0 L34.2,450.8 L42.5,485.6Z"/><text x="186" y="291" text-anchor="middle" class="kn">Våler</text></g><g class="hall" tabindex="0" role="button" aria-label="Bowlinghallen Solør, Flisa. Trykk for å se Flisa på kartet" data-x="216" data-y="451"><circle class="treff" cx="216" cy="451" r="30"/><polygon points="216.0,433.5 220.5,444.3 232.1,445.3 223.2,452.9 225.9,464.3 216.0,458.2 206.0,464.3 208.7,452.9 199.8,445.3 211.5,444.3"/><text x="216" y="485" text-anchor="middle" class="kn hn">Flisa · Bowlinghallen Solør</text></g></svg><div class="kartzoom" hidden><iframe title="Kart over Flisa med Bowlinghallen Solør" data-src="https://www.google.com/maps?q=Industrivegen+13%2C+2270+Flisa&z=16&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe><div class="kartknapper"><button type="button" class="btn alt" data-tilbake>Tilbake til oversikten</button><a class="btn" data-lenke="kart" href="https://www.google.com/maps/search/?api=1&amp;query=Industrivegen+13%2C+2270+Flisa" target="_blank" rel="noopener">Åpne i Google Maps</a></div></div></div>
 <script>(()=>{const k=document.querySelector('.omraade-kart');if(!k)return;const sv=k.querySelector('svg'),z=k.querySelector('.kartzoom'),f=z.querySelector('iframe'),h=k.querySelector('.hall');
 const vb0=sv.getAttribute('viewBox').split(' ').map(Number),x=+h.dataset.x,y=+h.dataset.y,bred=70,hoy=bred*vb0[3]/vb0[2];
 const mål=[x-bred/2,y-hoy/2,bred,hoy],ro=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -1737,7 +1812,7 @@ function visTurneringer(egne){
   if(window.lagLive&&typeof RESULTATER_TUR!=='undefined')paneler.forEach(p=>{const el=p.id!=='solor-open'&&p.t.live&&p.t.live.ja?document.querySelector('#'+p.id+' .livebokstur'):null;if(el)lagLive(el,p.t.live,RESULTATER_TUR.turneringer[p.t.id])});
   if(sol){const p=paneler.find(x=>x.id==='solor-open');sol.setAttribute('aria-labelledby','fane-solor-open');
    sol.hidden=!p||valgtTurnering!=='solor-open'||iDag()>sol.dataset.til;
-   if(p)document.getElementById('info-solor-open').innerHTML=infokort(p.t,'Informasjon');const d=turDeler(p.t);document.getElementById('sol-logo').innerHTML=d.logo;document.getElementById('sol-deler').innerHTML=d.deler}
+   if(p){document.getElementById('info-solor-open').innerHTML=infokort(p.t,'Informasjon');const d=turDeler(p.t);document.getElementById('sol-logo').innerHTML=d.logo;document.getElementById('sol-deler').innerHTML=d.deler}}
   if(!fane.dataset.klar){fane.dataset.klar='ja';fane.addEventListener('click',ev=>{const b=ev.target.closest('[data-turnering]');if(!b)return;
    valgtTurnering=b.dataset.turnering;fane.querySelectorAll('[data-turnering]').forEach(x=>x.setAttribute('aria-selected',x===b));
    document.querySelectorAll('.turnside').forEach(x=>x.hidden=x.id!==valgtTurnering||(x.id==='solor-open'&&iDag()>x.dataset.til))})}
@@ -1954,7 +2029,7 @@ function vis(){
   const vei=[];for(let x=k;x&&STI[x];x=STI[x][1])vei.unshift(x);
   sti.hidden=vei.length<2;
   sti.innerHTML='<ol>'+vei.map((x,i)=>i===vei.length-1?`<li aria-current="page">${STI[x][0]}</li>`:`<li><a href="${lenke(x)}">${STI[x][0]}</a></li>`).join('')+'</ol>';
-  const overskrift=rot&&rot.querySelector('.portal>h2');
+  const overskrift=rot&&rot.querySelector('.portal>h2, .sidehode h2');
   if(overskrift){const inne=rot.querySelector('[id$="-innhold"]:not([hidden])');overskrift.textContent=inne&&under&&STI[k]?STI[k][0]:STI[side][0]==='Medlem'?'Medlemsside':STI[side][0]}
   // marker nærmeste punkt i menyen og åpne gruppen det ligger i
   const lenker=[...meny.querySelectorAll('a')];
@@ -2030,5 +2105,33 @@ addEventListener('hashchange',oppdater);oppdater();
 // vises én gang for nye besøkende, forsvinner av seg selv
 let sett=false;try{sett=!!localStorage.getItem('veiviser_sett')}catch{}
 if(!sett)setTimeout(()=>{if(panel.hidden&&!boks.hidden){snakk.hidden=false;setTimeout(()=>{snakk.hidden=true},9000)}},4000);
+})();
+
+// ===== Design v3: sidehode, rull-animasjon og «til toppen» =====
+(()=>{
+ try{
+  const main=document.querySelector('main');
+  if(!main||typeof FORHÅNDSVISNING==='undefined')return;
+  document.documentElement.classList.add('js');
+  if(!FORHÅNDSVISNING&&FIL!=='index'&&FIL!=='404'&&FIL!=='storskjerm'){
+   const h1=main.querySelector(':scope > section > h1, :scope > h1, :scope > div > section > h1, :scope > section > h2, :scope > div > section > h2');
+   const sti=main.querySelector(':scope > .sti');
+   if(h1&&sti&&!h1.closest('.sak,.card,[data-side]')){
+    const hode=document.createElement('div');hode.className='sidehode';
+    const inn=document.createElement('div');inn.className='sidehode-inn';
+    main.insertBefore(hode,sti);hode.appendChild(inn);inn.appendChild(sti);inn.appendChild(h1);
+    main.classList.add('har-sidehode');
+   }
+  }
+  const mål=main.querySelectorAll('main > section, main > div > section, .grid > .card, .snarveier a, .sak.s-front, .stat, .statflis');
+  if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('inn');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px',threshold:.05});
+   mål.forEach(el=>{const r=el.getBoundingClientRect();if(r.top>innerHeight*.9){el.classList.add('rull-inn');io.observe(el)}});
+  }
+  const topp=document.createElement('button');topp.type='button';topp.className='tiltopp';topp.setAttribute('aria-label','Til toppen');topp.innerHTML='↑';topp.hidden=true;
+  topp.onclick=()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  document.body.appendChild(topp);
+  let tikk=0;addEventListener('scroll',()=>{if(tikk)return;tikk=requestAnimationFrame(()=>{tikk=0;topp.hidden=scrollY<900;document.body.classList.toggle('rullet',scrollY>30)})},{passive:true});
+ }catch(e){}
 })();
 </script></body></html>

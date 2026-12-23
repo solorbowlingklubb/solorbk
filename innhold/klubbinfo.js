@@ -68,7 +68,7 @@ function visTurneringer(egne){
   if(window.lagLive&&typeof RESULTATER_TUR!=='undefined')paneler.forEach(p=>{const el=p.id!=='solor-open'&&p.t.live&&p.t.live.ja?document.querySelector('#'+p.id+' .livebokstur'):null;if(el)lagLive(el,p.t.live,RESULTATER_TUR.turneringer[p.t.id])});
   if(sol){const p=paneler.find(x=>x.id==='solor-open');sol.setAttribute('aria-labelledby','fane-solor-open');
    sol.hidden=!p||valgtTurnering!=='solor-open'||iDag()>sol.dataset.til;
-   if(p)document.getElementById('info-solor-open').innerHTML=infokort(p.t,'Informasjon');const d=turDeler(p.t);document.getElementById('sol-logo').innerHTML=d.logo;document.getElementById('sol-deler').innerHTML=d.deler}
+   if(p){document.getElementById('info-solor-open').innerHTML=infokort(p.t,'Informasjon');const d=turDeler(p.t);document.getElementById('sol-logo').innerHTML=d.logo;document.getElementById('sol-deler').innerHTML=d.deler}}
   if(!fane.dataset.klar){fane.dataset.klar='ja';fane.addEventListener('click',ev=>{const b=ev.target.closest('[data-turnering]');if(!b)return;
    valgtTurnering=b.dataset.turnering;fane.querySelectorAll('[data-turnering]').forEach(x=>x.setAttribute('aria-selected',x===b));
    document.querySelectorAll('.turnside').forEach(x=>x.hidden=x.id!==valgtTurnering||(x.id==='solor-open'&&iDag()>x.dataset.til))})}

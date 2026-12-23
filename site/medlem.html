@@ -1,4 +1,4 @@
-<!doctype html><html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<!doctype html><html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0c1a23">
 <title>Medlemsside | Solør Bowlingklubb</title><meta name="description" content="Bowlingklubb på Flisa. Kamper, tabeller, snitt, ungdomsidrett og turneringer."><link rel="icon" href="bilder/ikon.png"><link rel="apple-touch-icon" href="bilder/ikon.png"><meta property="og:site_name" content="Solør Bowlingklubb"><meta property="og:locale" content="nb_NO"><meta property="og:title" content="Medlemsside | Solør Bowlingklubb"><meta property="og:description" content="Bowlingklubb på Flisa. Kamper, tabeller, snitt, ungdomsidrett og turneringer."><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@600;800&family=Merriweather:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap">
 <style>:root{--bg:#f4f7f9;--card:#fff;--ink:#111418;--muted:#52606b;--line:#d3dee5;--navy:#111418;--red:#5bc2e7;--wood:#5bc2e7;--link:#0a678f}
 *{box-sizing:border-box}
@@ -890,9 +890,84 @@ body.bb-fullbody{overflow:hidden}
 @keyframes snø{to{transform:translate(18px,330px)}}
 @media(prefers-reduced-motion:reduce){.jule-snø{display:none}}
 @media(max-width:600px){.julehilsen{padding:18px 16px;gap:10px;flex-wrap:wrap;justify-content:center}.jule-tre,.jule-kjegle{width:64px}.jule-tekst{flex-basis:100%;order:-1}}
+
+/* ======================= Design v3: moderne flater, sidehode, bevegelse, tilgjengelighet ======================= */
+:root{--rad:18px;--sk:0 1px 2px #0d2a3a12,0 10px 30px -14px #0d2a3a40;--sk-hover:0 2px 4px #0d2a3a14,0 22px 40px -16px #0d2a3a55;--gull:#e0ac28;--natt:#0c1a23}
+html{scroll-padding-top:84px;-webkit-text-size-adjust:100%}
+body{font-size:18px;line-height:1.65;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:#5bc2e7;color:#0c1a23}
+:focus-visible{outline:3px solid #ffd966;outline-offset:3px;border-radius:6px}
+header :focus-visible,footer :focus-visible{outline-color:#ffd966}
+.hopp{position:absolute;left:12px;top:-60px;z-index:200;background:#ffd966;color:#0c1a23;padding:10px 16px;border-radius:0 0 10px 10px;font-weight:700;text-decoration:none;transition:top .15s}
+.hopp:focus{top:0}
+main:focus{outline:0}
+/* Topp: fast, med lett glass */
+body>header{position:sticky;top:0;z-index:60;backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);transition:box-shadow .25s}
+body.rullet>header{box-shadow:0 8px 24px -10px #000a}
+/* Tekst og overskrifter */
+h2{font-size:clamp(1.7rem,3.6vw,2.4rem);letter-spacing:.01em}
+h3{font-size:clamp(1.25rem,2.4vw,1.5rem)}
+main section>p,main section>ul,main section>ol{max-width:72ch}
+a{text-underline-offset:3px;text-decoration-thickness:2px}
+a:hover{text-decoration-color:var(--varm)}
+/* Sidehode (settes inn av nav.js) */
+.sidehode{position:relative;isolation:isolate;padding:30px 0 40px;margin-bottom:34px}
+.sidehode::before{content:"";position:absolute;inset:0 -100vmax;z-index:-1;background:radial-gradient(800px 300px at 90% 0,#1f6a8c80,#1f6a8c00 70%),radial-gradient(500px 240px at 0 100%,#14394d99,#14394d00 70%),repeating-linear-gradient(115deg,#ffffff08 0 2px,#ffffff00 2px 26px),#0c1a23}
+.sidehode::after{content:"";position:absolute;right:-10px;bottom:-24px;width:min(300px,42vw);aspect-ratio:1;z-index:-1;opacity:.1;transform:rotate(14deg);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%235bc2e7' d='M24 2c-4.500 0-6.200 5.500-4 10 1.300 2.800-3.500 6-3.500 14 0 6 2.500 9 2.500 14.500 0 2.300.8 3.500 2 3.500h6c1.200 0 2-1.200 2-3.500C31 35 33.500 32 33.500 26c0-8-4.800-11.200-3.500-14 2.200-4.500.5-10-4-10z'/%3E%3C/svg%3E") center/contain no-repeat;pointer-events:none}
+.sidehode .sti{margin:0 0 14px}
+.sidehode .sti ol{color:#b8cdd8}
+.sidehode .sti a{color:#8fd6f0}
+.sidehode .sti li[aria-current]{color:#fff}
+.sidehode h1,.sidehode h2{margin:0;padding:0;text-transform:uppercase;font-weight:800;line-height:1.02;color:#fff;font-size:clamp(2.3rem,6.5vw,4.2rem);text-shadow:0 2px 24px #0008}
+.sidehode h1::after,.sidehode h2::after{content:"";display:block;position:static;width:84px;height:7px;border-radius:4px;margin-top:16px;background:linear-gradient(90deg,var(--aks),var(--varm))}
+main.har-sidehode{padding-top:0}
+.har-sidehode>section:first-of-type{padding-top:10px}
+.har-sidehode>section:first-of-type h1{display:none}
+/* Kort */
+.card{border-radius:var(--rad);border:1px solid #dbe6ec;box-shadow:var(--sk);transition:transform .2s ease,box-shadow .2s ease}
+a.card:hover,.grid>.card:hover{transform:translateY(-3px);box-shadow:var(--sk-hover)}
+.sak{border-radius:var(--rad);overflow:hidden;box-shadow:var(--sk);transition:transform .2s ease,box-shadow .2s ease}
+.sak.lenket:hover{transform:translateY(-4px);box-shadow:var(--sk-hover)}
+.sak .sbilde img{transition:transform .5s ease}
+.sak.lenket:hover .sbilde img{transform:scale(1.04)}
+.snarveier a{border-radius:var(--rad);transition:transform .2s ease,border-color .2s ease,background .2s ease}
+.snarveier a:hover{transform:translateY(-3px);background:#0b1a24;border-color:#a8e4f7}
+.hero img,.toppbilde img{transition:transform .8s ease}
+/* Knapper */
+.btn{border-radius:999px;padding-inline:1.5em}
+.btn.alt{border-radius:999px}
+button,.btn{-webkit-tap-highlight-color:transparent}
+/* Tabeller */
+table{border-collapse:separate;border-spacing:0}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:#eaf6fc}
+th{letter-spacing:.03em}
+/* Skjema */
+input,select,textarea{border-radius:10px;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{border-color:#2a8fb8;box-shadow:0 0 0 4px #5bc2e744;outline:0}
+/* Rull-animasjon */
+.js .rull-inn{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}
+.js .rull-inn.inn{opacity:1;transform:none}
+.js .grid>.card.rull-inn:nth-child(2){transition-delay:.08s}.js .grid>.card.rull-inn:nth-child(3){transition-delay:.16s}.js .grid>.card.rull-inn:nth-child(4){transition-delay:.24s}
+/* Til toppen */
+.tiltopp{position:fixed;left:16px;bottom:16px;z-index:80;width:46px;height:46px;border-radius:50%;border:2px solid #5bc2e7;background:#0c1a23;color:#fff;font:700 1.3rem/1 "League Spartan",system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 20px -6px #000a;transition:transform .15s,background .15s}
+.tiltopp:hover{transform:translateY(-3px);background:#14303f}
+.tiltopp[hidden]{display:none}
+/* Bunn */
+footer{position:relative;background:radial-gradient(700px 260px at 85% 0,#1f6a8c66,#1f6a8c00 70%),#0c1a23;border-top:0}
+footer::before{content:"";position:absolute;inset:0 0 auto;height:6px;background:linear-gradient(90deg,var(--aks),#a8e4f7 40%,var(--aks) 60%,var(--varm))}
+footer a{text-underline-offset:3px}
+footer .wrap{padding-block:56px 48px}
+.bunnlenker{opacity:.8;font-size:.92rem}
+@media(max-width:700px){body{font-size:17px}.sidehode{padding:22px 0 30px;margin-bottom:22px}html{scroll-padding-top:72px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.js .rull-inn{opacity:1;transform:none}}
+@media print{body>header,footer,.tiltopp,.hopp,.sidehode::after,.jule-snø{display:none!important}.sidehode::before{display:none}.sidehode h1{color:#000;text-shadow:none}body{font-size:12pt}}
+html,body{overflow-x:clip}
+#status{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
 </style></head><body>
+<a class="hopp" href="#innhold">Hopp til innhold</a>
 <header><div class="wrap"><nav aria-label="Hovedmeny"><a class="brand" href="index.html"><img src="bilder/logo.png" alt="Solør Bowlingklubb"></a><div class="meny"><button type="button" class="menyknapp" aria-expanded="false" aria-controls="menyliste">Meny</button><div class="menyliste" id="menyliste"><a href="index.html">Forside</a><a href="nyheter.html">Nyheter</a><a href="liga.html">Liga</a><a href="turneringer.html">Turneringer</a><div class="gruppe"><div class="gtopp"><a href="bli-med.html">Bli med</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Bli med"></button></div><div class="under"><a href="ny-i-klubben.html">Ny i klubben</a><a href="ungdom.html">Ungdom</a><a href="spill.html">Bowlingspill</a><a href="medlemskap.html">Medlemskap og priser</a></div></div><div class="gruppe"><div class="gtopp"><a href="klubben.html">Klubben</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Klubben"></button></div><div class="under"><a href="klubben.html">Om klubben</a><a href="bildegalleri.html">Bildegalleri</a><a href="sponsorer.html">Sponsorer</a><a href="kontakt.html">Kontakt</a><a href="trygghet.html">Trygghet og personvern</a></div></div><a href="medlem.html" data-utlogget>Logg inn</a><div class="gruppe" hidden data-innlogget><div class="gtopp"><a href="medlem.html">Medlem</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Medlem"></button></div><div class="under"><a href="medlem.html#k-kamp">Kamper og laguttak</a><a href="medlem.html#k-meg">Min side</a><a href="medlem.html#k-penger">Skjema og penger</a><a href="medlem.html#k-stat">Statistikk og lister</a><a href="spill.html#program">Ungdomsprogram</a><a href="admin.html" data-rolle="admin" hidden>Admin</a></div></div></div></div></nav></div><div class="stripe"></div></header>
-<main class="wrap"><nav class="sti" aria-label="Du er her" hidden></nav><section class="portal"><h2>Logg inn</h2><p>Skriv inn koden du har fått. Det er samme innlogging for hele nettsiden: medlemskode, UK-kode, styrekode eller treningskode. Du kommer rett til det koden gir deg tilgang til. Medlemskoden åpner også ungdomsprogrammet.</p><form id="medlem-inn" class="card skjema innlogging"><label for="medlem-inn-kode">Medlemskode</label><span class="kodefelt"><input id="medlem-inn-kode" name="kode" type="password" autocomplete="current-password" required><button type="button" class="se-kode" aria-label="Vis koden" aria-pressed="false" data-for="medlem-inn-kode"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="øye" d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle class="øye" cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path class="strek" d="M3 3l18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></span><label class="forbli"><input type="checkbox" name="forbli"> Forbli pålogget på denne enheten i 30 dager</label><p class="when">Bruk dette bare på din egen telefon eller PC.</p><button class="btn">Logg inn</button><p class="status" role="status"></p></form><details class="card pers"><summary>Har du laget en personlig kode? Logg inn med den</summary><form id="medlem-pers" class="skjema"><label for="pers-navn">Fullt navn</label><input id="pers-navn" name="navn" autocomplete="name" maxlength="80" required placeholder="Slik navnet står i medlemslisten"><label for="pers-kode">Din personlige kode</label><span class="kodefelt"><input id="pers-kode" name="pkode" type="password" autocomplete="current-password" maxlength="40" required><button type="button" class="se-kode" aria-label="Vis koden" aria-pressed="false" data-for="pers-kode"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="øye" d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle class="øye" cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path class="strek" d="M3 3l18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></span><label class="forbli"><input type="checkbox" name="forbli"> Forbli pålogget på denne enheten i 30 dager</label><button class="btn">Logg inn</button><p class="status" role="status"></p></form></details><div id="medlem-innhold" hidden><div data-vis=""><div id="melding-boks" class="melding" hidden></div><ul class="fliser"><li><a href="medlem.html#k-kamp"><strong>Kamper og laguttak</strong><span>Runder, kalender og forfall</span></a></li><li><a href="medlem.html#k-meg"><strong>Min side</strong><span>Din profil, kontaktliste og varsler</span></a></li><li><a href="medlem.html#k-penger"><strong>Skjema og penger</strong><span>Skjema, månedskort og dokumenter</span></a></li><li><a href="medlem.html#k-stat"><strong>Statistikk og lister</strong><span>Snitt, ranking, merker og topplister</span></a></li></ul></div><div data-vis="k-kamp" hidden><ul class="fliser"><li><a href="medlem.html#kalender"><strong>Kalender</strong><span>Turneringer og aktivitet i kretsen</span></a></li><li><a href="medlem.html#lagleder"><strong>Lagleder og egenandeler</strong><span>Info til lagledere</span></a></li><li><a href="medlem.html#laguttak"><strong>Laguttak</strong><span>Hvem som spiller neste runde</span></a></li><li><a href="medlem.html#forfall"><strong>Meld forfall</strong><span>Si fra hvis du ikke kan spille</span></a></li></ul></div><div data-vis="k-meg" hidden><ul class="fliser"><li><a href="medlem.html#kontakter"><strong>Kontaktliste</strong><span>Telefon og e-post til medlemmene</span></a></li><li><a href="medlem.html#minprofil"><strong>Min profil</strong><span>Dine tall, merker og utvikling</span></a></li><li><a href="medlem.html#varsler"><strong>Varsler på e-post</strong><span>Laguttak, meldinger og turneringer</span></a></li></ul></div><div data-vis="k-penger" hidden><ul class="fliser"><li><a href="medlem.html#dokumenter"><strong>Dokumenter</strong><span>Filer fra styret</span></a></li><li><a href="medlem.html#manedskort"><strong>Månedskort</strong><span>Betal med Vipps</span></a></li><li><a href="medlem.html#skjema"><strong>Skjema</strong><span>Kjøregodtgjørelse, utlegg og andre skjema</span></a></li></ul></div><div data-vis="k-stat" hidden><ul class="fliser"><li><a href="medlem.html#merker"><strong>Merker (beta)</strong><span>Under utvikling: merker og hvem som har dem</span></a></li><li><a href="medlem.html#ranking"><strong>Ranking</strong><span>Klubbens spillere på landsrankingen</span></a></li><li><a href="medlem.html#snitt"><strong>Snittliste</strong><span>Topp 10 og resten av klubben</span></a></li><li><a href="medlem.html#statistikk"><strong>Statistikk (beta)</strong><span>Under utvikling: topplister og spillerprofiler</span></a></li></ul></div><div data-vis="laguttak" hidden><details class="card"><summary>Se telefonnummer til lagleder</summary><form id="ut-lås" class="skjema"><p>Du må ha laget en personlig kode under Min side.</p><label for="ut-navn">Hvem er du?</label><select id="ut-navn"><option value="">Velg navnet ditt</option></select><label for="ut-kode">Din personlige kode</label><span class="kodefelt"><input id="ut-kode" type="password" autocomplete="current-password" maxlength="40" required><button type="button" class="se-kode" aria-label="Vis koden" aria-pressed="false" data-for="ut-kode"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="øye" d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle class="øye" cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path class="strek" d="M3 3l18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></span><button class="btn" type="submit">Vis telefon</button><p class="status" role="status"></p></form></details><div id="uttak-side"></div><ul class="fliser"><li><a href="medlem.html#lagleder"><strong>Lagleder og egenandeler</strong><span>Info til lagledere</span></a></li><li><a href="medlem.html#skjema/egenandel"><strong>Egenandel, ligaspill</strong><span>Meld inn innbetalingen</span></a></li></ul></div><div data-vis="lagleder" hidden><p>Informasjon til lagledere i seriespillet. Spørsmål om uttaket går til UK.</p>
+<main class="wrap" id="innhold" tabindex="-1"><nav class="sti" aria-label="Du er her" hidden></nav><section class="portal"><h2>Logg inn</h2><p>Skriv inn koden du har fått. Det er samme innlogging for hele nettsiden: medlemskode, UK-kode, styrekode eller treningskode. Du kommer rett til det koden gir deg tilgang til. Medlemskoden åpner også ungdomsprogrammet.</p><form id="medlem-inn" class="card skjema innlogging"><label for="medlem-inn-kode">Medlemskode</label><span class="kodefelt"><input id="medlem-inn-kode" name="kode" type="password" autocomplete="current-password" required><button type="button" class="se-kode" aria-label="Vis koden" aria-pressed="false" data-for="medlem-inn-kode"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="øye" d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle class="øye" cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path class="strek" d="M3 3l18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></span><label class="forbli"><input type="checkbox" name="forbli"> Forbli pålogget på denne enheten i 30 dager</label><p class="when">Bruk dette bare på din egen telefon eller PC.</p><button class="btn">Logg inn</button><p class="status" role="status"></p></form><details class="card pers"><summary>Har du laget en personlig kode? Logg inn med den</summary><form id="medlem-pers" class="skjema"><label for="pers-navn">Fullt navn</label><input id="pers-navn" name="navn" autocomplete="name" maxlength="80" required placeholder="Slik navnet står i medlemslisten"><label for="pers-kode">Din personlige kode</label><span class="kodefelt"><input id="pers-kode" name="pkode" type="password" autocomplete="current-password" maxlength="40" required><button type="button" class="se-kode" aria-label="Vis koden" aria-pressed="false" data-for="pers-kode"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="øye" d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle class="øye" cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path class="strek" d="M3 3l18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></span><label class="forbli"><input type="checkbox" name="forbli"> Forbli pålogget på denne enheten i 30 dager</label><button class="btn">Logg inn</button><p class="status" role="status"></p></form></details><div id="medlem-innhold" hidden><div data-vis=""><div id="melding-boks" class="melding" hidden></div><ul class="fliser"><li><a href="medlem.html#k-kamp"><strong>Kamper og laguttak</strong><span>Runder, kalender og forfall</span></a></li><li><a href="medlem.html#k-meg"><strong>Min side</strong><span>Din profil, kontaktliste og varsler</span></a></li><li><a href="medlem.html#k-penger"><strong>Skjema og penger</strong><span>Skjema, månedskort og dokumenter</span></a></li><li><a href="medlem.html#k-stat"><strong>Statistikk og lister</strong><span>Snitt, ranking, merker og topplister</span></a></li></ul></div><div data-vis="k-kamp" hidden><ul class="fliser"><li><a href="medlem.html#kalender"><strong>Kalender</strong><span>Turneringer og aktivitet i kretsen</span></a></li><li><a href="medlem.html#lagleder"><strong>Lagleder og egenandeler</strong><span>Info til lagledere</span></a></li><li><a href="medlem.html#laguttak"><strong>Laguttak</strong><span>Hvem som spiller neste runde</span></a></li><li><a href="medlem.html#forfall"><strong>Meld forfall</strong><span>Si fra hvis du ikke kan spille</span></a></li></ul></div><div data-vis="k-meg" hidden><ul class="fliser"><li><a href="medlem.html#kontakter"><strong>Kontaktliste</strong><span>Telefon og e-post til medlemmene</span></a></li><li><a href="medlem.html#minprofil"><strong>Min profil</strong><span>Dine tall, merker og utvikling</span></a></li><li><a href="medlem.html#varsler"><strong>Varsler på e-post</strong><span>Laguttak, meldinger og turneringer</span></a></li></ul></div><div data-vis="k-penger" hidden><ul class="fliser"><li><a href="medlem.html#dokumenter"><strong>Dokumenter</strong><span>Filer fra styret</span></a></li><li><a href="medlem.html#manedskort"><strong>Månedskort</strong><span>Betal med Vipps</span></a></li><li><a href="medlem.html#skjema"><strong>Skjema</strong><span>Kjøregodtgjørelse, utlegg og andre skjema</span></a></li></ul></div><div data-vis="k-stat" hidden><ul class="fliser"><li><a href="medlem.html#merker"><strong>Merker (beta)</strong><span>Under utvikling: merker og hvem som har dem</span></a></li><li><a href="medlem.html#ranking"><strong>Ranking</strong><span>Klubbens spillere på landsrankingen</span></a></li><li><a href="medlem.html#snitt"><strong>Snittliste</strong><span>Topp 10 og resten av klubben</span></a></li><li><a href="medlem.html#statistikk"><strong>Statistikk (beta)</strong><span>Under utvikling: topplister og spillerprofiler</span></a></li></ul></div><div data-vis="laguttak" hidden><details class="card"><summary>Se telefonnummer til lagleder</summary><form id="ut-lås" class="skjema"><p>Du må ha laget en personlig kode under Min side.</p><label for="ut-navn">Hvem er du?</label><select id="ut-navn"><option value="">Velg navnet ditt</option></select><label for="ut-kode">Din personlige kode</label><span class="kodefelt"><input id="ut-kode" type="password" autocomplete="current-password" maxlength="40" required><button type="button" class="se-kode" aria-label="Vis koden" aria-pressed="false" data-for="ut-kode"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="øye" d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle class="øye" cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path class="strek" d="M3 3l18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></span><button class="btn" type="submit">Vis telefon</button><p class="status" role="status"></p></form></details><div id="uttak-side"></div><ul class="fliser"><li><a href="medlem.html#lagleder"><strong>Lagleder og egenandeler</strong><span>Info til lagledere</span></a></li><li><a href="medlem.html#skjema/egenandel"><strong>Egenandel, ligaspill</strong><span>Meld inn innbetalingen</span></a></li></ul></div><div data-vis="lagleder" hidden><p>Informasjon til lagledere i seriespillet. Spørsmål om uttaket går til UK.</p>
 <h3>Før kamp</h3>
 <ul class="punkt"><li>Sørg for at laget er klart og at spillerne er spilleberettiget.</li>
 <li>Hjemmelaget fyller ut baneskjema, nominerer spillere og gir hallen spillernavnene.</li>
@@ -2640,7 +2715,7 @@ function visTurneringer(egne){
   if(window.lagLive&&typeof RESULTATER_TUR!=='undefined')paneler.forEach(p=>{const el=p.id!=='solor-open'&&p.t.live&&p.t.live.ja?document.querySelector('#'+p.id+' .livebokstur'):null;if(el)lagLive(el,p.t.live,RESULTATER_TUR.turneringer[p.t.id])});
   if(sol){const p=paneler.find(x=>x.id==='solor-open');sol.setAttribute('aria-labelledby','fane-solor-open');
    sol.hidden=!p||valgtTurnering!=='solor-open'||iDag()>sol.dataset.til;
-   if(p)document.getElementById('info-solor-open').innerHTML=infokort(p.t,'Informasjon');const d=turDeler(p.t);document.getElementById('sol-logo').innerHTML=d.logo;document.getElementById('sol-deler').innerHTML=d.deler}
+   if(p){document.getElementById('info-solor-open').innerHTML=infokort(p.t,'Informasjon');const d=turDeler(p.t);document.getElementById('sol-logo').innerHTML=d.logo;document.getElementById('sol-deler').innerHTML=d.deler}}
   if(!fane.dataset.klar){fane.dataset.klar='ja';fane.addEventListener('click',ev=>{const b=ev.target.closest('[data-turnering]');if(!b)return;
    valgtTurnering=b.dataset.turnering;fane.querySelectorAll('[data-turnering]').forEach(x=>x.setAttribute('aria-selected',x===b));
    document.querySelectorAll('.turnside').forEach(x=>x.hidden=x.id!==valgtTurnering||(x.id==='solor-open'&&iDag()>x.dataset.til))})}
@@ -2857,7 +2932,7 @@ function vis(){
   const vei=[];for(let x=k;x&&STI[x];x=STI[x][1])vei.unshift(x);
   sti.hidden=vei.length<2;
   sti.innerHTML='<ol>'+vei.map((x,i)=>i===vei.length-1?`<li aria-current="page">${STI[x][0]}</li>`:`<li><a href="${lenke(x)}">${STI[x][0]}</a></li>`).join('')+'</ol>';
-  const overskrift=rot&&rot.querySelector('.portal>h2');
+  const overskrift=rot&&rot.querySelector('.portal>h2, .sidehode h2');
   if(overskrift){const inne=rot.querySelector('[id$="-innhold"]:not([hidden])');overskrift.textContent=inne&&under&&STI[k]?STI[k][0]:STI[side][0]==='Medlem'?'Medlemsside':STI[side][0]}
   // marker nærmeste punkt i menyen og åpne gruppen det ligger i
   const lenker=[...meny.querySelectorAll('a')];
@@ -2933,5 +3008,33 @@ addEventListener('hashchange',oppdater);oppdater();
 // vises én gang for nye besøkende, forsvinner av seg selv
 let sett=false;try{sett=!!localStorage.getItem('veiviser_sett')}catch{}
 if(!sett)setTimeout(()=>{if(panel.hidden&&!boks.hidden){snakk.hidden=false;setTimeout(()=>{snakk.hidden=true},9000)}},4000);
+})();
+
+// ===== Design v3: sidehode, rull-animasjon og «til toppen» =====
+(()=>{
+ try{
+  const main=document.querySelector('main');
+  if(!main||typeof FORHÅNDSVISNING==='undefined')return;
+  document.documentElement.classList.add('js');
+  if(!FORHÅNDSVISNING&&FIL!=='index'&&FIL!=='404'&&FIL!=='storskjerm'){
+   const h1=main.querySelector(':scope > section > h1, :scope > h1, :scope > div > section > h1, :scope > section > h2, :scope > div > section > h2');
+   const sti=main.querySelector(':scope > .sti');
+   if(h1&&sti&&!h1.closest('.sak,.card,[data-side]')){
+    const hode=document.createElement('div');hode.className='sidehode';
+    const inn=document.createElement('div');inn.className='sidehode-inn';
+    main.insertBefore(hode,sti);hode.appendChild(inn);inn.appendChild(sti);inn.appendChild(h1);
+    main.classList.add('har-sidehode');
+   }
+  }
+  const mål=main.querySelectorAll('main > section, main > div > section, .grid > .card, .snarveier a, .sak.s-front, .stat, .statflis');
+  if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('inn');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px',threshold:.05});
+   mål.forEach(el=>{const r=el.getBoundingClientRect();if(r.top>innerHeight*.9){el.classList.add('rull-inn');io.observe(el)}});
+  }
+  const topp=document.createElement('button');topp.type='button';topp.className='tiltopp';topp.setAttribute('aria-label','Til toppen');topp.innerHTML='↑';topp.hidden=true;
+  topp.onclick=()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  document.body.appendChild(topp);
+  let tikk=0;addEventListener('scroll',()=>{if(tikk)return;tikk=requestAnimationFrame(()=>{tikk=0;topp.hidden=scrollY<900;document.body.classList.toggle('rullet',scrollY>30)})},{passive:true});
+ }catch(e){}
 })();
 </script></body></html>

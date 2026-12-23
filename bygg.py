@@ -769,7 +769,7 @@ def delingssider(saker):
         hode_ = hode_.replace('href="bilder/', 'href="../bilder/')
         mål = f"../nyheter.html#sak-{x['slug']}"
         open(f"site/sak/{x['slug']}.html", "w", encoding="utf-8").write(
-            f'<!doctype html><html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+            f'<!doctype html><html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0c1a23">'
             f'<title>{e(x["tittel"])} | Solør Bowlingklubb</title>{hode_}<script>location.replace({json.dumps(mål)})</script></head>'
             f'<body><p><a href="{mål}">{e(x["tittel"])}</a></p></body></html>')
 
@@ -781,11 +781,12 @@ def julehilsen():
 
 def side(navn, kropp, hero, script, klubb_url=None, forhånd=False):
     klubbjs = data("KLUBB", "innhold/klubbinfo.json") + data("KLUBBDATA", "site/klubbdata.json") + data("TURNERINGER", "innhold/turneringer.json") + f"const PAMELDING={json.dumps(PAMELDING)};\n" + f"const KLUBB_URL={json.dumps(SKJEMA_URL if klubb_url is None else klubb_url)};\n" + les("innhold/klubbinfo.js")
-    return fyll_klubbinfo(f'''<!doctype html><html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    return fyll_klubbinfo(f'''<!doctype html><html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0c1a23">
 <title>{dict(SIDER).get(navn,"Fant ikke siden")} | Solør Bowlingklubb</title>{hode(navn)}<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@600;800&family=Merriweather:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap">
 <style>{les("innhold/stil.css")}</style></head><body>
+<a class="hopp" href="#innhold">Hopp til innhold</a>
 <header><div class="wrap"><nav aria-label="Hovedmeny"><a class="brand" href="index.html"><img src="bilder/logo.png" alt="Solør Bowlingklubb"></a><div class="meny"><button type="button" class="menyknapp" aria-expanded="false" aria-controls="menyliste">Meny</button><div class="menyliste" id="menyliste">{meny_html()}</div></div></nav></div>{hero}<div class="stripe"></div></header>
-<main class="wrap"><nav class="sti" aria-label="Du er her" hidden></nav>{kropp}</main>{les("innhold/bunn.html")}
+<main class="wrap" id="innhold" tabindex="-1"><nav class="sti" aria-label="Du er her" hidden></nav>{kropp}</main>{les("innhold/bunn.html")}
 <script>{VIPPSJS}{FELLES}{script}\n{klubbjs}\n{les('innhold/galleri.js')}\n{navjs(navn, forhånd)}</script></body></html>''')
 
 def rens_celle(c, rad, hode):
@@ -840,7 +841,7 @@ def arkivside():
 def storskjerm():
     """Egen side for TV i hallen: roterer mellom kvalifisering og lister. Bruker samme resultatkode som turneringssiden."""
     js = data("RESULTATER","site/resultater.json") + data("RESULTATKONFIG","innhold/resultater.json") + data("TURNERINGER","innhold/turneringer.json") + les("innhold/resultater.js") + "\n" + les("innhold/storskjerm.js")
-    html = f'''<!doctype html><html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+    html = f'''<!doctype html><html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0c1a23"><meta name="robots" content="noindex">
 <title>Live resultater | Solør Bowlingklubb</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@600;800&family=Source+Sans+3:wght@400;600;700&display=swap">
 <style>{les("innhold/stil.css")}\n{les("innhold/storskjerm.css")}</style></head><body class="tv">
 <header class="tvtopp"><img src="bilder/logo.png" alt="Solør Bowlingklubb"><h1 id="tv-tittel">Live resultater</h1><div id="tv-spons" class="tvspons"></div><p id="tv-info" class="tvinfo"></p></header>

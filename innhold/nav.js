@@ -24,7 +24,7 @@ function vis(){
   const vei=[];for(let x=k;x&&STI[x];x=STI[x][1])vei.unshift(x);
   sti.hidden=vei.length<2;
   sti.innerHTML='<ol>'+vei.map((x,i)=>i===vei.length-1?`<li aria-current="page">${STI[x][0]}</li>`:`<li><a href="${lenke(x)}">${STI[x][0]}</a></li>`).join('')+'</ol>';
-  const overskrift=rot&&rot.querySelector('.portal>h2');
+  const overskrift=rot&&rot.querySelector('.portal>h2, .sidehode h2');
   if(overskrift){const inne=rot.querySelector('[id$="-innhold"]:not([hidden])');overskrift.textContent=inne&&under&&STI[k]?STI[k][0]:STI[side][0]==='Medlem'?'Medlemsside':STI[side][0]}
   // marker nærmeste punkt i menyen og åpne gruppen det ligger i
   const lenker=[...meny.querySelectorAll('a')];
@@ -100,4 +100,32 @@ addEventListener('hashchange',oppdater);oppdater();
 // vises én gang for nye besøkende, forsvinner av seg selv
 let sett=false;try{sett=!!localStorage.getItem('veiviser_sett')}catch{}
 if(!sett)setTimeout(()=>{if(panel.hidden&&!boks.hidden){snakk.hidden=false;setTimeout(()=>{snakk.hidden=true},9000)}},4000);
+})();
+
+// ===== Design v3: sidehode, rull-animasjon og «til toppen» =====
+(()=>{
+ try{
+  const main=document.querySelector('main');
+  if(!main||typeof FORHÅNDSVISNING==='undefined')return;
+  document.documentElement.classList.add('js');
+  if(!FORHÅNDSVISNING&&FIL!=='index'&&FIL!=='404'&&FIL!=='storskjerm'){
+   const h1=main.querySelector(':scope > section > h1, :scope > h1, :scope > div > section > h1, :scope > section > h2, :scope > div > section > h2');
+   const sti=main.querySelector(':scope > .sti');
+   if(h1&&sti&&!h1.closest('.sak,.card,[data-side]')){
+    const hode=document.createElement('div');hode.className='sidehode';
+    const inn=document.createElement('div');inn.className='sidehode-inn';
+    main.insertBefore(hode,sti);hode.appendChild(inn);inn.appendChild(sti);inn.appendChild(h1);
+    main.classList.add('har-sidehode');
+   }
+  }
+  const mål=main.querySelectorAll('main > section, main > div > section, .grid > .card, .snarveier a, .sak.s-front, .stat, .statflis');
+  if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('inn');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px',threshold:.05});
+   mål.forEach(el=>{const r=el.getBoundingClientRect();if(r.top>innerHeight*.9){el.classList.add('rull-inn');io.observe(el)}});
+  }
+  const topp=document.createElement('button');topp.type='button';topp.className='tiltopp';topp.setAttribute('aria-label','Til toppen');topp.innerHTML='↑';topp.hidden=true;
+  topp.onclick=()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  document.body.appendChild(topp);
+  let tikk=0;addEventListener('scroll',()=>{if(tikk)return;tikk=requestAnimationFrame(()=>{tikk=0;topp.hidden=scrollY<900;document.body.classList.toggle('rullet',scrollY>30)})},{passive:true});
+ }catch(e){}
 })();
