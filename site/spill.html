@@ -838,6 +838,42 @@ body.bb-fullbody{overflow:hidden}
 @media(orientation:landscape){.bb-full:not(.bb-flat) .bb-brett{transform:rotateX(34deg) scale(1.28)}}
 .bb-full .spill-spillpanel{position:relative;z-index:2}
 .bb-full .bb-brettvrap{perspective:1500px}
+
+/* ===== Bowlingspillet: blått brett i 16:9, flate felt, frittstående 3D-brikker ===== */
+.bb-ramme .bb-brett,.bb-ramme:not(.bb-flat) .bb-brett{background:radial-gradient(ellipse at 50% 45%,#23566f,#14303f 60%,#0c1a23);border:0;border-radius:20px;overflow:visible;
+ box-shadow:inset 0 0 0 4px #e0ac28,inset 0 0 0 8px #0c1a23}
+.bb-ramme:not(.bb-flat) .bb-brett{box-shadow:inset 0 0 0 4px #e0ac28,inset 0 0 0 8px #0c1a23,0 1px 0 #0a1c27,0 2px 0 #0a1c27,0 3px 0 #0a1c27,0 4px 0 #0a1c27,0 5px 0 #0a1c27,0 6px 0 #0a1c27,0 7px 0 #0a1c27,0 8px 0 #0a1c27,0 9px 0 #0a1c27,0 10px 0 #0a1c27,0 11px 0 #0a1c27,0 12px 0 #0a1c27,0 13px 0 #0a1c27,0 14px 0 #0a1c27,0 15px 0 #0a1c27,0 16px 0 #0a1c27,0 34px 40px rgba(0,0,0,.4)}
+.bb-ramme.bb-flat .bb-brett{box-shadow:inset 0 0 0 4px #e0ac28,inset 0 0 0 8px #0c1a23,0 6px 16px rgba(0,0,0,.3)}
+.bb-ramme .bb-brett svg line{stroke:#5bc2e7;stroke-width:1;stroke-dasharray:2.6 1.5}
+.bb-ramme .bb-felt,.bb-ramme:not(.bb-flat) .bb-felt{background:rgba(255,255,255,.95);border:2px solid #5bc2e7;border-radius:10px;box-shadow:none;transform:translate(-50%,-50%);font-size:var(--fs,.8rem);line-height:1.15}
+.bb-ramme .bb-felt.her,.bb-ramme:not(.bb-flat) .bb-felt.her{background:#fff3c4;border-color:#e0ac28;box-shadow:0 0 0 3px #e0ac28aa,0 0 18px 4px #e0ac2866;transform:translate(-50%,-50%) scale(1.06)}
+.bb-ramme .bb-mal,.bb-ramme:not(.bb-flat) .bb-mal{background:repeating-conic-gradient(#111418 0 25%,#fff 0 50%) 0 0/16px 16px;border-color:#fff;box-shadow:none}
+.bb-ramme .bb-nr,.bb-ramme:not(.bb-flat) .bb-nr{background:#5bc2e7;color:#0c1a23;transform:none}
+.bb-ramme .bb-start,.bb-ramme:not(.bb-flat) .bb-start{color:#ffd966}
+.bb-bredt .bb-felt{width:14%;min-height:19.5%;justify-content:flex-start;padding:.55em 3px 4px}
+.bb-ramme .bb-midt,.bb-ramme:not(.bb-flat) .bb-midt{background:none;border:0;box-shadow:none;padding:0;font-size:calc(var(--fs,12px)*1.5)}
+.bb-bredt .bb-midt{top:50%;width:42%}
+.bb-midt img{width:62%;margin-bottom:.5em}
+.bb-ramme .bb-tittel{font-size:1.35em;color:#e0ac28}
+.bb-ramme .bb-midt p{font-size:.85em;margin-top:.3em}
+/* brikker: frittstående, ingen sirkel bak */
+.bb-ramme .bb-brikke.b3{background:none;border:0;box-shadow:none;border-radius:0;color:var(--bf);--bfd:color-mix(in srgb,var(--bf) 50%,#000);aspect-ratio:1;overflow:visible}
+.bb-bredt .bb-brikke.b3{width:5.4%}.bb-firkant .bb-brikke.b3{width:11%}
+.bb-brikke.b3 svg{width:100%;height:100%;overflow:visible}
+.b3 .b3-kule,.b3 .b3-kjegle{filter:drop-shadow(0 5px 4px rgba(0,0,0,.45))}
+.b3 .b3-stjerne,.b3 .b3-lyn,.b3 .b3-krone,.b3 .b3-flamme{filter:drop-shadow(0 1px 0 var(--bfd)) drop-shadow(0 1px 0 var(--bfd)) drop-shadow(0 1px 0 var(--bfd)) drop-shadow(0 1px 0 var(--bfd)) drop-shadow(0 1px 0 var(--bfd)) drop-shadow(0 1px 0 var(--bfd)) drop-shadow(0 6px 4px rgba(0,0,0,.45))}
+.bb-ramme .bb-brikke.b3.tur::after{inset:-8% -6% -2%;border:3px solid #ffd966;border-radius:50%}
+.bb-ramme:not(.bb-flat) .bb-brikke.b3::before{left:-4%;right:-4%;bottom:-8%;height:22%;background:rgba(0,0,0,.5)}
+.bb-valg{border-radius:14px;border:3px solid transparent;background:#fff;color:var(--bf);padding:6px;box-shadow:0 2px 0 rgba(0,0,0,.2);--bfd:color-mix(in srgb,var(--bf) 50%,#000)}
+.bb-valg svg{width:100%;height:100%;margin:0}
+.bb-valg.er{outline:0;border-color:var(--bf);background:#fff8dc}
+.bb-valg:disabled{filter:none;opacity:.25}
+/* fullskjerm: brettet fyller bredden */
+.bb-full .bb-brett{height:auto!important;max-height:none!important;width:min(100cqw,calc(100cqh*var(--arn)*1.1))!important}
+.bb-full.bb-flat .bb-brett{width:min(100cqw,calc(100cqh*var(--arn)))!important}
+.bb-full:not(.bb-flat) .bb-brett{transform:rotateX(34deg)!important}
+
+.bb-ramme .bb-tittel svg{display:none}
 </style></head><body>
 <header><div class="wrap"><nav aria-label="Hovedmeny"><a class="brand" href="index.html"><img src="bilder/logo.png" alt="Solør Bowlingklubb"></a><div class="meny"><button type="button" class="menyknapp" aria-expanded="false" aria-controls="menyliste">Meny</button><div class="menyliste" id="menyliste"><a href="index.html">Forside</a><a href="nyheter.html">Nyheter</a><a href="liga.html">Liga</a><a href="turneringer.html">Turneringer</a><div class="gruppe"><div class="gtopp"><a href="bli-med.html">Bli med</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Bli med"></button></div><div class="under"><a href="ny-i-klubben.html">Ny i klubben</a><a href="ungdom.html">Ungdom</a><a href="spill.html">Bowlingspill</a><a href="medlemskap.html">Medlemskap og priser</a></div></div><div class="gruppe"><div class="gtopp"><a href="klubben.html">Klubben</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Klubben"></button></div><div class="under"><a href="klubben.html">Om klubben</a><a href="bildegalleri.html">Bildegalleri</a><a href="sponsorer.html">Sponsorer</a><a href="kontakt.html">Kontakt</a><a href="trygghet.html">Trygghet og personvern</a></div></div><a href="medlem.html" data-utlogget>Logg inn</a><div class="gruppe" hidden data-innlogget><div class="gtopp"><a href="medlem.html">Medlem</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Medlem"></button></div><div class="under"><a href="medlem.html#k-kamp">Kamper og laguttak</a><a href="medlem.html#k-meg">Min side</a><a href="medlem.html#k-penger">Skjema og penger</a><a href="medlem.html#k-stat">Statistikk og lister</a><a href="spill.html#program">Ungdomsprogram</a><a href="admin.html" data-rolle="admin" hidden>Admin</a></div></div></div></div></nav></div><div class="stripe"></div></header>
 <main class="wrap"><nav class="sti" aria-label="Du er her" hidden></nav><section id="spill"><h2>Bowlingspill</h2>
@@ -996,28 +1032,41 @@ const BRIKKER={kule:['Kule','<circle cx="24" cy="24" r="19" fill="currentColor"/
  krone:['Krone','<path d="M5 36L3 13l12 11 9-17 9 17 12-11-2 23z" fill="currentColor"/><rect x="5" y="38" width="38" height="6" rx="2" fill="currentColor"/>'],
  flamme:['Flamme','<path d="M24 2c2 8 10 12 10 24 0 9-5 17-10 17s-10-8-10-17c0-5 2-8 4-10 0 4 2 6 4 6-1-6 0-14 2-20z" fill="currentColor"/>']};
 window.SBK={pall,BRIKKER};
+const SKYGGE='<linearGradient id="g3" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></linearGradient>';
+const B3=(d,ekstra)=>`<defs>${SKYGGE}<clipPath id="c3${d.length}"><path d="${d}"/></clipPath></defs><path d="${d}" fill="currentColor"/><rect width="48" height="48" clip-path="url(#c3${d.length})" fill="url(#g3)"/>${ekstra||''}`;
+const D3={stjerne:'M24 3l6 13.500 14.500 1.500-10.800 9.800 3.100 14.400L24 34.800 11.200 42.200l3.100-14.400L3.500 18l14.500-1.500z',lyn:'M27 2L8 27h12l-4 19 24-27H27z',krone:'M5 36L3 13l12 11 9-17 9 17 12-11-2 23zM5 38h38v6H5z',flamme:'M24 2c2 8 10 12 10 24 0 9-5 17-10 17s-10-8-10-17c0-5 2-8 4-10 0 4 2 6 4 6-1-6 0-14 2-20z'};
+const KJ='M24 2c-4.500 0-6.200 5.500-4 10 1.300 2.800-3.500 6-3.500 14 0 6 2.500 9 2.500 14.500 0 2.300.8 3.500 2 3.500h6c1.200 0 2-1.200 2-3.500C31 35 33.500 32 33.500 26c0-8-4.800-11.200-3.500-14 2.200-4.500.5-10-4-10z';
+const BRIKKER3={
+ kule:`<defs><radialGradient id="kg" cx=".34" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".25" stop-color="#fff" stop-opacity=".08"/><stop offset=".7" stop-color="#000" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient></defs><circle cx="24" cy="24" r="21" fill="currentColor"/><circle cx="24" cy="24" r="21" fill="url(#kg)"/><circle cx="17" cy="15" r="3" fill="#0b0f12" opacity=".85"/><circle cx="25" cy="12.500" r="3" fill="#0b0f12" opacity=".85"/><circle cx="21" cy="22" r="3" fill="#0b0f12" opacity=".85"/>`,
+ kjegle:`<defs><linearGradient id="kjg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#f4f4ef"/><stop offset="1" stop-color="#b9bdb8"/></linearGradient><clipPath id="kjc"><path d="${KJ}"/></clipPath></defs><path d="${KJ}" fill="url(#kjg)"/><g clip-path="url(#kjc)"><rect x="0" y="16" width="48" height="3.600" fill="currentColor"/><rect x="0" y="22" width="48" height="3.600" fill="currentColor"/></g><path d="${KJ}" fill="none" stroke="#000" stroke-opacity=".25" stroke-width=".8"/>`};
+Object.keys(D3).forEach(k=>BRIKKER3[k]=B3(D3[k]));
+const brikke3=k=>`<svg viewBox="0 0 48 48" aria-hidden="true" class="b3-${k}">${BRIKKER3[k]}</svg>`;
 const brikkeSvg=k=>`<svg viewBox="0 0 48 48" aria-hidden="true">${BRIKKER[k][1]}</svg>`;
 function brett(){oppsett('Bowlingspillet',`<p>1 til 4 spillere. Velg hver deres brikke, og følg løypa rundt brettet. Prøv å gjennomføre oppgaven du står på med <strong>2 kast</strong>. Klarer du den, hopper brikka di til neste felt. Første til mål vinner.</p><p>Dere velger selv spillemåte: <strong>alle på samme bane</strong> (dere kaster etter tur, og den som får ned flest kjegler på et prøvekast starter) eller <strong>hver sin bane</strong> (alle spiller samtidig, og første i mål vinner).</p>`,4,navn=>{
  let modus=navn.length>1?'tur':'bane';const valg=navn.map((_,k)=>Object.keys(BRIKKER)[k]);
- const velg=()=>{vis.innerHTML=`${tilbake}<h3>Bowlingspillet</h3><div class="card"><h4>Velg brikke</h4>${navn.map((n,k)=>`<div class="bb-velg" style="--bf:${FARGE[k]}"><strong>${esc(n)}</strong><div>${Object.keys(BRIKKER).map(b=>{const tatt=valg.some((v,j)=>j!==k&&v===b);return `<button type="button" class="bb-valg${valg[k]===b?' er':''}" data-spiller="${k}" data-brikke="${b}" ${tatt?'disabled':''} aria-label="${BRIKKER[b][0]}" aria-pressed="${valg[k]===b}">${brikkeSvg(b)}</button>`}).join('')}</div></div>`).join('')}${navn.length>1?`<h4>Spillemåte</h4><div class="bb-modus"><button type="button" class="bb-mod${modus==='tur'?' er':''}" data-modus="tur" aria-pressed="${modus==='tur'}"><strong>Alle på samme bane</strong><span>Etter tur: en kaster om gangen</span></button><button type="button" class="bb-mod${modus==='bane'?' er':''}" data-modus="bane" aria-pressed="${modus==='bane'}"><strong>Hver sin bane</strong><span>Alle samtidig: første i mål vinner</span></button></div>`:''}<p><button class="btn" data-go>Start spillet</button></p></div>`};
+ const velg=()=>{vis.innerHTML=`${tilbake}<h3>Bowlingspillet</h3><div class="card"><h4>Velg brikke</h4>${navn.map((n,k)=>`<div class="bb-velg" style="--bf:${FARGE[k]}"><strong>${esc(n)}</strong><div>${Object.keys(BRIKKER).map(b=>{const tatt=valg.some((v,j)=>j!==k&&v===b);return `<button type="button" class="bb-valg${valg[k]===b?' er':''}" data-spiller="${k}" data-brikke="${b}" ${tatt?'disabled':''} aria-label="${BRIKKER[b][0]}" aria-pressed="${valg[k]===b}">${brikke3(b)}</button>`}).join('')}</div></div>`).join('')}${navn.length>1?`<h4>Spillemåte</h4><div class="bb-modus"><button type="button" class="bb-mod${modus==='tur'?' er':''}" data-modus="tur" aria-pressed="${modus==='tur'}"><strong>Alle på samme bane</strong><span>Etter tur: en kaster om gangen</span></button><button type="button" class="bb-mod${modus==='bane'?' er':''}" data-modus="bane" aria-pressed="${modus==='bane'}"><strong>Hver sin bane</strong><span>Alle samtidig: første i mål vinner</span></button></div>`:''}<p><button class="btn" data-go>Start spillet</button></p></div>`};
  vis.onclick=ev=>{const t=ev.target.closest('button');if(!t)return;if(t.dataset.modus){modus=t.dataset.modus;velg()}else if(t.dataset.brikke){valg[+t.dataset.spiller]=t.dataset.brikke;velg()}else if('go' in t.dataset)bord()};
- const N=RUTER.length+1,H=106,HW=11.5,HH=6.8;
- const X=[13,38.3,61.7,87],Y=[8,37,70,98];
- const PT=[[0,0],[1,0],[2,0],[3,0],[3,1],[3,2],[3,3],[2,3],[1,3],[0,3],[0,2],[0,1]].map(([c,r])=>({x:X[c],y:Y[r]}));
- const pt=i=>PT[i];
+ const N=RUTER.length+1;
+ const mk=(X,Y,order)=>order.map(([c,r])=>({x:X[c],y:Y[r]}));
+ const LAYOUT={
+  bred:{H:56.25,HW:7.2,HH:5.6,ar:'16/9',arn:1.7778,sp:4.9,PT:mk([10.5,30.2,50,69.8,89.5],[10.2,28.1,46.0],[[0,0],[1,0],[2,0],[3,0],[4,0],[4,1],[4,2],[3,2],[2,2],[1,2],[0,2],[0,1]])},
+  firkant:{H:106,HW:11.5,HH:6.8,ar:'100/106',arn:.9434,sp:8.6,PT:mk([13,38.3,61.7,87],[8,37,70,98],[[0,0],[1,0],[2,0],[3,0],[3,1],[3,2],[3,3],[2,3],[1,3],[0,3],[0,2],[0,1]])}};
  function bord(){
- const pos=navn.map(()=>0),rekke=[],hist=[],bane=modus==='bane'&&navn.length>1;let sp=0,slutt=false,opptatt=false,full=false;
+ const pos=navn.map(()=>0),rekke=[],hist=[],bane=modus==='bane'&&navn.length>1;let sp=0,slutt=false,opptatt=false,full=false,tre=window.innerWidth>=700||window.innerWidth>window.innerHeight,L=LAYOUT[tre?'bred':'firkant'];const pt=i=>L.PT[i];
  const ferdigK=k=>rekke.includes(k),igjenK=()=>navn.map((_,k)=>k).filter(k=>!ferdigK(k));
- let piler='';for(let i=0;i<N-1;i++){const p=pt(i),q=pt(i+1),dx=q.x-p.x,dy=q.y-p.y,tx=dx?HW/Math.abs(dx):99,ty=dy?HH/Math.abs(dy):99,t=Math.min(tx,ty),g=2.4/Math.hypot(dx,dy);
+ const byggBrett=()=>{const {H,HW,HH}=L;let piler='';for(let i=0;i<N-1;i++){const p=pt(i),q=pt(i+1),dx=q.x-p.x,dy=q.y-p.y,tx=dx?HW/Math.abs(dx):99,ty=dy?HH/Math.abs(dy):99,t=Math.min(tx,ty),g=(tre?.9:2.2)/Math.hypot(dx,dy);
   piler+=`<line x1="${(p.x+dx*(t+g)).toFixed(1)}" y1="${(p.y+dy*(t+g)).toFixed(1)}" x2="${(q.x-dx*(t+g)).toFixed(1)}" y2="${(q.y-dy*(t+g)).toFixed(1)}" marker-end="url(#pil)"/>`}
- const felt=Array.from({length:N},(_,i)=>{const p=pt(i),mal=i===N-1;return `<div class="bb-felt${mal?' bb-mal':''}" data-f="${i}" style="left:${p.x}%;top:${p.y/H*100}%"><span class="bb-nr">${mal?'':i+1}</span><span class="bb-tekst">${mal?'MÅL':esc(RUTER[i])}</span>${i===0?'<em class="bb-start">START</em>':''}</div>`}).join('');
- const midt=`<div class="bb-midt"><img src="bilder/logo.png" alt="Solør BK" width="600" height="190"><div class="bb-tittel"><svg viewBox="0 0 48 48" aria-hidden="true">${BRIKKER.kjegle[1]}</svg><span>Bowlingspillet</span></div><p>Følg løypa til MÅL</p></div>`;
- vis.innerHTML=`${tilbake}<h3>Bowlingspillet</h3><div class="bb-ramme" id="bb-ramme"><div class="bb-verkt"><button type="button" class="alt" data-full id="bb-fullknapp">⛶ Fullskjerm</button><button type="button" class="alt" data-flat id="bb-flatknapp">3D: på</button><button type="button" class="alt" data-angre id="bb-angre">↩ Angre</button></div><div class="bb-brettvrap"><div class="bb-brett bb-stor" id="bb-brett" style="aspect-ratio:100/${H}"><svg viewBox="0 0 100 ${H}" aria-hidden="true"><defs><marker id="pil" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f7a4d"/></marker></defs>${piler}</svg>${midt}${felt}${navn.map((n,k)=>`<i class="bb-brikke bb-ikon" data-b="${k}" style="--bf:${FARGE[k]}" title="${esc(n)}">${brikkeSvg(valg[k])}</i>`).join('')}</div></div><div class="card spill-spillpanel" id="bb-panel" aria-live="polite"></div></div>`;
- const ramme=document.getElementById('bb-ramme'),brett_=document.getElementById('bb-brett'),panel=document.getElementById('bb-panel'),angreK=document.getElementById('bb-angre'),fullK=document.getElementById('bb-fullknapp');
- const settFull=v=>{full=v;ramme.classList.toggle('bb-full',v);document.body.classList.toggle('bb-fullbody',v);fullK.textContent=v?'✕ Avslutt fullskjerm':'⛶ Fullskjerm'};
+  const felt=Array.from({length:N},(_,i)=>{const p=pt(i),mal=i===N-1;return `<div class="bb-felt${mal?' bb-mal':''}" data-f="${i}" style="left:${p.x}%;top:${p.y/H*100}%"><span class="bb-nr">${mal?'':i+1}</span><span class="bb-tekst">${mal?'MÅL':esc(RUTER[i])}</span>${i===0?'<em class="bb-start">START</em>':''}</div>`}).join('');
+  const midt=`<div class="bb-midt"><img src="bilder/logo.png" alt="Solør BK" width="600" height="190"><div class="bb-tittel"><svg viewBox="0 0 48 48" aria-hidden="true">${BRIKKER.kjegle[1]}</svg><span>Bowlingspillet</span></div><p>Følg løypa til MÅL</p></div>`;
+  return `<div class="bb-brett bb-stor ${tre?'bb-bredt':'bb-firkant'}" id="bb-brett" style="aspect-ratio:${L.ar}"><svg viewBox="0 0 100 ${H}" aria-hidden="true"><defs><marker id="pil" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5bc2e7"/></marker></defs>${piler}</svg>${midt}${felt}${navn.map((n,k)=>`<i class="bb-brikke bb-ikon b3" data-b="${k}" style="--bf:${FARGE[k]}" title="${esc(n)}">${brikke3(valg[k])}</i>`).join('')}</div>`};
+ vis.innerHTML=`${tilbake}<h3>Bowlingspillet</h3><div class="bb-ramme${tre?'':' bb-flat'}" id="bb-ramme" style="--ar:${L.ar};--arn:${L.arn}"><div class="bb-verkt"><button type="button" class="alt" data-full id="bb-fullknapp">⛶ Fullskjerm</button><button type="button" class="alt" data-flat id="bb-flatknapp">${tre?'3D: på':'3D: av'}</button><button type="button" class="alt" data-angre id="bb-angre">↩ Angre</button></div><div class="bb-brettvrap">${byggBrett()}</div><div class="card spill-spillpanel" id="bb-panel" aria-live="polite"></div></div>`;
+ let brett_=document.getElementById('bb-brett');const ramme=document.getElementById('bb-ramme'),panel=document.getElementById('bb-panel'),angreK=document.getElementById('bb-angre'),fullK=document.getElementById('bb-fullknapp');
+ const settFull=v=>{full=v;ramme.classList.toggle('bb-full',v);document.body.classList.toggle('bb-fullbody',v);fullK.textContent=v?'✕ Avslutt fullskjerm':'⛶ Fullskjerm';setTimeout(fit,50)};
  const flytt=()=>{brett_.querySelectorAll('.bb-felt').forEach(f=>f.classList.toggle('her',!slutt&&!bane&&+f.dataset.f===pos[sp]));
   brett_.querySelectorAll('.bb-brikke').forEach(b=>{const k=+b.dataset.b,i=pos[k],p=pt(i),pa=pos.map((x,j)=>x===i?j:-1).filter(j=>j>=0),n=pa.length,idx=pa.indexOf(k);
-   b.style.left=(p.x+(idx-(n-1)/2)*8.6)+'%';b.style.top=((p.y+HH-.6)/H*100)+'%';b.classList.toggle('tur',!bane&&k===sp&&!slutt);b.style.zIndex=k===sp?5:2})};
+   b.style.left=(p.x+(idx-(n-1)/2)*L.sp)+'%';b.style.top=((p.y+L.HH*(tre?.96:.62))/L.H*100)+'%';b.classList.toggle('tur',!bane&&k===sp&&!slutt);b.style.zIndex=k===sp?5:2})};
+ const fit=()=>{if(!brett_)return;const w=brett_.offsetWidth;brett_.style.setProperty('--fs',Math.max(8,w*(tre?0.0185:0.03))+'px')};
+ if(window.ResizeObserver){new ResizeObserver(fit).observe(ramme)}window.addEventListener('resize',fit);setTimeout(fit,0);
  const plass=k=>rekke.indexOf(k)+1;
  const resultat=()=>navn.map((n,i)=>({navn:n,verdi:ferdigK(i)?100-rekke.indexOf(i):pos[i],tekst:ferdigK(i)?'i mål som nr. '+plass(i):'felt '+(pos[i]+1)+' av '+(N-1)}));
  const avslutt=()=>{slutt=true;tegn();pallSjekk(true,'Bowlingspillet',resultat(),'hoy',brett)};
@@ -1030,7 +1079,7 @@ function brett(){oppsett('Bowlingspillet',`<p>1 til 4 spillere. Velg hver deres 
  const lagre=()=>hist.push(JSON.stringify({pos:[...pos],sp,rekke:[...rekke]}));
  vis.onclick=ev=>{const t=ev.target.closest('button');if(!t)return;const d=t.dataset;if('ny' in d)return brett();
   if('full' in d)return settFull(!full);
-  if('flat' in d){const f=ramme.classList.toggle('bb-flat');t.textContent=f?'3D: av':'3D: på';return}
+  if('flat' in d){tre=!tre;L=LAYOUT[tre?'bred':'firkant'];ramme.classList.toggle('bb-flat',!tre);ramme.style.setProperty('--ar',L.ar);ramme.style.setProperty('--arn',L.arn);t.textContent=tre?'3D: på':'3D: av';ramme.querySelector('.bb-brettvrap').innerHTML=byggBrett();brett_=document.getElementById('bb-brett');fit();return flytt()}
   if('pall' in d)return pall('Bowlingspillet',resultat(),'hoy',brett);
   if(opptatt)return;
   if('angre' in d){if(!hist.length)return;const h=JSON.parse(hist.pop());pos.splice(0,pos.length,...h.pos);rekke.splice(0,rekke.length,...h.rekke);sp=h.sp;slutt=false;pallSjekk(false);document.querySelector('.pall')&&document.querySelector('.pall').remove();return tegn()}
