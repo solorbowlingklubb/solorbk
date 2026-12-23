@@ -102,22 +102,39 @@ function brett(){oppsett('Bowlingspillet',`<p>1 til 4 spillere. Velg hver deres 
  const PT=[[0,0],[1,0],[2,0],[3,0],[3,1],[3,2],[3,3],[2,3],[1,3],[0,3],[0,2],[0,1]].map(([c,r])=>({x:X[c],y:Y[r]}));
  const pt=i=>PT[i];
  function bord(){
- const pos=navn.map(()=>0);let sp=0,vant=null,opptatt=false;
+ const pos=navn.map(()=>0),rekke=[],hist=[],bane=modus==='bane'&&navn.length>1;let sp=0,slutt=false,opptatt=false,full=false;
+ const ferdigK=k=>rekke.includes(k),igjenK=()=>navn.map((_,k)=>k).filter(k=>!ferdigK(k));
  let piler='';for(let i=0;i<N-1;i++){const p=pt(i),q=pt(i+1),dx=q.x-p.x,dy=q.y-p.y,tx=dx?HW/Math.abs(dx):99,ty=dy?HH/Math.abs(dy):99,t=Math.min(tx,ty),g=2.4/Math.hypot(dx,dy);
   piler+=`<line x1="${(p.x+dx*(t+g)).toFixed(1)}" y1="${(p.y+dy*(t+g)).toFixed(1)}" x2="${(q.x-dx*(t+g)).toFixed(1)}" y2="${(q.y-dy*(t+g)).toFixed(1)}" marker-end="url(#pil)"/>`}
  const felt=Array.from({length:N},(_,i)=>{const p=pt(i),mal=i===N-1;return `<div class="bb-felt${mal?' bb-mal':''}" data-f="${i}" style="left:${p.x}%;top:${p.y/H*100}%"><span class="bb-nr">${mal?'':i+1}</span><span class="bb-tekst">${mal?'MÅL':esc(RUTER[i])}</span>${i===0?'<em class="bb-start">START</em>':''}</div>`}).join('');
  const midt=`<div class="bb-midt"><img src="bilder/logo.png" alt="Solør BK" width="600" height="190"><div class="bb-tittel"><svg viewBox="0 0 48 48" aria-hidden="true">${BRIKKER.kjegle[1]}</svg><span>Bowlingspillet</span></div><p>Følg løypa til MÅL</p></div>`;
- vis.innerHTML=`${tilbake}<h3>Bowlingspillet</h3><div class="card spill-spillpanel" id="bb-panel" aria-live="polite"></div><div class="bb-brett bb-stor" id="bb-brett" style="aspect-ratio:100/${H}"><svg viewBox="0 0 100 ${H}" aria-hidden="true"><defs><marker id="pil" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f7a4d"/></marker></defs>${piler}</svg>${midt}${felt}${navn.map((n,k)=>`<i class="bb-brikke bb-ikon" data-b="${k}" style="--bf:${FARGE[k]}" title="${esc(n)}">${brikkeSvg(valg[k])}</i>`).join('')}</div><p class="when">Brikkene flyttes av seg selv når dere trykker på knappene.</p>`;
- const brett_=document.getElementById('bb-brett'),panel=document.getElementById('bb-panel');
- const flytt=()=>{brett_.querySelectorAll('.bb-felt').forEach(f=>f.classList.toggle('her',vant===null&&+f.dataset.f===pos[sp]));
+ vis.innerHTML=`${tilbake}<h3>Bowlingspillet</h3><div class="bb-ramme" id="bb-ramme"><div class="bb-verkt"><button type="button" class="alt" data-full id="bb-fullknapp">⛶ Fullskjerm</button><button type="button" class="alt" data-angre id="bb-angre">↩ Angre</button></div><div class="bb-brettvrap"><div class="bb-brett bb-stor" id="bb-brett" style="aspect-ratio:100/${H}"><svg viewBox="0 0 100 ${H}" aria-hidden="true"><defs><marker id="pil" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f7a4d"/></marker></defs>${piler}</svg>${midt}${felt}${navn.map((n,k)=>`<i class="bb-brikke bb-ikon" data-b="${k}" style="--bf:${FARGE[k]}" title="${esc(n)}">${brikkeSvg(valg[k])}</i>`).join('')}</div></div><div class="card spill-spillpanel" id="bb-panel" aria-live="polite"></div></div>`;
+ const ramme=document.getElementById('bb-ramme'),brett_=document.getElementById('bb-brett'),panel=document.getElementById('bb-panel'),angreK=document.getElementById('bb-angre'),fullK=document.getElementById('bb-fullknapp');
+ const settFull=v=>{full=v;ramme.classList.toggle('bb-full',v);document.body.classList.toggle('bb-fullbody',v);fullK.textContent=v?'✕ Avslutt fullskjerm':'⛶ Fullskjerm'};
+ const flytt=()=>{brett_.querySelectorAll('.bb-felt').forEach(f=>f.classList.toggle('her',!slutt&&!bane&&+f.dataset.f===pos[sp]));
   brett_.querySelectorAll('.bb-brikke').forEach(b=>{const k=+b.dataset.b,i=pos[k],p=pt(i),pa=pos.map((x,j)=>x===i?j:-1).filter(j=>j>=0),n=pa.length,idx=pa.indexOf(k);
-   b.style.left=(p.x+(idx-(n-1)/2)*7.5)+'%';b.style.top=((p.y+HH-.6)/H*100)+'%';b.classList.toggle('tur',k===sp&&vant===null);b.style.zIndex=k===sp?5:2})};
- const bane=modus==='bane'&&navn.length>1;
- const tegn=()=>{panel.innerHTML=vant!==null?`<h4>🏆 ${esc(navn[vant])} vant!</h4><p><button class="btn" data-ny>Spill igjen</button></p>`:bane?`<h4>Hver sin bane: første i mål vinner</h4>${navn.map((n,k)=>`<div class="bb-rad" style="--bf:${FARGE[k]}"><span class="bb-liten" style="color:${FARGE[k]}">${brikkeSvg(valg[k])}</span><span class="bb-rtekst"><strong>${esc(n)}</strong><small>${esc(RUTER[pos[k]])}</small></span><button data-ok data-k="${k}">Klarte det!</button></div>`).join('')}<p class="when">Klarer du ikke oppgaven på 2 kast, prøver du den samme igjen.</p>`:`<h4 style="color:${FARGE[sp]}"><span class="bb-liten" style="color:${FARGE[sp]}">${brikkeSvg(valg[sp])}</span> ${esc(navn[sp])} sin tur</h4><p class="when">Oppgave: <strong>${esc(RUTER[pos[sp]])}</strong>. Du har 2 kast.</p><div class="spill-knapper"><button data-ok>Klarte det!</button><button data-nei class="alt">Klarte ikke</button></div>`;flytt()};
- vis.onclick=ev=>{const d=ev.target.dataset;if('ny' in d)return brett();if(opptatt)return;
-  if('ok' in d){const k=bane?+d.k:sp;if(bane)sp=k;const br=brett_.querySelector(`.bb-brikke[data-b="${k}"]`);pos[k]++;opptatt=true;br.classList.add('hopp');flytt();
-   setTimeout(()=>{br.classList.remove('hopp');opptatt=false;if(pos[k]>=N-1)vant=k;else if(!bane)sp=(sp+1)%navn.length;tegn();if(vant!==null)pallSjekk(true,'Bowlingspillet',navn.map((n,i)=>({navn:n,verdi:pos[i],tekst:pos[i]>=N-1?'i mål!':'felt '+(pos[i]+1)+' av '+(N-1)})),'hoy',brett)},850)}
-  else if('nei' in d){sp=(sp+1)%navn.length;tegn()}};
+   b.style.left=(p.x+(idx-(n-1)/2)*7.5)+'%';b.style.top=((p.y+HH-.6)/H*100)+'%';b.classList.toggle('tur',!bane&&k===sp&&!slutt);b.style.zIndex=k===sp?5:2})};
+ const plass=k=>rekke.indexOf(k)+1;
+ const resultat=()=>navn.map((n,i)=>({navn:n,verdi:ferdigK(i)?100-rekke.indexOf(i):pos[i],tekst:ferdigK(i)?'i mål som nr. '+plass(i):'felt '+(pos[i]+1)+' av '+(N-1)}));
+ const avslutt=()=>{slutt=true;tegn();pallSjekk(true,'Bowlingspillet',resultat(),'hoy',brett)};
+ const tegn=()=>{angreK.disabled=!hist.length||opptatt;
+  const rad=k=>{const f=ferdigK(k);return `<div class="bb-rad${f?' ferdig':''}" style="--bf:${FARGE[k]}"><span class="bb-liten" style="color:${FARGE[k]}">${brikkeSvg(valg[k])}</span><span class="bb-rtekst"><strong>${esc(navn[k])}</strong><small>${f?'🏁 I mål som nr. '+plass(k):esc(RUTER[pos[k]])}</small></span>${f?'':`<button data-ok data-k="${k}">Klarte det!</button>${bane?'':`<button data-nei data-k="${k}" class="alt">Klarte ikke</button>`}`}</div>`};
+  if(slutt){panel.innerHTML=`<h4>🏆 Ferdig</h4>${rekke.map((k,i)=>`<p><strong>${i+1}. ${esc(navn[k])}</strong> kom i mål</p>`).join('')}<p><button class="btn" data-pall>Vis pallen</button> <button class="btn" data-ny>Spill igjen</button></p>`}
+  else if(bane){panel.innerHTML=`<h4>Hver sin bane: alle spiller samtidig</h4><div class="bb-rader">${navn.map((_,k)=>rad(k)).join('')}</div><p class="when">Klarer du ikke oppgaven på 2 kast, prøver du den samme igjen. Trykket du feil? Bruk «Angre».</p><p><button class="alt" data-slutt>Avslutt og kåre plasser</button></p>`}
+  else{panel.innerHTML=`<h4 style="color:${FARGE[sp]}"><span class="bb-liten" style="color:${FARGE[sp]}">${brikkeSvg(valg[sp])}</span> ${esc(navn[sp])} sin tur</h4><p class="when">Oppgave: <strong>${esc(RUTER[pos[sp]])}</strong>. Du har 2 kast.</p><div class="spill-knapper"><button data-ok data-k="${sp}">Klarte det!</button><button data-nei class="alt">Klarte ikke</button></div>${rekke.length?`<p class="when">I mål: ${rekke.map((k,i)=>`${i+1}. ${esc(navn[k])}`).join(', ')}</p>`:''}<p><button class="alt" data-slutt>Avslutt og kåre plasser</button></p>`}
+  flytt()};
+ const lagre=()=>hist.push(JSON.stringify({pos:[...pos],sp,rekke:[...rekke]}));
+ vis.onclick=ev=>{const t=ev.target.closest('button');if(!t)return;const d=t.dataset;if('ny' in d)return brett();
+  if('full' in d)return settFull(!full);
+  if('pall' in d)return pall('Bowlingspillet',resultat(),'hoy',brett);
+  if(opptatt)return;
+  if('angre' in d){if(!hist.length)return;const h=JSON.parse(hist.pop());pos.splice(0,pos.length,...h.pos);rekke.splice(0,rekke.length,...h.rekke);sp=h.sp;slutt=false;pallSjekk(false);document.querySelector('.pall')&&document.querySelector('.pall').remove();return tegn()}
+  if('slutt' in d)return avslutt();
+  if('ok' in d){const k=+d.k;lagre();sp=k;const br=brett_.querySelector(`.bb-brikke[data-b="${k}"]`);pos[k]++;opptatt=true;br.classList.add('hopp');flytt();tegn();
+   setTimeout(()=>{br.classList.remove('hopp');opptatt=false;if(pos[k]>=N-1)rekke.push(k);
+    if(pos[k]>=N-1){const rest=igjenK();if(rest.length<=1)return avslutt();if(!bane){let q=k;do{q=(q+1)%navn.length}while(ferdigK(q));sp=q}tegn()}
+    else{if(!bane)sp=(sp+1)%navn.length;while(ferdigK(sp)){sp=(sp+1)%navn.length}tegn()}},850)}
+  else if('nei' in d){lagre();sp=(sp+1)%navn.length;while(ferdigK(sp))sp=(sp+1)%navn.length;tegn()}};
  tegn()}
  velg()})}
 // ---------- Bowling Checklist ----------

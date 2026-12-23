@@ -780,6 +780,27 @@ table.serie{table-layout:fixed;width:100%} table.serie th{text-align:center}
 @media(max-width:480px){.bb-modus{grid-template-columns:1fr}}
 .bb-rad{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid rgba(128,128,128,.25)}
 .bb-rad .bb-rtekst{flex:1;display:grid;min-width:0}.bb-rad small{opacity:.85}.bb-rad button{white-space:nowrap}
+/* Bowlingspillet: ramme, fullskjerm, rader */
+.bb-ramme{display:flex;flex-direction:column;gap:10px}
+.bb-verkt{display:flex;gap:8px;justify-content:flex-end}
+.bb-verkt button{padding:8px 14px;font-size:.95rem}.bb-verkt button:disabled{opacity:.4}
+.bb-ramme .bb-brettvrap{container-type:inline-size}
+.bb-ramme .spill-spillpanel{margin:0}
+.bb-rader{display:grid;gap:0}
+.bb-rad.ferdig{opacity:.75}
+.bb-rad button+button{margin-left:4px}
+body.bb-fullbody{overflow:hidden}
+.bb-ramme.bb-full{position:fixed;inset:0;z-index:9000;background:#f4fbf7;padding:10px 14px 12px;gap:8px;overflow:hidden}
+.bb-full .bb-verkt{flex:0 0 auto}
+.bb-full .bb-brettvrap{flex:1 1 auto;min-height:0;display:flex;justify-content:center;align-items:center;container-type:size}
+.bb-full .bb-brett{margin:0;height:100%;width:auto;max-width:100%;max-height:100%}
+.bb-full .spill-spillpanel{flex:0 0 auto;max-height:38vh;overflow:auto;padding:10px 14px}
+.bb-full .spill-spillpanel h4{margin:0 0 4px}
+.bb-full .bb-rader{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));column-gap:18px}
+.bb-full .bb-rad{border-top:0;border-bottom:1px solid rgba(128,128,128,.25)}
+.bb-full .bb-rad button{padding:12px 18px;font-size:1.05rem}
+.bb-full .spill-knapper button{padding:12px 22px;font-size:1.1rem}
+@media(min-width:700px){.bb-full .bb-stor .bb-felt{font-size:clamp(.6rem,1.9vh,1rem)}}
 
 
 body.tv{margin:0;background:#111418;color:#fff;font-family:"Source Sans 3",system-ui,sans-serif;height:100vh;overflow:hidden;display:flex;flex-direction:column;font-size:min(1.55vw,2.75vh)}
