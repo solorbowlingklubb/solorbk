@@ -902,8 +902,8 @@ header :focus-visible,footer :focus-visible{outline-color:#ffd966}
 .hopp:focus{top:0}
 main:focus{outline:0}
 /* Topp: fast, med lett glass */
-body>header{position:sticky;top:0;z-index:60;transition:box-shadow .25s}
-body.rullet>header{box-shadow:0 8px 24px -10px #000a}
+body>header:not(.har-hero){position:sticky;top:0;z-index:60;transition:box-shadow .25s}
+body.rullet>header:not(.har-hero){box-shadow:0 8px 24px -10px #000a}
 /* Tekst og overskrifter */
 h2{font-size:clamp(1.7rem,3.6vw,2.4rem);letter-spacing:.01em}
 h3{font-size:clamp(1.25rem,2.4vw,1.5rem)}
