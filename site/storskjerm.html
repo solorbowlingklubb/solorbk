@@ -874,6 +874,22 @@ body.bb-fullbody{overflow:hidden}
 .bb-full:not(.bb-flat) .bb-brett{transform:rotateX(34deg)!important}
 
 .bb-ramme .bb-tittel svg{display:none}
+/* Julehilsen */
+.julehilsen{position:relative;overflow:hidden;display:flex;align-items:center;gap:22px;margin:18px auto 22px;padding:22px 26px;border-radius:18px;color:#fff;border:3px solid #e0ac28;background:radial-gradient(ellipse at 50% 0,#24566f,#14303f 60%,#0c1a23);box-shadow:0 8px 22px rgba(0,0,0,.25)}
+.julehilsen[hidden]{display:none}
+.jule-tekst{position:relative;z-index:1;flex:1;min-width:0}
+.jule-over{margin:0 0 4px;color:#5bc2e7;font:700 .85rem "League Spartan",system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.julehilsen h2{margin:0 0 10px;color:#e0ac28;font-size:clamp(1.6rem,4.6vw,2.5rem);line-height:1.1;text-wrap:balance}
+.julehilsen p{margin:0 0 10px}
+.julehilsen .jule-sign{margin:0;color:#5bc2e7;font-style:italic}
+.jule-tre{width:clamp(70px,13vw,120px);flex:0 0 auto;position:relative;z-index:1}
+.jule-kjegle{width:clamp(56px,10vw,92px);flex:0 0 auto;position:relative;z-index:1}
+.jule-snø{position:absolute;inset:0;pointer-events:none}
+.jule-snø i{position:absolute;top:-10px;width:8px;height:8px;border-radius:50%;background:#fff;opacity:.8;animation:snø 9s linear infinite}
+.jule-snø i:nth-child(1){left:5%;animation-delay:0s}.jule-snø i:nth-child(2){left:13%;animation-delay:-3s;width:5px;height:5px}.jule-snø i:nth-child(3){left:22%;animation-delay:-6s}.jule-snø i:nth-child(4){left:31%;animation-delay:-1.5s;width:6px;height:6px}.jule-snø i:nth-child(5){left:40%;animation-delay:-7s}.jule-snø i:nth-child(6){left:49%;animation-delay:-4s;width:5px;height:5px}.jule-snø i:nth-child(7){left:58%;animation-delay:-2s}.jule-snø i:nth-child(8){left:66%;animation-delay:-8s;width:6px;height:6px}.jule-snø i:nth-child(9){left:74%;animation-delay:-5s}.jule-snø i:nth-child(10){left:82%;animation-delay:-.7s;width:5px;height:5px}.jule-snø i:nth-child(11){left:90%;animation-delay:-3.8s}.jule-snø i:nth-child(12){left:96%;animation-delay:-6.6s;width:6px;height:6px}
+@keyframes snø{to{transform:translate(18px,330px)}}
+@media(prefers-reduced-motion:reduce){.jule-snø{display:none}}
+@media(max-width:600px){.julehilsen{padding:18px 16px;gap:10px;flex-wrap:wrap;justify-content:center}.jule-tre,.jule-kjegle{width:64px}.jule-tekst{flex-basis:100%;order:-1}}
 
 
 body.tv{margin:0;background:#111418;color:#fff;font-family:"Source Sans 3",system-ui,sans-serif;height:100vh;overflow:hidden;display:flex;flex-direction:column;font-size:min(1.55vw,2.75vh)}

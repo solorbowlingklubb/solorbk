@@ -773,6 +773,12 @@ def delingssider(saker):
             f'<title>{e(x["tittel"])} | Solør Bowlingklubb</title>{hode_}<script>location.replace({json.dumps(mål)})</script></head>'
             f'<body><p><a href="{mål}">{e(x["tittel"])}</a></p></body></html>')
 
+def julehilsen():
+    """Julehilsen øverst på forsiden. Tas ikke med i bygg etter 25. des 00:00 (Oslo); siden skjuler den også selv i nettleseren."""
+    import datetime
+    if datetime.datetime.utcnow() >= datetime.datetime(2026, 12, 24, 23, 0): return ""
+    return les("innhold/julehilsen.html")
+
 def side(navn, kropp, hero, script, klubb_url=None, forhånd=False):
     klubbjs = data("KLUBB", "innhold/klubbinfo.json") + data("KLUBBDATA", "site/klubbdata.json") + data("TURNERINGER", "innhold/turneringer.json") + f"const PAMELDING={json.dumps(PAMELDING)};\n" + f"const KLUBB_URL={json.dumps(SKJEMA_URL if klubb_url is None else klubb_url)};\n" + les("innhold/klubbinfo.js")
     return fyll_klubbinfo(f'''<!doctype html><html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -844,7 +850,7 @@ def storskjerm():
 
 def bygg():
     google_skript()
-    hero = les("innhold/hero.html").replace('href="#ungdom"','href="ungdom.html"')
+    hero = les("innhold/hero.html").replace('href="#ungdom"','href="ungdom.html"'); hero = julehilsen() + hero
     sider = innhold(False)
     for navn,(kropp,js) in sider.items():
         if navn == "kontakt": js = f"const SKJEMA_URL={json.dumps(SKJEMA_URL)};\n" + SKJEMAJS
@@ -863,7 +869,7 @@ def forhåndsvis():
     """Alle sider i én fil, med utkast, for å se på uten å publisere."""
     global SKJEMA_URL
     SKJEMA_URL = ""        # forhåndsvisningen bruker alltid demo-tjenesten, aldri den ekte Google-adressen
-    sider = innhold(True); hero = les("innhold/hero.html").replace('href="#ungdom"','href="ungdom.html"')
+    sider = innhold(True); hero = les("innhold/hero.html").replace('href="#ungdom"','href="ungdom.html"'); hero = julehilsen() + hero
     kropp = "".join(f'<div data-side="{n}">{k}</div>' for n,(k,_) in sider.items())
     url = SKJEMA_URL or "demo:"
     js = "".join(dict.fromkeys(s for n,(_,s) in sider.items())) + data("TERMINLISTE","site/terminliste.json") + portal_js(url)

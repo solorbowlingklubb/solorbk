@@ -874,6 +874,22 @@ body.bb-fullbody{overflow:hidden}
 .bb-full:not(.bb-flat) .bb-brett{transform:rotateX(34deg)!important}
 
 .bb-ramme .bb-tittel svg{display:none}
+/* Julehilsen */
+.julehilsen{position:relative;overflow:hidden;display:flex;align-items:center;gap:22px;margin:18px auto 22px;padding:22px 26px;border-radius:18px;color:#fff;border:3px solid #e0ac28;background:radial-gradient(ellipse at 50% 0,#24566f,#14303f 60%,#0c1a23);box-shadow:0 8px 22px rgba(0,0,0,.25)}
+.julehilsen[hidden]{display:none}
+.jule-tekst{position:relative;z-index:1;flex:1;min-width:0}
+.jule-over{margin:0 0 4px;color:#5bc2e7;font:700 .85rem "League Spartan",system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.julehilsen h2{margin:0 0 10px;color:#e0ac28;font-size:clamp(1.6rem,4.6vw,2.5rem);line-height:1.1;text-wrap:balance}
+.julehilsen p{margin:0 0 10px}
+.julehilsen .jule-sign{margin:0;color:#5bc2e7;font-style:italic}
+.jule-tre{width:clamp(70px,13vw,120px);flex:0 0 auto;position:relative;z-index:1}
+.jule-kjegle{width:clamp(56px,10vw,92px);flex:0 0 auto;position:relative;z-index:1}
+.jule-snø{position:absolute;inset:0;pointer-events:none}
+.jule-snø i{position:absolute;top:-10px;width:8px;height:8px;border-radius:50%;background:#fff;opacity:.8;animation:snø 9s linear infinite}
+.jule-snø i:nth-child(1){left:5%;animation-delay:0s}.jule-snø i:nth-child(2){left:13%;animation-delay:-3s;width:5px;height:5px}.jule-snø i:nth-child(3){left:22%;animation-delay:-6s}.jule-snø i:nth-child(4){left:31%;animation-delay:-1.5s;width:6px;height:6px}.jule-snø i:nth-child(5){left:40%;animation-delay:-7s}.jule-snø i:nth-child(6){left:49%;animation-delay:-4s;width:5px;height:5px}.jule-snø i:nth-child(7){left:58%;animation-delay:-2s}.jule-snø i:nth-child(8){left:66%;animation-delay:-8s;width:6px;height:6px}.jule-snø i:nth-child(9){left:74%;animation-delay:-5s}.jule-snø i:nth-child(10){left:82%;animation-delay:-.7s;width:5px;height:5px}.jule-snø i:nth-child(11){left:90%;animation-delay:-3.8s}.jule-snø i:nth-child(12){left:96%;animation-delay:-6.6s;width:6px;height:6px}
+@keyframes snø{to{transform:translate(18px,330px)}}
+@media(prefers-reduced-motion:reduce){.jule-snø{display:none}}
+@media(max-width:600px){.julehilsen{padding:18px 16px;gap:10px;flex-wrap:wrap;justify-content:center}.jule-tre,.jule-kjegle{width:64px}.jule-tekst{flex-basis:100%;order:-1}}
 </style></head><body>
 <header><div class="wrap"><nav aria-label="Hovedmeny"><a class="brand" href="index.html"><img src="bilder/logo.png" alt="Solør Bowlingklubb"></a><div class="meny"><button type="button" class="menyknapp" aria-expanded="false" aria-controls="menyliste">Meny</button><div class="menyliste" id="menyliste"><a href="index.html">Forside</a><a href="nyheter.html">Nyheter</a><a href="liga.html">Liga</a><a href="turneringer.html">Turneringer</a><div class="gruppe"><div class="gtopp"><a href="bli-med.html">Bli med</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Bli med"></button></div><div class="under"><a href="ny-i-klubben.html">Ny i klubben</a><a href="ungdom.html">Ungdom</a><a href="spill.html">Bowlingspill</a><a href="medlemskap.html">Medlemskap og priser</a></div></div><div class="gruppe"><div class="gtopp"><a href="klubben.html">Klubben</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Klubben"></button></div><div class="under"><a href="klubben.html">Om klubben</a><a href="bildegalleri.html">Bildegalleri</a><a href="sponsorer.html">Sponsorer</a><a href="kontakt.html">Kontakt</a><a href="trygghet.html">Trygghet og personvern</a></div></div><a href="medlem.html" data-utlogget>Logg inn</a><div class="gruppe" hidden data-innlogget><div class="gtopp"><a href="medlem.html">Medlem</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Medlem"></button></div><div class="under"><a href="medlem.html#k-kamp">Kamper og laguttak</a><a href="medlem.html#k-meg">Min side</a><a href="medlem.html#k-penger">Skjema og penger</a><a href="medlem.html#k-stat">Statistikk og lister</a><a href="spill.html#program">Ungdomsprogram</a><a href="admin.html" data-rolle="admin" hidden>Admin</a></div></div></div></div></nav></div><div class="stripe"></div></header>
 <main class="wrap"><nav class="sti" aria-label="Du er her" hidden></nav><section><h2>Ny i klubben</h2>
