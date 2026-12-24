@@ -963,3 +963,8 @@ footer .wrap{padding-block:56px 48px}
 #status{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
 
 .julehilsen,.julehilsen *{touch-action:pan-y}
+
+.arkivgruppe{margin:36px 0}
+.arkivgruppe>h3{font-size:clamp(1.5rem,3vw,2rem);margin:0 0 4px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.arkivgruppe .merke{font:700 .72rem "League Spartan",system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;background:#e0ac28;color:#111418;border-radius:999px;padding:4px 12px}
+.arkivgruppe.hovedturnering{padding-left:18px;border-left:6px solid #e0ac28}

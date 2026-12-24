@@ -809,7 +809,7 @@ def mesterliste():
     except (OSError, ValueError): return ""
     ar = sorted(set(m["herrer"]) | set(m["damer"]), reverse=True)
     rader = "".join(f'<tr><th scope="row">{e(a)}</th><td>{e(m["herrer"].get(a, "–"))}</td><td>{e(m["damer"].get(a, "–"))}</td></tr>' for a in ar)
-    return ('<details class="card arkiv" open><summary><strong>Mestere gjennom årene</strong></summary>'
+    return ('<details class="card arkiv" open><summary><strong>Solør Open: mestere gjennom årene</strong></summary>'
             '<div class="rtab"><table class="mestere"><thead><tr><th scope="col">År</th><th scope="col">Herrer</th><th scope="col">Damer</th></tr></thead>'
             f'<tbody>{rader}</tbody></table></div>'
             '<p class="when">Turneringen ble spilt som Flisa Open i 2009 og 2010, og har hett Solør Open siden 2010. Turneringen ble ikke arrangert i 2018 og 2021.</p></details>')
@@ -834,9 +834,16 @@ def arkivside():
             for t in r["tabeller"]:
                 tabeller += f"<h4>{e(r['tittel'])}: {e(t['overskrift'])}</h4><div class=\"rtab\"><table><thead><tr>" + "".join(f"<th scope=\"col\">{e(x)}</th>" for x in t["hode"]) + "</tr></thead><tbody>" + "".join((f"<tr class=\"skille\"><td colspan=\"{len(t['hode'])}\">{e(x[1])}</td></tr>" if x[0] == "#skille" else "<tr>" + "".join(f"<td>{e(rens_celle(c, x, t['hode']))}</td>" for c in x) + "</tr>") for x in t["rader"]) + "</tbody></table></div>"
         dato = a.get("dato_tekst") or dt.date.fromisoformat(a["dato"]).strftime("%d.%m.%Y").lstrip("0")
-        utg.append(f"<details class=\"card arkiv\"><summary><strong>{e(a['navn'])}</strong> <span class=\"when\">{dato}</span></summary>" + (f"<h3>Vinnere</h3><ul class=\"vinnere\">{pall}</ul>" if pall else "") + f"<h3>Resultater</h3>{tabeller}" + (f"<p><a href=\"{e(a['lenke'])}\">Turneringen på BowlingRes</a></p>" if a.get("lenke") else "") + "</details>")
-    tom = "<p>Arkivet fylles på når en turnering er ferdig. Sluttresultatene fra Solør Open 2026 legges inn etter finalen.</p>"
-    return '<section><h2>Arkiv</h2><p>Sluttresultater fra turneringer arrangert av Solør Bowlingklubb.</p>' + mesterliste() + ("".join(utg) or tom) + '<p><a href="turneringer.html">Til turneringer</a></p></section>'
+        utg.append((a["slug"], f"<details class=\"card arkiv\"><summary><strong>{e(a['navn'])}</strong> <span class=\"when\">{dato}</span></summary>" + (f"<h3>Vinnere</h3><ul class=\"vinnere\">{pall}</ul>" if pall else "") + f"<h3>Resultater</h3>{tabeller}" + (f"<p><a href=\"{e(a['lenke'])}\">Turneringen på BowlingRes</a></p>" if a.get("lenke") else "") + "</details>"))
+    tom = "<p>Arkivet fylles på når en turnering er ferdig.</p>"
+    def gruppe(m): return "".join(h for sl, h in utg if re.search(m, sl))
+    ss = gruppe(r"sesongstart"); so = gruppe(r"solor-open|solr-open"); rest = "".join(h for sl, h in utg if not re.search(r"sesongstart|solor-open|solr-open", sl))
+    def blokk(tittel, beskr, innhold_): return f'<section class="arkivgruppe hovedturnering"><h3>{tittel} <span class="merke">Hovedturnering</span></h3><p>{beskr}</p>{innhold_}</section>'
+    ut = '<section><h2>Arkiv</h2><p>Sluttresultater fra turneringer arrangert av Solør Bowlingklubb. Sesongstarten og Solør Open er klubbens to hovedturneringer.</p>'
+    ut += blokk("Sesongstarten", "Åpner sesongen hver høst.", ss or "<p>Resultatene legges inn når turneringen er ferdig.</p>")
+    ut += blokk("Solør Open", "Spilles i desember.", mesterliste() + (so or "<p>Resultatene legges inn når turneringen er ferdig.</p>"))
+    if rest: ut += f'<section class="arkivgruppe"><h3>Andre turneringer</h3>{rest}</section>'
+    return ut + '<p><a href="turneringer.html">Til turneringer</a></p></section>'
 
 def storskjerm():
     """Egen side for TV i hallen: roterer mellom kvalifisering og lister. Bruker samme resultatkode som turneringssiden."""
