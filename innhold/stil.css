@@ -983,3 +983,12 @@ footer .wrap{padding-block:56px 48px}
 .kartkreditt{position:absolute;right:8px;bottom:8px;background:#0c1a23;color:#fff;border-radius:999px;padding:4px 12px;font-size:.85rem;text-decoration:none}
 .omraade-kart[hidden],.detaljkart[hidden],.kartforklaring[hidden]{display:none}
 @media(max-width:700px){.omraade-kartfelt{max-width:none}}
+/* Veier, elv og steder på kommunekartet (forenklet) */
+.solorkart .veier{pointer-events:none}
+.solorkart .rv{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;opacity:.95}
+.solorkart .elv{fill:none;stroke:#0a678f;stroke-width:3;stroke-linecap:round;opacity:.55}
+.solorkart .vn{font:700 13px "Source Sans 3",system-ui,sans-serif;fill:#0c1a23;paint-order:stroke;stroke:#fff;stroke-width:3px;text-anchor:middle}
+.solorkart .vn.elvn{fill:#0a678f}
+.solorkart .steder{pointer-events:none}
+.solorkart .steder circle{fill:#0c1a23;stroke:#fff;stroke-width:2}
+.solorkart .steder text{font:700 16px "Source Sans 3",system-ui,sans-serif;fill:#0c1a23;paint-order:stroke;stroke:#fff;stroke-width:4px}
