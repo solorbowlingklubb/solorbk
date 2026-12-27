@@ -428,7 +428,8 @@ function kontrollTurneringer() {   // kjør og les loggen: hvilke turneringer sp
   const auto = {}; rader('Autoturn').forEach(r => { auto[String(r[1])] = String(r[3] || ''); });
   const rap = {}; rapporter().forEach(r => { rap[r.navn] = r.url; });
   const linjer = Object.keys(reg).sort().map(k => {
-    const t = reg[k], antall = Object.keys(t.spillere).length, url = auto[t.navn] || rap[t.navn] || '', hentet = url ? funnet(url) : 0;
+    const t = reg[k], antall = Object.keys(t.spillere).length, url = auto[t.navn] || rap[t.navn] || '', hentet = Math.max(auto[t.navn] ? funnet(auto[t.navn]) : 0, rap[t.navn] ? funnet(rap[t.navn]) : 0);
+    if (rap[t.navn] && hentet && funnet(rap[t.navn]) >= hentet) url = rap[t.navn];
     return (hentet ? 'OK      ' : 'MANGLER ') + t.dato + '  ' + t.navn + '  (' + antall + ' Solør-spillere, ' + hentet + ' serierader hentet, adresse: ' + (url || 'ingen') + ')';
   });
   console.log(linjer.length ? linjer.join('\n') : 'Ingen turneringer funnet i Registreringer');
