@@ -93,7 +93,8 @@ function utløser(funksjon, time) {
 
 // Kjøres hver natt. Feiler den, beholdes forrige liste og Google varsler på e-post.
 function oppdaterSnitt() {
-  const spillere = tolkSnitt(UrlFetchApp.fetch(SNITT_URL).getContentText());
+  const fjernet0 = fjernedeIder();
+  const spillere = tolkSnitt(UrlFetchApp.fetch(SNITT_URL).getContentText()).filter(x => !fjernet0[x.id]);
   if (!spillere.length) throw new Error('Fant ingen spillere i snittlisten');
   const idag = Utilities.formatDate(new Date(), 'Europe/Oslo', 'yyyy-MM-dd');
   const a = ark('Snitt');
@@ -130,6 +131,7 @@ function oppdaterRanking() {
     if (spillere.length) break;
   }
   if (!spillere.length) throw new Error('Fant ingen rankingliste');
+  { const fj = fjernedeIder(); spillere = spillere.filter(x => !fj[x.id]); }
   const a = ark('Ranking');
   if (a.getLastRow() > 1) a.deleteRows(2, a.getLastRow() - 1);
   spillere.forEach(s => a.appendRow([s.id, ren(s.navn, 80), "'" + s.rang, "'" + s.endring, "'" + s.poeng, "'" + dato]));
@@ -221,6 +223,7 @@ function oppdaterHistorikk() {
   rader('Medlemmer').forEach(r => { if (r[2]) kjente[String(r[2])] = true; });
   const tidligere = ark('Tidligere');
   rader('Tidligere').forEach(r => kjente[String(r[0])] = true);
+  Object.keys(fjernedeIder()).forEach(id => { kjente[id] = true; });   // fjernede medlemmer legges ikke tilbake som tidligere spillere
   const ferdig = JSON.parse(egenskaper.getProperty('HIST_FERDIG') || '[]');
   const hent = urler => UrlFetchApp.fetchAll(urler.map(u => ({ url: u, muteHttpExceptions: true })))
     .map(r => r.getResponseCode() === 200 ? r.getContentText() : '');
@@ -338,7 +341,8 @@ function oppdaterRegistreringer() {
   rader('Snitt').forEach(r => spillere[String(r[0])] = true);
   rader('Tidligere').forEach(r => { if (r[0]) spillere[String(r[0])] = true; });
   rader('Serier').forEach(r => { if (r[8] && r[12] !== 't') spillere[String(r[8])] = true; });
-  const ider = Object.keys(spillere);
+  const fjernet0 = fjernedeIder();
+  const ider = Object.keys(spillere).filter(x => !fjernet0[x]);
   const a = ark('Registreringer');
   let finnes = {}, ny_dag = false;
   if (egenskaper.getProperty('REG_NAA') !== idag()) {   // hver dag fornyes inneværende sesong
@@ -765,7 +769,7 @@ function dokumenter() {
   return rader('Dokumenter').map(r => ({ id: String(r[0]), navn: String(r[1]), synlig: String(r[2]), opplastet: dag(r[3]) }));
 }
 function medlemsdata() {   // aldri utkast, forfall eller styredokumenter
-  const s = rader('Snitt'), rk = rader('Ranking');
+  const s = utenFjernede(rader('Snitt')), rk = utenFjernede(rader('Ranking'));
   return {
     profilkoder: rader('Profilkoder').map(r => String(r[0])),   // bare hvem som har en personlig kode, aldri kodene
     meldinger: meldinger(),
@@ -775,10 +779,10 @@ function medlemsdata() {   // aldri utkast, forfall eller styredokumenter
     snitt: { oppdatert: s.length ? dag(s[0][4]) : '', spillere: s.map(r => ({ id: String(r[0]), navn: String(r[1]), serier: r[2], snitt: String(r[3]).replace(/^'/, '') })) },
     dokumenter: dokumenter().filter(d => d.synlig === 'medlem'),
     reg: registreringsdata(),
-    tidligere: rader('Tidligere').filter(r => r[0]).map(r => ({ id: String(r[0]), navn: String(r[1]) })),
+    tidligere: utenFjernede(rader('Tidligere')).filter(r => r[0]).map(r => ({ id: String(r[0]), navn: String(r[1]) })),
     medlemsid: rader('Medlemmer').filter(r => r[0] && r[1]).map(r => ({ id: String(r[0]), navn: String(r[1]).replace(/^'/, '') })),   // så alle medlemmer finner navnet sitt i Min profil
     rankhist: rankhist(),
-    serier: rader('Serier').map(r => [String(r[0]), dag(r[1]), String(r[2]).replace(/^'/, ''), String(r[3]), Number(r[4]) || 0, String(r[5]), String(r[6]), Number(r[7]), String(r[8]), String(r[9]), String(r[10]).replace(/^'/, ''), Number(r[11]), String(r[12])])
+    serier: utenFjernede(rader('Serier'), 8).map(r => [String(r[0]), dag(r[1]), String(r[2]).replace(/^'/, ''), String(r[3]), Number(r[4]) || 0, String(r[5]), String(r[6]), Number(r[7]), String(r[8]), String(r[9]), String(r[10]).replace(/^'/, ''), Number(r[11]), String(r[12])])
   };
 }
 
@@ -793,7 +797,7 @@ function registreringsdata() {   // serier og pinner per sesong og type for alle
   const cache = CacheService.getScriptCache(), lagret = cache.get('regdata');
   if (lagret) return JSON.parse(lagret);
   const per = {};
-  rader('Registreringer').forEach(r => {
+  utenFjernede(rader('Registreringer')).forEach(r => {
     const serier = Number(r[9]) || 0;
     if (!serier || !r[2]) return;
     const id = String(r[0]), ses = String(r[2]), t = String(r[6]) === 'NBF liga' ? 'l' : 't';
@@ -806,6 +810,7 @@ function registreringsdata() {   // serier og pinner per sesong og type for alle
 }
 function spillerReg(p) {   // alle registreringer for én spiller, alle sesonger
   const id = String(p.id || '');
+  if (fjernedeIder()[id]) return { rader: [] };
   const ut = rader('Registreringer').filter(r => String(r[0]) === id && Number(r[9]) > 0)
     .map(r => [String(r[2]), dag(r[3]), String(r[4]), String(r[5]), String(r[6]), r[7] === '' ? '' : Number(r[7]), Number(r[8]) || 0, Number(r[9]) || 0, String(r[10]).replace(/^'/, '')]);
   ut.sort((a, b) => b[1].localeCompare(a[1]));
@@ -813,7 +818,7 @@ function spillerReg(p) {   // alle registreringer for én spiller, alle sesonger
 }
 function rankhist() {
   const ut = {};
-  rader('Rankhist').forEach(r => { (ut[String(r[1])] = ut[String(r[1])] || []).push([dag(r[0]), Number(r[2])]); });
+  utenFjernede(rader('Rankhist'), 1).forEach(r => { (ut[String(r[1])] = ut[String(r[1])] || []).push([dag(r[0]), Number(r[2])]); });
   Object.keys(ut).forEach(id => ut[id].sort((a, b) => a[0].localeCompare(b[0])));
   return ut;
 }
@@ -824,7 +829,7 @@ function spilteRunder() {   // runder spilt denne sesongen per spiller og lag (E
     [k.hjemme, k.borte].forEach(l => { if (/^Solør( [2-4])?$/.test(l)) rundeAv[l + '|' + String(k.dato).slice(0, 10)] = Number(k.runde); });
   });
   const navnPaId = kjenteSpillere(), ut = {};
-  rader('Registreringer').forEach(r => {
+  utenFjernede(rader('Registreringer')).forEach(r => {
     if (Number(r[1]) !== SESONG || /veteran|ungdom|junior/i.test(String(r[4]))) return;
     const m = String(r[6]).match(/Solør(?: ([2-4]))?(?![0-9A-Za-zæøåÆØÅ])/);
     if (!m) return;
@@ -1564,7 +1569,7 @@ function pfHash(salt, kode) {   // mange runder gjør gjetting tregt
 }
 function kjenteSpillere() {   // id -> navn, fra medlemslisten, snittlisten og tidligere spillere
   const k = {};
-  ['Tidligere', 'Snitt', 'Medlemmer'].forEach(n => rader(n).forEach(r => { if (r[0] && r[1]) k[String(r[0])] = String(r[1]).replace(/^'/, ''); }));
+  ['Tidligere', 'Snitt', 'Medlemmer'].forEach(n => utenFjernede(rader(n)).forEach(r => { if (r[0] && r[1]) k[String(r[0])] = String(r[1]).replace(/^'/, ''); }));
   return k;
 }
 function pfId(p) {
@@ -1704,6 +1709,26 @@ function duplikater() {
   });
   return ut;
 }
+function fjernedeIder() { const f = {}; rader('Fjernede').forEach(r => { if (r[0]) f[String(r[0])] = true; }); return f; }
+function utenFjernede(l, kol) { const f = fjernedeIder(); return l.filter(r => !f[String(r[kol || 0])]); }   // fjernede medlemmer vises ikke noe sted
+function ryddEtterFjernet(id, navn, ogsåVarsler) {   // styret har fjernet medlemmet: bort fra snitt, ranking, historikk, kort, forfall og (om ønsket) varsellisten
+  const ep = (kontaktliste().find(k => k.id === id) || {}).epost || '';
+  ['Snitt', 'Ranking', 'Tidligere', 'Registreringer'].forEach(n => fjernRader(n, id));
+  const rh = rader('Rankhist'); for (let i = rh.length - 1; i >= 0; i--) if (String(rh[i][1]) === id) ark('Rankhist').deleteRow(i + 2);
+  const nk = navnNokkel(String(navn).replace(/^'/, ''));
+  [['Kort', 0], ['Forfall', 1]].forEach(([n, kol]) => { const l = rader(n); for (let i = l.length - 1; i >= 0; i--) if (navnNokkel(String(l[i][kol]).replace(/^'/, '')) === nk) ark(n).deleteRow(i + 2); });
+  if (ogsåVarsler) {
+    const ab = rader('Abonnenter');
+    for (let i = ab.length - 1; i >= 0; i--) {
+      const e = String(ab[i][2]).toLowerCase();
+      if (navnNokkel(String(ab[i][1]).replace(/^'/, '')) === nk || (ep && e === ep.toLowerCase())) {
+        if (e && !rader('Avmeldte').some(r => String(r[0]).toLowerCase() === e)) ark('Avmeldte').appendRow([e, "'" + idag()]);   // legges ikke inn igjen automatisk
+        ark('Abonnenter').deleteRow(i + 2);
+      }
+    }
+  }
+  try { CacheService.getScriptCache().remove('regdata'); } catch (feil) { /* ignorer */ }
+}
 function fjernRader(arkNavn, id) {
   const l = rader(arkNavn); for (let i = l.length - 1; i >= 0; i--) if (String(l[i][0]) === id) ark(arkNavn).deleteRow(i + 2);
 }
@@ -1711,8 +1736,9 @@ function medlemFjern(p) {
   const id = String(p.id || ''), r = rader('Medlemmer').find(x => String(x[0]) === id);
   if (!r) throw new Error('Fant ikke medlemmet');
   ark('Fjernede').appendRow([id, "'" + String(r[1]).replace(/^'/, '')]);
+  ryddEtterFjernet(id, String(r[1]), true);   // før kontaktinfoen slettes, så e-posten kan fjernes fra varsellisten
   fjernRader('Medlemmer', id); fjernRader('Kontakt', id); fjernRader('Profilkoder', id);
-  return { oversikt: medlemsliste(), spillere: spillerliste(), kontakter: kontaktliste() };
+  return { oversikt: medlemsliste(), spillere: spillerliste(), kontakter: kontaktliste(), abonnenter: abonnentliste() };
 }
 function medlemRydd(p) {
   const d = duplikater();
@@ -1726,6 +1752,7 @@ function medlemRydd(p) {
         if (fi >= 0 && !l.some(r => String(r[0]) === k.id)) ark(n).getRange(fi + 2, 1).setValue(k.id);
       });
       ark('Fjernede').appendRow([f.id, "'" + f.navn]);
+      ryddEtterFjernet(f.id, f.navn, false);
       fjernRader('Medlemmer', f.id); fjernRader('Kontakt', f.id); fjernRader('Profilkoder', f.id);
     });
   });
