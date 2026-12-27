@@ -615,7 +615,10 @@ def main():
             runder = tolk_runder(forside)
             kamper = []
             for rid in runder:
-                kamper += tolk_runde(hent(f"{url}?runde={rid}"), navn)
+                sidehtml = hent(f"{url}?runde={rid}")
+                funnet = tolk_runde(sidehtml, navn)
+                kamper += funnet
+                print(f"  {navn}: runde-id {rid}: {len(funnet)} Solør-kamper, runder {sorted({k.get('runde') for k in funnet})}, lag på siden: {sorted({c for ce, _ in tabeller_i(sidehtml) if len(ce) >= 4 for c in (ce[0], ce[2]) if 'Sol' in c})}")
         except Exception as feil:
             print(f"ADVARSEL: kunne ikke hente {navn} ({url}): {feil}"); mangler.append(navn); continue
         for k in kamper:                         # dato og tid beholdes fra forrige fil når siden ikke har dem
