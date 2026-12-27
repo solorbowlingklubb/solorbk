@@ -925,6 +925,23 @@ function tolkRegistreringer(html) {
 // Serier fra turneringsrapporter på bowlingres.no. Adressene står i rapporter.json på nettsiden.
 // Finner turneringer automatisk: forbundets snittsider viser hvilke turneringer Solør-spillerne har deltatt i (med forbundets turnerings-ID).
 // Forbundets turneringsside gir navn og dato, og BowlingRes-adressen er navnet uten mellomrom og tegn (f.eks. sesongstarten2026mcnr2).
+function kontrollTurneringer() {   // kjør og les loggen: hvilke turneringer spillerne har deltatt i denne sesongen, og om seriene er hentet
+  const reg = {};
+  rader('Registreringer').forEach(r => {
+    if (Number(r[1]) !== SESONG) return;
+    const navn = String(r[4] || '').trim(), dato = dag(r[3]);
+    if (!navn || /divisjon|eliteserien|veteran|ungdom|junior|serie|liga|lagcup|\bNM\b/i.test(navn)) return;
+    const k = navn + '|' + dato; reg[k] = reg[k] || { navn: navn, dato: dato, spillere: {} }; reg[k].spillere[String(r[0])] = true;
+  });
+  const serier = {}; rader('Serier').forEach(r => { if (String(r[12]) === 't') { const d = dag(r[1]); serier[d] = (serier[d] || 0) + 1; } });
+  const auto = {}; rader('Autoturn').forEach(r => { auto[String(r[1])] = String(r[3] || ''); });
+  const rap = {}; rapporter().forEach(r => { rap[r.navn] = r.url; });
+  const linjer = Object.keys(reg).sort().map(k => {
+    const t = reg[k], antall = Object.keys(t.spillere).length, hentet = serier[t.dato] || 0;
+    return (hentet ? 'OK      ' : 'MANGLER ') + t.dato + '  ' + t.navn + '  (' + antall + ' Solør-spillere, ' + hentet + ' serierader hentet, adresse: ' + (auto[t.navn] || rap[t.navn] || 'ingen') + ')';
+  });
+  console.log(linjer.length ? linjer.join('\n') : 'Ingen turneringer funnet i Registreringer');
+}
 function nullstillAutoturn() {   // kjør én gang etter en forbedring i søket: turneringer uten adresse prøves på nytt
   const a = ark('Autoturn'), v = rader('Autoturn');
   v.forEach((r, i) => { if (!r[3]) a.getRange(i + 2, 5).setValue(0); });
