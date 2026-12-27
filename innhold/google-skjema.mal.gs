@@ -388,10 +388,16 @@ function testRegistreringer() {   // feilsøking: kjør denne og send meg loggen
 function tolkRegistreringer(html) {
   html = html.replace(/<!--[\s\S]*?-->/g, '').replace(/<script[\s\S]*?<\/script>/g, '');
   const maned = { jan: 1, feb: 2, mar: 3, apr: 4, mai: 5, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, okt: 10, oct: 10, nov: 11, des: 12, dec: 12 };
-  const s = html.match(/Registreringer for sesongen\s*(\d{4}-\d{4})/);
-  const ut = { sesong: s ? s[1] : '', rader: [] };
+  const s = html.match(/Registreringer for sesongen\s*(\d{4}-\d{4})/), s2 = html.match(/sesongen\s*(\d{4})\s*\/\s*(\d{4})/);
+  const ut = { sesong: s ? s[1] : (s2 && /Registreringer for sesongen/.test(html) ? s2[1] + '-' + s2[2] : ''), rader: [] };
   (html.match(/<tr[\s\S]*?<\/tr>/g) || []).forEach(rad => {
     const c = (rad.match(/<t[dh][^>]*>[\s\S]*?<\/t[dh]>/g) || []).map(x => x.replace(/<[^>]+>/g, ' ').replace(/&nbsp;| /g, ' ').replace(/\s+/g, ' ').trim());
+    const ny = c.length >= 8 && /^\d+$/.test(c[0]) && /^\d{4}-\d\d-\d\d$/.test(c[1]);   // nytt format: # | dato (åååå-mm-dd) | navn | del | hall | pinner | serier | snitt | ...
+    if (ny) {
+      const serier2 = Number(c[6]), del = c[3], navn = del && c[2].endsWith(del) ? c[2].slice(0, c[2].length - del.length).trim() : c[2];
+      if (serier2) ut.rader.push({ dato: c[1], turnering: navn || c[2], hall: c[4], segment: del, plass: '', pinner: Number(c[5].replace(/\s/g, '')), serier: serier2, snitt: c[7] });
+      return;
+    }
     const d = c.length >= 9 ? c[1].match(/^(\d\d)\.([A-Za-zæøå]{3})-(\d\d)$/) : null;
     if (!d || !maned[d[2].toLowerCase()]) return;
     const serier = Number(c[7]);
