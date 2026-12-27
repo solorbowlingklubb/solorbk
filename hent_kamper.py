@@ -430,7 +430,7 @@ def tolk_runde(html, liga, sesong=SESONG):
     """Solør-kampene på en rundeside: «Runde N (fra - til)» og rader med lag, pinner og poeng."""
     ut, runde = [], None
     for celler, lenker in tabeller_i(html):
-        if len(celler) == 1 and (m := re.match(r"Runde (\d+) \((\d{4}-\d\d-\d\d) - (\d{4}-\d\d-\d\d)\)", celler[0])):
+        if len(celler) == 1 and (m := re.match(r"Runde (\d+) \(\s*(\d{4}-\d\d-\d\d)\s*-\s*(\d{4}-\d\d-\d\d)\s*\)", celler[0])):
             runde = {"nr": int(m[1]), "fra": m[2], "til": m[3]}; continue
         id_ = next((m[1] for h in lenker if (m := re.search(r"/kamp/(\d+)", h))), None)
         if not id_ or len(celler) < 4: continue
@@ -618,9 +618,6 @@ def main():
                 sidehtml = hent(f"{url}?runde={rid}")
                 funnet = tolk_runde(sidehtml, navn)
                 kamper += funnet
-                if not funnet and rid in ("21160", "21215"):
-                    for ce, le in tabeller_i(sidehtml)[:40]: print("   RAD", ce, [h for h in le][:3])
-                    print("   TEKST", re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", sidehtml))[:1500])
                 print(f"  {navn}: runde-id {rid}: {len(funnet)} Solør-kamper, runder {sorted({k.get('runde') for k in funnet})}, lag på siden: {sorted({c for ce, _ in tabeller_i(sidehtml) if len(ce) >= 4 for c in (ce[0], ce[2]) if 'Sol' in c})}")
         except Exception as feil:
             print(f"ADVARSEL: kunne ikke hente {navn} ({url}): {feil}"); mangler.append(navn); continue
