@@ -366,7 +366,7 @@ def portalsider():
       '<details><summary>Legg til en runde som mangler</summary><input id="uk-nyrunde" type="number" min="1" max="30" aria-label="Rundenummer"><button type="button" class="btn" id="uk-ny">Legg til</button></details></div>'
       '<div id="uk-info"></div><p class="when">Merk av i sirkelen for lagleder.</p><div class="grid" id="uk-lag"></div>'
       '<div class="skjema"><button type="button" class="btn" data-lagre="nei">Lagre utkast</button> <button type="button" class="btn" data-lagre="ja">Publiser laget</button><p id="uk-status" role="status"></p></div>'
-      '<h3>Uttak gjennom sesongen</h3><p class="when">Antall publiserte runder hver spiller er tatt ut på hvert lag.</p><div id="uk-oversikt"></div>'
+      '<h3>Uttak gjennom sesongen</h3><p class="when">Antall runder hver spiller har spilt på hvert lag denne sesongen (fra forbundets registreringer, én runde teller én gang uansett antall kamper), pluss runder som er publisert men ikke spilt ennå. Registreringene oppdateres hver time, så siste runde kan mangle noen timer.</p><div id="uk-oversikt"></div>'
       '<h3>Dokumenter og guider</h3><ul id="uk-dok-liste"></ul><p id="uk-dok-status" role="status"></p></div>')
     tabell = lambda i, hoder: f'<div class="rull"><table class="stilling register"><thead><tr>{"".join(f"<th>{h}</th>" for h in hoder)}</tr></thead><tbody id="{i}"></tbody></table></div>'
     kort = ('<p id="kort-sum"></p><form id="kort-form" class="skjema"><label for="kort-navn">Navn</label><input id="kort-navn" name="navn" list="kort-navnliste" maxlength="80" autocomplete="off" required><datalist id="kort-navnliste"></datalist>'
