@@ -385,13 +385,17 @@ function testRegistreringer() {   // feilsøking: kjør denne og send meg loggen
       + '\n' + rad.slice(fra + 1, fra + 9).map(r => r.length + ' celler: ' + r.join(' | ')).join('\n'));
   } catch (feil) { console.log(url + ' FEIL: ' + feil); }
 }
+function avkod(t) {   // HTML-tegn fra forbundets sider til vanlig tekst (5&#x27;er cup -> 5'er cup)
+  return String(t).replace(/&#x([0-9a-f]+);/gi, (m, h) => String.fromCharCode(parseInt(h, 16))).replace(/&#(\d+);/g, (m, d) => String.fromCharCode(Number(d)))
+    .replace(/&apos;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+}
 function tolkRegistreringer(html) {
   html = html.replace(/<!--[\s\S]*?-->/g, '').replace(/<script[\s\S]*?<\/script>/g, '');
   const maned = { jan: 1, feb: 2, mar: 3, apr: 4, mai: 5, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, okt: 10, oct: 10, nov: 11, des: 12, dec: 12 };
   const s = html.match(/Registreringer for sesongen\s*(\d{4}-\d{4})/), s2 = html.match(/sesongen\s*(\d{4})\s*\/\s*(\d{4})/);
   const ut = { sesong: s ? s[1] : (s2 && /Registreringer for sesongen/.test(html) ? s2[1] + '-' + s2[2] : ''), rader: [] };
   (html.match(/<tr[\s\S]*?<\/tr>/g) || []).forEach(rad => {
-    const c = (rad.match(/<t[dh][^>]*>[\s\S]*?<\/t[dh]>/g) || []).map(x => x.replace(/<[^>]+>/g, ' ').replace(/&nbsp;| /g, ' ').replace(/\s+/g, ' ').trim());
+    const c = (rad.match(/<t[dh][^>]*>[\s\S]*?<\/t[dh]>/g) || []).map(x => x.replace(/<[^>]+>/g, ' ').replace(/&nbsp;| /g, ' ').replace(/\s+/g, ' ').trim()).map(avkod);
     const ny = c.length >= 8 && /^\d+$/.test(c[0]) && /^\d{4}-\d\d-\d\d$/.test(c[1]);   // nytt format: # | dato (åååå-mm-dd) | navn | del | hall | pinner | serier | snitt | ...
     if (ny) {
       const serier2 = Number(c[6]), del = c[3], navn = del && c[2].endsWith(del) ? c[2].slice(0, c[2].length - del.length).trim() : c[2];
@@ -415,16 +419,17 @@ function kontrollTurneringer() {   // kjør og les loggen: hvilke turneringer sp
   const reg = {};
   rader('Registreringer').forEach(r => {
     if (Number(r[1]) !== SESONG) return;
-    const navn = String(r[4] || '').trim(), dato = dag(r[3]);
+    const navn = avkod(String(r[4] || '')).trim(), dato = dag(r[3]);
     if (!navn || /divisjon|eliteserien|veteran|ungdom|junior|serie|liga|lagcup|\bNM\b/i.test(navn)) return;
     const k = navn + '|' + dato; reg[k] = reg[k] || { navn: navn, dato: dato, spillere: {} }; reg[k].spillere[String(r[0])] = true;
   });
-  const serier = {}; rader('Serier').forEach(r => { if (String(r[12]) === 't') { const d = dag(r[1]); serier[d] = (serier[d] || 0) + 1; } });
+  const serieIder = rader('Serier').map(r => String(r[0]));
+  const funnet = url => { const n = 'T:' + String(url).replace(/^.*\/turneringer\//, '').replace(/[^A-Za-z0-9]+/g, '-'); return serieIder.filter(x => x.indexOf(n) === 0).length; };
   const auto = {}; rader('Autoturn').forEach(r => { auto[String(r[1])] = String(r[3] || ''); });
   const rap = {}; rapporter().forEach(r => { rap[r.navn] = r.url; });
   const linjer = Object.keys(reg).sort().map(k => {
-    const t = reg[k], antall = Object.keys(t.spillere).length, hentet = serier[t.dato] || 0;
-    return (hentet ? 'OK      ' : 'MANGLER ') + t.dato + '  ' + t.navn + '  (' + antall + ' Solør-spillere, ' + hentet + ' serierader hentet, adresse: ' + (auto[t.navn] || rap[t.navn] || 'ingen') + ')';
+    const t = reg[k], antall = Object.keys(t.spillere).length, url = auto[t.navn] || rap[t.navn] || '', hentet = url ? funnet(url) : 0;
+    return (hentet ? 'OK      ' : 'MANGLER ') + t.dato + '  ' + t.navn + '  (' + antall + ' Solør-spillere, ' + hentet + ' serierader hentet, adresse: ' + (url || 'ingen') + ')';
   });
   console.log(linjer.length ? linjer.join('\n') : 'Ingen turneringer funnet i Registreringer');
 }
@@ -446,9 +451,10 @@ function finnTurneringer() {
   }
   // Turneringene står også i spillernes registreringer (navn og dato), uavhengig av hva forbundets snittside viser
   const regTurn = {};
+  for (let i = rader('Autoturn').length - 1; i >= 0; i--) if (/&#|&amp;/.test(String(rader('Autoturn')[i][1]))) { a.deleteRow(i + 2); Object.keys(kjente).forEach(k => { if (/&#|&amp;/.test(String(kjente[k][1]))) delete kjente[k]; }); }   // gamle rader med feil navn og adresse
   rader('Registreringer').forEach(r => {
     if (Number(r[1]) !== SESONG) return;
-    const navn = String(r[4] || '').trim(), dato = dag(r[3]);
+    const navn = avkod(String(r[4] || '')).trim(), dato = dag(r[3]);
     if (!navn || !/^\d{4}-\d\d-\d\d$/.test(dato) || /divisjon|eliteserien|veteran|ungdom|junior|serie|liga|lagcup|\bNM\b/i.test(navn)) return;
     if (!regTurn[navn] || dato < regTurn[navn]) regTurn[navn] = dato;
   });
