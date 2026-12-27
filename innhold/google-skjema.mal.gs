@@ -374,6 +374,18 @@ function oppdaterRegistreringer() {
   CacheService.getScriptCache().remove('regdata');
   return { hentet: ferdig, igjen: jobber.length - ferdig, fornyet: ny_dag };
 }
+function testRegistreringer() {   // feilsøking: kjør denne og send meg loggen. Skriver ingenting i regnearket.
+  const id = String(rader('Snitt')[0][0]);
+  [SNITT_SPILLER_URL + id + '&sesong=' + SESONG, SNITT_SPILLER_URL2 + id + '/' + SESONG].forEach(url => {
+    try {
+      const r = UrlFetchApp.fetch(url, { muteHttpExceptions: true }), tekst = r.getContentText(), t = tolkRegistreringer(tekst);
+      const tabell = (tekst.match(/<tr[\s\S]*?<\/tr>/g) || []);
+      console.log(url + '\nKode: ' + r.getResponseCode() + ', lengde: ' + tekst.length + ', rader i tabell: ' + tabell.length + '\nSesongtekst funnet: ' + t.sesong + ', tolket: ' + t.rader.length + ' registreringer'
+        + '\nFørste rader: ' + tabell.slice(0, 4).map(x => x.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160)).join(' | ')
+        + '\nStart: ' + tekst.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 400));
+    } catch (feil) { console.log(url + ' FEIL: ' + feil); }
+  });
+}
 function tolkRegistreringer(html) {
   html = html.replace(/<!--[\s\S]*?-->/g, '').replace(/<script[\s\S]*?<\/script>/g, '');
   const maned = { jan: 1, feb: 2, mar: 3, apr: 4, mai: 5, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, okt: 10, oct: 10, nov: 11, des: 12, dec: 12 };
