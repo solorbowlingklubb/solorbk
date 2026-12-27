@@ -618,6 +618,9 @@ def main():
                 sidehtml = hent(f"{url}?runde={rid}")
                 funnet = tolk_runde(sidehtml, navn)
                 kamper += funnet
+                if not funnet and rid in ("21160", "21215"):
+                    for ce, le in tabeller_i(sidehtml)[:40]: print("   RAD", ce, [h for h in le][:3])
+                    print("   TEKST", re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", sidehtml))[:1500])
                 print(f"  {navn}: runde-id {rid}: {len(funnet)} Solør-kamper, runder {sorted({k.get('runde') for k in funnet})}, lag på siden: {sorted({c for ce, _ in tabeller_i(sidehtml) if len(ce) >= 4 for c in (ce[0], ce[2]) if 'Sol' in c})}")
         except Exception as feil:
             print(f"ADVARSEL: kunne ikke hente {navn} ({url}): {feil}"); mangler.append(navn); continue
