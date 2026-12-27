@@ -1039,11 +1039,13 @@ function oppdaterTurneringer() {
         } catch (feil) { console.log('Turnering ' + grunn + del + ': ' + feil); }
       });
     }
+    console.log('Turnering ' + rap.navn + ': ' + adresser.length + ' segment(er) funnet, adresse ' + rap.url);
     adresser.forEach(ad => {
       const nøkkel = 'T:' + String(ad.url).replace(/^.*\/turneringer\//, '').replace(/[^A-Za-z0-9]+/g, '-');
-      if (har[nøkkel]) return;
+      if (har[nøkkel]) { console.log('  allerede hentet: ' + ad.url); return; }
       try {
         const funnet = tolkRapport(UrlFetchApp.fetch(ad.url).getContentText());
+        console.log('  ' + ad.url + ': ' + funnet.length + ' Solør-rader');
         funnet.forEach(x => a.appendRow([nøkkel, "'" + rap.dato, "'", ren(rap.navn + (x.segment ? ' – ' + x.segment : ''), 80), x.plass, ren((x.klasse ? 'Klasse ' + x.klasse + ', ' : '') + x.antall + ' spillere', 60), '', 0,
           navn[x.navn.toLowerCase()] || '', ren(x.navn, 80), "'" + x.spill.join(','), x.sum, 't']));
       } catch (feil) { console.log('Rapport ' + ad.url + ': ' + feil); }
