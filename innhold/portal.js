@@ -180,7 +180,8 @@ function tegn(){
   const f=utkast.dato?frist(utkast.dato):'';
   $('uk-dato').value=utkast.dato;
   $('uk-info').innerHTML=(f?`<p>Frist for forfall: <strong>${e(kort(f))} kl. 18.00</strong></p>`:'')
-    +`<p><strong>Kan ikke spille:</strong> ${nei.length?nei.map(x=>e(x.navn)+(f&&Date.parse(x.tid)>fristTid(f)?' (meldt etter fristen)':'')).join(', '):'ingen meldt'}</p>`
+    +`<div class="uk-forfall"><p><strong>Kan ikke spille:</strong>${nei.length?'':' ingen meldt'}</p>${nei.length?`<ul class="forfallrad">${nei.map(x=>`<li><span>${e(x.navn)}${f&&Date.parse(x.tid)>fristTid(f)?' <span class="when">(meldt etter fristen)</span>':''}</span> <button type="button" data-ff="ja" data-navn="${e(x.navn)}">Kan likevel spille</button> <button type="button" data-ff="fjern" data-navn="${e(x.navn)}">Fjern</button></li>`).join('')}</ul>`:''}
+    <div class="valgt"><select id="uk-ff-navn" aria-label="Meld forfall for spiller"><option value="">Meld forfall for …</option>${uk.medlemmer.map(x=>x.navn).filter(n=>!navnNei.includes(n)).map(n=>`<option value="${e(n)}">${e(n)}</option>`).join('')}</select><button type="button" data-ff="nei">Meld forfall</button></div><p class="when" id="uk-ff-status" aria-live="polite"></p></div>`
     +(utenLisens.length?`<p class="varsel">Ikke betalt lisens: ${utenLisens.map(e).join(', ')}</p>`:'')
     +(ukjent.length?`<p class="when">Ikke i medlemslisten: ${ukjent.map(e).join(', ')}</p>`:'')
     +(dobbel.length?`<p class="varsel">Står på flere lag: ${dobbel.map(e).join(', ')}</p>`:'')
@@ -462,6 +463,10 @@ $('uk-lag').addEventListener('click',ev=>{const i=ev.target.dataset.annenLegg;if
   const n=fins?fins.navn:navn;
   if(utkast.lag.some(l=>l.spillere.includes(n)))return;
   utkast.lag[i].spillere.push(n);tegn()});
+$('uk-info').addEventListener('click',async ev=>{const b=ev.target.closest('[data-ff]');if(!b)return;const kan=b.dataset.ff,navn=kan==='nei'?$('uk-ff-navn').value:b.dataset.navn,m=$('uk-ff-status');if(!navn){if(m)m.textContent='Velg en spiller først.';return}
+  b.disabled=true;if(m)m.textContent='Lagrer …';
+  try{uk=(await api({handling:'uk_forfall',kode,runde:valgt,navn,kan})).uk;tegn();$('uk-ff-status').textContent=kan==='fjern'?navn+': forfallet er fjernet.':kan==='ja'?navn+' kan likevel spille.':navn+' er meldt forfall.'}
+  catch(x){b.disabled=false;if(m)m.textContent='Kunne ikke lagre: '+x.message}});
 $('uk-lag').addEventListener('click',ev=>{const f=ev.target.dataset.fjern;if(!f)return;const[i,j]=f.split(':');const[s]=utkast.lag[i].spillere.splice(j,1);if(utkast.lag[i].lagleder===s)utkast.lag[i].lagleder='';tegn()});
 document.querySelectorAll('[data-lagre]').forEach(k=>k.addEventListener('click',async()=>{const ut=$('uk-status'),publiser=k.dataset.lagre;ut.textContent='Lagrer ...';
   try{uk=(await api({handling:'uk_lagre',kode,publiser,data:JSON.stringify(utkast)})).uk;tegn();ut.textContent=publiser==='ja'?'Publisert. Laget vises nå på medlemssiden.':'Utkastet er lagret. Medlemmene ser det ikke.';varsel(publiser==='ja'?'Laget er publisert':'Utkast lagret',ut.textContent)}

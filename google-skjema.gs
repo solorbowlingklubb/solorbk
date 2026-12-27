@@ -1114,6 +1114,7 @@ function handling(p) {
       const rolle = krev(p.kode, ['UKKODE', 'STYREKODE']);
       return rolle === 'UKKODE' ? { rolle: 'uk', uk: ukData() } : Object.assign({ rolle: 'styre', oversikt: medlemsliste(), dokumenter: dokumenter(), klubb: klubbinfo(), sponsorer: sponsorer(), turneringer: turneringer(), rapporter: rapporter(), meldinger: meldinger(), nyheter: nyheter(false), skribenter: skribenter(), kategorier: kategorier(), abonnenter: abonnentliste(), kontakter: kontaktliste(), spillere: spillerliste() }, styreData());
     }
+    case 'uk_forfall': krev(p.kode, ['UKKODE']); ukForfall(Number(p.runde), ren(p.navn, 80), String(p.kan)); return { uk: ukData() };
     case 'uk_runde': krev(p.kode, ['UKKODE']); lagreRunde(Number(p.runde), String(p.dato)); return { uk: ukData() };
     case 'uk_lagre': krev(p.kode, ['UKKODE']); lagre(JSON.parse(p.data), p.publiser === 'ja'); return { uk: ukData() };
     case 'dok_last_opp': krev(p.kode, ['STYREKODE']); lastOpp(p); return { dokumenter: dokumenter() };
@@ -1253,6 +1254,14 @@ function ukData() {
   const uttak = {};
   rader('Uttak').forEach(r => uttak[r[0]] = { utkast: r[1] ? JSON.parse(r[1]) : null, publisert: r[2] ? JSON.parse(r[2]) : null });
   return { dokumenter: dokumenter().filter(d => d.synlig === 'uk' || d.synlig === 'medlem'), runder: runder(), uttak: uttak, forfall: Object.keys(siste).map(k => siste[k]), medlemmer: medlemmer() };
+}
+function ukForfall(runde, navn, kan) {   // UK kan melde forfall for en spiller, gjøre om svaret eller fjerne det
+  if (!medlemmer().some(m => m.navn === navn) || !runder().some(r => r.runde === runde)) throw new Error('Velg navn og runde');
+  if (kan === 'fjern') {
+    const a = ark('Forfall'), v = a.getDataRange().getValues();
+    for (let i = v.length - 1; i >= 1; i--) if (Number(v[i][0]) === runde && String(v[i][1]) === navn) a.deleteRow(i + 1);
+  } else if (kan === 'ja' || kan === 'nei') ark('Forfall').appendRow([runde, navn, kan, new Date().toISOString()]);
+  else throw new Error('Ugyldig valg');
 }
 function lagreRunde(runde, dato) {   // runden alene (nummer og første spilledag), uten laguttak
   if (!(runde >= 1 && runde <= 30) || !/^\d{4}-\d\d-\d\d$/.test(dato)) throw new Error('Runde eller dato mangler');
