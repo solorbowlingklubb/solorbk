@@ -2244,7 +2244,7 @@ $('lisens-liste').addEventListener('change',async ev=>{const n=ev.target.dataset
 document.querySelectorAll('.klubbskjema').forEach(f=>f.addEventListener('submit',async ev=>{ev.preventDefault();const ut=f.querySelector('.status');ut.textContent='Lagrer ...';
   try{const d=await api({...Object.fromEntries(new FormData(f)),handling:'klubb_lagre',kode});visKlubb(d.klubb);ut.textContent='Lagret.';varsel('Lagret','Endringene er lagret.')}catch(feil){ut.textContent=feil.message}}));
 const klubbFyll=k=>document.querySelectorAll('.klubbskjema [name]').forEach(x=>x.value=k[x.name]??'');
-const sponsorListe=s=>{$('sponsor-liste').innerHTML=s.map(x=>`<li class="valgt">${trygtBilde(x.bilde)?`<img src="${e(x.bilde)}" alt="">`:''}<span>${e(x.navn)}${x.hoved==='ja'?' (hovedsponsor)':''}</span><button type="button" data-sponsor="${e(x.id)}">Slett</button></li>`).join('');visSponsorer(s)};
+const sponsorListe=s=>{$('sponsor-liste').innerHTML=s.filter(x=>!/^start\d+$/.test(x.id)).map(x=>`<li class="valgt">${trygtBilde(x.bilde)?`<img src="${e(x.bilde)}" alt="">`:''}<span>${e(x.navn)}${x.hoved==='ja'?' (hovedsponsor)':''}</span><button type="button" data-sponsor="${e(x.id)}">Slett</button></li>`).join('');visSponsorer(s)};
 // logoen skaleres ned i nettleseren så den får plass i regnearket
 const krymp=fil=>new Promise((ok,nei)=>{const u=URL.createObjectURL(fil),b=new Image();
   b.onerror=()=>nei(new Error('Kunne ikke lese bildet'));
@@ -2784,9 +2784,10 @@ function visKlubb(k){
  document.querySelectorAll('[data-lenke]').forEach(el=>{const n=el.dataset.lenke;
   el.href=n==='kart'?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(k.adresse):(k[n]||'');el.hidden=n!=='kart'&&!k[n]});
 }
-function visSponsorer(s){
- const vis=(id,h)=>{const el=document.getElementById(id);if(el)el.innerHTML=s.filter(x=>x.hoved===h&&trygtBilde(x.bilde)).map(x=>{
-  const bilde=`<img src="${e(x.bilde)}" alt="${e(x.navn)}" loading="lazy">`;return x.nettside.startsWith('https://')?`<a href="${e(x.nettside)}">${bilde}</a>`:bilde}).join('')};
+function visSponsorer(s){   // logoene som følger med siden ligger i HTML-en. Her legges bare sponsorer som styret har lagt til i admin til.
+ const vis=(id,h)=>{const el=document.getElementById(id);if(!el)return;el.querySelectorAll('[data-ekstra]').forEach(x=>x.remove());
+  el.insertAdjacentHTML('beforeend',s.filter(x=>x.hoved===h&&!/^start\d+$/.test(x.id)&&trygtBilde(x.bilde)).map(x=>{
+  const bilde=`<img src="${e(x.bilde)}" alt="${e(x.navn)}" loading="lazy">`;return `<span data-ekstra>${x.nettside.startsWith('https://')?`<a href="${e(x.nettside)}">${bilde}</a>`:bilde}</span>`}).join(''))};
  vis('sp-hoved','ja');vis('sp-andre','nei');
 }
 visKlubb(KLUBB);

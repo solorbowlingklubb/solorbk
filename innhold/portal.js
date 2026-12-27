@@ -263,7 +263,7 @@ $('lisens-liste').addEventListener('change',async ev=>{const n=ev.target.dataset
 document.querySelectorAll('.klubbskjema').forEach(f=>f.addEventListener('submit',async ev=>{ev.preventDefault();const ut=f.querySelector('.status');ut.textContent='Lagrer ...';
   try{const d=await api({...Object.fromEntries(new FormData(f)),handling:'klubb_lagre',kode});visKlubb(d.klubb);ut.textContent='Lagret.';varsel('Lagret','Endringene er lagret.')}catch(feil){ut.textContent=feil.message}}));
 const klubbFyll=k=>document.querySelectorAll('.klubbskjema [name]').forEach(x=>x.value=k[x.name]??'');
-const sponsorListe=s=>{$('sponsor-liste').innerHTML=s.map(x=>`<li class="valgt">${trygtBilde(x.bilde)?`<img src="${e(x.bilde)}" alt="">`:''}<span>${e(x.navn)}${x.hoved==='ja'?' (hovedsponsor)':''}</span><button type="button" data-sponsor="${e(x.id)}">Slett</button></li>`).join('');visSponsorer(s)};
+const sponsorListe=s=>{$('sponsor-liste').innerHTML=s.filter(x=>!/^start\d+$/.test(x.id)).map(x=>`<li class="valgt">${trygtBilde(x.bilde)?`<img src="${e(x.bilde)}" alt="">`:''}<span>${e(x.navn)}${x.hoved==='ja'?' (hovedsponsor)':''}</span><button type="button" data-sponsor="${e(x.id)}">Slett</button></li>`).join('');visSponsorer(s)};
 // logoen skaleres ned i nettleseren så den får plass i regnearket
 const krymp=fil=>new Promise((ok,nei)=>{const u=URL.createObjectURL(fil),b=new Image();
   b.onerror=()=>nei(new Error('Kunne ikke lese bildet'));
