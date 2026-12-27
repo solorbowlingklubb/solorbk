@@ -441,7 +441,7 @@ $('uk-runde').addEventListener('change',ev=>velgRunde(+ev.target.value));
 $('uk-ny').addEventListener('click',()=>{const n=+$('uk-nyrunde').value;if(!(n>=1&&n<=30))return;
   if(!uk.runder.some(x=>x.runde===n)){uk.runder.push({runde:n,dato:idag()});uk.runder.sort((a,b)=>a.runde-b.runde)}
   $('uk-runde').innerHTML=valg(uk.runder,n);velgRunde(n)});
-$('uk-dato').addEventListener('change',ev=>{utkast.dato=ev.target.value;tegn()});
+$('uk-dato').addEventListener('change',ev=>{utkast.dato=ev.target.value;const i=uk.runder.find(x=>x.runde===valgt);if(i&&utkast.dato){i.dato=utkast.dato;$('uk-runde').innerHTML=valg(uk.runder,valgt)}tegn()});
 $('uk-lag').addEventListener('change',ev=>{const d=ev.target.dataset,v=ev.target.value;
   if(d.legg!==undefined&&v){utkast.lag[d.legg].spillere.push(v);tegn()}else if(d.leder!==undefined)utkast.lag[d.leder].lagleder=v});
 $('uk-lag').addEventListener('input',ev=>{const d=ev.target.dataset;if(d.info!==undefined)utkast.lag[d.info].info=ev.target.value;if(d.kamp!==undefined)utkast.lag[d.kamp].kamp=ev.target.value});
