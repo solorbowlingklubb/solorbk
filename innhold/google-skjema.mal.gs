@@ -376,15 +376,14 @@ function oppdaterRegistreringer() {
 }
 function testRegistreringer() {   // feilsøking: kjør denne og send meg loggen. Skriver ingenting i regnearket.
   const id = String(rader('Snitt')[0][0]);
-  [SNITT_SPILLER_URL + id + '&sesong=' + SESONG, SNITT_SPILLER_URL2 + id + '/' + SESONG].forEach(url => {
-    try {
-      const r = UrlFetchApp.fetch(url, { muteHttpExceptions: true }), tekst = r.getContentText(), t = tolkRegistreringer(tekst);
-      const tabell = (tekst.match(/<tr[\s\S]*?<\/tr>/g) || []);
-      console.log(url + '\nKode: ' + r.getResponseCode() + ', lengde: ' + tekst.length + ', rader i tabell: ' + tabell.length + '\nSesongtekst funnet: ' + t.sesong + ', tolket: ' + t.rader.length + ' registreringer'
-        + '\nFørste rader: ' + tabell.slice(0, 4).map(x => x.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160)).join(' | ')
-        + '\nStart: ' + tekst.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 400));
-    } catch (feil) { console.log(url + ' FEIL: ' + feil); }
-  });
+  const url = SNITT_SPILLER_URL2 + id + '/' + SESONG;
+  try {
+    const tekst = UrlFetchApp.fetch(url, { muteHttpExceptions: true }).getContentText();
+    const rad = (tekst.match(/<tr[\s\S]*?<\/tr>/g) || []).map(x => (x.match(/<t[dh][^>]*>[\s\S]*?<\/t[dh]>/g) || []).map(c => c.replace(/<[^>]+>/g, ' ').replace(/&nbsp;| /g, ' ').replace(/\s+/g, ' ').trim()));
+    const fra = rad.findIndex(r => r[0] === '#');
+    console.log(url + '\nHeader på rad ' + fra + ': ' + (rad[fra] || []).join(' | ') + '\nAntall rader etter: ' + (rad.length - fra - 1)
+      + '\n' + rad.slice(fra + 1, fra + 9).map(r => r.length + ' celler: ' + r.join(' | ')).join('\n'));
+  } catch (feil) { console.log(url + ' FEIL: ' + feil); }
 }
 function tolkRegistreringer(html) {
   html = html.replace(/<!--[\s\S]*?-->/g, '').replace(/<script[\s\S]*?<\/script>/g, '');
