@@ -959,7 +959,9 @@ function finnTurneringer() {
         const ord = navn.split(/\s+/).filter(String), kort = x => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
         const byIdx = ord.findIndex((w, i) => i > 0 && /^by$/i.test(w)), uavBy = byIdx > 0 ? ord.slice(0, byIdx) : ord;
         const navnelister = [enkel, uten];
-        for (let n = uavBy.length; n >= 2; n--) { navnelister.push(uavBy.slice(0, n).join('')); navnelister.push(kort(uavBy.slice(0, n).join(' '))); }
+        const fold = (x, oe) => x.toLowerCase().replace(/ø/g, oe ? 'oe' : 'o').replace(/æ/g, 'ae').replace(/å/g, 'a');   // Solør -> solor (eller soloer)
+        for (let n = uavBy.length; n >= 2; n--) { const t = uavBy.slice(0, n).join(' '); navnelister.push(fold(t, false), fold(t, true)); }
+        navnelister.push(fold(navn, false), fold(navn, true));
         const unike = navnelister.map(x => String(x).toLowerCase().replace(/[^a-z0-9]/g, '')).filter((x, i, l) => x && l.indexOf(x) === i);
         navnelister.length = 0; unike.forEach(x => navnelister.push(x));
         for (let i = 0; i < aar.length && !url; i++) for (let j = 0; j < navnelister.length && !url; j++) {
