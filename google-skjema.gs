@@ -925,6 +925,11 @@ function tolkRegistreringer(html) {
 // Serier fra turneringsrapporter på bowlingres.no. Adressene står i rapporter.json på nettsiden.
 // Finner turneringer automatisk: forbundets snittsider viser hvilke turneringer Solør-spillerne har deltatt i (med forbundets turnerings-ID).
 // Forbundets turneringsside gir navn og dato, og BowlingRes-adressen er navnet uten mellomrom og tegn (f.eks. sesongstarten2026mcnr2).
+function nullstillAutoturn() {   // kjør én gang etter en forbedring i søket: turneringer uten adresse prøves på nytt
+  const a = ark('Autoturn'), v = rader('Autoturn');
+  v.forEach((r, i) => { if (!r[3]) a.getRange(i + 2, 5).setValue(0); });
+  console.log('Nullstilt: ' + v.filter(r => !r[3]).length + ' turneringer uten adresse');
+}
 function finnTurneringer() {
   const start = Date.now(), a = ark('Autoturn');
   const kjente = {};
@@ -950,7 +955,13 @@ function finnTurneringer() {
       if (navn && dato) {
         const enkel = navn.toLowerCase().replace(/[^a-z0-9]/g, ''), uten = navn.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
         const aar = [Number(dato.slice(0, 4)), Number(dato.slice(0, 4)) + 1];
-        const navnelister = [enkel, uten].filter((x, i, l) => x && l.indexOf(x) === i);
+        // BowlingRes-adressen er arrangørens egen kortform, så vi prøver også navnet uten «by …» og uten de siste ordene (Solør Open 2026 by WB Bowling -> soloropen2026)
+        const ord = navn.split(/\s+/).filter(String), kort = x => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+        const byIdx = ord.findIndex((w, i) => i > 0 && /^by$/i.test(w)), uavBy = byIdx > 0 ? ord.slice(0, byIdx) : ord;
+        const navnelister = [enkel, uten];
+        for (let n = uavBy.length; n >= 2; n--) { navnelister.push(uavBy.slice(0, n).join('')); navnelister.push(kort(uavBy.slice(0, n).join(' '))); }
+        const unike = navnelister.map(x => String(x).toLowerCase().replace(/[^a-z0-9]/g, '')).filter((x, i, l) => x && l.indexOf(x) === i);
+        navnelister.length = 0; unike.forEach(x => navnelister.push(x));
         for (let i = 0; i < aar.length && !url; i++) for (let j = 0; j < navnelister.length && !url; j++) {
           const kandidat = 'https://www.bowlingres.no/turneringer/' + aar[i] + '/' + navnelister[j];
           if (UrlFetchApp.fetch(kandidat + '/resultater', { muteHttpExceptions: true }).getResponseCode() === 200) url = kandidat;
