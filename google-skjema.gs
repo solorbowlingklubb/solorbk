@@ -998,6 +998,7 @@ function finnTurneringer() {
         const fold = (x, oe) => x.toLowerCase().replace(/ø/g, oe ? 'oe' : 'o').replace(/æ/g, 'ae').replace(/å/g, 'a');   // Solør -> solor (eller soloer)
         { const t = uavBy.join(' '); navnelister.push(fold(t, false), fold(t, true)); }   // aldri kortere prefiks: det kunne truffet en annen turnering med nesten likt navn
         navnelister.push(fold(navn, false), fold(navn, true));
+        { const t = navn.replace(/\s*\([^)]*\)\s*/g, ' ').trim(); if (t !== navn) navnelister.push(fold(t, false), fold(t, true)); }   // uten «(MC nr. 1)»: arrangøren bruker ofte kortnavnet
         const unike = navnelister.map(x => String(x).toLowerCase().replace(/[^a-z0-9]/g, '')).filter((x, i, l) => x && l.indexOf(x) === i);
         navnelister.length = 0; unike.forEach(x => navnelister.push(x));
         for (let i = 0; i < aar.length && !url; i++) for (let j = 0; j < navnelister.length && !url; j++) {
