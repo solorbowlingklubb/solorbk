@@ -888,6 +888,7 @@ function sendUttaksvarsel(rent) {
       const mitt = navnNokkel(String(r[1]).replace(/^'/, ''));
       const kanSeTlf = !!(mitt && idPaNavn[mitt] && harKode[idPaNavn[mitt]]);   // telefonnummer bare til dem som har personlig kode
       const lag = mitt ? rent.lag.filter(l => l.spillere.some(s => navnNokkel(s) === mitt)) : [];
+      if (!lag.length) return;   // bare de som er tatt ut får varsel om laguttaket
       let emne = 'Laget til runde ' + rent.runde + ' er klart', tekst = 'Laguttaket for runde ' + rent.runde + ' (' + dato + ') er lagt ut.' + lenke;
       if (lag.length) {
         emne = 'Du er tatt ut: runde ' + rent.runde;
