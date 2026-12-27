@@ -440,8 +440,11 @@ $('admin-ut').addEventListener('click',()=>{SBKinn.ut();location.reload()});
 $('uk-runde').addEventListener('change',ev=>velgRunde(+ev.target.value));
 $('uk-ny').addEventListener('click',()=>{const n=+$('uk-nyrunde').value;if(!(n>=1&&n<=30))return;
   if(!uk.runder.some(x=>x.runde===n)){uk.runder.push({runde:n,dato:idag()});uk.runder.sort((a,b)=>a.runde-b.runde)}
-  const fantes=valgt===n&&utkast;$('uk-runde').innerHTML=valg(uk.runder,n);if(!fantes)velgRunde(n)});
-$('uk-dato').addEventListener('change',ev=>{utkast.dato=ev.target.value;const i=uk.runder.find(x=>x.runde===valgt);if(i&&utkast.dato){i.dato=utkast.dato;$('uk-runde').innerHTML=valg(uk.runder,valgt)}tegn()});
+  const fantes=valgt===n&&utkast;$('uk-runde').innerHTML=valg(uk.runder,n);if(!fantes)velgRunde(n);lagreRunde()});
+const lagreRunde=async()=>{const i=uk.runder.find(x=>x.runde===valgt);if(!i||!i.dato)return;const m=$('uk-runde-status');if(m)m.textContent='Lagrer runden …';
+  try{const ny=(await api({handling:'uk_runde',kode,runde:i.runde,dato:i.dato})).uk;uk.runder=ny.runder;$('uk-runde').innerHTML=valg(uk.runder,valgt);if(m)m.textContent='Runde '+i.runde+' er lagret ('+kort(i.dato)+'). Medlemmene ser den i forfallslisten.'}
+  catch(x){if(m)m.textContent='Kunne ikke lagre runden: '+x.message}};
+$('uk-dato').addEventListener('change',ev=>{utkast.dato=ev.target.value;const i=uk.runder.find(x=>x.runde===valgt);if(i&&utkast.dato){i.dato=utkast.dato;$('uk-runde').innerHTML=valg(uk.runder,valgt);lagreRunde()}tegn()});
 $('uk-lag').addEventListener('change',ev=>{const d=ev.target.dataset,v=ev.target.value;
   if(d.legg!==undefined&&v){utkast.lag[d.legg].spillere.push(v);tegn()}else if(d.leder!==undefined)utkast.lag[d.leder].lagleder=v});
 $('uk-lag').addEventListener('input',ev=>{const d=ev.target.dataset;if(d.info!==undefined)utkast.lag[d.info].info=ev.target.value;if(d.kamp!==undefined)utkast.lag[d.kamp].kamp=ev.target.value});

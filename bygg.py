@@ -362,7 +362,7 @@ def portalsider():
       + "".join(del_("skjema/"+i, f) for i,_,f in skjemaer)
       + del_("dokumenter", dok) + '<p><button type="button" class="lenke" id="medlem-ut">Logg ut</button></p></div></section>')
     uk = ('<div id="uk-verktoy" hidden><h3>Laguttak</h3><div class="skjema"><label for="uk-runde">Runde</label><select id="uk-runde"></select>'
-      '<label for="uk-dato">Første spilledag</label><input id="uk-dato" type="date">'
+      '<label for="uk-dato">Første spilledag</label><input id="uk-dato" type="date"><p class="when" id="uk-runde-status" aria-live="polite"></p>'
       '<details><summary>Legg til en runde som mangler</summary><input id="uk-nyrunde" type="number" min="1" max="30" aria-label="Rundenummer"><button type="button" class="btn" id="uk-ny">Legg til</button></details></div>'
       '<div id="uk-info"></div><p class="when">Merk av i sirkelen for lagleder.</p><div class="grid" id="uk-lag"></div>'
       '<div class="skjema"><button type="button" class="btn" data-lagre="nei">Lagre utkast</button> <button type="button" class="btn" data-lagre="ja">Publiser laget</button><p id="uk-status" role="status"></p></div>'
