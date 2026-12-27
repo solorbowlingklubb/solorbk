@@ -1491,7 +1491,7 @@ function vis(){
   const vei=[];for(let x=k;x&&STI[x];x=STI[x][1])vei.unshift(x);
   sti.hidden=vei.length<2;
   sti.innerHTML='<ol>'+vei.map((x,i)=>i===vei.length-1?`<li aria-current="page">${STI[x][0]}</li>`:`<li><a href="${lenke(x)}">${STI[x][0]}</a></li>`).join('')+'</ol>';
-  const overskrift=rot&&rot.querySelector('.portal>h2, .sidehode h2');
+  const overskrift=rot&&(document.querySelector('.sidehode h1, .sidehode h2')||rot.querySelector('.portal>h2'));
   if(overskrift){const inne=rot.querySelector('[id$="-innhold"]:not([hidden])');overskrift.textContent=inne&&under&&STI[k]?STI[k][0]:STI[side][0]==='Medlem'?'Medlemsside':STI[side][0]}
   // marker nærmeste punkt i menyen og åpne gruppen det ligger i
   const lenker=[...meny.querySelectorAll('a')];
