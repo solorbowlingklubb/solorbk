@@ -2141,7 +2141,18 @@ function profilNullstill(p) {
   if (i < 0) throw new Error('Spilleren har ingen personlig kode');
   ark('Profilkoder').deleteRow(i + 2);
   CacheService.getScriptCache().remove('pf' + id);
-  return Object.assign({ profilkoder: profilkodeliste() }, styreData());
+  let varslet = false;   // spilleren får e-post om at koden er nullstilt (selve koden står aldri i e-posten)
+  try {
+    const kon = kontaktliste().find(x => x.id === id);
+    if (kon && kon.epost) {
+      MailApp.sendEmail({ to: kon.epost, name: 'Solør Bowlingklubb', replyTo: MOTTAKER, subject: 'Den personlige koden din er nullstilt',
+        body: 'Hei ' + kon.navn + '!\n\nStyret i Solør Bowlingklubb har nullstilt den personlige koden din på nettsiden.\n\n'
+          + 'Åpne Min profil på ' + SIDE_URL + ' neste gang du logger inn, så kan du lage en ny kode.\n\n'
+          + 'Visste du ikke om dette, eller mistenker du at noen andre har brukt koden din? Svar på denne e-posten, så ser styret på det.\n\nHilsen Solør Bowlingklubb' });
+      varslet = true;
+    }
+  } catch (feil) { console.log('Varsel om nullstilt kode: ' + feil); }
+  return Object.assign({ profilkoder: profilkodeliste(), varslet: varslet }, styreData());
 }
 
 // Styret kan legge folk til og fjerne dem. Listen med e-postadresser vises bare for styret.

@@ -217,7 +217,7 @@ function styreTegn(d){
 }
 let styre=null;
 const styreKall=async(data,melding,mål)=>{const ut=mål||$('kort-status');ut.textContent='Lagrer ...';
-  try{styreTegn(await api({...data,kode}));ut.textContent=melding;varsel(data.handling==='kort_slett'?'Kortet er slettet':data.handling==='profil_nullstill'?'Koden er nullstilt':'Påminnelsen er sendt',melding);return true}catch(f){ut.textContent=f.message;return false}};
+  try{const d=await api({...data,kode});styreTegn(d);if(typeof melding==='function')melding=melding(d);ut.textContent=melding;varsel(data.handling==='kort_slett'?'Kortet er slettet':data.handling==='profil_nullstill'?'Koden er nullstilt':'Påminnelsen er sendt',melding);return true}catch(f){ut.textContent=f.message;return false}};
 $('kort-form').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target;
   if(await styreKall({handling:'kort_lagre',navn:f.navn.value,epost:f.epost.value,kjopt:f.kjopt.value},'Registrert.')){f.reset();f.kjopt.value=idag()}});
 $('kort-liste').addEventListener('click',ev=>{const k=ev.target,d=k.dataset;
@@ -259,7 +259,7 @@ $('ab-liste').addEventListener('click',async ev=>{const k=ev.target.closest('[da
   try{abListe((await api({handling:'abonnent_fjern',kode,epost:k.dataset.ab})).abonnenter);varsel('Fjernet fra varsellisten','')}catch(f){$('ab-status').textContent=f.message}});
 $('pk-liste').addEventListener('click',ev=>{const k=ev.target.closest('[data-pk]');if(!k)return;
   if(k.textContent!=='Bekreft nullstilling'){k.textContent='Bekreft nullstilling';return}
-  styreKall({handling:'profil_nullstill',id:k.dataset.pk},'Koden er nullstilt. Spilleren kan lage en ny.',$('pk-status'))});
+  styreKall({handling:'profil_nullstill',id:k.dataset.pk},d=>'Koden er nullstilt. '+(d.varslet?'Spilleren har fått e-post om det og kan lage en ny.':'Spilleren har ikke e-post i kontaktinfoen og er ikke varslet. Si fra selv. Spilleren kan lage en ny.'),$('pk-status'))});
 $('lisens-liste').addEventListener('change',async ev=>{const n=ev.target.dataset.lisens;if(n===undefined)return;const ut=$('lisens-status');ut.textContent='Lagrer ...';
   try{styreTegn(await api({handling:'lisens_sett',kode,navn:n,lisens:ev.target.value}));ut.textContent='Lagret.'}catch(f){ut.textContent=f.message}});
 document.querySelectorAll('.klubbskjema').forEach(f=>f.addEventListener('submit',async ev=>{ev.preventDefault();const ut=f.querySelector('.status');ut.textContent='Lagrer ...';
