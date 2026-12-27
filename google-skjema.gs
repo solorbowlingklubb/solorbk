@@ -929,7 +929,7 @@ function tolkRegistreringer(html) {
 // Serier fra turneringsrapporter på bowlingres.no. Adressene står i rapporter.json på nettsiden.
 // Finner turneringer automatisk: forbundets snittsider viser hvilke turneringer Solør-spillerne har deltatt i (med forbundets turnerings-ID).
 // Forbundets turneringsside gir navn og dato, og BowlingRes-adressen er navnet uten mellomrom og tegn (f.eks. sesongstarten2026mcnr2).
-function kontrollTurneringer() {   // kjør og les loggen: hvilke turneringer spillerne har deltatt i denne sesongen, og om seriene er hentet
+function turneringsStatus() {   // alle turneringer Solør-spillerne har deltatt i denne sesongen, og om seriene er hentet
   const reg = {};
   rader('Registreringer').forEach(r => {
     if (Number(r[1]) !== SESONG) return;
@@ -939,15 +939,20 @@ function kontrollTurneringer() {   // kjør og les loggen: hvilke turneringer sp
   });
   const serieIder = rader('Serier').map(r => String(r[0]));
   const funnet = url => { const n = 'T:' + String(url).replace(/^.*\/turneringer\//, '').replace(/[^A-Za-z0-9]+/g, '-'); return serieIder.filter(x => x.indexOf(n) === 0).length; };
-  const auto = {}; rader('Autoturn').forEach(r => { auto[String(r[1])] = String(r[3] || ''); });
+  const auto = {}, forsok = {}; rader('Autoturn').forEach(r => { auto[String(r[1])] = String(r[3] || ''); forsok[String(r[1])] = Number(r[4]) || 0; });
   const rap = {}; let fastliste = []; try { fastliste = JSON.parse(UrlFetchApp.fetch(SIDE_URL + 'rapporter.json').getContentText()).rapporter || []; } catch (feil) { }
   fastliste.concat(rapporter()).forEach(r => { rap[r.navn] = r.url; });
-  const linjer = Object.keys(reg).sort().map(k => {
-    const t = reg[k], antall = Object.keys(t.spillere).length, url = auto[t.navn] || rap[t.navn] || '', hentet = Math.max(auto[t.navn] ? funnet(auto[t.navn]) : 0, rap[t.navn] ? funnet(rap[t.navn]) : 0);
-    if (rap[t.navn] && hentet && funnet(rap[t.navn]) >= hentet) url = rap[t.navn];
-    return (hentet ? 'OK      ' : 'MANGLER ') + t.dato + '  ' + t.navn + '  (' + antall + ' Solør-spillere, ' + hentet + ' serierader hentet, adresse: ' + (url || 'ingen') + ')';
+  const idag = Utilities.formatDate(new Date(), 'Europe/Oslo', 'yyyy-MM-dd');
+  return Object.keys(reg).sort((x, y) => reg[y].dato.localeCompare(reg[x].dato)).map(k => {
+    const t = reg[k], antall = Object.keys(t.spillere).length, url = rap[t.navn] || auto[t.navn] || '';
+    const hentet = Math.max(auto[t.navn] ? funnet(auto[t.navn]) : 0, rap[t.navn] ? funnet(rap[t.navn]) : 0);
+    const status = hentet ? 'hentet' : (!url ? 'ikke funnet' : (t.dato >= idag || (forsok[t.navn] || 0) < 2 ? 'venter' : 'ingen serier'));
+    return { navn: t.navn, dato: t.dato, spillere: antall, serier: hentet, status: status, url: url };
   });
-  console.log(linjer.length ? linjer.join('\n') : 'Ingen turneringer funnet i Registreringer');
+}
+function kontrollTurneringer() {   // kjør og les loggen
+  const l = turneringsStatus();
+  console.log(l.length ? l.map(t => t.status.toUpperCase().padEnd(13) + t.dato + '  ' + t.navn + '  (' + t.spillere + ' Solør-spillere, ' + t.serier + ' serierader, adresse: ' + (t.url || 'ingen') + ')').join('\n') : 'Ingen turneringer funnet i Registreringer');
 }
 function nullstillAutoturn() {   // kjør én gang etter en forbedring i søket: turneringer uten adresse prøves på nytt
   const a = ark('Autoturn'), v = rader('Autoturn');
@@ -1000,12 +1005,16 @@ function finnTurneringer() {
         const fold = (x, oe) => x.toLowerCase().replace(/ø/g, oe ? 'oe' : 'o').replace(/æ/g, 'ae').replace(/å/g, 'a');   // Solør -> solor (eller soloer)
         { const t = uavBy.join(' '); navnelister.push(fold(t, false), fold(t, true)); }   // aldri kortere prefiks: det kunne truffet en annen turnering med nesten likt navn
         navnelister.push(fold(navn, false), fold(navn, true));
-        { const t = navn.replace(/\s*\([^)]*\)\s*/g, ' ').trim(); if (t !== navn) navnelister.push(fold(t, false), fold(t, true)); }   // uten «(MC nr. 1)»: arrangøren bruker ofte kortnavnet
+        { const t = navn.replace(/\s*\([^)]*\)\s*/g, ' ').trim(); if (t !== navn) {
+          navnelister.push(fold(t, false), fold(t, true));
+          if (/\(\s*MC/i.test(navn)) for (let n = 1; n <= 9; n++) navnelister.push(fold(t, false) + 'mcnr' + n, fold(t, true) + 'mcnr' + n);   // arrangørens nummer er ikke alltid forbundets
+        } }   // uten «(MC nr. 1)»: arrangøren bruker ofte kortnavnet
         const unike = navnelister.map(x => String(x).toLowerCase().replace(/[^a-z0-9]/g, '')).filter((x, i, l) => x && l.indexOf(x) === i);
         navnelister.length = 0; unike.forEach(x => navnelister.push(x));
         for (let i = 0; i < aar.length && !url; i++) for (let j = 0; j < navnelister.length && !url; j++) {
           const kandidat = 'https://www.bowlingres.no/turneringer/' + aar[i] + '/' + navnelister[j];
-          if (UrlFetchApp.fetch(kandidat + '/resultater', { muteHttpExceptions: true }).getResponseCode() === 200) url = kandidat;
+          const svar = UrlFetchApp.fetch(kandidat + '/resultater', { muteHttpExceptions: true });
+          if (svar.getResponseCode() === 200 && /report\/segment\/\d+/.test(svar.getContentText())) url = kandidat;   // siden må ha resultater: en tom side med samme navn teller ikke
         }
       }
     } catch (feil) { console.log('Turnering ' + id + ': ' + feil); }
@@ -1024,8 +1033,9 @@ function oppdaterTurneringer() {
   const navn = {};
   rader('Snitt').forEach(r => navn[String(r[1]).toLowerCase()] = String(r[0]));
   const a = ark('Serier');
+  let avbrutt = false;
   liste.forEach(rap => {
-    if (Date.now() - start > 270000) return;
+    if (Date.now() - start > 270000) { avbrutt = true; return; }
     let adresser = [{ url: rap.url, seg: '' }];
     if (/\/turneringer\/\d{4}\/[A-Za-z0-9_\-]+\/?$/.test(rap.url)) {   // hele turneringen: finn alle segmentene selv
       adresser = [];
@@ -1052,6 +1062,14 @@ function oppdaterTurneringer() {
       } catch (feil) { console.log('Rapport ' + ad.url + ': ' + feil); }
     });
   });
+  fortsettHvisIkkeFerdig('oppdaterTurneringer', avbrutt);
+}
+function fortsettHvisIkkeFerdig(funksjon, avbrutt) {   // tiden gikk ut før alt var hentet: start samme funksjon igjen om ett minutt (maks 8 ganger på rad)
+  const egn = PropertiesService.getScriptProperties(), nøkkel = 'KJEDE_' + funksjon, n = Number(egn.getProperty(nøkkel) || 0);
+  if (!avbrutt || n >= 8) { egn.deleteProperty(nøkkel); return; }
+  egn.setProperty(nøkkel, String(n + 1));
+  ScriptApp.newTrigger(funksjon).timeBased().after(60 * 1000).create();
+  console.log('Ikke ferdig, fortsetter automatisk om ett minutt (' + (n + 1) + '/8)');
 }
 function tolkRapport(html) {   // nytt format (BowlingRes 2026): en <tbody> per spiller, flere serierader for innledende
   html = html.replace(/<!--[\s\S]*?-->/g, '');
@@ -1187,6 +1205,7 @@ function handling(p) {
     case 'kort_varsle': krev(p.kode, ['STYREKODE']); varsle(finnKort(p.navn)); return styreData();
     case 'lisens_sett': krev(p.kode, ['STYREKODE']); settLisens(p); return styreData();
     case 'klubb_lagre': krev(p.kode, ['STYREKODE']); return { klubb: lagreKlubb(p) };
+    case 'turn_status': krev(p.kode, ['STYREKODE']); return { turneringer_status: turneringsStatus() };
     case 'rapport_lagre': krev(p.kode, ['STYREKODE']); lagreRapport(p); return { rapporter: rapporter() };
     case 'rapport_slett': krev(p.kode, ['STYREKODE']); slettRapport(p.id); return { rapporter: rapporter() };
     case 'sponsor_ny': krev(p.kode, ['STYREKODE']); nySponsor(p); return { sponsorer: sponsorer() };

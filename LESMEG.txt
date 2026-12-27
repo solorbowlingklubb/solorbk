@@ -115,6 +115,7 @@ Hver gang vi endrer noe på de to sidene, økes det med 0.1 (1.1, 1.2 ...). Endr
   1.3  Feilretting: motstanderes spillere kunne havne i Solørs serier (når Solør hadde under tre spillere på kampsiden ble feil tabell brukt).
        Nå velges laget etter lagnavnet. Kjør rydLigaserier én gang i Apps Script for å fjerne feilen i arket (se under).
   1.4  Ny side «Min profil».
+  1.6  Automatisk funn og henting av turneringer (kontrollerer resultatsider, prøver flere adresser, fortsetter selv til alt er hentet). Statusoversikt for styret under Turneringsrapporter.
   1.5  Rettet henting av registreringer (forbundets sider har nytt format) og automatisk funn av turneringer fra registreringene.
        Kjør kontrollTurneringer i Apps Script for å se hvilke turneringer som mangler serier.
 FORKLARING UNDER BETA-NAVNET: tekstene STAT_HVA og STAT_NYTT i bygg.py vises under overskriften. Oppdater STAT_NYTT

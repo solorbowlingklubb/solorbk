@@ -274,6 +274,12 @@ const krymp=fil=>new Promise((ok,nei)=>{const u=URL.createObjectURL(fil),b=new I
       const d=c.toDataURL('image/jpeg',.85);if(d.length<=45000){URL.revokeObjectURL(u);return ok(d)}}
     nei(new Error('Bildet ble for stort'))};
   b.src=u});
+const turnTekst={hentet:'Hentet',venter:'Venter',"ikke funnet":'Ikke funnet',"ingen serier":'Ingen Solør-serier'};
+$('turn-status-knapp').addEventListener('click',async()=>{const k=$('turn-status-knapp'),inf=$('turn-status-info');k.disabled=true;inf.textContent='Henter ...';
+  try{const l=(await api({handling:'turn_status',kode})).turneringer_status||[],n=x=>l.filter(t=>t.status===x).length;
+    $('turn-status').innerHTML=l.map(t=>`<li class="valgt"><span><strong>${e(t.navn)}</strong> <span class="when">${e(t.dato)} · ${t.spillere} Solør-spillere · ${t.serier} serier</span></span><span class="when">${e(turnTekst[t.status]||t.status)}</span></li>`).join('')||'<li class="when">Ingen turneringer funnet ennå.</li>';
+    inf.textContent=n('hentet')+' hentet, '+n('venter')+' venter, '+(n('ikke funnet')+n('ingen serier'))+' uten serier.'}
+  catch(x){inf.textContent=x.message||'Kunne ikke hente status'}k.disabled=false});
 const rapportListe=l=>{$('rapport-liste').innerHTML=l.length?l.map(x=>`<li class="valgt"><span><strong>${e(x.navn)}</strong> <span class="when">${e(x.dato)}</span><br><a href="${e(x.url)}" rel="noopener">${e(x.url.replace('https://www.bowlingres.no/turneringer/',''))}</a></span><button type="button" data-rapport="${e(x.id)}">Slett</button></li>`).join(''):'<li class="when">Ingen rapporter lagt inn her ennå.</li>'};
 $('rapport-form').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,ut=f.querySelector('.status');ut.textContent='Lagrer og henter serier ...';
   try{rapportListe((await api({handling:'rapport_lagre',kode,navn:f.navn.value,dato:f.dato.value,url:f.url.value})).rapporter);f.reset();ut.textContent='Lagt til. Seriene hentes nå, og resten kommer med den nattlige kjøringen.';varsel('Rapport lagt til','Seriene hentes nå.')}catch(feil){ut.textContent=feil.message}});
