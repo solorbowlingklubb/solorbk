@@ -47,15 +47,12 @@ FORELDER = {"nyheter":"index","liga":"index","bildegalleri":"klubben","turnering
 # Versjon av Statistikk og Merker (BETA). Øk med 0.1 for hver endring på de to sidene, og noter det i LESMEG.txt.
 STAT_VERSJON = "1.6"
 # Kort forklaring som vises under BETA-navnet. Oppdater «nytt» for hver versjon, og «hva» hvis sidene får ny funksjon.
-STAT_NYTT = ("Turneringer med serier hentes nå helt automatisk, også de som får et annet navn hos bowlingres.no enn hos forbundet (for eksempel Sesongstarten og Glåmdal Trippel`n). Merker som 1500-muren og Perfekt regnes ut fra disse seriene. Styret har fått en statusoversikt over hentede turneringer. Tidligere i BETA 1.5: Henting av tidligere sesonger og turneringer er rettet. Turneringer finnes nå automatisk ut fra spillernes registreringer (for eksempel Solør Open), så merker som 1500-muren og Perfekt kan komme med etter en oppdatering. Nyspilte turneringer kan ta noen timer til et døgn før de er med. Tidligere i BETA 1.4: ny side «Min profil» under Medlem: velg navnet ditt én gang, så åpner profilen din seg neste gang. I BETA 1.3: rettet en feil der spillere fra motstanderlag (for eksempel Drammen Tigers) kunne havne i statistikken. Laget velges nå etter lagnavnet på kampsiden. "
-             "I BETA 1.2: serier fra turneringer hentes nå automatisk, også innledende runder og finaler, så statistikken og merkene bygger på flere serier enn før. "
-             "Tidligere i BETA 1.1: Maraton, Pinnebanken og Lagets klippe telles per sesong, og merker som bruker snitt sammenligner med snittet spilleren hadde tidligere samme sesong.")
+STAT_NYTT = "Turneringer og serier hentes automatisk, så merker som 1500-muren og Perfekt kommer av seg selv."
 STAT_HVA = ("Her ser du tall og merker for medlemmene i klubben. Tallene bygger på resultater som allerede er offentlige på bowling.no, og oppdateres automatisk hver natt.")
 def stat_varsel():
     return ('<div class="testvarsel" role="note"><strong>⚠ BETA ' + STAT_VERSJON + '</strong>'
-            '<p><b>Hva er dette?</b> ' + STAT_HVA + '</p>'
-            '<p><b>Nytt i denne versjonen:</b> ' + STAT_NYTT + '</p>'
-            '<p class="liten">Siden er under utvikling. Tallene bygger på forbundets registreringer og turneringsrapporter, og kan være ufullstendige eller forsinket. Sier du fra om noe ser feil ut, rettes det.</p></div>')
+            '<p>' + STAT_HVA + ' Siden er under utvikling, og tallene kan være ufullstendige eller forsinket. Sier du fra om noe ser feil ut, rettes det.</p>'
+            '<p class="liten"><b>Nytt:</b> ' + STAT_NYTT + '</p></div>')
 MND = "januar februar mars april mai juni juli august september oktober november desember".split()
 import zlib
 les = lambda f: open(f, encoding="utf-8").read()
