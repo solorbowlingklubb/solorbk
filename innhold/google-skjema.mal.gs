@@ -427,6 +427,19 @@ function finnTurneringer() {
     try { svar = UrlFetchApp.fetchAll(spillere.slice(i, i + 20).map(id => ({ url: SNITT_SPILLER_URL + id + '&sesong=' + SESONG, muteHttpExceptions: true }))); } catch (feil) { console.log('Turneringsider: ' + feil); continue; }
     svar.forEach(x => { if (x.getResponseCode() === 200) (x.getContentText().match(/turneringer\/resultater\/\?Id=\d+/g) || []).forEach(m => ider[m.replace(/\D/g, '')] = true); });
   }
+  // Turneringene står også i spillernes registreringer (navn og dato), uavhengig av hva forbundets snittside viser
+  const regTurn = {};
+  rader('Registreringer').forEach(r => {
+    if (Number(r[1]) !== SESONG) return;
+    const navn = String(r[4] || '').trim(), dato = dag(r[3]);
+    if (!navn || !/^\d{4}-\d\d-\d\d$/.test(dato) || /divisjon|eliteserien|veteran|ungdom|junior|serie|liga|lagcup|\bNM\b/i.test(navn)) return;
+    if (!regTurn[navn] || dato < regTurn[navn]) regTurn[navn] = dato;
+  });
+  Object.keys(regTurn).forEach(navn => {
+    const id = 'r_' + navn.toLowerCase().replace(/[^a-z0-9æøå]/g, '').slice(0, 60) + '_' + regTurn[navn];
+    if (!kjente[id]) { a.appendRow([id, ren(navn, 80), "'" + regTurn[navn], '', 0]); kjente[id] = [id, navn, regTurn[navn], '', 0]; }
+    ider[id] = true;
+  });
   Object.keys(ider).forEach(id => {
     if (Date.now() - start > 200000) return;
     const k = kjente[id];
@@ -441,12 +454,12 @@ function finnTurneringer() {
       if (navn && dato) {
         const enkel = navn.toLowerCase().replace(/[^a-z0-9]/g, ''), uten = navn.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
         const aar = [Number(dato.slice(0, 4)), Number(dato.slice(0, 4)) + 1];
-        // BowlingRes-adressen er arrangørens egen kortform, så vi prøver også navnet uten «by …» og uten de siste ordene (Solør Open 2026 by WB Bowling -> soloropen2026)
+        // BowlingRes-adressen er arrangørens egen kortform, så vi prøver også navnet uten «by …» og (Solør Open 2026 by WB Bowling -> soloropen2026)
         const ord = navn.split(/\s+/).filter(String), kort = x => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
         const byIdx = ord.findIndex((w, i) => i > 0 && /^by$/i.test(w)), uavBy = byIdx > 0 ? ord.slice(0, byIdx) : ord;
         const navnelister = [enkel, uten];
         const fold = (x, oe) => x.toLowerCase().replace(/ø/g, oe ? 'oe' : 'o').replace(/æ/g, 'ae').replace(/å/g, 'a');   // Solør -> solor (eller soloer)
-        for (let n = uavBy.length; n >= 2; n--) { const t = uavBy.slice(0, n).join(' '); navnelister.push(fold(t, false), fold(t, true)); }
+        { const t = uavBy.join(' '); navnelister.push(fold(t, false), fold(t, true)); }   // aldri kortere prefiks: det kunne truffet en annen turnering med nesten likt navn
         navnelister.push(fold(navn, false), fold(navn, true));
         const unike = navnelister.map(x => String(x).toLowerCase().replace(/[^a-z0-9]/g, '')).filter((x, i, l) => x && l.indexOf(x) === i);
         navnelister.length = 0; unike.forEach(x => navnelister.push(x));
