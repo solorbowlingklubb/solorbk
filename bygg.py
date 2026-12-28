@@ -47,12 +47,17 @@ FORELDER = {"nyheter":"index","liga":"index","bildegalleri":"klubben","turnering
 # Versjon av Statistikk og Merker (BETA). Øk med 0.1 for hver endring på de to sidene, og noter det i LESMEG.txt.
 STAT_VERSJON = "1.7"
 # Kort forklaring som vises under BETA-navnet. Oppdater «nytt» for hver versjon, og «hva» hvis sidene får ny funksjon.
-STAT_NYTT = "Maratonbowleren og Pinnebanken regnes nå ut fra forbundets registreringer, så alle turneringer teller. Topplistene kan vises for denne sesongen eller alle sesonger. Beste kamp og Beste turnering rangeres etter snitt."
+STAT_NYTT = [   # store endringer som egne punkter, småting samles i siste linje (som i vanlige oppdateringsnotater)
+    "Topplistene kan vises for denne sesongen eller alle sesonger",
+    "Nye lister: Beste kamp og Beste turnering (høyest snitt)",
+    "Maratonbowleren og Pinnebanken teller nå alle turneringer",
+    "Små justeringer og rettelser",
+]
 STAT_HVA = ("Her ser du tall og merker for medlemmene i klubben. Tallene bygger på resultater som allerede er offentlige på bowling.no, og oppdateres automatisk hver natt.")
 def stat_varsel():
     return ('<div class="testvarsel" role="note"><strong>⚠ BETA ' + STAT_VERSJON + '</strong>'
             '<p>' + STAT_HVA + ' Siden er under utvikling, og tallene kan være ufullstendige eller forsinket. Sier du fra om noe ser feil ut, rettes det.</p>'
-            '<p class="liten"><b>Nytt:</b> ' + STAT_NYTT + '</p></div>')
+            '<div class="liten"><b>Nytt i ' + STAT_VERSJON + ':</b><ul>' + ''.join(f'<li>{x}</li>' for x in STAT_NYTT) + '</ul></div></div>')
 MND = "januar februar mars april mai juni juli august september oktober november desember".split()
 import zlib
 les = lambda f: open(f, encoding="utf-8").read()

@@ -1014,3 +1014,4 @@ footer .wrap{padding-block:56px 48px}
 .liste-valg{display:flex;gap:6px;margin:0 0 12px}
 .liste-valg button{font:inherit;padding:7px 14px;border-radius:999px;border:2px solid #5bc2e7;background:transparent;color:inherit;cursor:pointer}
 .liste-valg button[aria-pressed="true"]{background:#5bc2e7;color:#0c1a23;font-weight:700}
+.testvarsel ul{margin:4px 0 0;padding-left:1.2em}.testvarsel li{margin:2px 0}
