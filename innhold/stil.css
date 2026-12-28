@@ -1010,3 +1010,7 @@ footer .wrap{padding-block:56px 48px}
 .ny-kjegle{width:clamp(56px,10vw,92px);flex:0 0 auto;position:relative;z-index:1}
 @media(max-width:600px){.nyttaar{padding:18px 16px;gap:10px;flex-wrap:wrap;justify-content:center}.ny-kjegle{width:64px}.ny-tekst{flex-basis:100%;order:-1}}
 .nyttaar,.nyttaar *{touch-action:pan-y}
+
+.liste-valg{display:flex;gap:6px;margin:0 0 12px}
+.liste-valg button{font:inherit;padding:7px 14px;border-radius:999px;border:2px solid #5bc2e7;background:transparent;color:inherit;cursor:pointer}
+.liste-valg button[aria-pressed="true"]{background:#5bc2e7;color:#0c1a23;font-weight:700}

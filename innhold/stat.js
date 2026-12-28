@@ -34,7 +34,7 @@ const KAT=[
 const IKON={debutanten:'🎳',klubb200:'🥉',kvart:'🥈',perfekt:'💯',nerve:'😰',trerad:'🔥',mur600:'🧱',mur700:'🧱',mur800:'🧱',mur900:'🧱',mur1000:'🏰',mur1200:'🏰',mur1300:'🏰',mur1400:'🏰',mur1500:'🏰',overevne:'🚀',finish:'🏁',diesel:'⛽',metronom:'⏱️',sanare:'😬',kalk:'🧮',snittm:'⚙️',toer:'👑',natt:'🦉',morgen:'🐦',mara50:'🏃',mara100:'🏃',mara200:'🏃',pinne10:'🪙',pinne25:'💰',pinne50:'💎',helg:'⚔️',vinner:'🏆',beste:'⭐',klippe:'🧗'};
 const ikon=i=>`<span class="mikon" aria-hidden="true">${IKON[i]||'🏅'}</span>`;
 const NAVN=Object.fromEntries(KAT.map(k=>[k[0],k[1]]));
-function beregn(serier,snittliste){
+function beregn(serier,snittliste,regper){
   const snitt={};(snittliste||[]).forEach(s=>snitt[s.id]=num(s.snitt));
   const kamper={};serier.forEach(r=>{(kamper[r[0]]=kamper[r[0]]||[]).push(r)});
   const spillere={};
@@ -80,6 +80,11 @@ function beregn(serier,snittliste){
       tot+=n;pin+=sumG;rs+=sumG;rn+=n;
     });
     const dager=s.kamper.map(k=>k.dato);dager.forEach(d=>{const x=new Date(d+'T12:00');if(x.getDay()===6){const sø=new Date(x);sø.setDate(x.getDate()+1);if(dager.includes(sø.toLocaleDateString('sv-SE')))gi('helg',{dato:d},`Helgen ${d}`)}});
+    // maraton og pinnebank etter forbundets registreringer for inneværende sesong: tar med alle turneringer, også de som ikke ligger hos bowlingres.no
+    const nå=new Date().toLocaleDateString('sv-SE'),nøkkel=sesongAv(nå)+'-'+(sesongAv(nå)+1),rp=regper&&s.id&&regper[s.id]&&regper[s.id][nøkkel];
+    if(rp){const rt=rp.l[0]+rp.t[0],rpin=rp.l[1]+rp.t[1],dd=s.kamper.length?s.kamper[s.kamper.length-1].dato:nå,harNå=id=>(m[id]||[]).some(x=>sesongAv(x.dato)===sesongAv(nå));
+      [[50,'mara50'],[100,'mara100'],[200,'mara200']].forEach(([x,id])=>{if(rt>=x&&!harNå(id))gi(id,{dato:dd},x+' serier (forbundets registreringer)')});
+      [[1e4,'pinne10'],[25e3,'pinne25'],[5e4,'pinne50']].forEach(([x,id])=>{if(rpin>=x&&!harNå(id))gi(id,{dato:dd},x.toLocaleString('nb-NO')+' pinner (forbundets registreringer)')})}
     s.merker=m;
   });
   return {spillere:Object.values(spillere),kamper:Object.values(kamper)};
@@ -103,6 +108,7 @@ function linje(pkt,o){ // [[etikett,verdi]]; o.omvendt: høyest verdi øverst (s
 
 // ---- visning
 const sesKort=s=>String(s).slice(2,4)+'/'+String(s).slice(7);
+const sesongAvD=d=>{const y=+d.slice(0,4);return +d.slice(5,7)>=8?y:y-1};
 function tegnStatistikk(m){
   const boks=$('stat-hode');if(!boks)return;
   const serier=m.serier||[],reg=m.reg||{per:{}};
@@ -111,7 +117,7 @@ function tegnStatistikk(m){
   function visFane(n){faner.querySelectorAll('[data-fane]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.fane===n)));document.querySelectorAll('#stat-innhold [data-panel]').forEach(p=>p.hidden=p.dataset.panel!==n)}
   window.statVisFane=visFane;
   const fm=x=>x.toLocaleString('nb-NO',{maximumFractionDigits:1,minimumFractionDigits:1}),mini=(t,u)=>`<div class="mini"><b>${t}</b><span>${u}</span></div>`;
-  const D=Stat.beregn(serier,m.snitt.spillere),S=D.spillere;
+  const D=Stat.beregn(serier,m.snitt.spillere,reg.per),S=D.spillere;
   const tot=S.reduce((a,s)=>a+s.serier,0),pin=S.reduce((a,s)=>a+s.pinner,0),o200=S.reduce((a,s)=>a+s.over200,0);
   const sesonger=new Set();Object.values(reg.per||{}).forEach(p=>Object.keys(p).forEach(x=>sesonger.add(x)));
   let kar=0,karp=0;Object.values(reg.per||{}).forEach(p=>Object.values(p).forEach(x=>{kar+=x.l[0]+x.t[0];karp+=x.l[1]+x.t[1]}));
@@ -132,19 +138,28 @@ function tegnStatistikk(m){
   $('stat-siste').innerHTML=siste.slice(0,8).map(x=>`<li>${lenkenavn(x.s)} fikk <strong>${Stat.ikon(x.id)}${e(Stat.NAVN[x.id])}</strong> <span class="when">${e(kd(x.dato))}</span></li>`).join('')||'<li>Ingen merker ennå.</li>';
   // topplister
   const sd=l=>{const sn=l.reduce((a,b)=>a+b,0)/l.length;return Math.sqrt(l.reduce((a,b)=>a+(b-sn)**2,0)/l.length)};
-  const enkelt=[],kampsum=[];S.forEach(s=>s.kamper.forEach(k=>{k.spill.forEach(x=>enkelt.push({s,k,x}));kampsum.push({s,k})}));
+  const idagIso=new Date().toLocaleDateString('sv-SE'),sesNå=sesongAvD(idagIso);
+  const velg=$('stat-lister').parentElement;if(!$('liste-valg')){const v=document.createElement('p');v.id='liste-valg';v.className='liste-valg';v.innerHTML='<button type="button" data-v="ses" aria-pressed="true">Denne sesongen</button><button type="button" data-v="alle" aria-pressed="false">Alle sesonger</button>';velg.insertBefore(v,$('stat-lister'));v.addEventListener('click',ev=>{const b=ev.target.closest('[data-v]');if(!b)return;window.statListeVis=b.dataset.v;v.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));tegnLister()})}
+  function tegnLister(){
+  const vis=window.statListeVis||'ses',dennes=vis==='ses';
+  const S2=S.map(s=>{const ks=dennes?s.kamper.filter(k=>sesongAvD(k.dato)===sesNå):s.kamper,sp=ks.flatMap(k=>k.spill);return {...s,kamper:ks,serier:sp.length,pinner:sp.reduce((a,b)=>a+b,0),over200:sp.filter(x=>x>=200).length,beste:Math.max(0,...sp)}}).filter(s=>s.serier);
+  const enkelt=[],liga=[],turn=[];S2.forEach(s=>s.kamper.forEach(k=>{k.spill.forEach(x=>enkelt.push({s,k,x}));(k.turn?turn:liga).push({s,k})}));
+  const per=dennes?'denne sesongen':'alle sesonger';
   const lister=[
    ['Høyest snitt',S.filter(s=>s.serier>=6).sort((a,b)=>b.snitt-a.snitt).map(s=>[lenkenavn(s),`${s.serier} serier`,fm(s.snitt)]),'minst 6 serier'],
    ['Norgesrankingen',(m.ranking.spillere||[]).filter(r=>r.rang).sort((a,b)=>+a.rang-+b.rang).map(r=>[`<a href="https://data2.bowling.no/ranking/spiller/${encodeURIComponent(r.id)}">${e(r.navn)}</a>`,`plass ${e(r.rang)}`,e(r.poeng)]),''],
-   ['Høyeste serier',enkelt.sort((a,b)=>b.x-a.x).map(o=>[lenkenavn(o.s),e(o.k.liga)+', '+e(kd(o.k.dato)),o.x]),'enkeltserier i år'],
-   ['Beste kamper',kampsum.sort((a,b)=>b.k.sum-a.k.sum).map(o=>[lenkenavn(o.s),`${o.k.turn?e(o.k.liga):'mot '+e(o.k.mot)}, ${e(kd(o.k.dato))}`,`${o.k.sum} (${fm(o.k.sum/o.k.spill.length)})`]),''],
-   ['Flest 200+',S.filter(s=>s.over200).sort((a,b)=>b.over200-a.over200).map(s=>[lenkenavn(s),`av ${s.serier} serier`,s.over200]),''],
-   ['Mest aktive',S.slice().sort((a,b)=>b.serier-a.serier).map(s=>[lenkenavn(s),`${s.kamper.length} kamper`,s.serier]),'antall serier i år'],
-   ['Stødigst',S.filter(s=>s.serier>=8).map(s=>({s,d:sd(s.kamper.flatMap(k=>k.spill))})).sort((a,b)=>a.d-b.d).map(o=>[lenkenavn(o.s),`snitt ${fm(o.s.snitt)}, ${o.s.serier} serier`,fm(o.d)]),'lavest spredning, minst 8 serier'],
+   ['Høyeste serier',enkelt.sort((a,b)=>b.x-a.x).map(o=>[lenkenavn(o.s),e(o.k.liga)+', '+e(kd(o.k.dato)),o.x]),'enkeltserier, '+per],
+   ['Beste kamper',liga.sort((a,b)=>b.k.sum-a.k.sum).map(o=>[lenkenavn(o.s),`mot ${e(o.k.mot)}, ${e(kd(o.k.dato))}`,`${o.k.sum} (${fm(o.k.sum/o.k.spill.length)})`]),'ligakamper, '+per],
+   ['Beste turneringer',turn.sort((a,b)=>b.k.sum-a.k.sum).map(o=>[lenkenavn(o.s),`${e(o.k.liga)}, ${e(kd(o.k.dato))}`,`${o.k.sum} (${fm(o.k.sum/o.k.spill.length)})`]),'sum av seriene i én turnering, '+per],
+   ['Flest 200+',S2.filter(s=>s.over200).sort((a,b)=>b.over200-a.over200).map(s=>[lenkenavn(s),`av ${s.serier} serier`,s.over200]),per],
+   ['Mest aktive',S2.slice().sort((a,b)=>b.serier-a.serier).map(s=>[lenkenavn(s),`${s.kamper.length} kamper og turneringer`,s.serier]),'antall serier, '+per],
+   ['Stødigst',S2.filter(s=>s.serier>=8).map(s=>({s,d:sd(s.kamper.flatMap(k=>k.spill))})).sort((a,b)=>a.d-b.d).map(o=>[lenkenavn(o.s),`snitt ${fm(o.s.pinner/o.s.serier)}, ${o.s.serier} serier`,fm(o.d)]),'lavest spredning, minst 8 serier, '+per],
    ['Flest serier siden start',Object.entries(reg.per||{}).map(([id,p])=>({id,n:Object.values(p).reduce((a,x)=>a+x.l[0]+x.t[0],0),p:Object.values(p).reduce((a,x)=>a+x.l[1]+x.t[1],0)})).filter(o=>o.n).sort((a,b)=>b.n-a.n).map(o=>{const nm=(S.find(s=>s.id===o.id)||m.snitt.spillere.find(s=>s.id===o.id)||(m.tidligere||[]).find(s=>s.id===o.id)||{navn:o.id});return [lenkenavn({id:o.id,navn:nm.navn}),`snitt ${fm(o.p/o.n)}`,o.n.toLocaleString('nb-NO')]}),'alle sesonger i dataene']
   ];
   const rad=(r,i)=>`<li><span class="tn"><span class="nr">${i+1}.</span> ${r[0]}<small>${r[1]}</small></span><strong>${r[2]}</strong></li>`;
-  $('stat-lister').innerHTML=lister.map(([t,rader,note])=>`<div class="card toppliste"><h3>${t}</h3>${note?`<p class="when">${note}</p>`:''}${rader.length?`<ol>${rader.slice(0,5).map(rad).join('')}</ol>${rader.length>5?`<details><summary>Vis 5 til</summary><ol>${rader.slice(5,10).map((r,i)=>rad(r,i+5)).join('')}</ol></details>`:''}`:'<p>Ikke nok data ennå.</p>'}</div>`).join('');
+  $('stat-lister').innerHTML=lister.map(([t,rader,note])=>`<div class="card toppliste"><h3>${t}</h3>${note?`<p class="when">${note}</p>`:''}${rader.length?`<ol>${rader.slice(0,5).map(rad).join('')}</ol>${rader.length>5?`<details><summary>Vis 5 til</summary><ol>${rader.slice(5,10).map((r,i)=>rad(r,i+5)).join('')}</ol></details>`:''}`:'<p>Ikke nok data ennå.</p>'}</div>`).join('')
+  }
+  tegnLister();
   // spillervelger
   const alle=[...S.map(s=>({id:s.id||s.navn,navn:s.navn}))];
   m.snitt.spillere.forEach(s=>{if(!alle.some(x=>x.id===s.id))alle.push({id:s.id,navn:s.navn})});
