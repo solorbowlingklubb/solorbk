@@ -1017,6 +1017,14 @@ footer .wrap{padding-block:56px 48px}
 .liste-valg button{font:inherit;padding:7px 14px;border-radius:999px;border:2px solid #5bc2e7;background:transparent;color:inherit;cursor:pointer}
 .liste-valg button[aria-pressed="true"]{background:#5bc2e7;color:#0c1a23;font-weight:700}
 .testvarsel ul{margin:4px 0 0;padding-left:1.2em}.testvarsel li{margin:2px 0}
+/* Forsidekart: navnene vises alltid */
+.solorkart .kn{opacity:.8;fill:#0c1a23;stroke:none;letter-spacing:.06em}
+.solorkart .kom path{cursor:default}.solorkart .kom:hover path{fill:#93d9f2}
+.solorkart .hn,.solorkart .hu{fill:#0c1a23;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round;cursor:pointer}
+.solorkart .hn{font:800 24px "League Spartan",system-ui,sans-serif}.solorkart .hu{font:700 16px "Source Sans 3",system-ui,sans-serif}
+.solorkart .rv{stroke-width:4}.solorkart .elv{stroke-width:5;opacity:.75}
+.solorkart .vn{font-size:15px}.solorkart .steder text{font-size:18px}
+.omraade-kart.zoomer :is(.hn,.hu,.vn,.steder){display:none}
 
 
 body.tv{margin:0;background:#111418;color:#fff;font-family:"Source Sans 3",system-ui,sans-serif;height:100vh;overflow:hidden;display:flex;flex-direction:column;font-size:min(1.55vw,2.75vh)}
