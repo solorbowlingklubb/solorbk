@@ -47,7 +47,7 @@ FORELDER = {"nyheter":"index","liga":"index","bildegalleri":"klubben","turnering
 # Versjon av Statistikk og Merker (BETA). Øk med 0.1 for hver endring på de to sidene, og noter det i LESMEG.txt.
 STAT_VERSJON = "1.7"
 # Kort forklaring som vises under BETA-navnet. Oppdater «nytt» for hver versjon, og «hva» hvis sidene får ny funksjon.
-STAT_NYTT = "Maratonbowleren og Pinnebanken regnes nå ut fra forbundets registreringer, så alle turneringer teller. Topplistene kan vises for denne sesongen eller alle sesonger. Beste kamper viser bare ligakamper, og turneringer har fått egen liste."
+STAT_NYTT = "Maratonbowleren og Pinnebanken regnes nå ut fra forbundets registreringer, så alle turneringer teller. Topplistene kan vises for denne sesongen eller alle sesonger. Beste kamp og Beste turnering rangeres etter snitt."
 STAT_HVA = ("Her ser du tall og merker for medlemmene i klubben. Tallene bygger på resultater som allerede er offentlige på bowling.no, og oppdateres automatisk hver natt.")
 def stat_varsel():
     return ('<div class="testvarsel" role="note"><strong>⚠ BETA ' + STAT_VERSJON + '</strong>'
