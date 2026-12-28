@@ -997,3 +997,16 @@ footer .wrap{padding-block:56px 48px}
 .uk-forfall .forfallrad li>span{flex:1 1 9rem;font-weight:600}
 .uk-forfall button{font:inherit;padding:.4rem .8rem;border-radius:999px;border:1.5px solid #5bc2e7;background:#fff;cursor:pointer}
 .uk-forfall .valgt{display:flex;flex-wrap:wrap;gap:.5rem}
+
+/* Nyttårshilsen */
+.nyttaar{position:relative;overflow:hidden;display:flex;align-items:center;gap:22px;margin:18px auto 22px;padding:22px 26px;border-radius:18px;color:#fff;border:3px solid #e0ac28;background:radial-gradient(ellipse at 50% 100%,#24566f,#10222d 62%,#070f15);box-shadow:0 8px 22px rgba(0,0,0,.25)}
+.nyttaar[hidden]{display:none}
+.ny-raketter{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ny-tekst{position:relative;z-index:1;flex:1;min-width:0}
+.ny-over{margin:0 0 4px;color:#5bc2e7;font:700 .85rem "League Spartan",system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.nyttaar h2{margin:0 0 10px;color:#e0ac28;font-size:clamp(1.6rem,4.6vw,2.5rem);line-height:1.1;text-wrap:balance}
+.nyttaar p{margin:0 0 10px}
+.nyttaar .ny-sign{margin:0;color:#5bc2e7;font-style:italic}
+.ny-kjegle{width:clamp(56px,10vw,92px);flex:0 0 auto;position:relative;z-index:1}
+@media(max-width:600px){.nyttaar{padding:18px 16px;gap:10px;flex-wrap:wrap;justify-content:center}.ny-kjegle{width:64px}.ny-tekst{flex-basis:100%;order:-1}}
+.nyttaar,.nyttaar *{touch-action:pan-y}

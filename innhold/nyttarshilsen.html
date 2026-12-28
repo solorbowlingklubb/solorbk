@@ -1,0 +1,31 @@
+<section class="nyttaar" id="nyttaar" data-start="2026-12-28T00:00:00Z" data-slutt="2027-01-01T14:00:00Z" hidden aria-label="Nyttårshilsen fra styret">
+<canvas class="ny-raketter" aria-hidden="true"></canvas>
+<div class="ny-tekst">
+<p class="ny-over">Nyttårshilsen fra styret</p>
+<h2>Godt nytt bowlingår 2027!</h2>
+<p>Takk til alle spillere, frivillige, sponsorer og supportere for et fantastisk år i Solør Bowlingklubb. Vi gleder oss til nye serier, nye merker og mange gode kamper sammen i 2027.</p>
+<p><strong>Vi ønsker dere alle et riktig godt nytt år!</strong></p>
+<p class="ny-sign">Hilsen styret i Solør Bowlingklubb</p>
+</div>
+<svg class="ny-kjegle" viewBox="0 0 100 150" aria-hidden="true"><defs><linearGradient id="nk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#f1f1ec"/><stop offset="1" stop-color="#b9bdb8"/></linearGradient></defs><path d="M50 40c-9 0-12.500 11-8 20 2.600 5.600-7 12-7 28 0 12 5 18 5 29 0 4.600 1.600 7 4 7h12c2.400 0 4-2.400 4-7 0-11 5-17 5-29 0-16-9.600-22.400-7-28 4.500-9 1-20-8-20z" fill="url(#nk)"/><rect x="38" y="62" width="24" height="5" rx="2" fill="#e0453a"/><path d="M36 42c2-18 12-30 26-30 4 0 7 2 9 5-6 0-10 4-11 9 6 2 10 8 10 16z" fill="#d6372d"/><rect x="31" y="38" width="42" height="9" rx="4.500" fill="#fff"/><circle cx="72" cy="17" r="6" fill="#fff"/><circle cx="43" cy="53" r="2" fill="#111418"/><circle cx="57" cy="53" r="2" fill="#111418"/></svg>
+</section>
+<script>(function(){try{
+var e=document.getElementById('nyttaar');if(!e)return;var n=Date.now();if(n<Date.parse(e.dataset.start)||n>=Date.parse(e.dataset.slutt))return;e.hidden=false;
+var c=e.querySelector('canvas'),x=c.getContext('2d'),W=0,H=0,R=[],P=[],syn=true,t0=0,neste=0,farger=['#5bc2e7','#e0ac28','#ffffff','#ff7a59','#9be564'];
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+function mål(){var r=e.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}
+mål();addEventListener('resize',mål);
+if('IntersectionObserver'in window)new IntersectionObserver(function(a){syn=a[0].isIntersecting;if(syn)requestAnimationFrame(løkke)}).observe(e);
+function skyt(){R.push({x:W*(.1+Math.random()*.8),y:H+6,vy:-(H*.0105+Math.random()*H*.004),mål:H*(.18+Math.random()*.34),f:farger[Math.random()*farger.length|0],spor:[]})}
+function sprett(r){var f2=farger[Math.random()*farger.length|0],n=34+(Math.random()*18|0);for(var i=0;i<n;i++){var a=Math.PI*2*i/n,s=.8+Math.random()*1.8;P.push({x:r.x,y:r.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,f:Math.random()<.7?r.f:f2})}}
+function løkke(t){if(!syn||e.hidden)return;
+x.clearRect(0,0,W,H);
+if(t>neste){skyt();neste=t+500+Math.random()*900}
+for(var i=R.length-1;i>=0;i--){var r=R[i];r.y+=r.vy;r.vy*=.992;r.spor.push([r.x,r.y]);if(r.spor.length>8)r.spor.shift();
+ x.strokeStyle=r.f;x.globalAlpha=.7;x.lineWidth=2;x.beginPath();r.spor.forEach(function(p,k){k?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])});x.stroke();
+ if(r.y<=r.mål||r.vy>-1.2){sprett(r);R.splice(i,1)}}
+for(var j=P.length-1;j>=0;j--){var p=P[j];p.x+=p.vx;p.y+=p.vy;p.vy+=.035;p.vx*=.985;p.l-=.014;if(p.l<=0){P.splice(j,1);continue}
+ x.globalAlpha=p.l;x.fillStyle=p.f;x.beginPath();x.arc(p.x,p.y,2.2*p.l+.4,0,6.283);x.fill()}
+x.globalAlpha=1;requestAnimationFrame(løkke)}
+requestAnimationFrame(løkke)
+}catch(x){}})()</script>
