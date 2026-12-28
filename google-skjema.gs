@@ -1336,22 +1336,33 @@ function rankhist() {
   Object.keys(ut).forEach(id => ut[id].sort((a, b) => a[0].localeCompare(b[0])));
   return ut;
 }
+function testSpilteRunder() {   // kjør og les loggen hvis «Uttak gjennom sesongen» er tom
+  const u = spilteRunder(), navn = Object.keys(u).slice(0, 5);
+  console.log(navn.length ? navn.map(n => n + ': ' + JSON.stringify(u[n])).join('\n') : 'Ingen spillere fikk runder');
+}
 function spilteRunder() {   // runder spilt denne sesongen per spiller og lag (Eliteserien, Solør 2-4), fra forbundets registreringer. Én runde teller én gang.
-  const rundeAv = {};
-  (JSON.parse(UrlFetchApp.fetch(SIDE_URL + 'kamper.json').getContentText()).kamper || []).forEach(k => {
-    if (!k.runde || !k.dato) return;
-    [k.hjemme, k.borte].forEach(l => { if (/^Solør( [2-4])?$/.test(l)) rundeAv[l + '|' + String(k.dato).slice(0, 10)] = Number(k.runde); });
+  const vinduer = [];   // runde, lag og datoene runden spilles mellom (kampenes egen dato brukes også, hvis den finnes)
+  const kamper = JSON.parse(UrlFetchApp.fetch(SIDE_URL + 'kamper.json').getContentText()).kamper || [];
+  kamper.forEach(k => {
+    if (!k.runde) return;
+    const fra = String(k.runde_fra || k.dato || '').slice(0, 10), til = String(k.runde_til || k.dato || '').slice(0, 10);
+    [k.hjemme, k.borte].forEach(l => { if (/^Solør( [2-4])?$/.test(l) && fra) vinduer.push({ lag: l, runde: Number(k.runde), fra: fra, til: til || fra, dato: String(k.dato || '').slice(0, 10) }); });
   });
+  const finnRunde = (lag, dato) => { const v = vinduer.find(x => x.lag === lag && (x.dato === dato || (dato >= x.fra && dato <= x.til))); return v ? v.runde : 0; };
+  console.log('Spilte runder: ' + kamper.length + ' kamper i kamper.json, ' + vinduer.length + ' Solør-kamper med runde');
   const navnPaId = kjenteSpillere(), ut = {};
+  let ubrukt = 0;
   utenFjernede(rader('Registreringer')).forEach(r => {
     if (Number(r[1]) !== SESONG || /veteran|ungdom|junior/i.test(String(r[4]))) return;
     const m = String(r[6]).match(/Solør(?: ([2-4]))?(?![0-9A-Za-zæøåÆØÅ])/);
     if (!m) return;
-    const kamplag = m[1] ? 'Solør ' + m[1] : 'Solør', runde = rundeAv[kamplag + '|' + dag(r[3])], navn = navnPaId[String(r[0])];
+    const kamplag = m[1] ? 'Solør ' + m[1] : 'Solør', runde = finnRunde(kamplag, dag(r[3])), navn = navnPaId[String(r[0])];
+    if (!runde) { ubrukt++; if (ubrukt <= 5) console.log('Ingen runde funnet for ' + kamplag + ' ' + dag(r[3]) + ' (' + r[4] + ')'); }
     if (!runde || !navn) return;
     const lag = m[1] ? 'Solør ' + m[1] : 'Eliteserien', l = (ut[navn] = ut[navn] || {})[lag] = ut[navn][lag] || [];
     if (l.indexOf(runde) < 0) l.push(runde);
   });
+  console.log('Spilte runder: ' + Object.keys(ut).length + ' spillere med runder, ' + ubrukt + ' registreringer uten runde');
   return ut;
 }
 function ukData() {
