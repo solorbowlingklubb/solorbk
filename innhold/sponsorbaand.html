@@ -1,0 +1,25 @@
+<section class="spbaand" aria-label="Våre sponsorer">
+<div class="spbaand-in wrap">
+<div class="sp-niva sp-hoved"><span class="sp-merke">Hovedsponsor</span><div class="sp-rad">__HOVED__</div></div>
+<div class="sp-niva"><span class="sp-merke">Våre store sponsorer</span><div class="sp-rull" data-rull><div class="sp-spor">__STOR__</div></div></div>
+<div class="sp-niva"><span class="sp-merke">Takk til alle som støtter oss</span><div class="sp-rull sp-liten" data-rull><div class="sp-spor">__OVRIG__</div></div></div>
+<p class="sp-mer"><a href="sponsorer.html">Se alle sponsorene</a></p>
+</div>
+<script>(function(){try{
+var red=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function start(){document.querySelectorAll('.spbaand [data-rull]').forEach(function(r){
+ var s=r.firstElementChild;if(s.scrollWidth<=r.clientWidth+4)return;   // får alt plass står det stille
+ s.insertAdjacentHTML('beforeend',s.innerHTML.replace(/loading="lazy"/g,''));s.lastElementChild&&0;
+ var halv=function(){return s.scrollWidth/2},stopp=0,fart=.35,ny=0,hold=false;
+ function stoppet(){stopp=Date.now()+4000}
+ ['pointerdown','touchstart','wheel','keydown','focusin'].forEach(function(h){r.addEventListener(h,stoppet,{passive:true})});
+ r.addEventListener('pointerenter',function(){hold=true});r.addEventListener('pointerleave',function(){hold=false;stoppet()});
+ r.addEventListener('scroll',function(){var h=halv();if(r.scrollLeft>=h)r.scrollLeft-=h;else if(r.scrollLeft<=0)r.scrollLeft+=h});
+ var syn=true;if('IntersectionObserver'in window)new IntersectionObserver(function(a){syn=a[0].isIntersecting}).observe(r);
+ r.scrollLeft=1;var pos=1;
+ (function gå(){if(!red&&syn&&!hold&&Date.now()>stopp&&!document.hidden){pos=(Math.abs(r.scrollLeft-pos)>2?r.scrollLeft:pos)+fart;r.scrollLeft=pos}requestAnimationFrame(gå)})()
+})}
+var im=[].slice.call(document.querySelectorAll('.spbaand img')),ant=im.length,ok=false;function ferdig(){if(!ok&&--ant<=0){ok=true;start()}}
+im.forEach(function(i){if(i.complete)ferdig();else{i.addEventListener('load',ferdig);i.addEventListener('error',ferdig)}});setTimeout(function(){if(!ok){ok=true;start()}},3000)
+}catch(x){}})()</script>
+</section>

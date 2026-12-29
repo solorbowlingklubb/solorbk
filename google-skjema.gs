@@ -363,126 +363,144 @@ const DATA = {
    "navn": "SpareBank 1 Østlandet",
    "nettside": "",
    "hoved": "ja",
-   "bilde": "bilder/sponsorer/sparebank1-ostlandet.png"
+   "bilde": "bilder/sponsorer/sparebank1-ostlandet.png",
+   "nivaa": "hoved"
   },
   {
    "id": "logo-kiwi-mini-pris-flisa",
    "navn": "Kiwi Minipris Flisa",
-   "nettside": "",
+   "nettside": "https://kiwi.no",
    "hoved": "nei",
-   "bilde": "bilder/sponsorer/kiwi-mini-pris-flisa.png"
+   "bilde": "bilder/sponsorer/kiwi-mini-pris-flisa.png",
+   "nivaa": "stor"
   },
   {
    "id": "logo-flisabil",
    "navn": "Flisabil",
-   "nettside": "",
+   "nettside": "https://flisabil.no",
    "hoved": "nei",
-   "bilde": "bilder/sponsorer/flisabil.png"
+   "bilde": "bilder/sponsorer/flisabil.png",
+   "nivaa": "stor"
   },
   {
    "id": "logo-fram-revisjon",
    "navn": "FRAM Revisjon og Rådgivning",
    "nettside": "",
    "hoved": "nei",
-   "bilde": "bilder/sponsorer/fram-revisjon.png"
+   "bilde": "bilder/sponsorer/fram-revisjon.png",
+   "nivaa": "stor"
   },
   {
    "id": "logo-monter-flisa",
    "navn": "Montér Flisa",
-   "nettside": "",
+   "nettside": "https://www.monter.no",
    "hoved": "nei",
-   "bilde": "bilder/sponsorer/monter-flisa.png"
+   "bilde": "bilder/sponsorer/monter-flisa.png",
+   "nivaa": "ovrig"
   },
   {
    "id": "logo-forestia",
    "navn": "Forestia",
-   "nettside": "",
+   "nettside": "https://forestia.no",
    "hoved": "nei",
-   "bilde": "bilder/sponsorer/forestia.png"
+   "bilde": "bilder/sponsorer/forestia.png",
+   "nivaa": "ovrig"
   },
   {
    "id": "logo-solor-hus",
    "navn": "Solør Hus AS",
    "nettside": "",
    "hoved": "nei",
-   "bilde": "bilder/sponsorer/solor-hus.png"
+   "bilde": "bilder/sponsorer/solor-hus.png",
+   "nivaa": "ovrig"
   },
   {
    "id": "logo-sb-skog",
    "navn": "SB Skog",
    "nettside": "",
    "hoved": "nei",
-   "bilde": "bilder/sponsorer/sb-skog.png"
+   "bilde": "bilder/sponsorer/sb-skog.png",
+   "nivaa": "ovrig"
   },
   {
    "id": "logo-entrack",
    "navn": "Entrack",
    "nettside": "",
    "hoved": "nei",
-   "bilde": "bilder/sponsorer/entrack.png"
+   "bilde": "bilder/sponsorer/entrack.png",
+   "nivaa": "ovrig"
   },
   {
    "id": "logo-solberg-landbruksservice",
    "navn": "Solberg Landbruksservice AS",
    "nettside": "",
    "hoved": "nei",
-   "bilde": "bilder/sponsorer/solberg-landbruksservice.png"
+   "bilde": "bilder/sponsorer/solberg-landbruksservice.png",
+   "nivaa": "ovrig"
   },
   {
    "id": "logo-hrs",
    "navn": "HRS Hedmark Rehabservice AS",
    "nettside": "",
    "hoved": "nei",
-   "bilde": "bilder/sponsorer/hrs.png"
+   "bilde": "bilder/sponsorer/hrs.png",
+   "nivaa": "ovrig"
   },
   {
    "id": "logo-bil-og-karosseri-solor",
    "navn": "Bil og Karosseri Solør AS",
    "nettside": "",
    "hoved": "nei",
-   "bilde": "bilder/sponsorer/bil-og-karosseri-solor.png"
+   "bilde": "bilder/sponsorer/bil-og-karosseri-solor.png",
+   "nivaa": "ovrig"
   },
   {
    "id": "logo-fargerike-flisa",
    "navn": "Fargerike Flisa",
-   "nettside": "",
+   "nettside": "https://www.fargerike.no",
    "hoved": "nei",
-   "bilde": "bilder/sponsorer/fargerike-flisa.png"
+   "bilde": "bilder/sponsorer/fargerike-flisa.png",
+   "nivaa": "ovrig"
   },
   {
    "id": "logo-bernt-gundersen-graveservice",
    "navn": "Bernt Gundersen Graveservice AS",
    "nettside": "",
    "hoved": "nei",
-   "bilde": "bilder/sponsorer/bernt-gundersen-graveservice.png"
+   "bilde": "bilder/sponsorer/bernt-gundersen-graveservice.png",
+   "nivaa": "ovrig"
   },
   {
    "id": "logo-fiska-molle-flisa",
    "navn": "Fiskå Mølle Flisa",
    "nettside": "",
    "hoved": "nei",
-   "bilde": "bilder/sponsorer/fiska-molle-flisa.png"
+   "bilde": "bilder/sponsorer/fiska-molle-flisa.png",
+   "nivaa": "ovrig"
   },
   {
    "id": "logo-gundersen-skog",
    "navn": "Gundersen Skog AS",
    "nettside": "",
    "hoved": "nei",
-   "bilde": "bilder/sponsorer/gundersen-skog.png"
+   "bilde": "bilder/sponsorer/gundersen-skog.png",
+   "nivaa": "stor"
   },
   {
    "id": "logo-solor-bowlinghallen",
    "navn": "Bowlinghallen Solør",
    "nettside": "",
    "hoved": "nei",
-   "bilde": "bilder/sponsorer/solor-bowlinghallen.png"
+   "bilde": "bilder/sponsorer/solor-bowlinghallen.png",
+   "nivaa": "ovrig"
   },
   {
    "id": "logo-ostlandske-lettmetall",
    "navn": "Østlandske Lettmetall",
-   "nettside": "",
+   "nettside": "https://lettmetall.no",
    "hoved": "nei",
-   "bilde": "bilder/sponsorer/ostlandske-lettmetall.png"
+   "bilde": "bilder/sponsorer/ostlandske-lettmetall.png",
+   "nivaa": "ovrig"
   }
  ],
  "turneringer": [

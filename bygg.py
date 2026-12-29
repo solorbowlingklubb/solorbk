@@ -633,6 +633,16 @@ def data(navn, fil):
 # Deltakertallet gjelder bare denne turneringen (se PAMELDTE_URL i hent_kamper.py)
 PAMELDING = "https://www.bowlingres.no/turneringer/2026/solropen2026mcnr6/deltagere"
 
+def sponsorbaand():
+    """Sponsorbånd under hovedbildet på forsiden: hovedsponsor, store sponsorer og øvrige (ruller av seg selv, kan flyttes for hånd)."""
+    sp = json.loads(les("innhold/sponsorer.json"))
+    def logo(x):
+        bilde = f'<img src="{e(x["bilde"])}" alt="{e(x["navn"])}">'
+        n = x.get("nettside", "")
+        return f'<a href="{e(n)}" rel="noopener" target="_blank">{bilde}</a>' if n.startswith("https://") else f'<span>{bilde}</span>'
+    ut = lambda n: "".join(logo(x) for x in sp if x.get("nivaa") == n)
+    return les("innhold/sponsorbaand.html").replace("__HOVED__", ut("hoved")).replace("__STOR__", ut("stor")).replace("__OVRIG__", ut("ovrig"))
+
 def sponsorer_html():
     s = json.loads(les("innhold/sponsorer.json"))
     ut = lambda h: "".join(f'<img src="{e(x["bilde"])}" alt="{e(x["navn"])}" loading="lazy">' for x in s if x["hoved"] == h)
@@ -794,7 +804,7 @@ def side(navn, kropp, hero, script, klubb_url=None, forhånd=False):
 <title>{dict(SIDER).get(navn,"Fant ikke siden")} | Solør Bowlingklubb</title>{hode(navn)}<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@600;800&family=Merriweather:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap">
 <style>{les("innhold/stil.css")}</style></head><body>
 <a class="hopp" href="#innhold">Hopp til innhold</a>
-<header{" class=\"har-hero\"" if hero else ""}><div class="wrap"><nav aria-label="Hovedmeny"><a class="brand" href="index.html"><img src="bilder/logo.png" alt="Solør Bowlingklubb"></a><div class="meny"><button type="button" class="menyknapp" aria-expanded="false" aria-controls="menyliste">Meny</button><div class="menyliste" id="menyliste">{meny_html()}</div></div></nav></div>{hero}<div class="stripe"></div></header>
+<header{" class=\"har-hero\"" if hero else ""}><div class="wrap"><nav aria-label="Hovedmeny"><a class="brand" href="index.html"><img src="bilder/logo.png" alt="Solør Bowlingklubb"></a><div class="meny"><button type="button" class="menyknapp" aria-expanded="false" aria-controls="menyliste">Meny</button><div class="menyliste" id="menyliste">{meny_html()}</div></div></nav></div>{hero}<div class="stripe"></div></header>{sponsorbaand() if hero else ""}
 <main class="wrap" id="innhold" tabindex="-1"><nav class="sti" aria-label="Du er her" hidden></nav>{kropp}</main>{les("innhold/bunn.html")}
 <script>{VIPPSJS}{FELLES}{script}\n{klubbjs}\n{les('innhold/galleri.js')}\n{navjs(navn, forhånd)}</script></body></html>''')
 
