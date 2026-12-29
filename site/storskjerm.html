@@ -1044,6 +1044,17 @@ footer .wrap{padding-block:56px 48px}
 .spbaand a{display:block;border-radius:6px}
 .spbaand a:focus-visible{outline:3px solid #5bc2e7;outline-offset:3px}
 .sp-mer{margin:2px 0 0;text-align:center;font-size:.85rem}
+/* Sponsorbånd: tettere og større logoer (overstyrer generell section-padding) */
+section.spbaand{padding-block:0;border-bottom:1px solid #d5e1e8}
+.spbaand .spbaand-in{padding-block:10px 6px;gap:6px}
+.spbaand .sp-merke{margin:0 0 2px;font-size:.68rem}
+.spbaand .sp-hoved img{height:clamp(56px,13vw,84px);max-width:85%}
+.spbaand .sp-rull img{height:clamp(44px,10.5vw,62px);max-width:200px}
+.spbaand .sp-liten img{height:clamp(38px,8.5vw,52px);max-width:170px}
+.spbaand .sp-spor{gap:clamp(18px,3.5vw,40px)}
+.spbaand .sp-mer{margin:0;padding-bottom:2px}
+.spbaand .sp-rull:not(.sp-liten) img{height:clamp(36px,9vw,62px)}
+.spbaand .sp-rull:not(.sp-liten) .sp-spor{gap:clamp(12px,3vw,40px)}
 
 
 body.tv{margin:0;background:#111418;color:#fff;font-family:"Source Sans 3",system-ui,sans-serif;height:100vh;overflow:hidden;display:flex;flex-direction:column;font-size:min(1.55vw,2.75vh)}
