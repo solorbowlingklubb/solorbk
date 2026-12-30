@@ -54,6 +54,16 @@ STAT_NYTT = [   # store endringer som egne punkter, småting samles i siste linj
     "Små justeringer og rettelser",
 ]
 STAT_HVA = ("Her ser du tall og merker for medlemmene i klubben. Tallene bygger på resultater som allerede er offentlige på bowling.no, og oppdateres automatisk hver natt.")
+def drift_melding():
+    """Melding fra nettsidens drift (ikke fra styret). Vises til og med runde 6, så forsvinner den av seg selv."""
+    import datetime
+    if datetime.datetime.utcnow() >= datetime.datetime(2027, 1, 12, 0, 0): return ""
+    return ('<div class="driftmelding" role="note"><strong>Melding fra nettsidens drift</strong>'
+            '<p>Vi tester nå det nye systemet for laguttak, både <a href="medlem.html#forfall">å melde forfall</a> og at uttaket publiseres på medlemssiden. Første ordentlige test er runde 6 den 9. januar.</p>'
+            '<ul><li>Du som blir <strong>tatt ut</strong>, får en e-post om det. Øvrige får ikke e-post.</li>'
+            '<li>Se laguttaket under <a href="medlem.html#laguttak">Laguttak</a> her på medlemssiden. Der finner du også kampene du kan bli tatt ut til.</li>'
+            '<li>Kan du ikke spille, melder du fra under <a href="medlem.html#forfall">Meld forfall</a>. Skulle noe virke rart, si fra til <a href="kontakt.html">oss</a>.</li></ul></div>')
+
 def stat_varsel():
     return ('<div class="testvarsel" role="note"><strong>⚠ BETA ' + STAT_VERSJON + '</strong>'
             '<p>' + STAT_HVA + ' Siden er under utvikling, og tallene kan være ufullstendige eller forsinket. Sier du fra om noe ser feil ut, rettes det.</p>'
@@ -360,8 +370,8 @@ def portalsider():
       + kodefelt("pers-kode", "Din personlige kode", "current-password").replace('id="pers-kode"', 'id="pers-kode" name="pkode"')
       + '<label class="forbli"><input type="checkbox" name="forbli"> Forbli pålogget på denne enheten i 30 dager</label><button class="btn">Logg inn</button><p class="status" role="status"></p></form></details>'
       + '<div id="medlem-innhold" hidden>'
-      + del_("", '<div id="melding-boks" class="melding" hidden></div>' + kategori_fliser(MEDLEMSKAT, MEDLEMSDELER, "medlem")) + kategori_sider(MEDLEMSKAT, MEDLEMSDELER, "medlem")
-      + del_("laguttak", '<details class="card"><summary>Se telefonnummer til lagleder</summary><form id="ut-lås" class="skjema"><p>Du må ha laget en personlig kode under Min side.</p><label for="ut-navn">Hvem er du?</label><select id="ut-navn"><option value="">Velg navnet ditt</option></select>' + kodefelt("ut-kode", "Din personlige kode", "current-password") + '<button class="btn" type="submit">Vis telefon</button><p class="status" role="status"></p></form></details><div id="uttak-side"></div>' + fliser([("medlem/lagleder","Lagleder og egenandeler","Info til lagledere"),("medlem/skjema/egenandel","Egenandel, ligaspill","Meld inn innbetalingen")])) + del_("lagleder", les("innhold/lagleder.html") + fliser([("medlem/skjema/egenandel","Egenandel, ligaspill","Meld inn innbetalingen"),("medlem/skjema/kjoring_liga","Kjøregodtgjørelse, ligaspill","Kilometer, bom og parkering")])) + del_("kalender", kalender) + del_("forfall", forfall) + del_("snitt", snitt) + del_("ranking", ranking) + del_("statistikk", statistikk) + del_("merker", merker) + del_("minprofil", minprofil) + del_("kontakter", kontakter) + del_("varsler", varsler) + del_("manedskort", les("innhold/vipps.html") + kvittering)
+      + del_("", '<div id="melding-boks" class="melding" hidden></div>' + drift_melding() + kategori_fliser(MEDLEMSKAT, MEDLEMSDELER, "medlem")) + kategori_sider(MEDLEMSKAT, MEDLEMSDELER, "medlem")
+      + del_("laguttak", drift_melding() + '<details class="card"><summary>Se telefonnummer til lagleder</summary><form id="ut-lås" class="skjema"><p>Du må ha laget en personlig kode under Min side.</p><label for="ut-navn">Hvem er du?</label><select id="ut-navn"><option value="">Velg navnet ditt</option></select>' + kodefelt("ut-kode", "Din personlige kode", "current-password") + '<button class="btn" type="submit">Vis telefon</button><p class="status" role="status"></p></form></details><div id="uttak-side"></div>' + fliser([("medlem/lagleder","Lagleder og egenandeler","Info til lagledere"),("medlem/skjema/egenandel","Egenandel, ligaspill","Meld inn innbetalingen")])) + del_("lagleder", les("innhold/lagleder.html") + fliser([("medlem/skjema/egenandel","Egenandel, ligaspill","Meld inn innbetalingen"),("medlem/skjema/kjoring_liga","Kjøregodtgjørelse, ligaspill","Kilometer, bom og parkering")])) + del_("kalender", kalender) + del_("forfall", drift_melding() + forfall) + del_("snitt", snitt) + del_("ranking", ranking) + del_("statistikk", statistikk) + del_("merker", merker) + del_("minprofil", minprofil) + del_("kontakter", kontakter) + del_("varsler", varsler) + del_("manedskort", les("innhold/vipps.html") + kvittering)
       + del_("skjema", "<p>Velg skjema. Det sendes til klubbens e-post gjennom en tjeneste hos Google.</p>" + fliser([("medlem/skjema/"+i,t,"") for i,t,_ in skjemaer]))
       + "".join(del_("skjema/"+i, f) for i,_,f in skjemaer)
       + del_("dokumenter", dok) + '<p><button type="button" class="lenke" id="medlem-ut">Logg ut</button></p></div></section>')
