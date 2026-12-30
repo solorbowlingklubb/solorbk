@@ -1053,3 +1053,20 @@ section.spbaand{padding-block:0;border-bottom:1px solid #d5e1e8}
 .spbaand .sp-mer{margin:0;padding-bottom:2px}
 .spbaand .sp-rull:not(.sp-liten) img{height:clamp(36px,9vw,62px)}
 .spbaand .sp-rull:not(.sp-liten) .sp-spor{gap:clamp(12px,3vw,40px)}
+
+/* Spin the Wheel */
+.hjul-boks{position:relative;width:min(100%,380px);margin:14px auto 6px}
+.hjul-svg{display:block;width:100%;height:auto;border-radius:50%;box-shadow:0 4px 14px rgba(0,0,0,.25);will-change:transform}
+.hjul-pil{position:absolute;left:50%;top:-8px;transform:translateX(-50%);z-index:2;width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:28px solid #111418;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.hjul-knapp{text-align:center;margin:10px 0}
+.hjul-res{text-align:center}.hjul-res h4{font:800 1.7rem "League Spartan",system-ui,sans-serif;margin:0 0 4px;color:var(--sf,#d6336c)}.hjul-res p{font-size:1.15rem;margin:4px 0}.hjul-res small{color:#5a646c}
+.skjult{position:absolute;left:-9999px}
+
+/* Prøv selv-boks på forsiden og quiz */
+.provkort{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:16px 0}
+.provkort a{display:flex;flex-direction:column;gap:8px;padding:18px;border-radius:16px;background:#fff;border:1px solid var(--line,#d6dde2);color:inherit;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.provkort a strong{font:800 1.35rem "League Spartan",system-ui,sans-serif}
+.provkort a span{flex:1}.provkort a em{font-style:normal;align-self:flex-start}
+.provkort a.provkort-spill{background:#111418;color:#fff;border-color:#111418}.provkort a.provkort-spill img{width:190px;height:auto;max-width:70%}
+.quiz-valg{display:grid;gap:10px;margin:12px 0}.quiz-valg .btn{text-align:left;white-space:normal}
+.quiz h3{font:800 1.5rem "League Spartan",system-ui,sans-serif}.quiz-res{color:#0a678f;font-size:2rem!important}

@@ -1483,7 +1483,7 @@ function raskOppdatering() {
 function skjemaInn(p) {
   const skjema = DATA.skjema.find(s => s.id === p.skjema);
   if (!skjema) throw new Error('Ukjent skjema');
-  if (skjema.id !== 'kontakt' && skjema.id !== 'ungsoknad') krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']);
+  if (skjema.id !== 'kontakt' && skjema.id !== 'ungsoknad' && skjema.id !== 'provetime') krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']);
   const felter = [];
   for (const [navn, etikett, type, påkrevd] of skjema.felt) {
     const verdi = String(p[navn] || '').trim().slice(0, 3000);

@@ -323,6 +323,54 @@
      null
     ]
    ]
+  },
+  {
+   "id": "provetime",
+   "tittel": "Påmelding til prøvetrening",
+   "felt": [
+    [
+     "navn",
+     "Navn på den som skal prøve (fornavn holder)",
+     "text",
+     true,
+     null
+    ],
+    [
+     "alder",
+     "Alder",
+     "text",
+     true,
+     null
+    ],
+    [
+     "kontakt",
+     "Kontaktperson (forelder eller du selv)",
+     "text",
+     true,
+     null
+    ],
+    [
+     "telefon",
+     "Telefon",
+     "tel",
+     true,
+     null
+    ],
+    [
+     "epost",
+     "E-post",
+     "email",
+     false,
+     null
+    ],
+    [
+     "melding",
+     "Noe vi bør vite?",
+     "textarea",
+     false,
+     null
+    ]
+   ]
   }
  ]
 }

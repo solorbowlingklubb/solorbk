@@ -6,7 +6,7 @@ import glob, os, sys, json, base64, re, urllib.parse, datetime as dt
 import hent_kamper as HK
 from html import escape as e, unescape
 
-SIDER = [("index","Forside"),("nyheter","Nyheter"),("liga","Liga"),("bildegalleri","Bildegalleri"),("turneringer","Turneringer"),("arkiv","Arkiv"),("bli-med","Bli med"),("ny-i-klubben","Ny i klubben"),("ungdom","Ungdom"),("spill","Bowlingspill"),
+SIDER = [("index","Forside"),("nyheter","Nyheter"),("liga","Liga"),("bildegalleri","Bildegalleri"),("turneringer","Turneringer"),("arkiv","Arkiv"),("bli-med","Bli med"),("ny-i-klubben","Ny i klubben"),("ungdom","Ungdom"),("spill","Bowlingspill"),("prov-trening","Prøv en trening"),("quiz","Hva slags bowler er du?"),("foreldre","For foreldre"),
          ("medlemskap","Medlemskap og priser"),("klubben","Om klubben"),("sponsorer","Sponsorer"),("kontakt","Kontakt"),("trygghet","Trygghet og personvern"),
          ("medlem","Medlemsside"),("admin","Admin")]
 # Underpunktene på medlemsside og adminside
@@ -39,10 +39,10 @@ def kategori_sider(kat, deler, prefiks):
     return ut
 # Menyen: (nøkkel, tekst) er en lenke, (tekst, [..]) er en gruppe. "side/del" peker på en del av en side.
 MENY = [("index","Forside"),("nyheter","Nyheter"),("liga","Liga"),("turneringer","Turneringer"),
-        ("Bli med",[("bli-med","Oversikt"),("ny-i-klubben","Ny i klubben"),("ungdom","Ungdom"),("spill","Bowlingspill"),("medlemskap","Medlemskap og priser")]),
+        ("Bli med",[("bli-med","Oversikt"),("ny-i-klubben","Ny i klubben"),("ungdom","Ungdom"),("spill","Bowlingspill"),("prov-trening","Prøv en trening"),("quiz","Bowler-quiz"),("foreldre","For foreldre"),("medlemskap","Medlemskap og priser")]),
         ("Klubben",[("klubben","Om klubben"),("bildegalleri","Bildegalleri"),("sponsorer","Sponsorer"),("kontakt","Kontakt"),("trygghet","Trygghet og personvern")]),
         ("Medlem",[("medlem","Oversikt")]+[("medlem/k-"+k,t) for k,t,_,_ in MEDLEMSKAT])]
-FORELDER = {"nyheter":"index","liga":"index","bildegalleri":"klubben","turneringer":"index","arkiv":"turneringer","bli-med":"index","ny-i-klubben":"bli-med","ungdom":"bli-med","spill":"ungdom","medlemskap":"bli-med",
+FORELDER = {"nyheter":"index","liga":"index","bildegalleri":"klubben","turneringer":"index","arkiv":"turneringer","bli-med":"index","ny-i-klubben":"bli-med","ungdom":"bli-med","spill":"ungdom","prov-trening":"bli-med","quiz":"bli-med","foreldre":"bli-med","medlemskap":"bli-med",
             "klubben":"index","sponsorer":"klubben","kontakt":"klubben","trygghet":"klubben","medlem":"index","admin":"index"}
 # Versjon av Statistikk og Merker (BETA). Øk med 0.1 for hver endring på de to sidene, og noter det i LESMEG.txt.
 STAT_VERSJON = "1.7"
@@ -253,7 +253,9 @@ def skjema_html(kontakt):
     for s in d["skjema"]:
         if kontakt == "ung":
             if s["id"] != "ungsoknad": continue
-        elif (s["id"] in ("kontakt", "ungsoknad")) != bool(kontakt) or (kontakt and s["id"] != "kontakt"): continue
+        elif kontakt == "prove":
+            if s["id"] != "provetime": continue
+        elif (s["id"] in ("kontakt", "ungsoknad", "provetime")) != bool(kontakt) or (kontakt and s["id"] != "kontakt"): continue
         sats = f'<p class="when">Sats: {d["sats"]:.2f} kr per km.</p><p class="sum" aria-live="polite"></p>' if s["id"].startswith("kjoring") else ""
         form = (f'<form data-skjema="{s["id"]}" data-sats="{d["sats"]}"><input type="hidden" name="skjema" value="{s["id"]}">'
                 '<input class="felle" name="nettside" tabindex="-1" autocomplete="off" aria-hidden="true">'
@@ -681,9 +683,12 @@ def innhold(utkast):
     nyeste = '<div class="sistenytt">' + "".join(x[2] for x in (publisert or saker)[:2]) + '</div>' if saker else "<p>Ingen nyheter er publisert ennå.</p>"
     turnering = ('<section id="kommende" hidden><h2>Kommende turnering</h2><div class="card"><a id="k-logo" class="turnlogo" href="turneringer.html" hidden><img src="bilder/solor-open-logo.png" alt="Solør Open 2026 by WB Bowling, 10.–20. desember" width="900" height="462"></a><h3 id="k-navn"></h3><p id="k-info"></p>'
                  f'<p id="pameldte" data-adresse="{PAMELDING}"></p><p class="btns"><a class="btn" id="k-pamelding">Meld deg på</a><a class="btn alt" href="turneringer.html" id="k-alle">Turneringsside</a></p></div></section>')
-    prøv = ('<section><h2>Prøv selv</h2><p>Barn og unge fra 6 til 18 år kan komme på ungdomsidrett: <strong data-klubb="ungdom_nar"></strong>, <span data-klubb="ungdom_hvor"></span>.</p>'
-            '<p>Første gang på arrangert trening er gratis. Kontakt <span data-klubb="kontakt_navn"></span> på telefon <a data-klubb="kontakt_tlf"></a>.</p>'
-            '<p class="btns"><a class="btn" href="https://medlemskap.nif.no/493534">Bli medlem</a><a class="btn alt" href="ny-i-klubben.html">Les mer for deg som er ny</a></p></section>')
+    prøv = ('<section class="prov"><h2>Ny i bowling? Prøv selv</h2><p>Barn og unge fra 6 til 18 år kan komme på ungdomsidrett: <strong data-klubb="ungdom_nar"></strong>, <span data-klubb="ungdom_hvor"></span>. Første gang på arrangert trening er gratis.</p>'
+            '<div class="provkort">'
+            '<a class="provkort-spill" href="spill.html"><img src="bilder/logo.png" alt="Solør Bowlingklubb" width="190" height="60"><strong>Prøv våre bowlingspill</strong><span>Lykkehjul, bingo, trivia og flere spill å ha på mobilen mens dere bowler.</span><em class="btn">Se bowlingspillene</em></a>'
+            '<a href="quiz.html"><strong>Hva slags bowler er du?</strong><span>Fem raske spørsmål, og vi sier hvilken type du er.</span><em class="btn alt">Ta quizen</em></a>'
+            '<a href="prov-trening.html"><strong>Prøv en gratis trening</strong><span>Legg igjen navn og telefon, så ringer vi deg opp.</span><em class="btn alt">Meld meg på</em></a>'
+            '</div><p class="btns"><a class="btn" href="https://medlemskap.nif.no/493534">Bli medlem</a><a class="btn alt" href="foreldre.html">For foreldre</a><a class="btn alt" href="ny-i-klubben.html">Les mer for deg som er ny</a></p></section>')
     ligaguide = ('<section class="ligaguide"><h2>Liga</h2><p>Kamper, tabeller og resultater for alle lagene våre, i alle divisjonene, finner du på ligasiden.</p>'
                  '<p class="alle"><a class="btn" href="liga.html">Gå til ligasiden</a></p></section>')
     forside = (f'<section><h2>Siste nytt</h2>{nyeste}<p class="alle"><a class="btn" href="nyheter.html">Alle nyheter</a></p></section>' + turnering + les("innhold/omraade.html").replace("__EMBED__", "https://www.google.com/maps?q=" + urllib.parse.quote_plus(json.loads(les("innhold/klubbinfo.json"))["adresse"]) + "&z=16&output=embed")
@@ -704,6 +709,9 @@ def innhold(utkast):
       "arkiv": (arkivside(), ""),
       "nyheter": (f'<section><h2>Nyheter</h2>{katfilter(saker)}<div class="avis">{"".join(x[1] for x in saker) or "<p>Ingen nyheter er publisert ennå.</p>"}</div>{gamle[0] if gamle else ""}</section>', NYHETERJS),
       "ny-i-klubben": (les("innhold/nyiklubben.html"), ""),
+      "prov-trening": ('<section><h2>Prøv en trening</h2>' + les("innhold/provtrening.html") + ("" if SKJEMA_URL else IKKE_KOBLET) + skjema_html("prove") + '</section>', ""),
+      "quiz": (les("innhold/quiz.html"), les("innhold/quiz.js")),
+      "foreldre": (les("innhold/foreldre.html"), ""),
       "kontakt": (f'<section><h2>Kontakt oss</h2>{"" if SKJEMA_URL else IKKE_KOBLET}{skjema_html(True)}</section>', ""),
       "turneringer": (les("innhold/turnering.html"), data("RESULTATER","site/resultater.json") + data("RESULTATER_TUR","site/resultater_turneringer.json") + data("RESULTATKONFIG","innhold/resultater.json") + les("innhold/resultater.js")), "ungdom": (les("innhold/ungdom.html"), ""), "spill": (les("innhold/spill.html").replace("__SOKNAD__", skjema_html("ung")), les("innhold/spill.js")),
       "medlemskap": (les("innhold/medlem.html").replace("__VIPPS__", les("innhold/vipps.html")), ""), "sponsorer": (sponsorer_html(), ""),
@@ -880,7 +888,7 @@ def bygg():
     hero = les("innhold/hero.html").replace('href="#ungdom"','href="ungdom.html"'); hero = nyttarshilsen() + julehilsen() + hero
     sider = innhold(False)
     for navn,(kropp,js) in sider.items():
-        if navn == "kontakt": js = f"const SKJEMA_URL={json.dumps(SKJEMA_URL)};\n" + SKJEMAJS
+        if navn in ("kontakt", "prov-trening"): js = f"const SKJEMA_URL={json.dumps(SKJEMA_URL)};\n" + SKJEMAJS
         if navn == "spill": js = f"const SKJEMA_URL={json.dumps(SKJEMA_URL)};\n" + SKJEMAJS.replace("varsel('Skjemaet er sendt','Takk! Klubben har fått det.');","") + "\n" + js + "\n" + les("innhold/program.js")
         if navn in ("medlem","admin"):
             # skriptet forventer begge sidene; den andre ligger skjult og uten innhold
