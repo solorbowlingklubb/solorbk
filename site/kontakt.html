@@ -1366,13 +1366,21 @@ function visSponsorer(s){   // logoene som følger med siden ligger i HTML-en. H
   el.insertAdjacentHTML('beforeend',s.filter(x=>x.hoved===h&&!/^start\d+$/.test(x.id)&&trygtBilde(x.bilde)).map(x=>{
   const bilde=`<img src="${e(x.bilde)}" alt="${e(x.navn)}" loading="lazy">`;return `<span data-ekstra>${x.nettside.startsWith('https://')?`<a href="${e(x.nettside)}">${bilde}</a>`:bilde}</span>`}).join(''))};
  vis('sp-hoved','ja');vis('sp-andre','nei');
+ // sponsorbåndet på forsiden: sponsorer fra admin kommer inn blant de store (hovedsponsor-plassering) eller de øvrige
+ const band=(sel,h)=>{const sp=document.querySelector('.spbaand '+sel+' .sp-spor');if(!sp)return;sp.querySelectorAll('[data-ekstra]').forEach(x=>x.remove());
+  sp.insertAdjacentHTML('beforeend',s.filter(x=>x.hoved===h&&!/^start\d+$/.test(x.id)&&trygtBilde(x.bilde)).map(x=>{
+  const bilde=`<img src="${e(x.bilde)}" alt="${e(x.navn)}">`;return `<span data-ekstra>${x.nettside.startsWith('https://')?`<a href="${e(x.nettside)}" rel="noopener" target="_blank">${bilde}</a>`:bilde}</span>`}).join(''))};
+ band('[data-rull]:not(.sp-liten)','ja');band('.sp-liten','nei');
 }
 visKlubb(KLUBB);
 visTurneringer(TURNERINGER);   // turneringer som er over skjules, også uten kontakt med Google
 if(KLUBB_URL){
  const hent=(u,vis)=>fetch(u).then(r=>r.json()).then(s=>{if(s.ok)vis(s)}).catch(()=>{});
  hent(KLUBB_URL,s=>{if(s.klubb)visKlubb(s.klubb);if(s.turneringer)visTurneringer(s.turneringer)});
- if(document.getElementById('sp-andre'))hent(KLUBB_URL+'?del=sponsorer',s=>{if(s.sponsorer)visSponsorer(s.sponsorer)});   // logoene hentes bare der de vises
+ if(document.getElementById('sp-andre')||document.querySelector('.spbaand')){   // logoene hentes bare der de vises
+  const ferdig=()=>{window.sponsorerKlar=true;document.dispatchEvent(new Event('sponsorer-klar'))};
+  fetch(KLUBB_URL+'?del=sponsorer').then(r=>r.json()).then(s=>{if(s.ok&&s.sponsorer)visSponsorer(s.sponsorer)}).catch(()=>{}).then(ferdig)
+ }
 }
 // Nyopplastede filer (plakat, oljeprofil, logoer, lotteribilde) kan være lagret hos Google før nettsiden er bygget på nytt: da hentes filen derfra
 function hentReserve(el){

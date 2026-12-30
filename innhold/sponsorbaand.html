@@ -19,7 +19,13 @@ function start(){document.querySelectorAll('.spbaand [data-rull]').forEach(funct
  r.scrollLeft=1;var pos=1;
  (function gå(){if(!red&&syn&&!hold&&Date.now()>stopp&&!document.hidden){pos=(Math.abs(r.scrollLeft-pos)>2?r.scrollLeft:pos)+fart;r.scrollLeft=pos}requestAnimationFrame(gå)})()
 })}
-var im=[].slice.call(document.querySelectorAll('.spbaand img')),ant=im.length,ok=false;function ferdig(){if(!ok&&--ant<=0){ok=true;start()}}
-im.forEach(function(i){if(i.complete)ferdig();else{i.addEventListener('load',ferdig);i.addEventListener('error',ferdig)}});setTimeout(function(){if(!ok){ok=true;start()}},3000)
+var ok=false;function kjor(){if(ok)return;ok=true;
+ var im=[].slice.call(document.querySelectorAll('.spbaand img')).filter(function(i){return !i.complete}),ant=im.length,k=false;
+ function g(){if(!k&&--ant<=0){k=true;start()}}
+ if(!ant){start();return}
+ im.forEach(function(i){i.addEventListener('load',g);i.addEventListener('error',g)});setTimeout(function(){if(!k){k=true;start()}},3000)}
+// vent til sponsorer fra admin er lagt inn (eller opptil 4 sekunder), så startes rullingen
+function klar(){if(window.sponsorerKlar)kjor();else document.addEventListener('sponsorer-klar',kjor)}
+if(document.readyState==='complete')klar();else addEventListener('load',klar);setTimeout(kjor,4500)
 }catch(x){}})()</script>
 </section>
