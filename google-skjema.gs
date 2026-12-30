@@ -1370,17 +1370,30 @@ function spilteRunder() {   // runder spilt denne sesongen per spiller og lag (E
   console.log('Spilte runder: ' + kamper.length + ' kamper i kamper.json, ' + vinduer.length + ' Solør-kamper med runde');
   const navnPaId = kjenteSpillere(), ut = {};
   let ubrukt = 0;
+  const rader_ = [];   // {navn, kamplag, dato}
   utenFjernede(rader('Registreringer')).forEach(r => {
     if (Number(r[1]) !== SESONG || /veteran|ungdom|junior/i.test(String(r[4]))) return;
     const m = String(r[6]).match(/Solør(?: ([2-4]))?(?![0-9A-Za-zæøåÆØÅ])/);
     if (!m) return;
-    const kamplag = m[1] ? 'Solør ' + m[1] : 'Solør', runde = finnRunde(kamplag, dag(r[3])), navn = navnPaId[String(r[0])];
-    if (!runde) { ubrukt++; if (ubrukt <= 5) console.log('Ingen runde funnet for ' + kamplag + ' ' + dag(r[3]) + ' (' + r[4] + ')'); }
-    if (!runde || !navn) return;
-    const lag = m[1] ? 'Solør ' + m[1] : 'Eliteserien', l = (ut[navn] = ut[navn] || {})[lag] = ut[navn][lag] || [];
+    rader_.push({ navn: navnPaId[String(r[0])], kamplag: m[1] ? 'Solør ' + m[1] : 'Solør', dato: dag(r[3]), turn: r[4] });
+  });
+  // Har kamplisten runder for laget, brukes de. Ellers telles spilledager som ligger tett (maks 4 dager mellom) som én runde, i rekkefølge.
+  const klynger = {};
+  ['Solør', 'Solør 2', 'Solør 3', 'Solør 4'].forEach(l => {
+    if (vinduer.some(v => v.lag === l)) return;
+    const d = Array.from(new Set(rader_.filter(x => x.kamplag === l).map(x => x.dato))).sort(), k = {};
+    let nr = 0, forrige = null;
+    d.forEach(x => { if (!forrige || (new Date(x) - new Date(forrige)) / 86400000 > 4) nr++; k[x] = nr; forrige = x; });
+    klynger[l] = k;
+  });
+  rader_.forEach(x => {
+    const runde = klynger[x.kamplag] ? klynger[x.kamplag][x.dato] : finnRunde(x.kamplag, x.dato);
+    if (!runde) { ubrukt++; if (ubrukt <= 5) console.log('Ingen runde funnet for ' + x.kamplag + ' ' + x.dato + ' (' + x.turn + ')'); }
+    if (!runde || !x.navn) return;
+    const lag = x.kamplag === 'Solør' ? 'Eliteserien' : x.kamplag, l = (ut[x.navn] = ut[x.navn] || {})[lag] = ut[x.navn][lag] || [];
     if (l.indexOf(runde) < 0) l.push(runde);
   });
-  console.log('Spilte runder: ' + Object.keys(ut).length + ' spillere med runder, ' + ubrukt + ' registreringer uten runde');
+  console.log('Spilte runder: ' + rader_.length + ' registreringer, runder fra ' + (Object.keys(klynger).length ? 'spilledatoer for ' + Object.keys(klynger).join(', ') : 'kamplisten') + '; ' + Object.keys(ut).length + ' spillere med runder, ' + ubrukt + ' uten runde');
   return ut;
 }
 function ukData() {
