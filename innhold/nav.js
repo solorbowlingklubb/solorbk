@@ -8,6 +8,7 @@ const nåværende=()=>{const h=location.hash.slice(1);
   const [side,...u]=(h||'index').split('/');return [side,u.join('/')]};
 function vis(){
   let [side,under]=nåværende();
+  if(side==='medlem'&&under==='forfall')under='laguttak'; // Meld forfall ligger nå under Neste runde
   const rot=FORHÅNDSVISNING?document.querySelector(`[data-side="${side}"]`):document.querySelector('main');
   if(FORHÅNDSVISNING){
     document.querySelectorAll('[data-side]').forEach(d=>d.hidden=d!==rot);
@@ -45,7 +46,7 @@ window.SBKinn={
  ung(){try{return sessionStorage.getItem('ungkode')||''}catch{return ''}},
  sett(kode,rolle,lenge){try{sessionStorage.setItem('medlemskode',kode);sessionStorage.setItem('sbk_rolle',rolle||'MEDLEMSKODE');if(lenge&&rolle==='MEDLEMSKODE')localStorage.setItem('medlemskode_lang',JSON.stringify({k:kode,til:Date.now()+30*864e5}))}catch{}window.medlemsmeny()},
  settUng(kode){try{sessionStorage.setItem('ungkode',kode)}catch{}},
- ut(){try{['medlemskode','sbk_rolle','ungkode'].forEach(k=>sessionStorage.removeItem(k));localStorage.removeItem('medlemskode_lang')}catch{}window.medlemsmeny()}};
+ ut(){try{['medlemskode','sbk_rolle','ungkode','sbk_pk'].forEach(k=>sessionStorage.removeItem(k));localStorage.removeItem('medlemskode_lang')}catch{}window.medlemsmeny()}};
 // Menyen viser bare det du har tilgang til: Medlem-nedtrekket når du er innlogget, Admin for UK og styret
 window.medlemsmeny=()=>{const inne=!!window.SBKinn.kode();
  document.querySelectorAll('[data-innlogget]').forEach(x=>x.hidden=!inne);document.querySelectorAll('[data-utlogget]').forEach(x=>x.hidden=inne);
