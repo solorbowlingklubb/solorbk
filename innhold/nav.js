@@ -6,9 +6,15 @@ const lenke=k=>{const [side,...u]=k.split('/'), under=u.join('/');
 const nåværende=()=>{const h=location.hash.slice(1);
   if(!FORHÅNDSVISNING)return [FIL,h];
   const [side,...u]=(h||'index').split('/');return [side,u.join('/')]};
+function tallFane(f){const rot=document.querySelector('.tall-faner');if(!rot)return;
+  rot.querySelectorAll('[data-tf]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tf===f)));
+  document.querySelectorAll('[data-tp]').forEach(p=>p.hidden=p.dataset.tp!==f);try{sessionStorage.setItem('sbk_tallfane',f)}catch{}}
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-tf]');if(b)tallFane(b.dataset.tf)});
 function vis(){
   let [side,under]=nåværende();
+  let tallF='';
   if(side==='medlem'&&under==='forfall')under='laguttak'; // Meld forfall ligger nå under Neste runde
+  if(side==='medlem'&&['snitt','ranking','statistikk','merker','minprofil'].includes(under)){tallF=under;under='tall'} // samlet under Tall og lister
   const rot=FORHÅNDSVISNING?document.querySelector(`[data-side="${side}"]`):document.querySelector('main');
   if(FORHÅNDSVISNING){
     document.querySelectorAll('[data-side]').forEach(d=>d.hidden=d!==rot);
@@ -20,6 +26,7 @@ function vis(){
     if(!deler.some(d=>d.dataset.vis===under))under='';
     deler.forEach(d=>d.hidden=d.dataset.vis!==under);
   }
+  if(under==='tall')tallFane(tallF||sessionStorage.getItem('sbk_tallfane')||'snitt');
   let k=under?side+'/'+under:side;
   while(k&&!STI[k])k=k.includes('/')?k.slice(0,k.lastIndexOf('/')):'';
   const vei=[];for(let x=k;x&&STI[x];x=STI[x][1])vei.unshift(x);
@@ -46,7 +53,7 @@ window.SBKinn={
  ung(){try{return sessionStorage.getItem('ungkode')||''}catch{return ''}},
  sett(kode,rolle,lenge){try{sessionStorage.setItem('medlemskode',kode);sessionStorage.setItem('sbk_rolle',rolle||'MEDLEMSKODE');if(lenge&&rolle==='MEDLEMSKODE')localStorage.setItem('medlemskode_lang',JSON.stringify({k:kode,til:Date.now()+30*864e5}))}catch{}window.medlemsmeny()},
  settUng(kode){try{sessionStorage.setItem('ungkode',kode)}catch{}},
- ut(){try{['medlemskode','sbk_rolle','ungkode','sbk_pk'].forEach(k=>sessionStorage.removeItem(k));localStorage.removeItem('medlemskode_lang')}catch{}window.medlemsmeny()}};
+ ut(){try{['medlemskode','sbk_rolle','ungkode','sbk_pk'].forEach(k=>sessionStorage.removeItem(k));localStorage.removeItem('medlemskode_lang');localStorage.removeItem('sbk_pk_lang')}catch{}window.medlemsmeny()}};
 // Menyen viser bare det du har tilgang til: Medlem-nedtrekket når du er innlogget, Admin for UK og styret
 window.medlemsmeny=()=>{const inne=!!window.SBKinn.kode();
  document.querySelectorAll('[data-innlogget]').forEach(x=>x.hidden=!inne);document.querySelectorAll('[data-utlogget]').forEach(x=>x.hidden=inne);

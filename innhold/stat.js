@@ -198,11 +198,14 @@ function tegnStatistikk(m){
   // Min profil: samme profil, åpnes på navnet som er husket på denne enheten
   if($('min-spiller')){
     $('min-spiller').innerHTML='<option value="">Velg navnet ditt</option>'+opt(alle)+(tid.length?`<optgroup label="Tidligere spillere">${opt(tid)}</optgroup>`:'');
-    // Personlig kode huskes bare i denne fanen (sessionStorage, ryddes ved utlogging), slik at man bare taster den én gang.
-    const pkode={};try{Object.assign(pkode,JSON.parse(sessionStorage.getItem('sbk_pk')||'{}'))}catch{}
-    const lagrePk=()=>{try{sessionStorage.setItem('sbk_pk',JSON.stringify(pkode))}catch{}};
-    const settPk=(id,k)=>{pkode[id]=k;lagrePk()};
-    if(window.ventPk){const vp=window.ventPk;window.ventPk=null;const o=[...$('min-spiller').options].find(x=>x.value&&x.textContent.trim().toLowerCase()===vp.navn.trim().toLowerCase());if(o){settPk(o.value,vp.pkode);try{localStorage.setItem('minspiller',o.value);sessionStorage.setItem('minlås_'+o.value,'1')}catch{}}}
+    // Personlig kode: huskes i denne fanen, og i 30 dager på denne enheten hvis man velger «Husk på denne enheten» / «Forbli pålogget». Ryddes ved utlogging.
+    const pkode={},varig={};
+    try{Object.assign(pkode,JSON.parse(sessionStorage.getItem('sbk_pk')||'{}'))}catch{}
+    try{const o=JSON.parse(localStorage.getItem('sbk_pk_lang')||'null');if(o&&o.til>Date.now()){for(const id in o.k){varig[id]=1;if(!pkode[id])pkode[id]=o.k[id]}}else localStorage.removeItem('sbk_pk_lang')}catch{}
+    const lagrePk=()=>{try{sessionStorage.setItem('sbk_pk',JSON.stringify(pkode));const v={};for(const id in varig)if(pkode[id])v[id]=pkode[id];
+      if(Object.keys(v).length){const gl=JSON.parse(localStorage.getItem('sbk_pk_lang')||'null');localStorage.setItem('sbk_pk_lang',JSON.stringify({k:v,til:gl&&gl.til>Date.now()?gl.til:Date.now()+30*864e5}))}else localStorage.removeItem('sbk_pk_lang')}catch{}};
+    const settPk=(id,k,lenge)=>{pkode[id]=k;if(lenge)varig[id]=1;lagrePk()};
+    if(window.ventPk){const vp=window.ventPk;window.ventPk=null;const o=[...$('min-spiller').options].find(x=>x.value&&x.textContent.trim().toLowerCase()===vp.navn.trim().toLowerCase());if(o){settPk(o.value,vp.pkode,vp.lenge);try{localStorage.setItem('minspiller',o.value);sessionStorage.setItem('minlås_'+o.value,'1')}catch{}}}
     let min='';try{min=localStorage.getItem('minspiller')||''}catch{}
     if(min&&![...$('min-spiller').options].some(o=>o.value===min))min='';
     $('min-spiller').value=min;
@@ -222,7 +225,7 @@ function tegnStatistikk(m){
       const venter=sendt&&sendt.navn===navn&&(!k||k.kjopt<sendt.dato);v.hidden=!venter;if(venter)v.textContent='Kvittering sendt '+dato(sendt.dato)+'. Venter på at styret registrerer kortet.';
       $('min-kort-kjop').onclick=()=>{const n=$('kvit-navn');if(n)n.value=navn};$('min-kort-kjop').textContent=k&&k.dager>=0?'Forny månedskort':'Kjøp månedskort'};
     const kontaktHent=async id=>{const ut=$('min-kontakt-lås').querySelector('.status');
-      try{const d=await api({handling:'kontakt_hent',kode:medlemskode,id,pkode:pkode[id]});kontaktFyll(d.kontakt);window.kontaktListe=d.liste;if(window.fyllLederTlf)window.fyllLederTlf();if(window.klVis)window.klVis(d.liste);kortVis(d.kort,$('min-spiller').selectedOptions[0].textContent)}catch(f){delete pkode[id];lagrePk();$('min-kontakt-lås').hidden=false;$('min-kontakt-form').hidden=true;ut.textContent=f.message}};
+      try{const d=await api({handling:'kontakt_hent',kode:medlemskode,id,pkode:pkode[id]});kontaktFyll(d.kontakt);window.kontaktListe=d.liste;if(window.fyllLederTlf)window.fyllLederTlf();if(window.klVis)window.klVis(d.liste);kortVis(d.kort,$('min-spiller').selectedOptions[0].textContent)}catch(f){delete pkode[id];delete varig[id];lagrePk();$('min-kontakt-lås').hidden=false;$('min-kontakt-form').hidden=true;ut.textContent=f.message}};
     const kontaktVis=(id,har)=>{$('min-kontakt').hidden=false;$('min-kontakt-lås').hidden=true;$('min-kontakt-form').hidden=true;$('min-kontakt-hint').hidden=har;
       if(!har){$('min-kontakt-hint').textContent='Lag en personlig kode først (under), så kan du legge inn kontaktinfo og se kontaktlisten.';return}
       if(pkode[id])kontaktHent(id);else{$('min-kontakt-lås').hidden=false;$('min-kontakt-lås').querySelector('.status').textContent=''}};
@@ -259,10 +262,10 @@ function tegnStatistikk(m){
     window.minPkode=pkode;
     $('min-spiller').onchange=()=>{const v=$('min-spiller').value;if($('kl-navn'))$('kl-navn').value=v;if($('ut-navn'))$('ut-navn').value=v;try{v?localStorage.setItem('minspiller',v):localStorage.removeItem('minspiller')}catch{}visMin(v)};
     $('min-lås').onsubmit=async ev=>{ev.preventDefault();const id=$('min-spiller').value,ut=$('min-lås').querySelector('.status');ut.textContent='Sjekker ...';
-      try{await api({handling:'profil_logg',kode:medlemskode,id,pkode:$('min-lås-kode').value});settPk(id,$('min-lås-kode').value);åpne(id,$('min-lås-forbli').checked);$('min-lås').reset();visMin(id)}catch(f){ut.textContent=f.message}};
+      try{await api({handling:'profil_logg',kode:medlemskode,id,pkode:$('min-lås-kode').value});settPk(id,$('min-lås-kode').value,$('min-lås-forbli').checked);åpne(id,$('min-lås-forbli').checked);$('min-lås').reset();visMin(id)}catch(f){ut.textContent=f.message}};
     $('min-kode-form').onsubmit=async ev=>{ev.preventDefault();const id=$('min-spiller').value,ut=$('min-kode-form').querySelector('.status'),har=harKode(id);ut.textContent='Lagrer ...';
       try{const d=await api(har?{handling:'profil_endre',kode:medlemskode,id,gammel:$('min-kode-gammel').value,ny:$('min-kode-ny').value}:{handling:'profil_lag',kode:medlemskode,id,ny:$('min-kode-ny').value});
-        if(!har){m.profilkoder=d.profilkoder||[...(m.profilkoder||[]),id]}settPk(id,$('min-kode-ny').value);åpne(id,false);varsel(har?'Koden er byttet':'Personlig kode laget',har?'Bruk den nye koden neste gang.':'Profilen din er nå låst med koden din. Husk den, eller be styret nullstille den.');visMin(id)}
+        if(!har){m.profilkoder=d.profilkoder||[...(m.profilkoder||[]),id]}settPk(id,$('min-kode-ny').value,varig[id]);åpne(id,false);varsel(har?'Koden er byttet':'Personlig kode laget',har?'Bruk den nye koden neste gang.':'Profilen din er nå låst med koden din. Husk den, eller be styret nullstille den.');visMin(id)}
       catch(f){ut.textContent=f.message}};
     visMin(min);
   }
