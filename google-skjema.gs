@@ -2064,6 +2064,7 @@ function skjemaInn(p) {
   const skjema = DATA.skjema.find(s => s.id === p.skjema);
   if (!skjema) throw new Error('Ukjent skjema');
   if (skjema.id !== 'kontakt' && skjema.id !== 'ungsoknad' && skjema.id !== 'provetime') krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']);
+  if (['kontakt', 'ungsoknad', 'provetime'].indexOf(skjema.id) >= 0 && erSpam(p)) return {};   // later som alt er ok, så roboter ikke tilpasser seg
   const felter = [];
   for (const [navn, etikett, type, påkrevd] of skjema.felt) {
     const verdi = String(p[navn] || '').trim().slice(0, 3000);
@@ -2081,6 +2082,19 @@ function skjemaInn(p) {
   cache.put('antall', String(antall + 1), 3600);
   send(skjema, felter, p);
   return {};
+}
+
+// Filter mot søppelpost i de åpne skjemaene. Treff blir stille forkastet og logget (se Kjøringer).
+const SPAM_UTTRYKK = /unsubscribe|backlink|guest post|your (new )?website|your web ?site|search engine|seo (service|expert|audit)|crypto|bitcoin|casino|viagra|loan offer|free of charge|whatsapp\s*\+|reply with|adrianastudio|adriana-systems/i;
+function erSpam(p) {
+  const tekst = Object.keys(p).filter(k => k !== 'kode').map(k => String(p[k])).join(' ');
+  let grunn = '';
+  if (String(p.firma_nettside || '').trim()) grunn = 'skjult felt utfylt';
+  else if (!(Number(p._t) > 0) || Date.now() - Number(p._t) < 4000) grunn = 'sendt for raskt eller uten tidsstempel';
+  else if (SPAM_UTTRYKK.test(tekst)) grunn = 'søppelord';
+  else if ((tekst.match(/https?:\/\/|www\./gi) || []).length >= 3) grunn = 'mange lenker';
+  if (grunn) console.log('Søppelpost stoppet (' + p.skjema + '): ' + grunn + ' - ' + String(p.epost || p.navn || '').slice(0, 60));
+  return !!grunn;
 }
 
 function send(skjema, felter, p) {

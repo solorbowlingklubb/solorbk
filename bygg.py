@@ -267,7 +267,7 @@ def skjema_html(kontakt):
             if s["id"] != "provetime": continue
         elif (s["id"] in ("kontakt", "ungsoknad", "provetime")) != bool(kontakt) or (kontakt and s["id"] != "kontakt"): continue
         sats = f'<p class="when">Sats: {d["sats"]:.2f} kr per km.</p><p class="sum" aria-live="polite"></p>' if s["id"].startswith("kjoring") else ""
-        form = (f'<form data-skjema="{s["id"]}" data-sats="{d["sats"]}"><input type="hidden" name="skjema" value="{s["id"]}">'
+        form = (f'<form data-skjema="{s["id"]}" data-sats="{d["sats"]}"><input type="hidden" name="skjema" value="{s["id"]}"><input type="hidden" name="_t" value=""><div class="hp" aria-hidden="true"><label>Ikke fyll ut dette feltet<input type="text" name="firma_nettside" tabindex="-1" autocomplete="off"></label></div>'
                 '<input class="felle" name="nettside" tabindex="-1" autocomplete="off" aria-hidden="true">'
                 + "".join(felt(s["id"], *x) for x in s["felt"]) + sats +
                 '<button class="btn" type="submit">Send inn</button><p class="status" role="status"></p></form>')
@@ -566,12 +566,13 @@ def google_skript():
 SKJEMAJS = r"""document.querySelectorAll('form[data-skjema]').forEach(f=>{
  const ut=f.querySelector('.status'), knapp=f.querySelector('button[type=submit]'), sum=f.querySelector('.sum');
  if(!SKJEMA_URL)knapp.disabled=true;
+ const tt=()=>{const t=f.querySelector('[name=_t]');if(t)t.value=Date.now()};tt();
  if(sum)f.addEventListener('input',()=>{const t=(+f.km.value||0)*f.dataset.sats+(+f.bom.value||0);sum.textContent='Totalsum: '+t.toFixed(2).replace('.',',')+' kr'});
  f.addEventListener('submit',async ev=>{ev.preventDefault();if(!SKJEMA_URL)return;
   knapp.disabled=true;ut.textContent='Sender ...';
   try{const svar=await(await fetch(SKJEMA_URL,{method:'POST',body:new URLSearchParams([...new FormData(f),["kode",typeof medlemskode==="string"?medlemskode:""]])})).json();
    if(!svar.ok)throw new Error(svar.melding);
-   f.reset();if(sum)sum.textContent='';ut.textContent='Takk, skjemaet er sendt til klubben.';varsel('Skjemaet er sendt','Takk! Klubben har fått det.');}
+   f.reset();tt();if(sum)sum.textContent='';ut.textContent='Takk, skjemaet er sendt til klubben.';varsel('Skjemaet er sendt','Takk! Klubben har fått det.');}
   catch(feil){ut.textContent='Vi fikk ikke bekreftet at skjemaet ble sendt. '+(feil.message||'')+' Ta kontakt på solorbowlingklubb@gmail.com før du sender på nytt.';}
   knapp.disabled=false;});
 });"""
