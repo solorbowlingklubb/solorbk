@@ -6,7 +6,7 @@ import glob, os, sys, json, base64, re, urllib.parse, datetime as dt
 import hent_kamper as HK
 from html import escape as e, unescape
 
-SIDER = [("index","Forside"),("nyheter","Nyheter"),("liga","Liga"),("bildegalleri","Bildegalleri"),("turneringer","Turneringer"),("arkiv","Arkiv"),("bli-med","Bli med"),("ny-i-klubben","Ny i klubben"),("ungdom","Ungdom"),("spill","Bowlingspill"),("prov-trening","Prøv en trening"),("quiz","Hva slags bowler er du?"),("foreldre","For foreldre"),
+SIDER = [("index","Forside"),("nyheter","Nyheter"),("liga","Liga"),("bildegalleri","Bildegalleri"),("turneringer","Turneringer"),("arkiv","Arkiv"),("bli-med","Bli med"),("ny-i-klubben","Ny i klubben"),("ungdom","Ungdomsidrett"),("ungdomsprogram","Ungdomsprogrammet"),("spill","Bowlingspill"),("prov-trening","Prøv en gratis ungdomstrening"),("quiz","Hva slags bowler er du?"),("foreldre","For foreldre"),
          ("medlemskap","Medlemskap og priser"),("klubben","Om klubben"),("sponsorer","Sponsorer"),("kontakt","Kontakt"),("trygghet","Trygghet og personvern"),
          ("medlem","Medlemsside"),("admin","Admin")]
 # Underpunktene på medlemsside og adminside
@@ -40,10 +40,11 @@ def kategori_sider(kat, deler, prefiks):
     return ut
 # Menyen: (nøkkel, tekst) er en lenke, (tekst, [..]) er en gruppe. "side/del" peker på en del av en side.
 MENY = [("index","Forside"),("nyheter","Nyheter"),("liga","Liga"),("turneringer","Turneringer"),
-        ("Bli med",[("bli-med","Oversikt"),("ny-i-klubben","Ny i klubben"),("ungdom","Ungdom"),("spill","Bowlingspill"),("prov-trening","Prøv en trening"),("quiz","Bowler-quiz"),("foreldre","For foreldre"),("medlemskap","Medlemskap og priser")]),
+        ("Bli med",[("bli-med","Oversikt"),("ny-i-klubben","Ny i klubben"),("quiz","Bowler-quiz"),("medlemskap","Medlemskap og priser")]),
+        ("Ungdom",[("ungdom","Ungdomsidrett"),("prov-trening","Prøv en gratis trening"),("foreldre","For foreldre"),("ungdomsprogram","Ungdomsprogrammet"),("spill","Bowlingspill")]),
         ("Klubben",[("klubben","Om klubben"),("bildegalleri","Bildegalleri"),("sponsorer","Sponsorer"),("kontakt","Kontakt"),("trygghet","Trygghet og personvern")]),
         ("Medlem",[("medlem","Oversikt")]+[("medlem/"+(l[0] if len(l) == 1 else "k-"+k),t) for k,t,_,l in MEDLEMSKAT])]
-FORELDER = {"nyheter":"index","liga":"index","bildegalleri":"klubben","turneringer":"index","arkiv":"turneringer","bli-med":"index","ny-i-klubben":"bli-med","ungdom":"bli-med","spill":"ungdom","prov-trening":"bli-med","quiz":"bli-med","foreldre":"bli-med","medlemskap":"bli-med",
+FORELDER = {"nyheter":"index","liga":"index","bildegalleri":"klubben","turneringer":"index","arkiv":"turneringer","bli-med":"index","ny-i-klubben":"bli-med","ungdom":"index","ungdomsprogram":"ungdom","spill":"ungdom","prov-trening":"ungdom","quiz":"bli-med","foreldre":"ungdom","medlemskap":"bli-med",
             "klubben":"index","sponsorer":"klubben","kontakt":"klubben","trygghet":"klubben","medlem":"index","admin":"index"}
 # Versjon av Statistikk og Merker (BETA). Øk med 0.1 for hver endring på de to sidene, og noter det i LESMEG.txt.
 STAT_VERSJON = "1.7"
@@ -523,7 +524,7 @@ def portalsider():
                '<label for="melding-tekst">Melding</label><textarea id="melding-tekst" name="tekst" rows="8" maxlength="3000" required></textarea>'
                '<button class="btn">Publiser melding</button><p class="status" role="status"></p></form>'
                '<h4>Tidligere meldinger</h4><ul id="melding-liste"></ul><p id="melding-status" role="status"></p>')
-    ungprogram = ('<p>Ungdomsprogrammet på Bowlingspill-siden. Hver klubb eller gruppe får en <strong>treningskode</strong> (til dem som er på trening) og en <strong>trenerkode</strong>. Kodene vises bare én gang når du lager dem. Skriv dem ned og send dem til treneren. Spillerne har bare kallenavn og PIN, aldri ekte navn.</p>'
+    ungprogram = ('<p>Ungdomsprogrammet (egen side under Ungdom). Hver klubb eller gruppe får en <strong>treningskode</strong> (til dem som er på trening) og en <strong>trenerkode</strong>. Kodene vises bare én gang når du lager dem. Skriv dem ned og send dem til treneren. Spillerne har bare kallenavn og PIN, aldri ekte navn.</p>'
         '<div id="ung-koder" class="card" hidden></div>'
         '<form id="ung-form" class="skjema"><label for="ung-navn">Ny gruppe (klubb eller trenerhold)</label><input id="ung-navn" name="navn" maxlength="60" required placeholder="For eksempel Solør BK ungdom">'
         '<button class="btn">Lag gruppe og koder</button><p class="status" role="status"></p></form><h4>Grupper</h4><ul id="ung-liste"></ul><p id="ung-status" role="status"></p>'
@@ -698,12 +699,12 @@ def innhold(utkast):
     nyeste = '<div class="sistenytt">' + "".join(x[2] for x in (publisert or saker)[:2]) + '</div>' if saker else "<p>Ingen nyheter er publisert ennå.</p>"
     turnering = ('<section id="kommende" hidden><h2>Kommende turnering</h2><div class="card"><a id="k-logo" class="turnlogo" href="turneringer.html" hidden><img src="bilder/solor-open-logo.png" alt="Solør Open 2026 by WB Bowling, 10.–20. desember" width="900" height="462"></a><h3 id="k-navn"></h3><p id="k-info"></p>'
                  f'<p id="pameldte" data-adresse="{PAMELDING}"></p><p class="btns"><a class="btn" id="k-pamelding">Meld deg på</a><a class="btn alt" href="turneringer.html" id="k-alle">Turneringsside</a></p></div></section>')
-    prøv = ('<section class="prov"><h2>Ny i bowling? Prøv selv</h2><p>Barn og unge fra 6 til 18 år kan komme på ungdomsidrett: <strong data-klubb="ungdom_nar"></strong>, <span data-klubb="ungdom_hvor"></span>. Første gang på arrangert trening er gratis.</p>'
+    prøv = ('<section class="prov"><h2>Ny i bowling? Prøv selv</h2><p>Barn og unge fra 6 til 18 år kan komme på ungdomsidrett: <strong data-klubb="ungdom_nar"></strong>, <span data-klubb="ungdom_hvor"></span>. Første gang på ungdomstrening er gratis.</p>'
             '<div class="provkort">'
             '<a class="provkort-spill" href="spill.html">' + les('innhold/bowlingspill-logo.svg') + '<strong>Prøv våre bowlingspill</strong><span>Lykkehjul, bingo, trivia og flere spill å ha på mobilen mens dere bowler.</span><em class="btn">Se bowlingspillene</em></a>'
             '<a href="quiz.html"><strong>Hva slags bowler er du?</strong><span>Fem raske spørsmål, og vi sier hvilken type du er.</span><em class="btn alt">Ta quizen</em></a>'
-            '<a href="prov-trening.html"><strong>Prøv en gratis trening</strong><span>Legg igjen navn og telefon, så ringer vi deg opp.</span><em class="btn alt">Meld meg på</em></a>'
-            '</div><p class="btns"><a class="btn" href="https://medlemskap.nif.no/493534">Bli medlem</a><a class="btn alt" href="foreldre.html">For foreldre</a><a class="btn alt" href="ny-i-klubben.html">Les mer for deg som er ny</a></p></section>')
+            '<a href="prov-trening.html"><strong>Prøv en gratis ungdomstrening</strong><span>For 6–18 år. Legg igjen navn og telefon, så ringer vi deg opp.</span><em class="btn alt">Meld meg på</em></a>'
+            '</div><p class="btns"><a class="btn" href="https://medlemskap.nif.no/493534">Bli medlem</a><a class="btn alt" href="ungdom.html">Ungdomsidrett</a><a class="btn alt" href="foreldre.html">For foreldre</a><a class="btn alt" href="ny-i-klubben.html">Les mer for deg som er ny</a></p></section>')
     ligaguide = ('<section class="ligaguide"><h2>Liga</h2><p>Kamper, tabeller og resultater for alle lagene våre, i alle divisjonene, finner du på ligasiden.</p>'
                  '<p class="alle"><a class="btn" href="liga.html">Gå til ligasiden</a></p></section>')
     forside = (f'<section><h2>Siste nytt</h2>{nyeste}<p class="alle"><a class="btn" href="nyheter.html">Alle nyheter</a></p></section>' + turnering + les("innhold/omraade.html").replace("__EMBED__", "https://www.google.com/maps?q=" + urllib.parse.quote_plus(json.loads(les("innhold/klubbinfo.json"))["adresse"]) + "&z=16&output=embed")
@@ -728,7 +729,7 @@ def innhold(utkast):
       "quiz": (les("innhold/quiz.html"), les("innhold/quiz.js")),
       "foreldre": (les("innhold/foreldre.html"), ""),
       "kontakt": (f'<section><h2>Kontakt oss</h2>{"" if SKJEMA_URL else IKKE_KOBLET}{skjema_html(True)}</section>', ""),
-      "turneringer": (les("innhold/turnering.html"), data("RESULTATER","site/resultater.json") + data("RESULTATER_TUR","site/resultater_turneringer.json") + data("RESULTATKONFIG","innhold/resultater.json") + les("innhold/resultater.js")), "ungdom": (les("innhold/ungdom.html"), ""), "spill": (les("innhold/spill.html").replace("<!--LOGO-->", les("innhold/bowlingspill-logo.svg")).replace("__SOKNAD__", skjema_html("ung")), les("innhold/spill.js")),
+      "turneringer": (les("innhold/turnering.html"), data("RESULTATER","site/resultater.json") + data("RESULTATER_TUR","site/resultater_turneringer.json") + data("RESULTATKONFIG","innhold/resultater.json") + les("innhold/resultater.js")), "ungdom": (les("innhold/ungdom.html"), ""), "ungdomsprogram": (les("innhold/ungdomsprogram.html"), ""), "spill": (les("innhold/spill.html").replace("<!--LOGO-->", les("innhold/bowlingspill-logo.svg")).replace("__SOKNAD__", skjema_html("ung")), les("innhold/spill.js")),
       "medlemskap": (les("innhold/medlem.html").replace("__VIPPS__", les("innhold/vipps.html")), ""), "sponsorer": (sponsorer_html(), ""),
       "klubben": (klubb_uten, ""),
       "trygghet": (trygghet, ""),
@@ -754,7 +755,7 @@ def meny_html():
             # gruppenavnet er selv en lenke til oversiktssiden; «Oversikt» under gruppen blir dermed overflødig
             hoved = lenke(b[0][0], a, ' class="admin"' if a == "Admin" else "")
             under = "".join(lenke(k, t) for k, t in b if t != "Oversikt")
-            if a == "Medlem": under += '<a href="spill.html#program">Ungdomsprogram</a><a href="admin.html" data-rolle="admin" hidden>Admin</a>' 
+            if a == "Medlem": under += '<a href="ungdomsprogram.html">Ungdomsprogram</a><a href="admin.html" data-rolle="admin" hidden>Admin</a>' 
             skjult = ' hidden data-innlogget' if a == "Medlem" else ""
             if a == "Medlem": ut.append(lenke("medlem", "Logg inn", ' data-utlogget'))   # uten nedtrekk til man er logget inn
             ut.append(f'<div class="gruppe"{skjult}><div class="gtopp">{hoved}<button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for {a}"></button></div><div class="under">{under}</div></div>')
@@ -904,7 +905,7 @@ def bygg():
     sider = innhold(False)
     for navn,(kropp,js) in sider.items():
         if navn in ("kontakt", "prov-trening"): js = f"const SKJEMA_URL={json.dumps(SKJEMA_URL)};\n" + SKJEMAJS
-        if navn == "spill": js = f"const SKJEMA_URL={json.dumps(SKJEMA_URL)};\n" + SKJEMAJS.replace("varsel('Skjemaet er sendt','Takk! Klubben har fått det.');","") + "\n" + js + "\n" + les("innhold/program.js")
+        if navn in ("spill", "ungdomsprogram"): js = f"const SKJEMA_URL={json.dumps(SKJEMA_URL)};\n" + SKJEMAJS.replace("varsel('Skjemaet er sendt','Takk! Klubben har fått det.');","") + "\n" + js + "\n" + les("innhold/program.js")
         if navn in ("medlem","admin"):
             # skriptet forventer begge sidene; den andre ligger skjult og uten innhold
             annen = sider["admin" if navn == "medlem" else "medlem"][0]

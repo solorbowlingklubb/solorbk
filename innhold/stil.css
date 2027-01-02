@@ -1116,3 +1116,8 @@ button.venter{opacity:.75;cursor:progress}
 .uttak-matrise td.kik,.tegnforklaring .kik{background:#ffc7ce;color:#9c0006;font-weight:700}
 .uttak-matrise td{border:1px solid #d5dde3;font-weight:700}.uttak-matrise tbody tr:nth-child(odd) td:nth-child(-n+2){background:#eaf0fa}
 .tegnforklaring{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.tegnforklaring span{padding:3px 10px;border-radius:4px;font-size:.85rem;font-weight:600}
+
+.ungbadge{display:block;height:auto;max-width:100%;border-radius:10px;flex:none}
+.ungbadge-rad{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.ungbadge-rad .ungbadge{width:110px}
+.ungbadge-kort{display:flex;gap:20px;align-items:center;margin-top:24px}.ungbadge-kort .ungbadge{width:150px}.ungbadge-kort h3{margin-top:0}
+@media (max-width:600px){.ungbadge-kort{flex-direction:column;align-items:flex-start}}

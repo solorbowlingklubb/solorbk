@@ -1,5 +1,5 @@
 // Solør BKs bowlingspill. Alt kjører i nettleseren, ingenting lagres eller sendes.
-(()=>{const vis=document.getElementById('spill-vis'),meny=document.getElementById('spill-meny');if(!vis||!meny)return;
+(()=>{if(location.hash==='#program'){location.replace('ungdomsprogram.html');return}const vis=document.getElementById('spill-vis'),meny=document.getElementById('spill-meny');if(!vis||!meny)return;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const SPILL=[
 ['minus','Minus Bowling','Færrest mulig poeng på fem ruter'],

@@ -110,10 +110,10 @@ const langKode=()=>{try{const o=JSON.parse(localStorage.getItem('medlemskode_lan
 const husk=(k,lenge)=>{try{if(k===null){sessionStorage.removeItem('medlemskode');sessionStorage.removeItem('sbk_rolle');sessionStorage.removeItem('sbk_pk');localStorage.removeItem('sbk_pk_lang');localStorage.removeItem('medlemskode_lang')}else{sessionStorage.setItem('medlemskode',k);if(lenge)localStorage.setItem('medlemskode_lang',JSON.stringify({k,til:Date.now()+30*864e5}))}}catch{}if(window.medlemsmeny)window.medlemsmeny()};
 const omrader=()=>{let o=$('omrader');if(!o){o=document.createElement('div');o.id='omrader';o.className='card omrader';($('medlem-innhold').querySelector(':scope>[data-vis=""]')||$('medlem-innhold')).prepend(o)}
  const tek={MEDLEMSKODE:'medlem',UKKODE:'UK',STYREKODE:'styret'}[SBKinn.rolle()]||'medlem';
- o.innerHTML=`<h3>Du er innlogget som ${tek}</h3><p class="when">Samme innlogging gjelder for hele nettsiden. Du trenger ikke logge inn flere steder.</p><div class="spill-knapper"><a class="btn" href="spill.html#program">Ungdomsprogram</a>${SBKinn.admin()?'<a class="btn alt" href="admin.html">Admin</a>':''}</div>`};
+ o.innerHTML=`<h3>Du er innlogget som ${tek}</h3><p class="when">Samme innlogging gjelder for hele nettsiden. Du trenger ikke logge inn flere steder.</p><div class="spill-knapper"><a class="btn" href="ungdomsprogram.html">Ungdomsprogram</a>${SBKinn.admin()?'<a class="btn alt" href="admin.html">Admin</a>':''}</div>`};
 async function loggInn(kode,stille,lenge){
   const f=$('medlem-inn'),ut=f.querySelector('.status'),kn=f.querySelector('button[type=submit],button:not([type])');if(!stille)snurr(ut,kn,'Logger inn …');
-  try{if(!stille){const r=await api({handling:'innlogging',kode});if(r.type==='ung'){SBKinn.settUng(kode);ut.textContent='Koden gjelder ungdomsprogrammet. Åpner det ...';location.href='spill.html#program';return}}
+  try{if(!stille){const r=await api({handling:'innlogging',kode});if(r.type==='ung'){SBKinn.settUng(kode);ut.textContent='Koden gjelder ungdomsprogrammet. Åpner det ...';location.href='ungdomsprogram.html';return}}
     m=await api({handling:'medlem_hent',kode});medlemskode=kode;SBKinn.sett(kode,m.rolle,!!(lenge||(f.forbli&&f.forbli.checked)));omrader();f.reset();ut.textContent='';f.hidden=true;f.closest('.portal').querySelectorAll(':scope>p,:scope>.pers').forEach(p=>p.hidden=true);$('medlem-innhold').hidden=false;tegn()}
   catch(feil){if(stille){f.hidden=false;f.closest('.portal').querySelectorAll(':scope>p,:scope>.pers').forEach(p=>p.hidden=false);$('medlem-innhold').hidden=true;dispatchEvent(new Event('hashchange'))}
     ut.textContent=feil.message;if(/kode/i.test(feil.message))husk(null)}
@@ -445,7 +445,7 @@ $('nyhet-liste').addEventListener('click',async ev=>{const k=ev.target,d=k.datas
 $('skribent-liste').addEventListener('click',async ev=>{const n=ev.target.dataset.nskrslett;if(!n)return;try{nyhetFyll(await api({handling:'skribent_slett',kode,navn:n}))}catch(f){$('nyhet-liste-status').textContent=f.message}});
 async function adminInn(k,stille){const f=$('admin-inn'),ut=f.querySelector('.status'),kn=f.querySelector('button[type=submit],button:not([type])');if(!stille)snurr(ut,kn,'Logger inn …');
   try{const r=await api({handling:'innlogging',kode:k});
-    if(r.type==='ung'){SBKinn.settUng(k);ut.textContent='Koden gjelder ungdomsprogrammet. Åpner det ...';location.href='spill.html#program';return}
+    if(r.type==='ung'){SBKinn.settUng(k);ut.textContent='Koden gjelder ungdomsprogrammet. Åpner det ...';location.href='ungdomsprogram.html';return}
     if(r.rolle==='MEDLEMSKODE'){SBKinn.sett(k,r.rolle);ut.textContent='Medlemskoden gir ikke tilgang til admin. Her trengs UK-kode eller styrekode. Du er likevel logget inn som medlem.';return}
     const d=await api({handling:'admin_hent',kode:k});kode=k;SBKinn.sett(k,r.rolle);f.reset();ut.textContent='';f.hidden=true;f.closest('.portal').querySelectorAll(':scope>p').forEach(p=>p.hidden=true);$('admin-innhold').hidden=false;
     if(d.rolle==='uk'){uk=d.uk;$('uk-verktoy').hidden=false;$('uk-dok-liste').innerHTML=(uk.dokumenter||[]).length?uk.dokumenter.map(x=>`<li><button type="button" class="lenke" data-dok="${e(x.id)}">${e(x.navn)}</button></li>`).join(''):'<li>Ingen dokumenter er lagt ut ennå.</li>';$('uk-runde').innerHTML=valg(uk.runder,neste(uk.runder));velgRunde(neste(uk.runder))}
