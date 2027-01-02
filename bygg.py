@@ -700,7 +700,7 @@ def innhold(utkast):
                  f'<p id="pameldte" data-adresse="{PAMELDING}"></p><p class="btns"><a class="btn" id="k-pamelding">Meld deg på</a><a class="btn alt" href="turneringer.html" id="k-alle">Turneringsside</a></p></div></section>')
     prøv = ('<section class="prov"><h2>Ny i bowling? Prøv selv</h2><p>Barn og unge fra 6 til 18 år kan komme på ungdomsidrett: <strong data-klubb="ungdom_nar"></strong>, <span data-klubb="ungdom_hvor"></span>. Første gang på arrangert trening er gratis.</p>'
             '<div class="provkort">'
-            '<a class="provkort-spill" href="spill.html"><img src="bilder/logo.png" alt="Solør Bowlingklubb" width="190" height="60"><strong>Prøv våre bowlingspill</strong><span>Lykkehjul, bingo, trivia og flere spill å ha på mobilen mens dere bowler.</span><em class="btn">Se bowlingspillene</em></a>'
+            '<a class="provkort-spill" href="spill.html">' + les('innhold/bowlingspill-logo.svg') + '<strong>Prøv våre bowlingspill</strong><span>Lykkehjul, bingo, trivia og flere spill å ha på mobilen mens dere bowler.</span><em class="btn">Se bowlingspillene</em></a>'
             '<a href="quiz.html"><strong>Hva slags bowler er du?</strong><span>Fem raske spørsmål, og vi sier hvilken type du er.</span><em class="btn alt">Ta quizen</em></a>'
             '<a href="prov-trening.html"><strong>Prøv en gratis trening</strong><span>Legg igjen navn og telefon, så ringer vi deg opp.</span><em class="btn alt">Meld meg på</em></a>'
             '</div><p class="btns"><a class="btn" href="https://medlemskap.nif.no/493534">Bli medlem</a><a class="btn alt" href="foreldre.html">For foreldre</a><a class="btn alt" href="ny-i-klubben.html">Les mer for deg som er ny</a></p></section>')
@@ -728,7 +728,7 @@ def innhold(utkast):
       "quiz": (les("innhold/quiz.html"), les("innhold/quiz.js")),
       "foreldre": (les("innhold/foreldre.html"), ""),
       "kontakt": (f'<section><h2>Kontakt oss</h2>{"" if SKJEMA_URL else IKKE_KOBLET}{skjema_html(True)}</section>', ""),
-      "turneringer": (les("innhold/turnering.html"), data("RESULTATER","site/resultater.json") + data("RESULTATER_TUR","site/resultater_turneringer.json") + data("RESULTATKONFIG","innhold/resultater.json") + les("innhold/resultater.js")), "ungdom": (les("innhold/ungdom.html"), ""), "spill": (les("innhold/spill.html").replace("__SOKNAD__", skjema_html("ung")), les("innhold/spill.js")),
+      "turneringer": (les("innhold/turnering.html"), data("RESULTATER","site/resultater.json") + data("RESULTATER_TUR","site/resultater_turneringer.json") + data("RESULTATKONFIG","innhold/resultater.json") + les("innhold/resultater.js")), "ungdom": (les("innhold/ungdom.html"), ""), "spill": (les("innhold/spill.html").replace("<!--LOGO-->", les("innhold/bowlingspill-logo.svg")).replace("__SOKNAD__", skjema_html("ung")), les("innhold/spill.js")),
       "medlemskap": (les("innhold/medlem.html").replace("__VIPPS__", les("innhold/vipps.html")), ""), "sponsorer": (sponsorer_html(), ""),
       "klubben": (klubb_uten, ""),
       "trygghet": (trygghet, ""),
