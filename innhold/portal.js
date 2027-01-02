@@ -1,6 +1,9 @@
 // Felles for medlemsside og adminside. Alt innhold hentes fra Google etter innlogging.
 const $=id=>document.getElementById(id);
 const api=async data=>{const s=await(await fetch(SKJEMA_URL,{method:'POST',body:new URLSearchParams(data)})).json();if(!s.ok)throw new Error(s.melding);return s};
+// Tydelig «jobber»-tilstand: snurrende ring, fet tekst og låst knapp mens vi venter på svar
+function snurr(ut,kn,tekst){ut.classList.add('jobber');ut.innerHTML='<span class="snurr" aria-hidden="true"></span><span>'+tekst+'</span>';if(kn){kn.disabled=true;kn.classList.add('venter')}}
+function ferdigSnurr(ut,kn){ut.classList.remove('jobber');if(ut.querySelector('.snurr'))ut.textContent='';if(kn){kn.disabled=false;kn.classList.remove('venter')}}
 const idag=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Oslo'});
 const kort=d=>new Date(d+'T12:00').toLocaleDateString('nb-NO',{weekday:'long',day:'numeric',month:'long'});
 const frist=d=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()-(x.getDay()+5)%7);return x.toLocaleDateString('sv-SE')};
@@ -109,14 +112,15 @@ const omrader=()=>{let o=$('omrader');if(!o){o=document.createElement('div');o.i
  const tek={MEDLEMSKODE:'medlem',UKKODE:'UK',STYREKODE:'styret'}[SBKinn.rolle()]||'medlem';
  o.innerHTML=`<h3>Du er innlogget som ${tek}</h3><p class="when">Samme innlogging gjelder for hele nettsiden. Du trenger ikke logge inn flere steder.</p><div class="spill-knapper"><a class="btn" href="spill.html#program">Ungdomsprogram</a>${SBKinn.admin()?'<a class="btn alt" href="admin.html">Admin</a>':''}</div>`};
 async function loggInn(kode,stille,lenge){
-  const f=$('medlem-inn'),ut=f.querySelector('.status');if(!stille)ut.textContent='Logger inn ...';
+  const f=$('medlem-inn'),ut=f.querySelector('.status'),kn=f.querySelector('button[type=submit],button:not([type])');if(!stille)snurr(ut,kn,'Logger inn …');
   try{if(!stille){const r=await api({handling:'innlogging',kode});if(r.type==='ung'){SBKinn.settUng(kode);ut.textContent='Koden gjelder ungdomsprogrammet. Åpner det ...';location.href='spill.html#program';return}}
     m=await api({handling:'medlem_hent',kode});medlemskode=kode;SBKinn.sett(kode,m.rolle,!!(lenge||(f.forbli&&f.forbli.checked)));omrader();f.reset();ut.textContent='';f.hidden=true;f.closest('.portal').querySelectorAll(':scope>p,:scope>.pers').forEach(p=>p.hidden=true);$('medlem-innhold').hidden=false;tegn()}
   catch(feil){if(stille){f.hidden=false;f.closest('.portal').querySelectorAll(':scope>p,:scope>.pers').forEach(p=>p.hidden=false);$('medlem-innhold').hidden=true;dispatchEvent(new Event('hashchange'))}
     ut.textContent=feil.message;if(/kode/i.test(feil.message))husk(null)}
+  finally{ferdigSnurr(ut,kn)}
 }
 $('medlem-inn').addEventListener('submit',ev=>{ev.preventDefault();loggInn(ev.target.kode.value)});
-$('medlem-pers').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,ut=f.querySelector('.status');ut.textContent='Sjekker ...';
+$('medlem-pers').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,ut=f.querySelector('.status');snurr(ut,f.querySelector('button'),'Sjekker …');
   try{const d=await api({handling:'medlem_logg',navn:f.navn.value,pkode:f.pkode.value});ut.textContent='';const lenge=f.forbli.checked;window.ventPk={navn:f.navn.value,pkode:f.pkode.value,lenge};f.reset();await loggInn(d.kode,false,lenge)}catch(x){ut.textContent=x.message}});
 $('medlem-ut').addEventListener('click',()=>{SBKinn.ut();location.reload()});
 // bare på selve medlemssiden, ikke der den ligger skjult
@@ -187,7 +191,7 @@ function tegn(){
     +(dobbel.length?`<p class="varsel">Står på flere lag: ${dobbel.map(e).join(', ')}</p>`:'')
     +(feilvalg.length?`<p class="varsel">Uttatt, men har forfall eller mangler lisens: ${[...new Set(feilvalg)].map(e).join(', ')}</p>`:'')
     +`<p class="when">${uk.uttak[valgt]&&uk.uttak[valgt].publisert?'Runden er publisert.':'Runden er ikke publisert.'}</p>`;
-  $('uk-lag').innerHTML=utkast.lag.map((l,i)=>`<div class="card skjema"><h4>${e(l.lag)}</h4><label for="kamp${i}">Kamp</label><input id="kamp${i}" data-kamp="${i}" list="kamper${i}" maxlength="80" placeholder="Velg eller skriv kampen" value="${e(l.kamp||'')}"><datalist id="kamper${i}">${kampforslag(l.lag).map(k=>`<option value="${e(k)}">`).join('')}</datalist><ul>${l.spillere.map((s,j)=>`<li class="valgt"><label><input type="radio" name="leder${i}" data-leder="${i}" value="${e(s)}"${s===l.lagleder?' checked':''}> ${e(s)}</label><button type="button" data-fjern="${i}:${j}" aria-label="Fjern ${e(s)}">Fjern</button></li>`).join('')}</ul>
+  $('uk-lag').innerHTML=utkast.lag.map((l,i)=>`<div class="card skjema"><h4>${e(l.lag)}</h4><label for="kamp${i}">Kamp</label><input id="kamp${i}" data-kamp="${i}" list="kamper${i}" maxlength="80" placeholder="Velg eller skriv kampen" value="${e(l.kamp||'')}"><datalist id="kamper${i}">${kampforslag(l.lag).map(k=>`<option value="${e(k)}">`).join('')}</datalist><p class="when lederhint">Kryss av for lagleder. Fjern tar spilleren ut av laget.</p><ul>${l.spillere.map((s,j)=>`<li class="valgt spillerrad"><label title="Velg ${e(s)} som lagleder"><input type="radio" name="leder${i}" data-leder="${i}" value="${e(s)}"${s===l.lagleder?' checked':''}> <span class="spnavn">${e(s)}</span><span class="lederlapp">Lagleder</span></label><button type="button" class="fjern" data-fjern="${i}:${j}" aria-label="Fjern ${e(s)} fra laget" title="Fjern ${e(s)} fra laget">Fjern</button></li>`).join('')}</ul>
     <select data-legg="${i}" aria-label="Legg til spiller på ${e(l.lag)}"><option value="">Legg til spiller</option>${uk.medlemmer.map(x=>x.navn).filter(s=>!l.spillere.includes(s)).map(s=>{const hvorfor=navnNei.includes(s)?'kan ikke':utenLisens.includes(s)?'ikke betalt lisens':'';return `<option value="${e(s)}"${hvorfor?' disabled':''}>${e(s)}${hvorfor?' ('+hvorfor+')':konf(s,l.lag)?' (står på et annet lag)':''}</option>`}).join('')}</select>
     <div class="valgt"><input data-annen="${i}" maxlength="80" placeholder="Spiller som ikke står på lista" aria-label="Annen spiller på ${e(l.lag)}"><button type="button" data-annen-legg="${i}">Legg til</button></div>
     <input data-info="${i}" maxlength="300" placeholder="Oppmøte, avreise o.l." aria-label="Merknad for ${e(l.lag)}" value="${e(l.info)}"><p><button type="button" class="lenke" data-ny-kamp="${i}">Legg til kamp for ${e(l.lag)}</button> <button type="button" class="lenke" data-kopier-kamp="${i}"${l.spillere.length?'':' disabled'}>Kopier laget til ny kamp</button>${utkast.lag.filter(x=>x.lag===l.lag).length>1?` <button type="button" class="lenke" data-fjern-kamp="${i}">Fjern denne kampen</button>`:''}</p></div>`).join('');
@@ -196,7 +200,7 @@ function tegn(){
   const iDag=idag();
   Object.values(uk.uttak).forEach(u=>{if(!u.publisert)return;const ri=uk.runder.find(x=>x.runde===u.publisert.runde);if(ri&&ri.dato&&ri.dato<iDag)return;u.publisert.lag.forEach(l=>l.spillere.forEach(sp=>add(sp,l.lag,u.publisert.runde)))});
   const ant=(sp,l)=>t[sp][l]?t[sp][l].size:0, sum=sp=>LAG.reduce((a,l)=>a+ant(sp,l),0), navn=Object.keys(t).sort((a,b)=>sum(b)-sum(a)||a.localeCompare(b,'nb'));
-  $('uk-oversikt').innerHTML=navn.length?`<div class="rull"><table class="stilling"><thead><tr><th>#</th><th>Spiller</th>${LAG.map(l=>`<th>${e(l)}</th>`).join('')}<th>Sum</th></tr></thead><tbody>${navn.map((sp,i)=>`<tr${utenLisens.includes(sp)?' class="rod"':''}><td>${i+1}</td><td>${e(sp)}${utenLisens.includes(sp)?' (ikke betalt lisens)':''}</td>${LAG.map(l=>`<td>${ant(sp,l)||''}</td>`).join('')}<td>${sum(sp)}</td></tr>`).join('')}</tbody></table></div>`:'<p>Ingen runder spilt eller publisert ennå.</p>';
+  $('uk-oversikt').innerHTML=navn.length?`<div class="rull"><table class="stilling"><thead><tr><th>#</th><th>Spiller</th>${LAG.map(l=>`<th>${e(l)}</th>`).join('')}<th>Sum</th></tr></thead><tbody>${navn.map((sp,i)=>`<tr${utenLisens.includes(sp)?' class="rod"':''}><td>${i+1}</td><td>${e(sp)}${utenLisens.includes(sp)?' (ikke betalt lisens)':''}</td>${LAG.map(l=>`<td>${ant(sp,l)||''}</td>`).join('')}<td>${sum(sp)}</td></tr>`).join('')}</tbody></table></div>`:'<p>Ingen runder spilt eller publisert ennå.</p><p class="when">'+(uk.versjon?'Skriptversjon '+e(uk.versjon)+'. Fant '+((uk.spiltInfo||{}).reg||0)+' registreringer for denne sesongen som er spilt for Solør-lag ('+((uk.spiltInfo||{}).spillere||0)+' spillere med runder). Mangler tallene, er registreringene fra forbundet ikke lastet inn ennå.':'Dette skriptet er gammelt og kan ikke beregne spilte runder. Lim inn den nyeste google-skjema.gs og lag ny versjon av utrullingen.')+'</p>';
 }
 const nodato=d=>d?d.split('-').reverse().join('.'):'';
 function styreTegn(d){
@@ -432,14 +436,15 @@ $('nyhet-liste').addEventListener('click',async ev=>{const k=ev.target,d=k.datas
   if(d.nslett){if(k.textContent!=='Bekreft sletting'){k.textContent='Bekreft sletting';return}
     try{nyhetFyll(await api({handling:'nyhet_slett',kode,id:n.id}));$('nyhet-liste-status').textContent='Slettet.';varsel('Nyheten er slettet','')}catch(f){$('nyhet-liste-status').textContent=f.message}}});
 $('skribent-liste').addEventListener('click',async ev=>{const n=ev.target.dataset.nskrslett;if(!n)return;try{nyhetFyll(await api({handling:'skribent_slett',kode,navn:n}))}catch(f){$('nyhet-liste-status').textContent=f.message}});
-async function adminInn(k,stille){const f=$('admin-inn'),ut=f.querySelector('.status');if(!stille)ut.textContent='Logger inn ...';
+async function adminInn(k,stille){const f=$('admin-inn'),ut=f.querySelector('.status'),kn=f.querySelector('button[type=submit],button:not([type])');if(!stille)snurr(ut,kn,'Logger inn …');
   try{const r=await api({handling:'innlogging',kode:k});
     if(r.type==='ung'){SBKinn.settUng(k);ut.textContent='Koden gjelder ungdomsprogrammet. Åpner det ...';location.href='spill.html#program';return}
     if(r.rolle==='MEDLEMSKODE'){SBKinn.sett(k,r.rolle);ut.textContent='Medlemskoden gir ikke tilgang til admin. Her trengs UK-kode eller styrekode. Du er likevel logget inn som medlem.';return}
     const d=await api({handling:'admin_hent',kode:k});kode=k;SBKinn.sett(k,r.rolle);f.reset();ut.textContent='';f.hidden=true;f.closest('.portal').querySelectorAll(':scope>p').forEach(p=>p.hidden=true);$('admin-innhold').hidden=false;
     if(d.rolle==='uk'){uk=d.uk;$('uk-verktoy').hidden=false;$('uk-dok-liste').innerHTML=(uk.dokumenter||[]).length?uk.dokumenter.map(x=>`<li><button type="button" class="lenke" data-dok="${e(x.id)}">${e(x.navn)}</button></li>`).join(''):'<li>Ingen dokumenter er lagt ut ennå.</li>';$('uk-runde').innerHTML=valg(uk.runder,neste(uk.runder));velgRunde(neste(uk.runder))}
     else{$('styre-verktoy').hidden=false;ungLast();meldingListe(d.meldinger||[]);abListe(d.abonnenter||[]);ktListe(d);nyhetFyll(d);nyhetTom();dokListe(d.dokumenter);styreTegn(d);klubbFyll(d.klubb);sponsorListe(d.sponsorer);rapportListe(d.rapporter||[]);turnListe(d.turneringer);$('kort-form').kjopt.value=idag();$('kort-form').kjopt.max=idag()}}
-  catch(feil){if(!stille)ut.textContent=feil.message}}
+  catch(feil){if(!stille)ut.textContent=feil.message}
+  finally{ferdigSnurr(ut,kn)}}
 $('admin-inn').addEventListener('submit',ev=>{ev.preventDefault();adminInn(ev.target.kode.value)});
 // Allerede innlogget som UK eller styret et annet sted: åpne admin av seg selv
 const autoAdmin=()=>{try{if(SBKinn.admin()&&SKJEMA_URL&&!$('admin-inn').closest('div[hidden]:not([data-side])'))adminInn(SBKinn.kode(),true)}catch{}};

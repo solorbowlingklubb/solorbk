@@ -829,6 +829,7 @@ function testSpilteRunder() {   // kjør og les loggen hvis «Uttak gjennom seso
   const u = spilteRunder(), navn = Object.keys(u).slice(0, 5);
   console.log(navn.length ? navn.map(n => n + ': ' + JSON.stringify(u[n])).join('\n') : 'Ingen spillere fikk runder');
 }
+let SPILT_INFO = { reg: 0, spillere: 0 };
 function spilteRunder() {   // runder spilt denne sesongen per spiller og lag (Eliteserien, Solør 2-4), fra forbundets registreringer. Én runde teller én gang.
   const vinduer = [];   // runde, lag og datoene runden spilles mellom (kampenes egen dato brukes også, hvis den finnes)
   const kamper = JSON.parse(UrlFetchApp.fetch(SIDE_URL + 'kamper.json').getContentText()).kamper || [];
@@ -864,6 +865,7 @@ function spilteRunder() {   // runder spilt denne sesongen per spiller og lag (E
     const lag = x.kamplag === 'Solør' ? 'Eliteserien' : x.kamplag, l = (ut[x.navn] = ut[x.navn] || {})[lag] = ut[x.navn][lag] || [];
     if (l.indexOf(runde) < 0) l.push(runde);
   });
+  SPILT_INFO = { reg: rader_.length, spillere: Object.keys(ut).length };
   console.log('Spilte runder: ' + rader_.length + ' registreringer, runder fra ' + (Object.keys(klynger).length ? 'spilledatoer for ' + Object.keys(klynger).join(', ') : 'kamplisten') + '; ' + Object.keys(ut).length + ' spillere med runder, ' + ubrukt + ' uten runde');
   return ut;
 }
@@ -874,7 +876,7 @@ function ukData() {
   rader('Forfall').forEach(r => siste[r[0] + '|' + r[1]] = { runde: Number(r[0]), navn: r[1], kan: r[2], tid: r[3] instanceof Date ? r[3].toISOString() : String(r[3]) });
   const uttak = {};
   rader('Uttak').forEach(r => uttak[r[0]] = { utkast: r[1] ? JSON.parse(r[1]) : null, publisert: r[2] ? JSON.parse(r[2]) : null });
-  return { dokumenter: dokumenter().filter(d => d.synlig === 'uk' || d.synlig === 'medlem'), runder: runder(), spilt: spilt, uttak: uttak, forfall: Object.keys(siste).map(k => siste[k]), medlemmer: medlemmer() };
+  return { dokumenter: dokumenter().filter(d => d.synlig === 'uk' || d.synlig === 'medlem'), runder: runder(), spilt: spilt, versjon: '2027-01-02', spiltInfo: SPILT_INFO, uttak: uttak, forfall: Object.keys(siste).map(k => siste[k]), medlemmer: medlemmer() };
 }
 function ukForfall(runde, navn, kan) {   // UK kan melde forfall for en spiller, gjøre om svaret eller fjerne det
   if (!medlemmer().some(m => m.navn === navn) || !runder().some(r => r.runde === runde)) throw new Error('Velg navn og runde');
