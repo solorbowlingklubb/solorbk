@@ -592,3 +592,40 @@ $('ung-utf-form').addEventListener('submit',async ev=>{ev.preventDefault();const
  document.addEventListener('del-vist',ev=>{if(ev.detail==='admin/trafikk'&&Date.now()-lastet>60000)last()});
  $('tf-perioder').addEventListener('click',ev=>{const d=ev.target.dataset.d;if(!d)return;dager=Number(d);$('tf-perioder').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',String(b===ev.target)));last()});
 })();
+
+// Redigeringslinje for nyhetsteksten (Admin, Skriv nyheter): setter inn tegnene som siden forstår
+(()=>{const ta=document.getElementById('nyhet-tekst');if(!ta||ta.dataset.verktoy)return;ta.dataset.verktoy='1';
+const bar=document.createElement('div');bar.className='tekstverktoy';bar.setAttribute('role','toolbar');bar.setAttribute('aria-label','Tekstverktøy');
+const KN=[['fet','<b>B</b>','Fet tekst'],['kursiv','<i>I</i>','Kursiv'],['under','<u>U</u>','Understrek'],['|'],['h2','Overskrift','Overskrift (stor)'],['h3','Mellomtittel','Mellomtittel'],['|'],['stor','A<sup>+</sup>','Større skrift'],['liten','A<sup>−</sup>','Mindre skrift'],['|'],['liste','• Liste','Punktliste'],['|'],['lenke','🔗 Lenke','Lag lenke av markert tekst'],['fjern','Fjern format','Fjern formatering fra markert tekst']];
+bar.innerHTML=KN.map(k=>k[0]==='|'?'<span class="tv-skille"></span>':`<button type="button" data-tv="${k[0]}" title="${k[2]}" aria-label="${k[2]}">${k[1]}</button>`).join('')+
+ '<div class="tv-lenke" hidden><label>Lenke til <input type="text" class="tv-url" list="tv-sider" placeholder="Velg side eller lim inn https://…" maxlength="300"></label><datalist id="tv-sider"><option value="kontakt.html">Kontakt</option><option value="ungdom.html">Ungdomsidrett</option><option value="prov-trening.html">Prøv en gratis trening</option><option value="foreldre.html">For foreldre</option><option value="ny-i-klubben.html">Ny i klubben</option><option value="medlemskap.html">Medlemskap og priser</option><option value="sponsorer.html">Sponsorer</option><option value="liga.html">Liga</option><option value="turneringer.html">Turneringer</option><option value="spill.html">Bowlingspill</option><option value="ungdomsprogram.html">Ungdomsprogrammet</option></datalist>'+
+ '<label>Åpnes i <select class="tv-mal"><option value="">samme fane</option><option value="ny">ny fane</option></select></label><button type="button" class="tv-ok">Sett inn lenke</button><button type="button" class="tv-avbryt">Avbryt</button><span class="tv-feil" role="status"></span></div>';
+ta.parentNode.insertBefore(bar,ta);
+const panel=bar.querySelector('.tv-lenke'),url=bar.querySelector('.tv-url'),mal=bar.querySelector('.tv-mal'),feil=bar.querySelector('.tv-feil');let lagret=null;
+const sel=()=>({a:ta.selectionStart,b:ta.selectionEnd,t:ta.value.slice(ta.selectionStart,ta.selectionEnd)});
+const sett=(a,b,ny,fra,til)=>{ta.focus();ta.setRangeText(ny,a,b,'end');if(fra!=null)ta.setSelectionRange(fra,til);ta.dispatchEvent(new Event('input',{bubbles:true}))};
+const omslutt=(f,e)=>{const s=sel();if(!s.t){feil.textContent='';varselTv('Marker ordet eller setningen først.');return}
+ if(s.t.startsWith(f)&&s.t.endsWith(e)&&s.t.length>=f.length+e.length){sett(s.a,s.b,s.t.slice(f.length,s.t.length-e.length));return}
+ sett(s.a,s.b,f+s.t+e,s.a+f.length,s.a+f.length+s.t.length)};
+const linjer=f=>{const v=ta.value,a=ta.selectionStart,b=ta.selectionEnd,s0=v.lastIndexOf('\n',a-1)+1;let e0=v.indexOf('\n',b);if(e0<0)e0=v.length;
+ const del=v.slice(s0,e0).split('\n').map(f).join('\n');sett(s0,e0,del,s0,s0+del.length)};
+const avsnitt=(pre)=>{const v=ta.value,a=ta.selectionStart,s0=v.lastIndexOf('\n',a-1)+1;let e0=v.indexOf('\n',ta.selectionEnd);if(e0<0)e0=v.length;
+ let l=v.slice(s0,e0).replace(/^(#{2,3} |- )/,'');const ny=(pre+l);const foran=(s0>0&&v[s0-1]==='\n'&&v[s0-2]!=='\n')?'\n':'';const etter=(e0<v.length&&v[e0+1]!=='\n')?'\n':'';
+ sett(s0,e0,foran+ny+etter,s0+foran.length+ny.length,s0+foran.length+ny.length)};
+const varselTv=t=>{feil.textContent=t;panel.hidden=false;panel.classList.add('kun-feil');setTimeout(()=>{if(feil.textContent===t){feil.textContent='';panel.classList.remove('kun-feil');if(!url.value&&!lagret)panel.hidden=true}},3500)};
+bar.addEventListener('mousedown',ev=>{if(ev.target.closest('button'))ev.preventDefault()});
+bar.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
+ if(b.classList.contains('tv-ok')){const u=url.value.trim();if(!lagret||!lagret.t){feil.textContent='Marker teksten først.';return}
+  if(!/^(https:\/\/[^\s)]+|[a-z0-9\-]+\.html(#[\w\-]+)?|mailto:[\w.+\-]+@[\w.\-]+)$/i.test(u)){feil.textContent='Skriv en adresse som starter med https:// eller velg en side fra lista.';return}
+  const tekst='['+lagret.t.replace(/[\[\]]/g,'')+']('+u+')'+(mal.value==='ny'?'{ny}':'');sett(lagret.a,lagret.b,tekst,lagret.a,lagret.a+tekst.length);panel.hidden=true;lagret=null;url.value='';feil.textContent='';return}
+ if(b.classList.contains('tv-avbryt')){panel.hidden=true;lagret=null;feil.textContent='';return}
+ const k=b.dataset.tv;if(!k)return;
+ if(k==='fet')omslutt('**','**');else if(k==='kursiv')omslutt('*','*');else if(k==='under')omslutt('__','__');
+ else if(k==='stor')omslutt('{stor}','{/stor}');else if(k==='liten')omslutt('{liten}','{/liten}');
+ else if(k==='h2')avsnitt('## ');else if(k==='h3')avsnitt('### ');
+ else if(k==='liste')linjer(l=>l.startsWith('- ')?l.slice(2):'- '+l);
+ else if(k==='fjern'){const s=sel();if(!s.t)return varselTv('Marker teksten først.');sett(s.a,s.b,s.t.replace(/\*\*|__|\{\/?(stor|liten)\}/g,'').replace(/(^|\s)\*(\S[^*]*?)\*(?=\s|$|[.,;:!?])/g,'$1$2').replace(/\[([^\]]+)\]\([^)]*\)(\{ny\})?/g,'$1').replace(/^(#{2,3} |- )/gm,''))}
+ else if(k==='lenke'){const s=sel();if(!s.t){return varselTv('Marker ordet eller setningen du vil gjøre til lenke, og trykk på Lenke.')}lagret=s;panel.hidden=false;feil.textContent='Lenker til: «'+s.t.slice(0,40)+(s.t.length>40?'…':'')+'»';url.focus()}});
+url.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();bar.querySelector('.tv-ok').click()}});
+ta.addEventListener('keydown',ev=>{if((ev.ctrlKey||ev.metaKey)&&!ev.altKey){const k=ev.key.toLowerCase();if(k==='b'){ev.preventDefault();omslutt('**','**')}else if(k==='i'){ev.preventDefault();omslutt('*','*')}else if(k==='u'){ev.preventDefault();omslutt('__','__')}else if(k==='k'){ev.preventDefault();bar.querySelector('[data-tv=lenke]').click()}}});
+})();

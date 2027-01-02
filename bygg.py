@@ -137,13 +137,29 @@ if(filter)filter.addEventListener('click',ev=>{const b=ev.target.closest('button
  filter.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));kat=b.dataset.kat||'';lister()});
 addEventListener('hashchange',vis);vis();})();"""
 
+LENKEMAAL = r"(?:[a-z0-9\-]+\.html(?:#[\w\-]+)?|https://[^)\s\"<]+|mailto:[\w.+\-]+@[\w.\-]+)"
+def inline(a):
+    """Tekstformat i nyheter: **fet**, *kursiv*, __understrek__, {stor}..{/stor}, {liten}..{/liten} og [tekst](side.html eller https://..){ny} for ny fane."""
+    t = e(a); lenker = []
+    def ta(m):
+        ny = m[3] is not None
+        attr = ' target="_blank" rel="noopener"' if ny else ""
+        lenker.append(f'<a href="{m[2]}"{attr}>{m[1]}</a>'); return f"\x00{len(lenker)-1}\x00"
+    t = re.sub(r"\[([^\]]+)\]\((" + LENKEMAAL + r")\)(\{ny\})?", ta, t)
+    t = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", t)
+    t = re.sub(r"(?<![*\w])\*(?!\s)(.+?)(?<!\s)\*(?![*\w])", r"<em>\1</em>", t)
+    t = re.sub(r"__(.+?)__", r"<u>\1</u>", t)
+    t = re.sub(r"\{stor\}(.+?)\{/stor\}", r'<span class="t-stor">\1</span>', t)
+    t = re.sub(r"\{liten\}(.+?)\{/liten\}", r'<span class="t-liten">\1</span>', t)
+    return re.sub(r"\x00(\d+)\x00", lambda m: lenker[int(m[1])], t)
 def blokk(a):
     if m := re.fullmatch(r"!\[([^\]]*)\]\(([\w.-]+\.(?:jpg|jpeg|png|webp))\)", a.strip()):
         return f'<figure class="saksfigur"><img src="bilder/{m[2]}" alt="{e(m[1])}" loading="lazy"><figcaption>{e(m[1])}</figcaption></figure>'
-    if a.startswith("### "): return f"<h4>{e(a[4:])}</h4>"
-    if a.startswith("## "): return f'<h3 class="mellom">{e(a[3:])}</h3>'
-    t = re.sub(r"\[([^\]]+)\]\((turneringer\.html|liga\.html|arkiv\.html|ungdom\.html|spill\.html|kontakt\.html|foreldre\.html|prov-trening\.html|ungdomsprogram\.html|ny-i-klubben\.html|medlemskap\.html|sponsorer\.html|https://[^)\s\"<]+)\)", lambda m: f'<a href="{m[2]}">{m[1]}</a>', e(a))
-    return "<p>" + t.replace("\n", "<br>") + "</p>"
+    if a.startswith("### "): return f"<h4>{inline(a[4:])}</h4>"
+    if a.startswith("## "): return f'<h3 class="mellom">{inline(a[3:])}</h3>'
+    linjer = a.split("\n")
+    if all(l.startswith("- ") for l in linjer): return "<ul>" + "".join(f"<li>{inline(l[2:])}</li>" for l in linjer) + "</ul>"
+    return "<p>" + inline(a).replace("\n", "<br>") + "</p>"
 
 FLISFARGER = {"gull": "#e0ac28", "rød": "#c8102e", "gul": "#ffd100", "oransje": "#e4570f", "grønn": "#1f7a4d", "blå": "#0a678f", "svart": "#111418", "lilla": "#6b2fa0", "rosa": "#d6336c"}
 def flisfarge(v):
@@ -501,7 +517,7 @@ def portalsider():
         '<input id="nyhet-skribent-ny" name="skribent_ny" maxlength="60" placeholder="Navn på ny skribent (huskes)" hidden></div></div>'
         '<label for="nyhet-overskrift">Overskrift</label><input id="nyhet-overskrift" name="tittel" maxlength="120">'
         '<label for="nyhet-ingress">Ingress <span class="when">Én til to setninger som vises under overskriften</span></label><textarea id="nyhet-ingress" name="ingress" rows="3" maxlength="400"></textarea>'
-        '<label for="nyhet-tekst">Hovedtekst <span class="when">Tom linje gir nytt avsnitt. Skriv ## foran en mellomtittel.</span></label><textarea id="nyhet-tekst" name="tekst" rows="14" maxlength="20000"></textarea>'
+        '<label for="nyhet-tekst">Hovedtekst <span class="when">Bruk knappene over for fet, kursiv, overskrifter og lenker. Tom linje gir nytt avsnitt.</span></label><textarea id="nyhet-tekst" name="tekst" rows="14" maxlength="20000"></textarea>'
         '<div class="bildevalg"><div><label for="nyhet-bilde">Bilde</label><input id="nyhet-bilde" name="bildefil" type="file" accept="image/png,image/jpeg,image/webp"></div>'
         '<div><label for="nyhet-bildetekst">Bildetekst (beskriver bildet)</label><input id="nyhet-bildetekst" name="bildetekst" maxlength="160"></div></div>'
         '<p id="nyhet-bildevis" hidden><img alt="" id="nyhet-forhaandsbilde"> <button type="button" class="lenke" id="nyhet-fjernbilde">Fjern bildet</button></p>'
