@@ -1458,6 +1458,34 @@ function ukData() {
   rader('Uttak').forEach(r => uttak[r[0]] = { utkast: r[1] ? JSON.parse(r[1]) : null, publisert: r[2] ? JSON.parse(r[2]) : null });
   return { dokumenter: dokumenter().filter(d => d.synlig === 'uk' || d.synlig === 'medlem'), runder: runder(), spilt: spilt, versjon: '2027-01-02', spiltInfo: SPILT_INFO, uttak: uttak, forfall: Object.keys(siste).map(k => siste[k]), medlemmer: medlemmer() };
 }
+function leggInnGamleForfall() {   // engangskjøring: forfall meldt på Facebook før det nye systemet (runde 1-3, 2026). Trygt å kjøre flere ganger.
+  const DATA = [
+    { runde: 1, dato: '2026-09-18', navn: ['Anita Meiningen'] },
+    { runde: 2, dato: '2026-10-03', navn: ['Bjørnar Sandberg'] },
+    { runde: 3, dato: '2026-10-24', navn: ['Henrik Berntsen Svartholt', 'Arne Martin Frigård'] }
+  ];
+  const alle = medlemmer().map(m => m.navn);
+  const sjekk = s => s.toLowerCase().replace(/\s+/g, ' ').trim();
+  const finn = n => {
+    const a = alle.find(x => sjekk(x) === sjekk(n));
+    if (a) return a;
+    const d = sjekk(n).split(' '), fornavn = d[0], etternavn = d[d.length - 1];
+    const treff = alle.filter(x => { const e = sjekk(x).split(' '); return e[0] === fornavn && e[e.length - 1] === etternavn; });
+    return treff.length === 1 ? treff[0] : null;
+  };
+  const har = {};
+  rader('Forfall').forEach(r => har[r[0] + '|' + r[1]] = true);
+  DATA.forEach(d => {
+    if (!runder().some(r => r.runde === d.runde)) { lagreRunde(d.runde, d.dato); console.log('Opprettet runde ' + d.runde + ' (' + d.dato + ')'); }
+    d.navn.forEach(n => {
+      const navn = finn(n);
+      if (!navn) { console.log('FANT IKKE medlem: ' + n + ' (runde ' + d.runde + ') – legg inn på UK-siden'); return; }
+      if (har[d.runde + '|' + navn]) { console.log('Finnes fra før: ' + navn + ' runde ' + d.runde); return; }
+      ark('Forfall').appendRow([d.runde, navn, 'nei', new Date().toISOString()]);
+      console.log('La inn: ' + navn + ' runde ' + d.runde);
+    });
+  });
+}
 function ukForfall(runde, navn, kan) {   // UK kan melde forfall for en spiller, gjøre om svaret eller fjerne det
   if (!medlemmer().some(m => m.navn === navn) || !runder().some(r => r.runde === runde)) throw new Error('Velg navn og runde');
   if (kan === 'fjern') {
