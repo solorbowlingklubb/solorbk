@@ -624,7 +624,6 @@ def main():
         for k in kamper:                         # dato og tid beholdes fra forrige fil når siden ikke har dem
             g = gamle.get(k["id"])
             if g and not k["dato"]: k["dato"], k["tid"] = g.get("dato"), g.get("tid")
-            k.pop("runde_fra", None); k.pop("runde_til", None)
         print(f"{navn}: {len(kamper)} Solør-kamper i {len(runder)} runder ({url})")
         if not kamper:
             print(f"ADVARSEL: fant ingen Solør-kamper for {navn}. Beholder gammel fil."); mangler.append(navn); continue
