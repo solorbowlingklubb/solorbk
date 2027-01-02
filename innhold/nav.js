@@ -44,6 +44,7 @@ function vis(){
   meny.querySelectorAll('.gruppe').forEach(g=>{const åpen=!!treff&&g.contains(treff);g.classList.toggle('open',åpen);g.querySelector('.pil').setAttribute('aria-expanded',åpen)});
   const mål=under&&!deler.length&&rot&&rot.querySelector('#'+CSS.escape(under));
   if(mål)mål.scrollIntoView();else scrollTo(0,0);
+  document.dispatchEvent(new CustomEvent('del-vist',{detail:under?side+'/'+under:side}));
 }
 // Nedtrekket under «Medlem» vises først når man er logget inn i denne fanen
 window.SBKinn={

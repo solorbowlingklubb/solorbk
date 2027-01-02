@@ -537,3 +537,46 @@ $('ung-utf-form').addEventListener('submit',async ev=>{ev.preventDefault();const
   try{ungListe(await api({handling:'ung_utf_lagre',kode,tekst:f.tekst.value}));ut.textContent='Lagret.'}catch(x){ut.textContent=x.message}});
 
 })();
+// ---------- Nettstedstall (styret) ----------
+(()=>{if(!$('tf-perioder'))return;let dager=30,lastet=0;
+ const tab=(id,hode,rader)=>{$(id).innerHTML=`<thead><tr>${hode.map((h,i)=>i?`<td>${h}</td>`:`<th>${h}</th>`).join('')}</tr></thead><tbody>${rader.length?rader.map(r=>`<tr>${r.map((c,i)=>i?`<td>${c}</td>`:`<th scope="row">${c}</th>`).join('')}</tr>`).join(''):`<tr><td colspan="${hode.length}">Ingen tall ennå.</td></tr>`}</tbody>`};
+ const dd=d=>d.split('-').reverse().join('.');
+ const sek=s=>s?(s>=60?Math.floor(s/60)+' min '+s%60+' s':s+' s'):'';
+ const endr=(n,f)=>f?((n>=f?'▲ ':'▼ ')+Math.abs(Math.round((n-f)/f*100))+' % fra forrige periode'):'';
+ const navn={index:'Forside',nyheter:'Nyheter',liga:'Liga',turneringer:'Turneringer','bli-med':'Bli med',klubben:'Klubben',medlem:'Medlem (oversikt)',kontakt:'Kontakt',spill:'Bowlingspill',quiz:'Bowler-quiz','prov-trening':'Prøv en trening',foreldre:'For foreldre',sponsorer:'Sponsorer',ungdom:'Ungdom',medlemskap:'Medlemskap og priser',arkiv:'Arkiv','ny-i-klubben':'Ny i klubben',trygghet:'Trygghet',bildegalleri:'Bildegalleri',storskjerm:'Storskjerm'};
+ const sNavn=s=>navn[s]||s;
+ const sakNavn=s=>{const t=s.replace(/^sak\//,'').replace(/^\d+-/,'').replace(/-/g,' ');return t.charAt(0).toUpperCase()+t.slice(1)};
+ const mNavn=s=>{const k='medlem/'+s.replace(/^medlem\/?/,'');return (STI[k]&&STI[k][0])||s.replace(/^medlem\/?/,'')||'Oversikt'};
+ function tegn(d){
+  $('tf-v').textContent=d.visninger;$('tf-o').textContent=d.okter;$('tf-k').textContent=d.klikkTotalt;
+  $('tf-vd').textContent=endr(d.visninger,d.forrige.visninger);$('tf-od').textContent=endr(d.okter,d.forrige.okter);
+  const mx=Math.max(1,...d.perDag.map(x=>x.v));
+  $('tf-graf').innerHTML=d.perDag.map(x=>`<span class="tf-stolpe" title="${dd(x.d)}: ${x.v} visninger, ${x.o} besøk"><i style="height:${Math.round(x.v/mx*100)}%"></i></span>`).join('');
+  $('tf-graf').setAttribute('aria-label','Besøk per dag, '+dd(d.fra)+' til '+dd(d.til)+'. Høyeste dag: '+mx+' visninger');
+  tab('tf-sider',['Side','Visninger','Besøk','Snitt tid'],d.sider.map(x=>[e(sNavn(x.side)),x.n,x.okter,sek(x.sek)]));
+  tab('tf-nyheter',['Artikkel','Visninger','Besøk','Snitt tid'],d.nyheter.map(x=>[e(x.tittel||sakNavn(x.side)),x.n,x.okter,sek(x.sek)]));
+  tab('tf-medlem',['Del','Visninger','Besøk'],d.medlem.map(x=>[e(mNavn(x.side)),x.n,x.okter]));
+  const sett=new Set(d.medlem.map(x=>x.side.replace(/^medlem\//,'')));
+  const ubrukt=Object.keys(STI).filter(k=>/^medlem\/[a-z]/.test(k)&&!/^medlem\/k-/.test(k)&&!/^medlem\/skjema\//.test(k)).map(k=>k.slice(7)).filter(k=>!sett.has(k)&&!(['snitt','ranking','statistikk','merker','minprofil','forfall'].includes(k)&&sett.has('tall')));
+  $('tf-ubrukt').textContent=ubrukt.length?'Ikke åpnet i perioden: '+ubrukt.map(k=>mNavn(k)).join(', ')+'.':'Alle delene er åpnet minst én gang.';
+  tab('tf-klikk',['Knapp','På side','Trykk'],d.klikk.map(x=>[e(x.knapp),e(sNavn(x.side)),x.n]));
+  const sum=o=>Object.values(o).reduce((a,b)=>a+b,0)||1,pr=(n,s)=>Math.round(n/s*100)+' %';
+  const en=Object.entries(d.enhet).sort((a,b)=>b[1]-a[1]),ki=Object.entries(d.kilde).sort((a,b)=>b[1]-a[1]);
+  tab('tf-enhet',['Enhet','Andel'],en.map(([k,n])=>[e(k),pr(n,sum(d.enhet))]));tab('tf-kilde',['Kommer fra','Andel av besøk'],ki.map(([k,n])=>[e(k),pr(n,sum(d.kilde))]));
+  // forslag ut fra tallene
+  const f=[];
+  if(d.visninger<30)f.push('Det er lite data ennå ('+d.visninger+' visninger). Vent noen uker før du trekker konklusjoner.');
+  const mob=(d.enhet.mobil||0)/sum(d.enhet);if(d.visninger>=30&&mob>.6)f.push('Mobil står for '+Math.round(mob*100)+' % av visningene. Sjekk nye sider på mobil først.');
+  const fb=(d.kilde['facebook/instagram']||0)/sum(d.kilde);if(fb>.25)f.push('Facebook og Instagram gir '+Math.round(fb*100)+' % av besøkene. Legg alltid lenke til siden i innleggene.');
+  const sø=(d.kilde['søk']||0)/sum(d.kilde);if(d.visninger>=30&&sø<.05)f.push('Få kommer fra søk ('+Math.round(sø*100)+' %). Sjekk at Google-profilen for klubben er fylt ut, og legg den på nettsiden.');
+  if(d.nyheter.length>=3){const tp=d.nyheter[0];f.push('Mest lest artikkel: «'+(tp.tittel||sakNavn(tp.side))+'» ('+tp.n+' visninger). Lag flere saker av samme type.')}
+  if(d.visninger>=30&&ubrukt.length>=3)f.push(ubrukt.length+' deler av medlemssiden er ikke åpnet. Vurder å slå sammen eller fjerne de som ingen bruker.');
+  const sp=d.klikk.filter(x=>/^Sponsor:/.test(x.knapp)).reduce((a,x)=>a+x.n,0);if(d.visninger>=30)f.push(sp?'Sponsorene fikk '+sp+' klikk i perioden. Del tallet med sponsorene.':'Ingen har klikket på sponsorlogoene. Sjekk at lenkene virker, og vurder å plassere båndet høyere.');
+  const pr2=d.sider.find(x=>x.side==='prov-trening');if(d.visninger>=30)f.push(pr2?'«Prøv en trening» er besøkt '+pr2.n+' ganger. Sammenlign med antall påmeldinger i skjemaet.':'Ingen har åpnet «Prøv en trening». Gjør knappen mer synlig på forsiden.');
+  const kort=d.sider.filter(x=>x.sek&&x.sek<8&&x.n>=10).slice(0,3);if(kort.length)f.push('Disse sidene forlates raskt (under 8 sekunder i snitt): '+kort.map(x=>sNavn(x.side)).join(', ')+'. Sjekk at de er lette å forstå.');
+  $('tf-forslag').innerHTML=f.length?f.map(x=>`<li>${e(x)}</li>`).join(''):'<li>Ingen forslag akkurat nå.</li>';
+  $('tf-status').textContent='Oppdatert '+new Date().toLocaleTimeString('nb-NO',{hour:'2-digit',minute:'2-digit'})+'. '+d.rader+' rader i målingen totalt.';$('tf-innhold').hidden=false}
+ async function last(){const kode=SBKinn.kode();if(!kode)return;$('tf-status').textContent='Henter tall ...';try{tegn(await api({handling:'trafikk_hent',kode,dager}));lastet=Date.now()}catch(f){$('tf-status').textContent=f.message}}
+ document.addEventListener('del-vist',ev=>{if(ev.detail==='admin/trafikk'&&Date.now()-lastet>60000)last()});
+ $('tf-perioder').addEventListener('click',ev=>{const d=ev.target.dataset.d;if(!d)return;dager=Number(d);$('tf-perioder').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',String(b===ev.target)));last()});
+})();

@@ -16,13 +16,13 @@ MEDLEMSDELER = [("laguttak","Neste runde","Laguttak og meld forfall"),("lagleder
 STYREDELER = [("nyheter","Skriv nyheter","Artikler med bilde og kategori"),("melding","Melding fra styret","Skriv til medlemmene på oversikten"),("manedskort","Månedskort","Hvem har kort, og når går det ut"),("lisens","Lisens","Betalt og ikke betalt til NBF"),("profilkoder","Personlige koder","Nullstill glemt kode"),("medlemsliste","Medlemsliste","Alle medlemmer med lisens, kort, kode og kontaktinfo"),("ungprogram","Ungdomsprogram","Klubbgrupper, koder og utfordringer"),("importer","Importer medlemmer","Last opp liste fra klubbadmin"),("kontaktinfo","Kontaktinfo","Telefon og e-post for medlemmer"),("varselliste","Varselliste","Hvem som får e-post fra klubben"),
               ("klubbinfo","Klubbinfo og styre","Kontakt og styresammensetning"),("priser","Kontingent og priser","Kontingent og treningspriser"),
               ("ungdom","Ungdom","Tider, sted og pris"),("turneringer","Turneringer","Legg til og rediger"),("rapporter","Turneringsrapporter","Hent serier fra resultater"),
-              ("sponsorer","Sponsorer","Logoer og lenker"),("dokumenter","Dokumenter","Last opp og del")]
+              ("sponsorer","Sponsorer","Logoer og lenker"),("trafikk","Nettstedstall","Besøk, populære sider og hva som trykkes på"),("dokumenter","Dokumenter","Last opp og del")]
 # Hovedkategorier (alfabetisk, og alfabetisk innenfor hver): (nøkkel, tittel, forklaring, [deler])
 MEDLEMSKAT = [("kamp","Kamper og laguttak","Neste runde, forfall og kalender",["kalender","lagleder","laguttak"]),
               ("meg","Min side","Kontaktliste, varsler og dokumenter",["dokumenter","kontakter","varsler"]),
               ("penger","Skjema og månedskort","Kjøregodtgjørelse, utlegg og månedskort",["manedskort","skjema"]),
               ("stat","Tall og lister","Snitt, ranking, topplister, merker og din profil",["tall"])]
-STYREKAT = [("klubb","Klubben og nettsiden","Kontakt, priser, ungdom og sponsorer",["klubbinfo","priser","sponsorer","ungdom","ungprogram"]),
+STYREKAT = [("klubb","Klubben og nettsiden","Kontakt, priser, ungdom og sponsorer",["klubbinfo","priser","sponsorer","trafikk","ungdom","ungprogram"]),
             ("medlemmer","Medlemmer","Lisens, månedskort, varselliste, koder og dokumenter",["dokumenter","importer","kontaktinfo","lisens","manedskort","medlemsliste","profilkoder","varselliste"]),
             ("nytt","Nyheter og meldinger","Skriv til nettsiden og medlemmene",["melding","nyheter"]),
             ("turnering","Turneringer","Turneringer og rapporter",["rapporter","turneringer"])]
@@ -530,7 +530,8 @@ def portalsider():
         '<p class="when">Søknader fra andre klubber kommer på e-post. Godkjenner dere, lager dere en gruppe her og sender kodene til kontaktpersonen.</p>'
         '<h4>Utfordringer</h4><p class="when">Én per linje: Kategori | poeng | Tekst. Endringer gjelder alle grupper.</p>'
         '<form id="ung-utf-form" class="skjema"><textarea id="ung-utf" name="tekst" rows="14" maxlength="6000"></textarea><button class="btn">Lagre utfordringer</button><p class="status" role="status"></p></form>')
-    deler = {"nyheter": nyhet, "melding": melding, "manedskort": kort, "lisens": lisens, "medlemsliste": medlemsliste, "profilkoder": profilkoder, "varselliste": varselliste, "kontaktinfo": kontaktinfo, "importer": importer, "klubbinfo": klubb, "priser": priser, "ungdom": ungdom, "turneringer": turnering, "rapporter": rapport, "sponsorer": sponsor, "dokumenter": dokstyre, "ungprogram": ungprogram}
+    trafikk = les("innhold/trafikk.html")
+    deler = {"trafikk": trafikk, "nyheter": nyhet, "melding": melding, "manedskort": kort, "lisens": lisens, "medlemsliste": medlemsliste, "profilkoder": profilkoder, "varselliste": varselliste, "kontaktinfo": kontaktinfo, "importer": importer, "klubbinfo": klubb, "priser": priser, "ungdom": ungdom, "turneringer": turnering, "rapporter": rapport, "sponsorer": sponsor, "dokumenter": dokstyre, "ungprogram": ungprogram}
     styre = ('<div id="styre-verktoy" hidden>' + del_("", kategori_fliser(STYREKAT, STYREDELER, "admin")) + kategori_sider(STYREKAT, STYREDELER, "admin")
              + "".join(del_(i, deler[i]) for i,_,_ in STYREDELER) + '</div>')
     admin = (f'<section class="portal"><h2>Admin</h2>{av}<p>Her logger UK og styret inn med sin kode. Er du allerede logget inn et annet sted på nettsiden, åpnes admin av seg selv.</p>' + innlogging("admin-inn", "UK-kode eller styrekode")
@@ -761,7 +762,7 @@ def meny_html():
     return "".join(ut)
 
 def navjs(fil, forhånd=False):
-    return f"const STI={json.dumps(stikart(),ensure_ascii=False)};\nconst FIL={json.dumps(fil)};\nconst FORHÅNDSVISNING={json.dumps(forhånd)};\nconst VEIVISER={les('innhold/veiviser.json')};\n" + les("innhold/nav.js")
+    return f"const STI={json.dumps(stikart(),ensure_ascii=False)};\nconst FIL={json.dumps(fil)};\nconst FORHÅNDSVISNING={json.dumps(forhånd)};\nconst VEIVISER={les('innhold/veiviser.json')};\nconst SPOR_URL={json.dumps(SKJEMA_URL)};\n" + les("innhold/nav.js") + "\n" + les("innhold/spor.js")
 
 def delingsbilder():
     """Valgfri innhold/delingsbilder.json: {"turneringer": "bilder/x.jpg", "nyheter": "bilder/y.jpg"}. Andre sider får hallbildet."""

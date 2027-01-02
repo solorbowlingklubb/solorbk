@@ -16,6 +16,7 @@ const FRA_AAR = 2002;
 const RANKING_URL = 'https://data2.bowling.no/ranking/';   // + dato (mandag) + /liste?klubb=122
 const DATA = __DATA__;
 const ARK = {
+  Trafikk: ['tid', 'dato', 'type', 'side', 'etikett', 'enhet', 'kilde', 'okt', 'sek'],
   Medlemmer: ['id', 'navn', 'lisens'], Snitt: ['id', 'navn', 'serier', 'snitt', 'oppdatert'], Ranking: ['id', 'navn', 'rang', 'endring', 'poeng', 'dato'],
   Runder: ['runde', 'dato'], Uttak: ['runde', 'utkast', 'publisert'], Forfall: ['runde', 'navn', 'kan', 'tid'],
   Dokumenter: ['id', 'navn', 'synlig', 'opplastet'],
@@ -651,6 +652,7 @@ function doPost(e) {
   try {
     const p = (e && e.parameter) || {};
     if (p.nettside) return json({ ok: true });      // skjult felt som bare roboter fyller ut
+    if (p.handling === 'spor') return json(spor(p)); // anonym trafikkmåling: ingen lås, så den aldri forsinker andre kall
     lås.waitLock(10000);
     return json(Object.assign({ ok: true }, p.handling ? handling(p) : skjemaInn(p)));
   } catch (feil) {
@@ -682,6 +684,7 @@ function handling(p) {
     case 'kvittering': krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); return kvittering(p);
     case 'forfall': krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']); return forfall(p);
     case 'dok_hent': return dokHent(p, krev(p.kode, ['MEDLEMSKODE', 'UKKODE', 'STYREKODE']));
+    case 'trafikk_hent': krev(p.kode, ['STYREKODE']); return trafikkHent(p);
     case 'admin_hent': {
       const rolle = krev(p.kode, ['UKKODE', 'STYREKODE']);
       return rolle === 'UKKODE' ? { rolle: 'uk', uk: ukData() } : Object.assign({ rolle: 'styre', oversikt: medlemsliste(), dokumenter: dokumenter(), klubb: klubbinfo(), sponsorer: sponsorer(), turneringer: turneringer(), rapporter: rapporter(), meldinger: meldinger(), nyheter: nyheter(false), skribenter: skribenter(), kategorier: kategorier(), abonnenter: abonnentliste(), kontakter: kontaktliste(), spillere: spillerliste() }, styreData());
@@ -1536,6 +1539,63 @@ function send(skjema, felter, p) {
 function tall(v) { return Number(String(v).replace(/\s/g, '').replace(',', '.')); }
 function kr(n) { return n.toFixed(2).replace('.', ',') + ' kr'; }
 function trygg(t) { return String(t).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';'); }
+// ---------- Nettstedstall (anonym trafikkmåling) ----------
+// Lagrer bare: tidspunkt, side, knappetekst, enhetstype, hvor man kom fra og en tilfeldig økt-id som aldri lagres på enheten.
+// Ingen IP-adresser, ingen informasjonskapsler, ingen navn. Styret ser bare summer i Admin → Nettstedstall.
+function spor(p) {
+  try {
+    const nå = new Date(), minutt = Utilities.formatDate(nå, 'Europe/Oslo', 'yyyyMMddHHmm'), cache = CacheService.getScriptCache();
+    const n = Number(cache.get('spor' + minutt) || 0);
+    if (n > 240) return { ok: true };                       // vern mot oversvømmelse
+    cache.put('spor' + minutt, String(n + 1), 120);
+    let liste = JSON.parse(String(p.d || '[]')); if (!Array.isArray(liste)) return { ok: true };
+    const tid = Utilities.formatDate(nå, 'Europe/Oslo', 'yyyy-MM-dd HH:mm:ss'), dato = tid.slice(0, 10);
+    const okt = ren(p.o, 12), enhet = ['mobil', 'nettbrett', 'pc'].indexOf(p.e) >= 0 ? p.e : '', kilde = ren(p.k, 40);
+    const a = ark('Trafikk');
+    liste.slice(0, 12).forEach(x => {
+      const type = x.t === 'k' ? 'k' : x.t === 'd' ? 'd' : 'v';
+      const side = ren(x.s, 80).toLowerCase(); if (!side || /^(admin|uk)(\/|$)/.test(side)) return;
+      a.appendRow([tid, dato, type, side, ren(x.e, 60), enhet, kilde, okt, Math.min(Math.max(Number(x.q) || 0, 0), 900)]);
+    });
+  } catch (f) { console.error('spor: ' + f); }
+  return { ok: true };
+}
+function trafikkHent(p) {
+  const dager = Math.min(Math.max(Number(p.dager) || 30, 1), 365);
+  const alle = rader('Trafikk');
+  const idag = Utilities.formatDate(new Date(), 'Europe/Oslo', 'yyyy-MM-dd');
+  const dagerTilbake = n => Utilities.formatDate(new Date(Date.now() - n * 864e5), 'Europe/Oslo', 'yyyy-MM-dd');
+  const fra = dagerTilbake(dager - 1), forrigeFra = dagerTilbake(2 * dager - 1);
+  const nå = { v: 0, k: 0, okt: {} }, før = { v: 0, okt: {} }, perDag = {}, sider = {}, nyheter = {}, medlem = {}, klikk = {}, enhet = {}, kilde = {}, varighet = {};
+  for (let i = dager - 1; i >= 0; i--) perDag[dagerTilbake(i)] = { v: 0, okt: {} };
+  const tell = (m, k, e) => { if (!m[k]) m[k] = { n: 0, e: '', okt: {} }; m[k].n++; if (e) m[k].e = e; return m[k]; };
+  alle.forEach(r => {
+    const d = dag(r[1]); if (d < forrigeFra) return;
+    const type = String(r[2]), side = String(r[3]), et = String(r[4]), okt = String(r[7]);
+    if (d < fra) { if (type === 'v') { før.v++; før.okt[okt] = 1; } return; }
+    if (type === 'v') {
+      nå.v++; nå.okt[okt] = 1; if (perDag[d]) { perDag[d].v++; perDag[d].okt[okt] = 1; }
+      const m = side.indexOf('sak/') === 0 ? nyheter : side.indexOf('medlem/') === 0 ? medlem : sider;
+      tell(m, side, et).okt[okt] = 1;
+      if (r[5]) enhet[r[5]] = (enhet[r[5]] || 0) + 1;
+      if (r[6] && (!kilde[okt])) kilde[okt] = String(r[6]);
+    } else if (type === 'k') { nå.k++; const k = tell(klikk, et + '\u0001' + side, ''); k.side = side; k.et = et; }
+    else if (type === 'd') { const v = varighet[side] || (varighet[side] = { s: 0, n: 0 }); v.s += Number(r[8]) || 0; v.n++; }
+  });
+  const kildeSum = {}; Object.keys(kilde).forEach(o => { kildeSum[kilde[o]] = (kildeSum[kilde[o]] || 0) + 1; });
+  const topp = (m, n) => Object.keys(m).map(k => ({ side: k, tittel: m[k].e, n: m[k].n, okter: Object.keys(m[k].okt).length, sek: varighet[k] ? Math.round(varighet[k].s / varighet[k].n) : 0 })).sort((x, y) => y.n - x.n).slice(0, n);
+  return { dager, fra, til: idag, visninger: nå.v, okter: Object.keys(nå.okt).length, klikkTotalt: nå.k, forrige: { visninger: før.v, okter: Object.keys(før.okt).length },
+    perDag: Object.keys(perDag).sort().map(d => ({ d, v: perDag[d].v, o: Object.keys(perDag[d].okt).length })),
+    sider: topp(sider, 20), nyheter: topp(nyheter, 15), medlem: topp(medlem, 40),
+    klikk: Object.keys(klikk).map(k => ({ knapp: klikk[k].et, side: klikk[k].side, n: klikk[k].n })).sort((x, y) => y.n - x.n).slice(0, 30),
+    enhet, kilde: kildeSum, rader: alle.length };
+}
+function trafikkRydd() {   // valgfritt: kjør av og til for å fjerne rader eldre enn 400 dager
+  const a = ark('Trafikk'), grense = Utilities.formatDate(new Date(Date.now() - 400 * 864e5), 'Europe/Oslo', 'yyyy-MM-dd');
+  const d = a.getDataRange().getValues(); let slett = 0; for (let i = 1; i < d.length && dag(d[i][1]) < grense; i++) slett++;
+  if (slett) a.deleteRows(2, slett); console.log('Fjernet ' + slett + ' gamle trafikkrader');
+}
+
 function json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
 // Kjør denne én gang i editoren for å gi tillatelse til e-post og få en prøve.

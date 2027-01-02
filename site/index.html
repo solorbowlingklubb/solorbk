@@ -1080,40 +1080,14 @@ section.spbaand{padding-block:0;border-bottom:1px solid #d5e1e8}
 .snarveier{display:block!important;grid-template-columns:none!important;margin-bottom:8px}.snarveier h3{margin:0 0 4px}
 .snarveier .fliser{grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));margin-top:8px}
 .snarveier .fliser strong{font-size:1.05rem;overflow-wrap:anywhere;hyphens:auto}
+
+/* Nettstedstall */
+.tf-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:12px 0}.tf-kpi .card{padding:14px 16px}.tf-kpi span{display:block;font-size:.9rem;color:#4a5961}.tf-kpi strong{display:block;font:800 2.2rem "League Spartan",system-ui,sans-serif;line-height:1.1}.tf-kpi small{color:#4a5961}
+.tf-graf{display:flex;align-items:flex-end;gap:2px;height:140px;padding:8px;border:1px solid #d3dee5;border-radius:10px;background:#fff;overflow-x:auto}.tf-stolpe{flex:1 0 4px;height:100%;display:flex;align-items:flex-end}.tf-stolpe i{display:block;width:100%;min-height:2px;background:#5bc2e7;border-radius:2px 2px 0 0}
+.tf-stolpe{max-width:28px}#tf-innhold h3{margin-top:26px}
 </style></head><body>
 <a class="hopp" href="#innhold">Hopp til innhold</a>
-<header class="har-hero"><div class="wrap"><nav aria-label="Hovedmeny"><a class="brand" href="index.html"><img src="bilder/logo.png" alt="Solør Bowlingklubb"></a><div class="meny"><button type="button" class="menyknapp" aria-expanded="false" aria-controls="menyliste">Meny</button><div class="menyliste" id="menyliste"><a href="index.html">Forside</a><a href="nyheter.html">Nyheter</a><a href="liga.html">Liga</a><a href="turneringer.html">Turneringer</a><div class="gruppe"><div class="gtopp"><a href="bli-med.html">Bli med</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Bli med"></button></div><div class="under"><a href="ny-i-klubben.html">Ny i klubben</a><a href="ungdom.html">Ungdom</a><a href="spill.html">Bowlingspill</a><a href="prov-trening.html">Prøv en trening</a><a href="quiz.html">Bowler-quiz</a><a href="foreldre.html">For foreldre</a><a href="medlemskap.html">Medlemskap og priser</a></div></div><div class="gruppe"><div class="gtopp"><a href="klubben.html">Klubben</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Klubben"></button></div><div class="under"><a href="klubben.html">Om klubben</a><a href="bildegalleri.html">Bildegalleri</a><a href="sponsorer.html">Sponsorer</a><a href="kontakt.html">Kontakt</a><a href="trygghet.html">Trygghet og personvern</a></div></div><a href="medlem.html" data-utlogget>Logg inn</a><div class="gruppe" hidden data-innlogget><div class="gtopp"><a href="medlem.html">Medlem</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Medlem"></button></div><div class="under"><a href="medlem.html#k-kamp">Kamper og laguttak</a><a href="medlem.html#k-meg">Min side</a><a href="medlem.html#k-penger">Skjema og månedskort</a><a href="medlem.html#tall">Tall og lister</a><a href="spill.html#program">Ungdomsprogram</a><a href="admin.html" data-rolle="admin" hidden>Admin</a></div></div></div></div></nav></div><section class="nyttaar" id="nyttaar" data-start="2026-12-28T00:00:00Z" data-slutt="2027-01-01T14:00:00Z" hidden aria-label="Nyttårshilsen fra styret">
-<canvas class="ny-raketter" aria-hidden="true"></canvas>
-<div class="ny-tekst">
-<p class="ny-over">Nyttårshilsen fra styret</p>
-<h2>Godt nytt bowlingår 2027!</h2>
-<p>Takk til alle spillere, frivillige, sponsorer og supportere for et fantastisk år i Solør Bowlingklubb. Vi gleder oss til nye serier, nye merker og mange gode kamper sammen i 2027.</p>
-<p><strong>Vi ønsker dere alle et riktig godt nytt år!</strong></p>
-<p class="ny-sign">Hilsen styret i Solør Bowlingklubb</p>
-</div>
-<svg class="ny-kjegle" viewBox="0 0 100 150" aria-hidden="true"><defs><linearGradient id="nk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#f1f1ec"/><stop offset="1" stop-color="#b9bdb8"/></linearGradient></defs><path d="M50 40c-9 0-12.500 11-8 20 2.600 5.600-7 12-7 28 0 12 5 18 5 29 0 4.600 1.600 7 4 7h12c2.400 0 4-2.400 4-7 0-11 5-17 5-29 0-16-9.600-22.400-7-28 4.500-9 1-20-8-20z" fill="url(#nk)"/><rect x="38" y="62" width="24" height="5" rx="2" fill="#e0453a"/><path d="M38 43L52 4l14 39z" fill="#e0ac28"/><path d="M44 28h16l3 9H41z" fill="#5bc2e7"/><rect x="36" y="41" width="32" height="5" rx="2.500" fill="#fff"/><circle cx="52" cy="5" r="5" fill="#fff"/><circle cx="43" cy="53" r="2" fill="#111418"/><circle cx="57" cy="53" r="2" fill="#111418"/></svg>
-</section>
-<script>(function(){try{
-var e=document.getElementById('nyttaar');if(!e)return;var n=Date.now();if(n<Date.parse(e.dataset.start)||n>=Date.parse(e.dataset.slutt))return;e.hidden=false;
-var c=e.querySelector('canvas'),x=c.getContext('2d'),W=0,H=0,R=[],P=[],syn=true,t0=0,neste=0,farger=['#5bc2e7','#e0ac28','#ffffff','#ff7a59','#9be564'];
-if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-function mål(){var r=e.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}
-mål();addEventListener('resize',mål);
-if('IntersectionObserver'in window)new IntersectionObserver(function(a){syn=a[0].isIntersecting;if(syn)requestAnimationFrame(løkke)}).observe(e);
-function skyt(){R.push({x:W*(.1+Math.random()*.8),y:H+6,vy:-(H*.0105+Math.random()*H*.004),mål:H*(.18+Math.random()*.34),f:farger[Math.random()*farger.length|0],spor:[]})}
-function sprett(r){var f2=farger[Math.random()*farger.length|0],n=34+(Math.random()*18|0);for(var i=0;i<n;i++){var a=Math.PI*2*i/n,s=.8+Math.random()*1.8;P.push({x:r.x,y:r.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,f:Math.random()<.7?r.f:f2})}}
-function løkke(t){if(!syn||e.hidden)return;
-x.clearRect(0,0,W,H);
-if(t>neste){skyt();neste=t+500+Math.random()*900}
-for(var i=R.length-1;i>=0;i--){var r=R[i];r.y+=r.vy;r.vy*=.992;r.spor.push([r.x,r.y]);if(r.spor.length>8)r.spor.shift();
- x.strokeStyle=r.f;x.globalAlpha=.7;x.lineWidth=2;x.beginPath();r.spor.forEach(function(p,k){k?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])});x.stroke();
- if(r.y<=r.mål||r.vy>-1.2){sprett(r);R.splice(i,1)}}
-for(var j=P.length-1;j>=0;j--){var p=P[j];p.x+=p.vx;p.y+=p.vy;p.vy+=.035;p.vx*=.985;p.l-=.014;if(p.l<=0){P.splice(j,1);continue}
- x.globalAlpha=p.l;x.fillStyle=p.f;x.beginPath();x.arc(p.x,p.y,2.2*p.l+.4,0,6.283);x.fill()}
-x.globalAlpha=1;requestAnimationFrame(løkke)}
-requestAnimationFrame(løkke)
-}catch(x){}})()</script>
-<div class="toppbilde">
+<header class="har-hero"><div class="wrap"><nav aria-label="Hovedmeny"><a class="brand" href="index.html"><img src="bilder/logo.png" alt="Solør Bowlingklubb"></a><div class="meny"><button type="button" class="menyknapp" aria-expanded="false" aria-controls="menyliste">Meny</button><div class="menyliste" id="menyliste"><a href="index.html">Forside</a><a href="nyheter.html">Nyheter</a><a href="liga.html">Liga</a><a href="turneringer.html">Turneringer</a><div class="gruppe"><div class="gtopp"><a href="bli-med.html">Bli med</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Bli med"></button></div><div class="under"><a href="ny-i-klubben.html">Ny i klubben</a><a href="ungdom.html">Ungdom</a><a href="spill.html">Bowlingspill</a><a href="prov-trening.html">Prøv en trening</a><a href="quiz.html">Bowler-quiz</a><a href="foreldre.html">For foreldre</a><a href="medlemskap.html">Medlemskap og priser</a></div></div><div class="gruppe"><div class="gtopp"><a href="klubben.html">Klubben</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Klubben"></button></div><div class="under"><a href="klubben.html">Om klubben</a><a href="bildegalleri.html">Bildegalleri</a><a href="sponsorer.html">Sponsorer</a><a href="kontakt.html">Kontakt</a><a href="trygghet.html">Trygghet og personvern</a></div></div><a href="medlem.html" data-utlogget>Logg inn</a><div class="gruppe" hidden data-innlogget><div class="gtopp"><a href="medlem.html">Medlem</a><button type="button" class="pil" aria-expanded="false" aria-label="Vis underpunkter for Medlem"></button></div><div class="under"><a href="medlem.html#k-kamp">Kamper og laguttak</a><a href="medlem.html#k-meg">Min side</a><a href="medlem.html#k-penger">Skjema og månedskort</a><a href="medlem.html#tall">Tall og lister</a><a href="spill.html#program">Ungdomsprogram</a><a href="admin.html" data-rolle="admin" hidden>Admin</a></div></div></div></div></nav></div><div class="toppbilde">
 <h1 class="sr">Solør Bowlingklubb: Bowling, en idrett for alle</h1>
 <img src="bilder/forside.jpg" width="1400" height="1050" alt="Spillere i Solør BK-drakt ved banene i Bowlinghallen Solør">
 <div class="wrap toppknapper"><div class="snarveier"><a href="ny-i-klubben.html"><strong>Ny i klubben</strong><span>Første gang, åpningstider og priser</span></a><a href="medlem.html"><strong>For medlemmer</strong><span>Laguttak, forfall, snittliste og skjema</span></a></div></div>
@@ -2062,7 +2036,7 @@ function turfilReserve(){
     else if(e.key==='Tab'){e.preventDefault();ov.querySelector('.lb-x').focus()}});
 })();
 
-const STI={"index": ["Forside", ""], "nyheter": ["Nyheter", "index"], "liga": ["Liga", "index"], "bildegalleri": ["Bildegalleri", "klubben"], "turneringer": ["Turneringer", "index"], "arkiv": ["Arkiv", "turneringer"], "bli-med": ["Bli med", "index"], "ny-i-klubben": ["Ny i klubben", "bli-med"], "ungdom": ["Ungdom", "bli-med"], "spill": ["Bowlingspill", "ungdom"], "prov-trening": ["Prøv en trening", "bli-med"], "quiz": ["Hva slags bowler er du?", "bli-med"], "foreldre": ["For foreldre", "bli-med"], "medlemskap": ["Medlemskap og priser", "bli-med"], "klubben": ["Om klubben", "index"], "sponsorer": ["Sponsorer", "klubben"], "kontakt": ["Kontakt", "klubben"], "trygghet": ["Trygghet og personvern", "klubben"], "medlem": ["Medlem", "index"], "admin": ["Admin", "index"], "medlem/k-kamp": ["Kamper og laguttak", "medlem"], "medlem/kalender": ["Kalender", "medlem/k-kamp"], "medlem/lagleder": ["Lagleder og egenandeler", "medlem/k-kamp"], "medlem/laguttak": ["Neste runde", "medlem/k-kamp"], "medlem/k-meg": ["Min side", "medlem"], "medlem/dokumenter": ["Dokumenter", "medlem/k-meg"], "medlem/kontakter": ["Kontaktliste", "medlem/k-meg"], "medlem/varsler": ["Varsler på e-post", "medlem/k-meg"], "medlem/k-penger": ["Skjema og månedskort", "medlem"], "medlem/manedskort": ["Månedskort", "medlem/k-penger"], "medlem/skjema": ["Skjema", "medlem/k-penger"], "medlem/tall": ["Tall og lister", "medlem"], "admin/k-klubb": ["Klubben og nettsiden", "admin"], "admin/klubbinfo": ["Klubbinfo og styre", "admin/k-klubb"], "admin/priser": ["Kontingent og priser", "admin/k-klubb"], "admin/sponsorer": ["Sponsorer", "admin/k-klubb"], "admin/ungdom": ["Ungdom", "admin/k-klubb"], "admin/ungprogram": ["Ungdomsprogram", "admin/k-klubb"], "admin/k-medlemmer": ["Medlemmer", "admin"], "admin/dokumenter": ["Dokumenter", "admin/k-medlemmer"], "admin/importer": ["Importer medlemmer", "admin/k-medlemmer"], "admin/kontaktinfo": ["Kontaktinfo", "admin/k-medlemmer"], "admin/lisens": ["Lisens", "admin/k-medlemmer"], "admin/manedskort": ["Månedskort", "admin/k-medlemmer"], "admin/medlemsliste": ["Medlemsliste", "admin/k-medlemmer"], "admin/profilkoder": ["Personlige koder", "admin/k-medlemmer"], "admin/varselliste": ["Varselliste", "admin/k-medlemmer"], "admin/k-nytt": ["Nyheter og meldinger", "admin"], "admin/melding": ["Melding fra styret", "admin/k-nytt"], "admin/nyheter": ["Skriv nyheter", "admin/k-nytt"], "admin/k-turnering": ["Turneringer", "admin"], "admin/rapporter": ["Turneringsrapporter", "admin/k-turnering"], "admin/turneringer": ["Turneringer", "admin/k-turnering"], "medlem/skjema/kjoring_liga": ["Kjøregodtgjørelse, ligaspill", "medlem/skjema"], "medlem/skjema/kjoring_annet": ["Kjøregodtgjørelse, annet", "medlem/skjema"], "medlem/skjema/femmercup": ["5'er Cup, rapportering", "medlem/skjema"], "medlem/skjema/egenandel": ["Egenandel, ligaspill", "medlem/skjema"]};
+const STI={"index": ["Forside", ""], "nyheter": ["Nyheter", "index"], "liga": ["Liga", "index"], "bildegalleri": ["Bildegalleri", "klubben"], "turneringer": ["Turneringer", "index"], "arkiv": ["Arkiv", "turneringer"], "bli-med": ["Bli med", "index"], "ny-i-klubben": ["Ny i klubben", "bli-med"], "ungdom": ["Ungdom", "bli-med"], "spill": ["Bowlingspill", "ungdom"], "prov-trening": ["Prøv en trening", "bli-med"], "quiz": ["Hva slags bowler er du?", "bli-med"], "foreldre": ["For foreldre", "bli-med"], "medlemskap": ["Medlemskap og priser", "bli-med"], "klubben": ["Om klubben", "index"], "sponsorer": ["Sponsorer", "klubben"], "kontakt": ["Kontakt", "klubben"], "trygghet": ["Trygghet og personvern", "klubben"], "medlem": ["Medlem", "index"], "admin": ["Admin", "index"], "medlem/k-kamp": ["Kamper og laguttak", "medlem"], "medlem/kalender": ["Kalender", "medlem/k-kamp"], "medlem/lagleder": ["Lagleder og egenandeler", "medlem/k-kamp"], "medlem/laguttak": ["Neste runde", "medlem/k-kamp"], "medlem/k-meg": ["Min side", "medlem"], "medlem/dokumenter": ["Dokumenter", "medlem/k-meg"], "medlem/kontakter": ["Kontaktliste", "medlem/k-meg"], "medlem/varsler": ["Varsler på e-post", "medlem/k-meg"], "medlem/k-penger": ["Skjema og månedskort", "medlem"], "medlem/manedskort": ["Månedskort", "medlem/k-penger"], "medlem/skjema": ["Skjema", "medlem/k-penger"], "medlem/tall": ["Tall og lister", "medlem"], "admin/k-klubb": ["Klubben og nettsiden", "admin"], "admin/klubbinfo": ["Klubbinfo og styre", "admin/k-klubb"], "admin/priser": ["Kontingent og priser", "admin/k-klubb"], "admin/sponsorer": ["Sponsorer", "admin/k-klubb"], "admin/trafikk": ["Nettstedstall", "admin/k-klubb"], "admin/ungdom": ["Ungdom", "admin/k-klubb"], "admin/ungprogram": ["Ungdomsprogram", "admin/k-klubb"], "admin/k-medlemmer": ["Medlemmer", "admin"], "admin/dokumenter": ["Dokumenter", "admin/k-medlemmer"], "admin/importer": ["Importer medlemmer", "admin/k-medlemmer"], "admin/kontaktinfo": ["Kontaktinfo", "admin/k-medlemmer"], "admin/lisens": ["Lisens", "admin/k-medlemmer"], "admin/manedskort": ["Månedskort", "admin/k-medlemmer"], "admin/medlemsliste": ["Medlemsliste", "admin/k-medlemmer"], "admin/profilkoder": ["Personlige koder", "admin/k-medlemmer"], "admin/varselliste": ["Varselliste", "admin/k-medlemmer"], "admin/k-nytt": ["Nyheter og meldinger", "admin"], "admin/melding": ["Melding fra styret", "admin/k-nytt"], "admin/nyheter": ["Skriv nyheter", "admin/k-nytt"], "admin/k-turnering": ["Turneringer", "admin"], "admin/rapporter": ["Turneringsrapporter", "admin/k-turnering"], "admin/turneringer": ["Turneringer", "admin/k-turnering"], "medlem/skjema/kjoring_liga": ["Kjøregodtgjørelse, ligaspill", "medlem/skjema"], "medlem/skjema/kjoring_annet": ["Kjøregodtgjørelse, annet", "medlem/skjema"], "medlem/skjema/femmercup": ["5'er Cup, rapportering", "medlem/skjema"], "medlem/skjema/egenandel": ["Egenandel, ligaspill", "medlem/skjema"]};
 const FIL="index";
 const FORHÅNDSVISNING=false;
 const VEIVISER={
@@ -2176,6 +2150,7 @@ const VEIVISER={
   }
  ]
 };
+const SPOR_URL="https://script.google.com/macros/s/AKfycbzxj5UM7Uml9COhJMgwNq8MR7h3cA0NWbpW_RREI5rtgM-kqm3AkcheTsHhVM2jFC97Pg/exec";
 // Meny, stien øverst på undersidene og visning av underpunkter. STI, FIL og FORHÅNDSVISNING settes av bygg.py.
 (()=>{
 const meny=document.querySelector('.meny'), sti=document.querySelector('.sti');
@@ -2222,6 +2197,7 @@ function vis(){
   meny.querySelectorAll('.gruppe').forEach(g=>{const åpen=!!treff&&g.contains(treff);g.classList.toggle('open',åpen);g.querySelector('.pil').setAttribute('aria-expanded',åpen)});
   const mål=under&&!deler.length&&rot&&rot.querySelector('#'+CSS.escape(under));
   if(mål)mål.scrollIntoView();else scrollTo(0,0);
+  document.dispatchEvent(new CustomEvent('del-vist',{detail:under?side+'/'+under:side}));
 }
 // Nedtrekket under «Medlem» vises først når man er logget inn i denne fanen
 window.SBKinn={
@@ -2314,5 +2290,46 @@ if(!sett)setTimeout(()=>{if(panel.hidden&&!boks.hidden){snakk.hidden=false;setTi
   document.body.appendChild(topp);
   let tikk=0;addEventListener('scroll',()=>{if(tikk)return;tikk=requestAnimationFrame(()=>{tikk=0;topp.hidden=scrollY<900;document.body.classList.toggle('rullet',scrollY>30)})},{passive:true});
  }catch(e){}
+})();
+
+// Anonym trafikkmåling. Sender bare side, knappetekst, enhetstype, hvor man kom fra og en tilfeldig økt-id (kun i denne fanen).
+// Ingen informasjonskapsler, ingen IP-adresser, ingen navn. Respekterer «Ikke spor meg». Styre og UK telles ikke.
+(()=>{
+ try{
+  if(!SPOR_URL||location.protocol==='file:')return;
+  if(navigator.doNotTrack==='1'||navigator.globalPrivacyControl||navigator.webdriver||/bot|crawl|spider|headless|lighthouse|preview/i.test(navigator.userAgent))return;
+  const fil=(location.pathname.split('/').pop()||'index.html').replace(/\.html$/,'')||'index';
+  const side0=/\/sak\/[^/]+$/.test(location.pathname)?'sak/'+fil.slice(0,60):fil;
+  if(/^(admin|uk)$/.test(side0))return;
+  const rolle=()=>{try{const r=sessionStorage.getItem('sbk_rolle');return sessionStorage.getItem('medlemskode')&&r?r:''}catch{return ''}};
+  if(/^(STYREKODE|UKKODE)$/.test(rolle()))return;
+  let okt='';try{okt=sessionStorage.getItem('sbk_okt')||'';if(!okt){okt=Math.random().toString(36).slice(2,10);sessionStorage.setItem('sbk_okt',okt)}}catch{okt=Math.random().toString(36).slice(2,10)}
+  const kilde=(()=>{try{let k=sessionStorage.getItem('sbk_kilde');if(k!==null)return k;const r=document.referrer?new URL(document.referrer).hostname.replace(/^www\./,''):'';
+    k=!r||r===location.hostname?'direkte':/google|bing|duckduckgo|ecosia|yahoo/.test(r)?'søk':/facebook|fb\.|instagram|messenger/.test(r)?'facebook/instagram':r.slice(0,40);sessionStorage.setItem('sbk_kilde',k);return k}catch{return ''}})();
+  const enhet=innerWidth<700?'mobil':innerWidth<1100?'nettbrett':'pc';
+  let kø=[],aktuell='',start=0;
+  const tittel=()=>document.title.replace(/\s*[|–-]\s*Solør.*$/i,'').slice(0,60);
+  const lukkVisning=()=>{if(aktuell&&start){const s=Math.round((Date.now()-start)/1000);if(s>=1)kø.push({t:'d',s:aktuell,q:s})}start=0};
+  const visning=side=>{if(!side||side===aktuell)return;lukkVisning();aktuell=side;start=Date.now();kø.push({t:'v',s:side,e:/^sak\//.test(side)||side===side0?tittel():''})};
+  const under=()=>{const h=location.hash.replace(/^#/,'').replace(/^medlem\//,'');return h&&!/^(k-|skjema\/)?$/.test(h)?h:''};
+  const sideNavn=()=>side0==='nyheter'&&/^#sak-/.test(location.hash)?'sak/'+location.hash.slice(5,65).toLowerCase().replace(/[^a-z0-9æøå-]/g,''):side0==='medlem'?'medlem'+(under()?'/'+under().replace(/^k-/,'kategori-'):''):side0;
+  const send=()=>{lukkVisning();if(aktuell)start=Date.now();if(!kø.length)return;const d=JSON.stringify(kø.splice(0,12));
+   try{fetch(SPOR_URL,{method:'POST',mode:'no-cors',keepalive:true,body:new URLSearchParams({handling:'spor',d,o:okt,e:enhet,k:kilde})})}catch{}};
+  visning(sideNavn());
+  addEventListener('hashchange',()=>{if(side0==='medlem'||side0==='nyheter')visning(sideNavn())});
+  const knapp='a.btn,button.btn,.fliser a,.faner button,.provkort a,.spbaand a,.snarveier a,nav a,.meny a,.sak a,.footer a,footer a,a[href^="http"]';
+  document.addEventListener('click',ev=>{try{
+   const el=ev.target.closest&&ev.target.closest(knapp);if(!el||el.closest('table,form,input,textarea,[data-ikke-spor]'))return;
+   let et=(el.dataset.spor||el.getAttribute('aria-label')||(el.querySelector('strong,em,.btn')||el).textContent||'').replace(/\s+/g,' ').trim();
+   const ut=el.tagName==='A'&&/^https?:/.test(el.href)&&new URL(el.href).hostname!==location.hostname;
+   if(el.closest('.spbaand'))et='Sponsor: '+(el.querySelector('img')?.alt||et);
+   else if(ut)et='Ut: '+new URL(el.href).hostname.replace(/^www\./,'');
+   else if(el.closest('nav,.meny'))et='Meny: '+et;
+   if(!et||/\d{6,}|@/.test(et))return;               // aldri telefonnummer, e-post eller lignende
+   kø.push({t:'k',s:aktuell||side0,e:et.slice(0,60)});if(kø.length>=10)send()}catch{}},true);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')send();else if(aktuell)start=Date.now()});
+  addEventListener('pagehide',send);
+  setTimeout(()=>kø.length&&send(),8000);
+ }catch{}
 })();
 </script></body></html>
