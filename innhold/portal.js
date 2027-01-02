@@ -629,3 +629,6 @@ bar.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)retu
 url.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();bar.querySelector('.tv-ok').click()}});
 ta.addEventListener('keydown',ev=>{if((ev.ctrlKey||ev.metaKey)&&!ev.altKey){const k=ev.key.toLowerCase();if(k==='b'){ev.preventDefault();omslutt('**','**')}else if(k==='i'){ev.preventDefault();omslutt('*','*')}else if(k==='u'){ev.preventDefault();omslutt('__','__')}else if(k==='k'){ev.preventDefault();bar.querySelector('[data-tv=lenke]').click()}}});
 })();
+
+// Lenken «UK» i bunnen går til samme innlogging, men med overskrift for uttakskomiteen
+const ukTittel=()=>{const t=document.getElementById('admin-tittel');if(t&&/[?&]uk(\b|=|&|$)/.test(location.search)){t.textContent='Uttakskomiteen (UK)';const i=document.getElementById('admin-ingress');if(i)i.textContent='Her logger uttakskomiteen inn med UK-koden. Styret bruker Admin-lenken nederst på siden.'}};ukTittel();document.addEventListener('DOMContentLoaded',ukTittel);addEventListener('load',ukTittel);

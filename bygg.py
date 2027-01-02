@@ -551,7 +551,7 @@ def portalsider():
     deler = {"trafikk": trafikk, "nyheter": nyhet, "melding": melding, "manedskort": kort, "lisens": lisens, "medlemsliste": medlemsliste, "profilkoder": profilkoder, "varselliste": varselliste, "kontaktinfo": kontaktinfo, "importer": importer, "klubbinfo": klubb, "priser": priser, "ungdom": ungdom, "turneringer": turnering, "rapporter": rapport, "sponsorer": sponsor, "dokumenter": dokstyre, "ungprogram": ungprogram}
     styre = ('<div id="styre-verktoy" hidden>' + del_("", kategori_fliser(STYREKAT, STYREDELER, "admin")) + kategori_sider(STYREKAT, STYREDELER, "admin")
              + "".join(del_(i, deler[i]) for i,_,_ in STYREDELER) + '</div>')
-    admin = (f'<section class="portal"><h2>Admin</h2>{av}<p>Her logger UK og styret inn med sin kode. Er du allerede logget inn et annet sted på nettsiden, åpnes admin av seg selv.</p>' + innlogging("admin-inn", "UK-kode eller styrekode")
+    admin = (f'<section class="portal"><h2 id="admin-tittel">Admin</h2>{av}<p id="admin-ingress">Her logger UK og styret inn med sin kode. Er du allerede logget inn et annet sted på nettsiden, åpnes admin av seg selv.</p>' + innlogging("admin-inn", "UK-kode eller styrekode")
       + f'<div id="admin-innhold" hidden>{uk}{styre}<p><button type="button" class="lenke" id="admin-ut">Logg ut</button></p></div></section>')
     return medlem, admin
 

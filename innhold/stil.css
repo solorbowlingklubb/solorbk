@@ -1134,3 +1134,10 @@ button.venter{opacity:.75;cursor:progress}
 .tv-lenke button{height:40px;padding:0 14px;margin:0;border-radius:8px;border:1px solid #0a678f;background:#0a678f;color:#fff;font:inherit;cursor:pointer}.tv-lenke .tv-avbryt{background:#fff;color:#0a678f}
 .tv-feil{flex:1 1 100%;font-size:.9rem;color:#0a678f;font-weight:600}.tv-lenke.kun-feil{border-color:#b3261e}.tv-lenke.kun-feil .tv-feil{color:#b3261e}
 .tv-lenke.kun-feil label,.tv-lenke.kun-feil button{display:none}
+
+.bunnlogg{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:18px 0 6px}
+.bunnlogg strong{font-family:'League Spartan',sans-serif;letter-spacing:.04em;text-transform:uppercase;font-size:.9rem;margin-right:4px}
+.bunnlogg a{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border:2px solid #5bc2e7;border-radius:999px;color:#fff;font-weight:700;text-decoration:none;background:rgba(91,194,231,.12)}
+.bunnlogg a:hover,.bunnlogg a:focus-visible{background:#5bc2e7;color:#111418}
+footer .wrap{padding-bottom:max(24px,env(safe-area-inset-bottom))}
+footer{padding-bottom:130px}
