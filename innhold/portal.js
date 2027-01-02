@@ -199,7 +199,7 @@ function tegn(){
   Object.entries(uk.spilt||{}).forEach(([sp,ls])=>Object.entries(ls).forEach(([l,rs])=>rs.forEach(r=>add(sp,l,r))));
   const iDag=idag();
   Object.values(uk.uttak).forEach(u=>{if(!u.publisert)return;const ri=uk.runder.find(x=>x.runde===u.publisert.runde);if(ri&&ri.dato&&ri.dato<iDag)return;u.publisert.lag.forEach(l=>l.spillere.forEach(sp=>add(sp,l.lag,u.publisert.runde)))});
-  const ant=(sp,l)=>t[sp][l]?t[sp][l].size:0, sum=sp=>LAG.reduce((a,l)=>a+ant(sp,l),0), navn=Object.keys(t).sort((a,b)=>sum(b)-sum(a)||a.localeCompare(b,'nb'));
+  const ant=(sp,l)=>(t[sp]&&t[sp][l])?t[sp][l].size:0, sum=sp=>LAG.reduce((a,l)=>a+ant(sp,l),0), navn=Object.keys(t).sort((a,b)=>sum(b)-sum(a)||a.localeCompare(b,'nb'));
   const ffNei={};uk.forfall.filter(x=>x.kan==='nei').forEach(x=>{(ffNei[x.navn]??={})[x.runde]=1});
   const alle=Array.from(new Set([...navn,...Object.keys(ffNei)])).sort((a,b)=>sum(b)-sum(a)||a.localeCompare(b,'nb'));
   const maks=Math.max(0,...uk.runder.map(r=>r.runde),...alle.flatMap(s=>Object.keys(pr[s]||{}).map(Number)));
